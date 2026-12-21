@@ -36,3 +36,4 @@
 2026-12-21 P1.9 split into P1.9a to P1.9c (tracker only). Next: P1.9a.
 2026-12-21 P1.9a Fixture builder parts A to H, 1 test. Next: P1.9b.
 2026-12-21 P1.9b Fixture parts I to N and Bundle; expected counts test. Next: P1.9c.
+2026-12-21 P1.9c Fixture loader and npm run fixture, 1 test. Next: P1.10.
