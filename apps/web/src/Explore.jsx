@@ -1,5 +1,6 @@
 import { useEffect, useState, useContext } from 'react';
 import { call, finished, keep } from './api.js';
+import Saved from './Saved.jsx';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
@@ -456,6 +457,10 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
         ))}
       </p>
       {onChange && <p>Links shown: <ModeSwitch mode={mode} setMode={(next) => change({ mode: next })} /></p>}
+      {onChange && (
+        <Saved batch={batch}
+          now={{ element: key(element), linked: other ? key(other) : '', lens: shown, mode: mode ?? 'signal' }} />
+      )}
 
       {/* Lenses are hidden, not removed, so a finished count survives a change of lens. */}
       <section hidden={shown !== 'links'}>

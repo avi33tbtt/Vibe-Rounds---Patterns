@@ -5,4 +5,3 @@ a draft without leaving the page; changing lens does not count again; the plante
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P11.15 | Saved investigations: save, list and reopen on screen | S | P11.14 | §13, ND-4 | TODO |

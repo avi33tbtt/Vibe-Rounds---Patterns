@@ -639,3 +639,12 @@ test('a picked pathway shows its count and denominator', async () => {
   assert.match(html, /10 of the 40 patients with at least one of these \(25%\)/);
   assert.match(html, /stroke-opacity="0.8"/);
 });
+
+test('a saved investigation reopens as its own address', async () => {
+  const state = { element: { system: 's', code: 'A' }, linked: { system: 's', code: 'B' }, lens: 'evidence',
+    mode: 'explore' };
+  const html = await render('Saved.jsx', 'SavedList', { batch: 3,
+    investigations: [{ id: 1, name: 'First look', createdAt: '2026-12-21T10:00:00Z', state }] });
+  assert.match(html, /href="#\/3\/explore\/s%7CA\/s%7CB\/evidence\/explore"/);
+  assert.match(html, /First look/);
+});
