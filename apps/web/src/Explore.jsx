@@ -13,7 +13,7 @@ import { Pathways } from './Sequences.jsx';
 import { RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, LinkName, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
-import Triage from './Triage.jsx';
+import Triage, { arrange, labelOf, TriageControls, TriageProvider, TriageView } from './Triage.jsx';
 
 const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
@@ -51,7 +51,10 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
   const view = shared?.mode ?? local;
   const setView = shared?.setMode ?? setLocal;
   const { element, selected, total, compared } = result;
-  const elements = view === 'signal' ? signalLinks(result.elements) : result.elements;
+  const triage = useContext(TriageView);
+  const listed = view === 'signal' ? signalLinks(result.elements) : result.elements;
+  const elements = arrange(listed, triage);
+  const labelled = !!triage?.labels.size;
   return (
     <>
       <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
@@ -63,7 +66,12 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
         ? 'Links 10 or more points from the share of all patients, biggest gap first. A demo cut-off; hidden counts are left out.'
         : 'Every link, unranked, including weak ones and hidden counts.'}</p>
       <p className="warn">With many comparisons, some links appear by chance. A gap is not importance or cause.</p>
-      {!elements.length ? (
+      <TriageControls />
+      {elements.length < listed.length && (
+        <p>{listed.length - elements.length} left out by the label filter.{' '}
+          <button type="button" onClick={() => triage.setOnly('all')}>Show all</button></p>
+      )}
+      {!listed.length ? (
         <p>{view === 'signal' ? 'No link passes the Signal cut-off. Explore lists every link.'
           : 'No other named element is recorded in these patients.'}</p>
       ) : (
@@ -71,12 +79,14 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
           <thead><tr>
             <th>Also recorded</th><th className="num">Patients with both</th>
             <th className="num">Share of those selected</th><th className="num">Share of all patients</th>
+            {labelled && <th>Model label, unverified</th>}
           </tr></thead>
           <tbody>{elements.map((e) => (
             <tr key={key(e)}>
               <td><LinkName element={e} /><br /><small>{codeText(e)}</small></td>
               <td className="num">{e.both}</td><td className="num">{percent(e.share)}</td>
               <td className="num">{percent(e.baseRate)}</td>
+              {labelled && <td>{labelOf(triage, e)}</td>}
             </tr>
           ))}</tbody>
         </table></div>
@@ -254,15 +264,17 @@ export function Count({ batch, element, kind, label, Result, extra, idle }) {
       ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
       {idle && !running && job?.state !== 'done' && <p className="quiet">{idle}</p>}
-      {job?.state === 'done' && <Result result={job.result} />}
-      {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
-      {job?.state === 'done' && Result === CoOccurrenceTable && (
-        <GrowingNetwork batch={batch} element={job.result.element} links={signalLinks(job.result.elements)} />
-      )}
-      {job?.state === 'done' && Result === CoOccurrenceTable && job.id && (
-        <Triage key={job.id} source={job.id} elements={job.result.elements} />
-      )}
-      {job?.state === 'done' && Result === CoOccurrenceTable && <SaveDraft batch={batch} result={job.result} />}
+      <TriageProvider key={job?.id}>
+        {job?.state === 'done' && <Result result={job.result} />}
+        {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
+        {job?.state === 'done' && Result === CoOccurrenceTable && (
+          <GrowingNetwork batch={batch} element={job.result.element} links={signalLinks(job.result.elements)} />
+        )}
+        {job?.state === 'done' && Result === CoOccurrenceTable && job.id && (
+          <Triage key={job.id} source={job.id} elements={job.result.elements} />
+        )}
+        {job?.state === 'done' && Result === CoOccurrenceTable && <SaveDraft batch={batch} result={job.result} />}
+      </TriageProvider>
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
       {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
     </>

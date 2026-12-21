@@ -669,3 +669,23 @@ test('a saved investigation reopens as its own address', async () => {
   assert.match(html, /href="#\/3\/explore\/s%7CA\/s%7CB\/evidence\/explore"/);
   assert.match(html, /First look/);
 });
+
+test('triage labels filter and group the table; statistics order is the default', async () => {
+  const { TriageView, arrange } = await vite.ssrLoadModule('/src/Triage.jsx');
+  const { CoOccurrenceTable } = await vite.ssrLoadModule('/src/Explore.jsx');
+  const link = (code) => ({ system: 's', code, meaning: `Link ${code}`, both: 6, share: 0.6, baseRate: 0.2 });
+  const elements = [link('a'), link('b'), link('c')];
+  const view = { labels: new Map([['s|a', 'expected'], ['s|b', 'worth a look']]), only: 'all', byLabel: false };
+  const codes = (v) => arrange(elements, v).map((e) => e.code).join('');
+  assert.equal(codes(view), 'abc');
+  assert.equal(codes({ ...view, byLabel: true }), 'bac');
+  assert.equal(codes({ ...view, only: 'no label' }), 'c');
+  assert.equal(codes({ ...view, labels: new Map(), only: 'expected' }), 'abc');
+  const result = { element: link('x'), selected: 10, total: 20, compared: 3, elements };
+  const html = renderToStaticMarkup(createElement(TriageView.Provider, { value: { ...view, only: 'expected' } },
+    createElement(CoOccurrenceTable, { result })));
+  assert.match(html, /2 left out by the label filter/);
+  assert.match(html, /Show all/);
+  assert.match(html, /Model label, unverified/);
+  assert.doesNotMatch(html, /Link b/);
+});

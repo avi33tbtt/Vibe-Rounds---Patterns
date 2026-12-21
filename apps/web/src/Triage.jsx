@@ -1,7 +1,46 @@
-import { useEffect, useState } from 'react';
+import { createContext, useContext, useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { codeText, count } from './words.js';
+
+// Sort and filter by model label (ND-37). Statistics order is the default and nothing is removed for good.
+export const TriageView = createContext(null);
+const ORDER = ['worth a look', 'expected', 'possible artifact', 'no label'];
+const labelMap = (links) => new Map(links.map((l) => [`${l.system}|${l.code}`, l.label]));
+export const labelOf = (view, e) => view?.labels.get(`${e.system}|${e.code}`) ?? 'no label';
+
+// elements arrive in statistics order, which is kept within each label.
+export function arrange(elements, view) {
+  if (!view?.labels.size) return elements;
+  const kept = view.only === 'all' ? elements : elements.filter((e) => labelOf(view, e) === view.only);
+  return view.byLabel ? [...kept].sort((a, b) => ORDER.indexOf(labelOf(view, a)) - ORDER.indexOf(labelOf(view, b))) : kept;
+}
+
+export function TriageProvider({ children }) {
+  const [labels, setLabels] = useState(new Map());
+  const [only, setOnly] = useState('all');
+  const [byLabel, setByLabel] = useState(false);
+  const take = (links) => {
+    setLabels(labelMap(links));
+    if (!links.length) { setOnly('all'); setByLabel(false); }
+  };
+  return <TriageView.Provider value={{ labels, only, byLabel, setOnly, setByLabel, take }}>{children}</TriageView.Provider>;
+}
+
+export function TriageControls() {
+  const view = useContext(TriageView);
+  if (!view?.labels.size) return null;
+  return (
+    <p>
+      <label>Show by model label, unverified{' '}
+        <select value={view.only} onChange={(e) => view.setOnly(e.target.value)}>
+          {['all', ...ORDER].map((label) => <option key={label} value={label}>{label}</option>)}
+        </select></label>{' '}
+      <label><input type="checkbox" checked={view.byLabel} onChange={(e) => view.setByLabel(e.target.checked)} />{' '}
+        Group by label</label>
+    </p>
+  );
+}
 
 // The cost and what is sent, said before sending (R10). Model labels sit beside the list above; none is hidden.
 export function TriageAsk({ check, onSend, sending }) {
@@ -21,6 +60,8 @@ export function TriageAsk({ check, onSend, sending }) {
 
 // names: Map("system|code" -> name shown on screen).
 export function TriageResult({ result, names }) {
+  const take = useContext(TriageView)?.take;
+  useEffect(() => { take?.(result.links); }, [result]);
   return (
     <>
       {result.error && <p className="warn" role="alert">{result.error}. Links without a label are not listed here.</p>}
@@ -47,9 +88,11 @@ export default function Triage({ source, elements }) {
   const [error, setError] = useState('');
   const running = !error && !!id && (!job || job.state === 'queued' || job.state === 'running');
   const fail = (failure) => setError(failure.message);
+  const take = useContext(TriageView)?.take;
   const names = new Map(elements.map((e) => [`${e.system}|${e.code}`, e.meaning]));
   const send = () => {
     setError('');
+    take?.([]);
     setJob(undefined);
     setId(undefined);
     call(path, {}).then((r) => setId(r.job), fail);

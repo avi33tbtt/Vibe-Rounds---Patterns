@@ -244,3 +244,4 @@
 2026-12-21 P10.14b Triage job and routes: cost first, 20 a call, audited, owner-only; 175 tests on Postgres 16, lint pass. Next: P10.7.
 2026-12-21 P10.14c Explore triage panel: cost first, labels unverified, all links kept; 176 tests, lint, web build pass. Next: P10.7.
 2026-12-21 Owner: do P10.15. Split into P10.15a and P10.15b. Tracker only. Next: P10.15a.
+2026-12-21 P10.15a Explore table sorts and filters by triage label; statistics order default, show all. Screen tests, lint, web build pass. Next: P10.7.
