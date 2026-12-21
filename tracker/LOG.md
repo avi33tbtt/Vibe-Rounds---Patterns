@@ -181,3 +181,4 @@
 2026-12-21 P9.12h Explore: repeat encounters table; 1 markup test. Next: P9.13.
 2026-12-21 P9.13 split into P9.13a to P9.13c; owner chose connected groups. Next: P9.13a.
 2026-12-21 P9.13a Core connected groups and bridges among linked elements, demo cut-offs; 1 unit test. Next: P9.13b.
+2026-12-21 P9.13b Communities job (two passes) and route; db test extended. Next: P9.13c.

@@ -5,6 +5,7 @@ const { startSequences, addSequences, finishSequences } = require('../../../pack
 const { startJourneys, addJourneys, finishJourneys } = require('../../../packages/core/elements/medications.js');
 const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../packages/core/elements/recurrence.js');
 const { startEncounters, addEncounters, finishEncounters } = require('../../../packages/core/elements/encounters.js');
+const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packages/core/elements/communities.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -238,4 +239,32 @@ const encounterJob = {
   result: (counts, p) => ({ batch: p.batch, ...finishEncounters(counts) }),
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob };
+// Groups among the elements linked to one element. Two passes over the patients: the first finds the linked
+// elements, the second counts them in pairs. params: { batch, patients, system, code }.
+const communityJob = {
+  total: (p) => 2 * coOccurrenceJob.total(p),
+  chunk: async (index, p, soFar, db) => {
+    const passes = coOccurrenceJob.total(p);
+    if (index < passes) return coOccurrenceJob.chunk(index, p, soFar, db);
+    const state = soFar;
+    if (!state.pairs) {
+      Object.assign(state, pickLinked(finishCounts(state.counts, p.patients)));
+      state.pairs = startPairs(state.linked);
+    }
+    addPairs(state.pairs, await readFirstTimes(db, p.batch, (index - passes) * PER_CHUNK, PER_CHUNK), p, state.linked);
+    return state;
+  },
+  result: (state, p) => {
+    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+    const found = findGroups(state.pairs, state.linked);
+    return {
+      batch: p.batch,
+      element: withName({ system: p.system, code: p.code }),
+      available: state.available,
+      pairs: found.pairs,
+      groups: found.groups.map((g) => g.map(withName)),
+    };
+  },
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob };
