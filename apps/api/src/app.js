@@ -1,5 +1,6 @@
 const express = require('express');
 const { join } = require('node:path');
+const { aiRouter } = require('./ai-settings.js');
 const { audit } = require('./audit.js');
 const { authRouter } = require('./auth.js');
 const { batchRouter } = require('./batch-routes.js');
@@ -27,6 +28,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(viewRouter(auth.db));
   app.use(patternRouter(auth.db));
   app.use(reviewRouter(auth.db));
+  app.use(aiRouter(auth.db));
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
