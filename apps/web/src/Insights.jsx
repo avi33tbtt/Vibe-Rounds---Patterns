@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
-import { count } from './words.js';
+import { codeText, count } from './words.js';
 
 // Insights on the Elements tab (plan section 14). The address keeps the match and the ticked codes only,
 // never patient ids.
@@ -40,22 +40,74 @@ export function PatientIds({ batch, result: { total, offset, patientIds }, onPag
   );
 }
 
-// A slow answer for an earlier choice is dropped.
-function Matching({ batch, selected, mode }) {
-  const [offset, setOffset] = useState(0);
+// POSTs a body; a slow answer for an earlier body is dropped.
+function usePost(path, body) {
+  const text = JSON.stringify(body);
   const [state, setState] = useState({});
-  const body = JSON.stringify({ selected, mode, offset });
   useEffect(() => {
     let current = true;
-    call(`/api/batches/${batch}/insights/patients`, JSON.parse(body)).then(
-      (data) => current && setState({ body, data }),
-      (error) => current && setState({ body, error }),
+    call(path, JSON.parse(text)).then(
+      (data) => current && setState({ path, text, data }),
+      (error) => current && setState({ path, text, error }),
     );
     return () => { current = false; };
-  }, [batch, body]);
-  if (state.body !== body) return <p className="quiet">Loading…</p>;
-  if (state.error) return <p className="warn" role="alert">{state.error.message}.</p>;
-  return <PatientIds batch={batch} result={state.data} onPage={setOffset} />;
+  }, [path, text]);
+  return state.path === path && state.text === text ? state : {};
+}
+
+function Answer({ state: { data, error }, children }) {
+  if (error) return <p className="warn" role="alert">{error.message}.</p>;
+  return data ? children(data) : <p className="quiet">Loading…</p>;
+}
+
+// Every item is ticked until unticked. onChange gets the unticked ones, as system and code.
+export function Comorbidities({ items, excluded, onChange }) {
+  if (!items.length) return <p>No other diagnoses or findings are recorded for these patients.</p>;
+  const out = new Set(excluded.map(keyOf));
+  const without = (list) => list.map(({ system, code }) => ({ system, code }));
+  return (
+    <fieldset className="filters">
+      <legend>Unticking one removes the patients who have it</legend>
+      <p>
+        <button type="button" onClick={() => onChange([])}>Select all</button>{' '}
+        <button type="button" onClick={() => onChange(without(items))}>Unselect all</button>
+      </p>
+      {items.map((item) => (
+        <label key={keyOf(item)}>
+          <input type="checkbox" checked={!out.has(keyOf(item))}
+            onChange={() => onChange(without(out.has(keyOf(item))
+              ? excluded.filter((e) => keyOf(e) !== keyOf(item)) : [...excluded, item]))} />
+          {' '}{item.meaning ?? codeText(item)} <small>({item.class}, {count(item.patients, 'patients')})</small>
+        </label>
+      ))}
+    </fieldset>
+  );
+}
+
+function Remaining({ batch, body }) {
+  const [offset, setOffset] = useState(0);
+  const state = usePost(`/api/batches/${batch}/insights/patients`, { ...body, offset });
+  return <Answer state={state}>{(data) => <PatientIds batch={batch} result={data} onPage={setOffset} />}</Answer>;
+}
+
+// The unticked comorbidities are kept here, in memory only, and start empty for each new choice.
+function Matching({ batch, selected, mode }) {
+  const [excluded, setExcluded] = useState([]);
+  const state = usePost(`/api/batches/${batch}/insights/comorbidities`, { selected, mode });
+  return (
+    <>
+      <h3>Comorbidities</h3>
+      <Answer state={state}>{({ matched, comorbidities }) => (
+        <>
+          <p>Recorded for the {count(matched, 'patients')} who match, before this filter.</p>
+          <Comorbidities items={comorbidities} excluded={excluded} onChange={setExcluded} />
+        </>
+      )}</Answer>
+      <h3>Patient ids</h3>
+      {/* A changed filter starts again at the first page. */}
+      <Remaining key={JSON.stringify(excluded)} batch={batch} body={{ selected, mode, excluded }} />
+    </>
+  );
 }
 
 export function Insights({ batch, selected, mode, onMode, onClear }) {
@@ -76,8 +128,7 @@ export function Insights({ batch, selected, mode, onMode, onClear }) {
             {count(selected.length, 'elements')} ticked (at most {MOST_TICKED}).{' '}
             <button type="button" onClick={onClear}>Clear ticks</button>
           </p>
-          <h3>Patient ids</h3>
-          {/* A new choice starts again at the first page. */}
+          {/* A new choice starts again with every comorbidity ticked. */}
           <Matching key={JSON.stringify([selected, mode])} batch={batch} selected={selected} mode={mode} />
         </>
       )}

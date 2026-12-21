@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.4 | Comorbidities filter with Select all and Unselect all | S | P12.3 | §14 | TODO |
 | P12.5 | Core and API: data points of ticked elements for the remaining ids | S | P12.2 | §14, ND-5 | TODO |
 | P12.6 | Insights tab: ids and data table | S | P12.4, P12.5 | §14 | TODO |
 | P12.7 | Charts: one id, and one small chart per id | S | P12.6 | §14 | TODO |

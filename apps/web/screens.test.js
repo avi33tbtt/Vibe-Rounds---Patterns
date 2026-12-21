@@ -727,3 +727,15 @@ test('elements insights: tick boxes, codes only in the address, patient ids with
   assert.match(html, /href="#\/1\/patients\/SYN-001"/);
   assert.match(html, /Next/);
 });
+
+test('comorbidities: all ticked by default, unticked ones stay listed with their counts', async () => {
+  const items = [{ system: 'http://snomed.info/sct', code: '1', meaning: 'Placeholder', class: 'other finding', patients: 2 }];
+  const draw = (excluded) => render('Insights.jsx', 'Comorbidities', { items, excluded, onChange: () => {} });
+  const all = await draw([]);
+  assert.match(all, /type="checkbox" checked/);
+  assert.match(all, /Select all.*Unselect all/);
+  assert.match(all, /2 patients/);
+  const none = await draw(items);
+  assert.doesNotMatch(none, /checked/);
+  assert.match(none, /Placeholder/);
+});
