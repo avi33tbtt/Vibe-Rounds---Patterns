@@ -1,5 +1,5 @@
 import { Load } from './Load.jsx';
-import { codeText, count } from './words.js';
+import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
 const first = (e) => (e.start ? `${e.timeKind} ${e.start.slice(0, 10)}` : 'no date');
@@ -28,7 +28,7 @@ export function PairView({ linked, background, notLinked }) {
         : <p>None.</p>}
       {notLinked.length > 0 && (
         <details>
-          <summary>Why {count(notLinked.length, 'pairs')} are not listed</summary>
+          <summary>Why some pairs are not listed ({notLinked.length})</summary>
           <ul>{notLinked.map(({ diagnosis, treatment, reason }) => (
             <li key={`${key(diagnosis)} ${key(treatment)}`}>{name(diagnosis)} and {name(treatment)}: {reason}</li>
           ))}</ul>
