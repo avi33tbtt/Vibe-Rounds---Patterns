@@ -7,7 +7,7 @@ const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { addBatch } = require('../src/batches.js');
-const { countBatch, readElements } = require('../src/elements.js');
+const { countBatch, readElements, readUnidentified } = require('../src/elements.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 
@@ -50,6 +50,17 @@ test('import builds one element record per record, time kinds apart', { skip }, 
     const view = await readElements(db, batch, { classes: DEFAULT_DIAGNOSIS_CLASSES });
     assert.deepEqual(view.map((e) => [e.code, e.meaning]),
       [['271737000', null], ['59621000', 'Placeholder shared'], ['72892002', null]]);
+    assert.deepEqual(view.map((e) => e.identified), [false, true, false]);
+    // Unidentified data is grouped with its count, dates and a note (R5): one group has no code, the rest no name.
+    const unidentified = await readUnidentified(db, batch);
+    const [noCode, ...noName] = unidentified;
+    assert.deepEqual([noCode.reason, noCode.resourceType, noCode.records, noCode.dataPoints, noCode.patients],
+      ['no code', 'MedicationRequest', 1, 1, 1]);
+    assert.deepEqual(noCode.dates, [{ timeKind: 'recorded', dataPoints: 1, first: '2020-06-01', last: '2020-06-01' }]);
+    assert.ok(noCode.note);
+    // 21 elements, of which only the one with a loaded name is left out.
+    assert.equal(noName.length, 20);
+    assert.ok(noName.every((g) => g.reason === 'no name' && g.code !== '59621000'));
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

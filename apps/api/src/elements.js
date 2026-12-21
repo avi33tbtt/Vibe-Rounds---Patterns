@@ -61,20 +61,58 @@ async function countBatch(db, batchId) {
   return rows[0];
 }
 
+// The other apps' SNOMED names are used when that table is there. Needs e and c in the query.
+async function meaningSql(db) {
+  const shared = (await db.query("SELECT to_regclass('snomed_concept') IS NOT NULL AS found")).rows[0].found;
+  if (!shared) return 'c.display';
+  return `coalesce(c.display, (SELECT max(display) FROM snomed_concept s
+    WHERE s.code = e.code AND e.system = 'http://snomed.info/sct'))`;
+}
+
 // The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
 // meaning is null when no name is loaded; class and kind come from the rules at read time.
 async function readElements(db, batchId, { classes } = {}) {
-  // The other apps' SNOMED names are used when that table is there.
-  const shared = (await db.query("SELECT to_regclass('snomed_concept') IS NOT NULL AS found")).rows[0].found;
+  const meaning = await meaningSql(db);
   const { rows } = await db.query(
     `${POINTS}, element AS (
        SELECT system, code, ${COUNTS} FROM point WHERE code IS NOT NULL GROUP BY system, code)
-     SELECT e.*, coalesce(c.display, ${shared ? '(SELECT max(display) FROM snomed_concept s WHERE s.code = e.code AND e.system = \'http://snomed.info/sct\')' : 'NULL'}) AS meaning
+     SELECT e.*, ${meaning} AS meaning
      FROM element e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
      ORDER BY e.system, e.code`,
     [batchId]);
-  const elements = rows.map((row) => ({ ...row, ...classify(row.system, row.code) }));
+  // identified is false for a code with no name: such an element is never paired (R5).
+  const elements = rows.map((row) => ({ ...row, identified: row.meaning !== null, ...classify(row.system, row.code) }));
   return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
 }
 
-module.exports = { buildElements, countBatch, readElements };
+const NOTES = {
+  'no code': 'The source gave no code, so these cannot be told apart or paired.',
+  'no name': 'No name is loaded for this code, so it is not paired.',
+};
+
+// Data with no code or no name, grouped for display (R5). Time kinds stay apart (ND-5).
+async function readUnidentified(db, batchId) {
+  const meaning = await meaningSql(db);
+  const { rows } = await db.query(
+    `${POINTS}, unidentified AS (
+       SELECT e.*, CASE WHEN e.code IS NULL THEN 'no code' ELSE 'no name' END AS reason
+       FROM point e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
+       WHERE e.code IS NULL OR ${meaning} IS NULL),
+     dates AS (
+       SELECT resource_type, system, code, reason, time_kind, sum(copies) AS records, count(*) AS points,
+         min(time_start) AS first, max(time_start) AS last
+       FROM unidentified GROUP BY resource_type, system, code, reason, time_kind),
+     total AS (
+       SELECT resource_type, system, code, reason, ${COUNTS}
+       FROM unidentified GROUP BY resource_type, system, code, reason)
+     SELECT t.resource_type AS "resourceType", t.system, t.code, t.reason, t.records, t."dataPoints", t.patients,
+       (SELECT jsonb_agg(jsonb_build_object('timeKind', d.time_kind, 'dataPoints', d.points,
+          'first', d.first, 'last', d.last) ORDER BY d.time_kind)
+        FROM dates d WHERE (d.resource_type, d.reason) = (t.resource_type, t.reason)
+          AND d.system IS NOT DISTINCT FROM t.system AND d.code IS NOT DISTINCT FROM t.code) AS dates
+     FROM total t ORDER BY t.reason, t.resource_type, t.system, t.code`,
+    [batchId]);
+  return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
+}
+
+module.exports = { buildElements, countBatch, readElements, readUnidentified };
