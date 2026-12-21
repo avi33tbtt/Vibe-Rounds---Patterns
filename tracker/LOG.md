@@ -72,3 +72,4 @@
 2026-12-21 P3.4b Timeline screen: bars, ticks, dates, demo gap stated; 1 test. Next: P3.5b.
 2026-12-21 P3.5b Treatment pairs screen: followed by, started before, why missing; 1 test. Next: P3.6b.
 2026-12-21 P3.6b Labs screen: flag source, change, paging; 1 test. Next: P3.7.
+2026-12-21 P3.7 Events route and screen: same-day start and end is one event, same time folds; 1 test extended. Next: P3.8.

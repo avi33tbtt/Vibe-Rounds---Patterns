@@ -4,6 +4,7 @@ import { Load } from './Load.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
+import Events from './Events.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
 import Timeline from './Timeline.jsx';
@@ -47,6 +48,7 @@ function useRoute() {
 
 const TABS = {
   summary: ['Conditions and treatments', ConditionsTreatments],
+  events: ['Events', Events],
   labs: ['Labs', Labs],
   pairs: ['Treatment pairs', Pairs],
   timeline: ['Timeline', Timeline],

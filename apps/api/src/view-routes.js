@@ -1,6 +1,7 @@
 const express = require('express');
 const { formatNumber } = require('../../../packages/core/format/number.js');
 const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episodes.js');
+const { nodesOf } = require('../../../packages/core/elements/events.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
@@ -153,6 +154,23 @@ function viewRouter(db) {
       ...episodesOf(points.filter((p) => p.system === e.system && p.code === e.code)),
     });
     res.json({ gapDays: GAP_DAYS, lanes: [...conditions, ...treatments].map(lane) });
+  });
+
+  // Decision nodes (R8). Conditions use the default diagnosis classes (R1); unidentified items stay visible (R5).
+  router.get('/api/batches/:batch/patients/:patient/events', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const names = new Map((await readElements(db, batch, { patient })).map((e) => [`${e.system}|${e.code}`, e]));
+    const shown = (await readPoints(db, batch, patient)).filter((p) => (p.resource_type === 'Condition'
+      ? DEFAULT_DIAGNOSIS_CLASSES.includes(names.get(`${p.system}|${p.code}`)?.class)
+      : ['MedicationRequest', 'Procedure'].includes(p.resource_type)));
+    const nodes = nodesOf(shown).map((n) => ({
+      ...n, events: n.events.map((e) => ({ ...e, meaning: names.get(`${e.system}|${e.code}`)?.meaning ?? null })),
+    }));
+    res.json({ nodes });
   });
 
   return router;

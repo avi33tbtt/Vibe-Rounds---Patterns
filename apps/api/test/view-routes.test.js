@@ -99,6 +99,11 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.equal(laneOf('72892002').bars.length, 2);
     assert.deepEqual([laneOf('76601001').bars.length, laneOf('76601001').ticks.length], [0, 4]);
 
+    // Events (R8): five procedures at one time are one node; a zero-length prescription is one event.
+    const { nodes } = await json(`/api/batches/${batch}/patients/SYN-001/events`);
+    assert.equal(nodes.find((n) => n.time === '2023-03-20T09:00:00Z').count, 5);
+    assert.deepEqual(nodes.find((n) => n.time === '2021-03-17').events.map((e) => e.what), ['recorded']);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
