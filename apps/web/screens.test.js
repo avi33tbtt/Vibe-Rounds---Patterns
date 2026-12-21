@@ -156,6 +156,15 @@ test('AI settings show only the end of a saved key and never fill the key box', 
   assert.ok(!/name="apiKey"[^>]*value=/.test(html));
 });
 
+test('triage says its cost before sending, and labels are unverified', async () => {
+  const check = { ready: true, model: 'a/b', links: 25, calls: 2, characters: 900, unnamed: 3, leftOut: 0 };
+  const ask = await render('Triage.jsx', 'TriageAsk', { check });
+  for (const text of [/25 links/, /2 calls/, /900 characters/, /3 links have no loaded name/]) assert.match(ask, text);
+  const result = { error: null, links: [{ system: 's', code: '2', label: 'possible artifact', reason: 'Same visit.' }] };
+  const html = await render('Triage.jsx', 'TriageResult', { result, names: new Map([['s|2', 'Demo']]) });
+  for (const text of [/Demo/, /unverified/, /possible artifact/, /Same visit\./]) assert.match(html, text);
+});
+
 test('AI screen: off says so, warnings come before sending, replies say unverified', async () => {
   const off = await render('Assessment.jsx', 'AskPanel', { check: { ready: false, warnings: [] } });
   assert.ok(off.includes('AI is off') && !off.includes('<button'));

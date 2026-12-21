@@ -242,3 +242,4 @@
 2026-12-21 Owner: do P10.14. Split into P10.14a to P10.14c. Next: P10.14a.
 2026-12-21 P10.14a Core triage payload and strict reply check; unit tests. Next: P10.7.
 2026-12-21 P10.14b Triage job and routes: cost first, 20 a call, audited, owner-only; 175 tests on Postgres 16, lint pass. Next: P10.7.
+2026-12-21 P10.14c Explore triage panel: cost first, labels unverified, all links kept; 176 tests, lint, web build pass. Next: P10.7.

@@ -13,6 +13,7 @@ import { Pathways } from './Sequences.jsx';
 import { RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, LinkName, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
+import Triage from './Triage.jsx';
 
 const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
@@ -257,6 +258,9 @@ export function Count({ batch, element, kind, label, Result, extra, idle }) {
       {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
       {job?.state === 'done' && Result === CoOccurrenceTable && (
         <GrowingNetwork batch={batch} element={job.result.element} links={signalLinks(job.result.elements)} />
+      )}
+      {job?.state === 'done' && Result === CoOccurrenceTable && job.id && (
+        <Triage key={job.id} source={job.id} elements={job.result.elements} />
       )}
       {job?.state === 'done' && Result === CoOccurrenceTable && <SaveDraft batch={batch} result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
