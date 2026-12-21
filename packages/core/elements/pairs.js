@@ -43,4 +43,4 @@ function pairTreatments(diagnoses, treatments) {
   return { linked, background: sorted(background.values()), notLinked };
 }
 
-module.exports = { pairTreatments };
+module.exports = { order, pairTreatments };

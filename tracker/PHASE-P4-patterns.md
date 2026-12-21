@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P4 (a pattern runs end to end on the fixtur
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P4.4 | One patient's outcome state, all states kept apart | S | P4.1, P4.2 | ND-17 | TODO |
 | P4.5 | Synthetic cohort: planted, null and confounded effects | S | P4.4 | ND-26 | TODO |
 | P4.6 | Crude statistics with limits, checked against reference values | S | P4.1 | ND-18 | TODO |
 | P4.7 | Evidence run as a job: chunks, cancel, masked, stored and append-only | S | P4.3, P4.4, P4.6 | ND-2, ND-18 | TODO |

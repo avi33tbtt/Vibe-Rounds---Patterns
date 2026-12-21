@@ -84,3 +84,4 @@
 2026-12-21 P4.1 Owner accepted the demo defaults (ND-30) and started phase P4. Next: P4.2.
 2026-12-21 P4.2 definePattern: canonical A-then-B definition and SHA-256; 1 test. Next: P4.3.
 2026-12-21 P4.3 Pattern tables (versions never edited, migration 0010) and create, version and list routes; 1 test. Next: P4.4.
+2026-12-21 P4.4 outcomeOf: six states for one patient, first A and first B; 1 test. Next: P4.5.
