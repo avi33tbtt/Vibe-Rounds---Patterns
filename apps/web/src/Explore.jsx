@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import { CompareTable } from './Compare.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -149,7 +150,7 @@ export function SaveDraft({ batch, result: { element, elements } }) {
 }
 
 // Starts the count for one element and asks about the job once a second until it ends.
-function Count({ batch, element, kind, label, Result }) {
+function Count({ batch, element, kind, label, Result, extra }) {
   const [id, setId] = useState();
   const [job, setJob] = useState();
   const [error, setError] = useState('');
@@ -160,7 +161,7 @@ function Count({ batch, element, kind, label, Result }) {
     setJob(undefined);
     setId(undefined);
     const { system, code } = element;
-    call(`/api/batches/${batch}/${kind}`, { system, code }).then((r) => setId(r.job), fail);
+    call(`/api/batches/${batch}/${kind}`, { system, code, ...extra }).then((r) => setId(r.job), fail);
   };
   useEffect(() => {
     if (!running) return undefined;
@@ -184,6 +185,23 @@ function Count({ batch, element, kind, label, Result }) {
   );
 }
 
+function CompareWith({ batch, element, others }) {
+  const [chosen, setChosen] = useState('');
+  if (!others.length) return <p>There is no second element to compare with.</p>;
+  const other = others.find((e) => key(e) === chosen) ?? others[0];
+  return (
+    <>
+      <p><label>Compare with{' '}
+        <select value={key(other)} onChange={(e) => setChosen(e.target.value)}>
+          {others.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={`${key(element)}|${key(other)}`} batch={batch} element={element} kind="compare" label="Compare groups"
+        Result={CompareTable} extra={{ other: { system: other.system, code: other.code } }} />
+    </>
+  );
+}
+
 export function Picker({ batch, elements, selected = '', onSelect }) {
   const [chosen, setChosen] = useState(selected);
   const named = elements.filter((e) => e.identified).sort((a, b) => name(a).localeCompare(name(b)));
@@ -202,6 +220,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />
+      <h2>Compare two groups</h2>
+      <CompareWith key={`compare|${key(element)}`} batch={batch} element={element}
+        others={named.filter((e) => key(e) !== key(element))} />
     </>
   );
 }

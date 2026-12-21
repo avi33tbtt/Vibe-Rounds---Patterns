@@ -252,3 +252,13 @@ test('a link can be saved as a draft, saying a run on this batch is not a test',
   assert.match(html, /is not a test/);
   assert.match(html, /Beta.*Save draft/);
 });
+
+test('comparison names both groups, shows intervals and hidden cells, and warns about chance', async () => {
+  const result = { groups: [{ system: 's', code: 'A', meaning: 'Alpha' }, { system: 's', code: 'B', meaning: 'Beta' }],
+    sizes: [10, 12], both: '<5', compared: 1, elements: [{ system: 's', code: 'C', meaning: 'Gamma', groups: [
+      { patients: 5, share: 0.5, interval: { low: 0.24, high: 0.76 } }, { patients: '<5', share: null, interval: null }] }] };
+  const html = await render('Compare.jsx', 'CompareTable', { result });
+  assert.match(html, /Alpha without Beta/);
+  assert.match(html, /5 \(50%, 24% to 76%\).*&lt;5/);
+  assert.match(html, /by chance/);
+});

@@ -148,3 +148,4 @@
 2026-12-21 Owner accepted ND-38 (closes P9.16). P9.7 split into P9.7a to P9.7e. Next: P9.7a.
 2026-12-21 P9.7a Core comparison of two groups with intervals, small cells hidden; 1 unit test. Next: P9.7b.
 2026-12-21 P9.7b Comparison job and route (3 source files: runner line); db test extended. Next: P9.7c.
+2026-12-21 P9.7c Explore: compare two groups table; 1 markup test. Next: P9.7d.
