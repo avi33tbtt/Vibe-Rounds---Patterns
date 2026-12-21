@@ -95,4 +95,28 @@ function addFollowUp(timing, byPatient, selected) {
 const finishFollowUp = (timing) => Object.entries(timing.followUp ?? {}).sort(([a], [b]) => a.localeCompare(b))
   .map(([timeKind, counts]) => ({ timeKind, bands: masked(counts) }));
 
-module.exports = { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp };
+// A trend is possible with numeric results in one unit on 2 or more days, on or after the first day of the
+// selected element. labs: Map(patient -> rows of { system, code, unit, days }).
+function addLabTrend(timing, byPatient, labs, selected) {
+  const wanted = keyOf(selected);
+  timing.labs ??= new Map();
+  for (const [patient, rows] of byPatient) {
+    for (const mine of firsts(rows.filter((r) => keyOf(r) === wanted))) {
+      if (!mine.start || mine.start.length < 10) continue;
+      const from = mine.start.slice(0, 10);
+      for (const { system, code, unit, days } of labs.get(patient) ?? []) {
+        if (days.filter((d) => d >= from).length < 2) continue;
+        const id = JSON.stringify([system, code, unit, mine.timeKind]);
+        const row = timing.labs.get(id) ?? { system, code, unit, fromKind: mine.timeKind, patients: 0 };
+        row.patients += 1;
+        timing.labs.set(id, row);
+      }
+    }
+  }
+  return timing;
+}
+
+const finishLabTrend = (timing) => [...timing.labs ?? []].sort(([a], [b]) => a.localeCompare(b))
+  .map(([, row]) => ({ ...row, patients: shown(row.patients) }));
+
+module.exports = { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend };

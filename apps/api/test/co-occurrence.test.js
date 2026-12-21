@@ -27,10 +27,14 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
       method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body),
     });
     cookie = (await call('/api/sign-in', account)).headers.get('set-cookie').split(';')[0];
-    await db.query("INSERT INTO concept (system, code, display) VALUES ('s', 'A', 'Alpha'), ('s', 'B', 'Beta')");
+    await db.query("INSERT INTO concept (system, code, display) VALUES ('s', 'A', 'Alpha'), ('s', 'B', 'Beta'), ('s', 'L', 'Lab')");
     // 12 patients: A in the first 8, B in the first 6, an unnamed code in all.
     const entry = Array.from({ length: 12 }, (_, i) => [
       { resource: { resourceType: 'Patient', id: `p${i}` } },
+      ...['2020-03-01', '2020-04-01'].slice(0, i < 6 ? 2 : 1).map((day) => ({ resource: {
+        resourceType: 'Observation', id: `L${day}-${i}`, subject: { reference: `Patient/p${i}` },
+        code: { coding: [{ system: 's', code: 'L' }] }, effectiveDateTime: day, valueQuantity: { value: 1, unit: 'mg' },
+      } })),
       ...[i < 8 && 'A', i < 6 && 'B', 'unnamed'].filter(Boolean).map((code) => ({ resource: {
         resourceType: 'Condition', id: `${code}${i}`, subject: { reference: `Patient/p${i}` }, code: { coding: [{ system: 's', code }] }, onsetDateTime: code === 'B' ? '2020-02-01' : '2020-01-01',
       } })),
@@ -46,8 +50,9 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const { job } = await started.json();
     await runOne(db);
     assert.deepEqual((await (await call(`/api/jobs/${job}`)).json()).result, {
-      batch, element: { system: 's', code: 'A', meaning: 'Alpha' }, total: 12, selected: 8, compared: 1,
-      elements: [{ system: 's', code: 'B', patients: 6, both: 6, share: 0.75, baseRate: 0.5, meaning: 'Beta' }],
+      batch, element: { system: 's', code: 'A', meaning: 'Alpha' }, total: 12, selected: 8, compared: 2,
+      elements: [{ system: 's', code: 'B', patients: 6, both: 6, share: 0.75, baseRate: 0.5, meaning: 'Beta' },
+        { system: 's', code: 'L', patients: 12, both: 8, share: 1, baseRate: 1, meaning: 'Lab' }],
     });
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(rows[0].n >= 1);
@@ -55,7 +60,10 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     assert.equal((await call(`/api/batches/${batch}/timing`, { system: 's', code: 'unnamed' })).status, 404);
     const timed = await (await call(`/api/batches/${batch}/timing`, { system: 's', code: 'A' })).json();
     await runOne(db);
-    const { rows: timing } = (await (await call(`/api/jobs/${timed.job}`)).json()).result;
+    const { rows: all, followUp, labs } = (await (await call(`/api/jobs/${timed.job}`)).json()).result;
+    const timing = all.filter((r) => r.code === 'B');
+    assert.equal(followUp.length, 1);
+    assert.deepEqual(labs, [{ system: 's', code: 'L', unit: 'mg', fromKind: 'onset', patients: 6, meaning: 'Lab' }]);
     assert.deepEqual(timing, [{
       system: 's', code: 'B', fromKind: 'onset', toKind: 'onset', patients: 6, meaning: 'Beta',
       states: { before: 0, same: 0, after: 6, unknown: 0 },

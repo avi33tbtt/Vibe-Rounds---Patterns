@@ -1,5 +1,5 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
-const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp } = require('../../../packages/core/elements/timing.js');
+const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -44,6 +44,20 @@ async function readFirstKindTimes(db, batchId, offset, limit) {
   return Map.groupBy(rows, (r) => r.patient_id);
 }
 
+// Days with a numeric result, per patient, lab code and unit. A result with no unit cannot be compared.
+async function readLabDays(db, batchId, patients) {
+  const { rows } = await db.query(
+    `SELECT patient_id, system, code, content->'valueQuantity'->>'unit' AS unit,
+       array_agg(DISTINCT left(time_start, 10)) AS days
+     FROM element_record
+     WHERE batch_id = $1 AND patient_id::text = ANY($2) AND resource_type = 'Observation' AND code IS NOT NULL
+       AND length(time_start) >= 10 AND content->'valueQuantity'->>'value' IS NOT NULL
+       AND content->'valueQuantity'->>'unit' IS NOT NULL
+     GROUP BY 1, 2, 3, 4`,
+    [batchId, patients]);
+  return Map.groupBy(rows, (r) => r.patient_id);
+}
+
 // Before and after one element. Same params and masking rules as the co-occurrence job.
 const timingJob = {
   total: coOccurrenceJob.total,
@@ -57,6 +71,9 @@ const timingJob = {
     addTiming(state.timing, named, p);
     // Follow-up counts every record, named or not.
     addFollowUp(state.timing, byPatient, p);
+    const labs = await readLabDays(db, p.batch, [...byPatient.keys()].map(String));
+    for (const [patient, rows] of labs) labs.set(patient, rows.filter((r) => state.names.has(key(r))));
+    addLabTrend(state.timing, byPatient, labs, p);
     return state;
   },
   result: (state, p) => {
@@ -66,6 +83,7 @@ const timingJob = {
       element: withName({ system: p.system, code: p.code }),
       rows: finishTiming(state.timing).map(withName),
       followUp: finishFollowUp(state.timing),
+      labs: finishLabTrend(state.timing).map(withName),
     };
   },
 };
