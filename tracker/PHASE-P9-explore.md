@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.12 | Journeys: treatment start and switching, recurrence, repeat encounters, alluvial view | L | P9.10 | §11, ND-17 | SPLIT |
-| P9.12b | Medication journey job and route; 1 db test | S | P9.12a | §11, ND-17 | TODO |
 | P9.12c | Explore: medication journey table and alluvial view; 1 markup test | S | P9.12b | §11, ND-17 | TODO |
 | P9.12d | Core and job: the selected element recorded again after a gap; 1 test | S | P9.12c | §11, ND-17 | TODO |
 | P9.12e | Explore: show recurrence; 1 markup test | S | P9.12d | §11, ND-17 | TODO |

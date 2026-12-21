@@ -2,6 +2,7 @@ const { addPatients, finishCounts, startCounts } = require('../../../packages/co
 const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
 const { startComparison, addComparison, finishComparison, finishWithin } = require('../../../packages/core/elements/compare.js');
 const { startSequences, addSequences, finishSequences } = require('../../../packages/core/elements/sequences.js');
+const { startJourneys, addJourneys, finishJourneys } = require('../../../packages/core/elements/medications.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -153,4 +154,40 @@ const sequenceJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob };
+// Medication records only, for one slice of all patients, as Map(patient -> rows).
+async function readMedications(db, batchId, offset, limit) {
+  const { rows } = await db.query(
+    `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) AS start
+     FROM element_record
+     WHERE batch_id = $1 AND resource_type IN ('MedicationRequest', 'MedicationStatement') AND patient_id IN (
+       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+     GROUP BY patient_id, system, code, time_kind`,
+    [batchId, limit, offset]);
+  return Map.groupBy(rows, (r) => r.patient_id);
+}
+
+// First and next new medication across the batch. params: { batch, patients }.
+const journeyJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? {
+      names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
+      journeys: startJourneys(),
+    };
+    const byPatient = await readMedications(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    // A medication with no name could be the first one, so it loses its date and the order is unknown (R5).
+    for (const [patient, rows] of byPatient) {
+      byPatient.set(patient, rows.map((r) => (state.names.has(key(r)) ? r : { ...r, start: null })));
+    }
+    addJourneys(state.journeys, byPatient);
+    return state;
+  },
+  result: (state, p) => {
+    const found = finishJourneys(state.journeys);
+    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+    const paths = found.paths.map((r) => ({ ...r, first: r.first.map(withName), next: r.next && r.next.map(withName) }));
+    return { batch: p.batch, ...found, paths };
+  },
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob };
