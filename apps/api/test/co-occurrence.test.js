@@ -155,6 +155,12 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     assert.deepEqual([checks.both, checks.undated, checks.together],
       [{ n: 6, of: 12 }, { n: 0, of: 6 }, { n: 0, of: 6 }]);
 
+    const stable = await (await call(`/api/batches/${batch}/stability`,
+      { system: 's', code: 'A', other: { system: 's', code: 'B' } })).json();
+    await runOne(db);
+    // 12 patients, under 40 per side.
+    assert.equal((await (await call(`/api/jobs/${stable.job}`)).json()).result.result, null);
+
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);
     const asked = await (await call(order, { system: 's', code: 'A', others: [{ system: 's', code: 'B' }] })).json();

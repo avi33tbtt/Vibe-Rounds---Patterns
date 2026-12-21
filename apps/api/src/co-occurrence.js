@@ -10,6 +10,7 @@ const { startSurvival, addSurvival, finishSurvival } = require('../../../package
 const { startStrata, addStrata, finishStrata } = require('../../../packages/core/elements/strata.js');
 const { startSimilar, addSimilar } = require('../../../packages/core/elements/similar.js');
 const { startChecks, addChecks, finishChecks } = require('../../../packages/core/elements/link-checks.js');
+const { startStability, addStability, finishStability } = require('../../../packages/core/elements/stability.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -171,6 +172,14 @@ const linkChecksJob = {
   chunk: async (index, p, soFar, db) =>
     addChecks(soFar ?? startChecks(), ...await readRecordDays(db, p.batch, index * PER_CHUNK), p, p.other),
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishChecks(state) }),
+};
+
+// Split stability of one link. Same params as the survival job.
+const stabilityJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => addStability(soFar ?? startStability(),
+    await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK), p, p.other),
+  result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStability(state) }),
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
@@ -347,4 +356,4 @@ const communityJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, linkChecksJob, readPeople };
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, linkChecksJob, stabilityJob, readPeople };
