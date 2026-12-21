@@ -13,6 +13,7 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §6 real-use policy | `plan/04-real-use-policy.md` |
 | §7 roadmap and phase exit checks | `plan/05-roadmap.md` |
 | §8 method, §9 open questions, §10 next steps | `plan/06-method-questions.md` |
+| §11 exploration workspace (proposed) | `plan/07-exploration.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.

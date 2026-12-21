@@ -114,3 +114,5 @@
 2026-12-21 P6.6 Warns before sending when a code is unnamed or looks broad (demo word list); nothing sent by the check. Next: P6.7.
 2026-12-21 P6.7 AI assessment on a registry run: warnings, send, unverified reply or reason and raw text. Phase P6 done. Next: none.
 2026-12-21 UI Owner request: Home, Data (demo and upload) and Users screens, tabbed green design after the Analytics app. Next: none.
+2026-12-21 Fix: failed imports free the batch name; status polling survives a missed answer; migration 0016. Next: none.
+2026-12-21 Owner idea: exploration workspace planned as P9 (LOCKED), plan section 11, ND-33 to ND-35 PROPOSED. Next: none.

@@ -75,3 +75,11 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ND-30 | Pattern demo rules | "A then B" counts B within 90 days after A. With no B and under 90 days of data after A, the patient is "insufficient follow-up". Statistics: patients with A, the share who then had B, and a 95% Wilson interval; no p-values or causal claims. Demo values, not clinically reviewed. | ACCEPTED 2026-12-21 |
 | ND-31 | Named accounts before review | Option A of roadmap section 3. Besides the shared sign-in of ND-27, named local accounts with a password (stored only as a salted scrypt hash) and roles admin, reviewer, user. No identity provider or multi-factor yet. Approving a pattern needs a named reviewer or admin and a pattern made by a different named account (ND-24). Supersedes ND-27 only on "no per-person accounts". Synthetic data only. | ACCEPTED 2026-12-21 |
 | ND-32 | AI call and key | Settles P6.1 (the open part of ND-21). An admin enters provider, key and model on a screen in the app. The call runs on the server; the key is stored in the app database and is never sent back to the browser or logged. | ACCEPTED 2026-12-21 |
+
+## ND-33 to ND-35 (exploration workspace; PROPOSED 2026-12-21)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-33 | Exploration purpose | The app lets a person inspect how patterns behave and form their own questions. It does not promise a finding. Every shown link has its denominator, base rate and limits. | PROPOSED |
+| ND-34 | Signal and Explore views | Signal (default) shows links with enough patients, ranked by difference from the base rate. Explore shows all, with a warning. Cut-offs are demo values. Small-cell rules (ND-2) apply to both. | PROPOSED |
+| ND-35 | From exploring to evidence | Something found by exploring is only a draft pattern. It counts as tested only after a run on a batch other than the one it was found in. | PROPOSED |
