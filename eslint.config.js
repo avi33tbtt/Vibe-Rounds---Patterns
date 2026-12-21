@@ -1,16 +1,14 @@
 import js from '@eslint/js';
-import tseslint from 'typescript-eslint';
 
-export default tseslint.config(
+// The Node globals the code uses, listed here so no extra package is needed.
+const names = ['console', 'process', 'URL', 'fetch', 'setTimeout', 'clearTimeout'];
+
+export default [
   { ignores: ['node_modules/', 'coverage/'] },
   js.configs.recommended,
-  ...tseslint.configs.recommended,
   {
-    // Database rows and job data are untyped for now; tighten when packages/core has shared schemas.
-    // A leading underscore marks a parameter that must be there but is not used (Express error handlers).
-    rules: {
-      '@typescript-eslint/no-explicit-any': 'off',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
-    },
+    languageOptions: { globals: Object.fromEntries(names.map((n) => [n, 'readonly'])) },
+    // A leading underscore marks a value that must be there but is not used.
+    rules: { 'no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }] },
   },
-);
+];

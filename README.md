@@ -18,13 +18,13 @@ Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. There i
 
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 
-Node runs the TypeScript files directly by removing the types, so check them with `npm run typecheck`. Lint with `npm run lint`. CI runs both.
+The code is plain JavaScript (ND-28). Lint with `npm run lint`; CI runs it.
 
 ## Layout
 
 | Folder | What goes there |
 |--------|-----------------|
-| `apps/api` | typed API |
+| `apps/api` | API |
 | `apps/web` | web app |
 | `packages/core` | shared logic and statistics |
 | `db/migrations` | database migrations |

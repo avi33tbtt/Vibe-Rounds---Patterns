@@ -1,5 +1,4 @@
 // Tracker helper (row P1.10): node tools/tracker.js next | status | done <id> "note" | check-sizes
-/* global console */
 import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';

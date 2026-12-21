@@ -1,0 +1,28 @@
+import express from 'express';
+import { audit } from './audit.js';
+import { authRouter } from './auth.js';
+import { batchRouter } from './batch-routes.js';
+import { jobRouter } from './job-routes.js';
+
+const noDb = { db: { query: async () => { throw new Error('No database'); } } };
+
+export function createApp(auth = noDb) {
+  const app = express();
+  app.disable('x-powered-by');
+  app.get('/api/health', (_req, res) => {
+    res.json({ ok: true });
+  });
+  app.use(audit(auth.db)); // every request below is recorded; health holds no data
+  app.use(authRouter(auth)); // routes below this line need a session
+  app.use(jobRouter(auth.db));
+  app.use(batchRouter(auth.db));
+  app.use((_req, res) => {
+    res.status(404).json({ error: 'Not found' });
+  });
+  app.use((error, _req, res, _next) => {
+    const status = error.status && error.status < 500 ? error.status : 500;
+    if (status === 500) console.error(error.message);
+    res.status(status).json({ error: status === 500 ? 'Something went wrong' : 'Bad request' });
+  });
+  return app;
+}

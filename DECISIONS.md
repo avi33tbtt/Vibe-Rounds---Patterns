@@ -55,3 +55,9 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ID | Topic | Decision | Status |
 |----|-------|----------|--------|
 | ND-27 | Interim sign-in | One user name and password set in the env file, with the admin role. Server-side session in an HTTP-only cookie with a timeout; every route except health and sign-in refuses without it. No identity provider, multi-factor or per-person accounts for now. Synthetic data only: ND-10 applies again before any real data or shared use. | ACCEPTED 2026-12-21 |
+
+## ND-28 (owner, 2026-12-21; supersedes the TypeScript part of ND-8)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-28 | Language | Plain JavaScript in the API, shared code, database scripts and web app; no TypeScript and no type-check step. The rest of ND-8 stands. | ACCEPTED 2026-12-21 |
