@@ -50,6 +50,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P13 | Exploring similar patients | `tracker/PHASE-P13-explore.md` | OPEN | 19 | 0 |
 | P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 11 | 0 |
 | P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 10 | 0 |
+| P16 | Research templates | `tracker/PHASE-P16-templates.md` | LOCKED | 15 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 16 | 14 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.

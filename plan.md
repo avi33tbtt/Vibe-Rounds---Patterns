@@ -19,6 +19,7 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §14 insights on the Elements tab | `plan/10-insights.md` |
 | §15 exploring similar patients | `plan/11-similar.md` |
 | §16 pattern and population analytics | `plan/12-analytics.md` |
+| §17 research templates | `plan/13-research-templates.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.
