@@ -18,15 +18,15 @@ Product build. Synthetic data only until the real-use policy is accepted (plan s
 
 ## Size budget (keeps context small)
 
-This file about 5 KB; `plan.md` index 2.5 KB; each `plan/` file 5 KB; each phase file 4 KB; `DECISIONS.md` rows are read by `grep` only. A finished phase file is moved to `docs/archive/` and its row count set to 0. Done rows are removed from phase files (the log keeps one line). `npm test` will check these sizes once row P1.10 exists.
+This file about 5 KB; `plan.md` index 2.5 KB; each `plan/` file 5 KB; each phase file 4 KB; `DECISIONS.md` rows are read by `grep` only. A finished phase file is moved to `docs/archive/` and its row count set to 0. Done rows are removed from phase files (the log keeps one line). `npm test` checks these sizes.
 
-Other commands: `status`, `redo|skip|split <id>`, `start phase <X>`, `unlock all`. Until row P1.10 exists the tracker is edited by hand.
+Other commands: `status`, `redo|skip|split <id>`, `start phase <X>`, `unlock all`. `node tools/tracker.js next|status|done <id> "note"|check-sizes`.
 Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P1.9c.
-- **Next row: P1.10**. P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
+- Last delivered: P1.10.
+- **Next row: none** until the owner says "start phase P2". P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
 ## PHASES (release order)
@@ -34,7 +34,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
 | P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
-| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 2 | 0 |
+| P1 | Foundation | `docs/archive/PHASE-P1-foundation.md` | DONE | 0 | 0 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |

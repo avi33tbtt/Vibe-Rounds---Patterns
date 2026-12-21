@@ -11,7 +11,7 @@
     "start": "node apps/api/src/server.ts",
     "migrate": "node db/migrate.ts",
     "fixture": "node packages/core/fixture/load.ts",
-    "test": "node --test \"{apps,packages,db}/**/*.test.ts\"",
+    "test": "node --test \"{apps,packages,db,tools}/**/*.test.{ts,js}\"",
     "typecheck": "tsc",
     "lint": "eslint ."
   },
