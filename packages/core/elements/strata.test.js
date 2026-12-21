@@ -37,3 +37,21 @@ test('one small stratum hides another too, so it cannot be worked out by subtrac
   assert.ok(hidden.includes('other or unknown'));
   assert.ok(run([[10, 'female', true, true]]).every((r) => r.result === null));
 });
+
+test('record density groups are made, and a group unlike everyone is marked unusual', () => {
+  const byPatient = new Map();
+  const people = new Map();
+  // [patients, records, has A, has B]: no difference among the 120, a full one among the 40 heaviest.
+  [[60, 1, true, true], [20, 1, true, false], [20, 1, false, true], [60, 1, false, false],
+    [20, 9, true, true], [20, 9, false, false]].forEach(([n, records, a, b], g) => {
+    for (let i = 0; i < n; i += 1) {
+      byPatient.set(`${g}-${i}`, [a && 'A', b && 'B', 'C'].filter(Boolean).map((code) => ({ system: 's', code })));
+      people.set(`${g}-${i}`, { records });
+    }
+  });
+  const { rows } = finishStrata(addStrata(startStrata(), byPatient, people, A, B));
+  const density = rows.filter((r) => r.dimension === 'records');
+  assert.deepEqual(density.map((r) => [r.name, r.result.withFirst.patients, r.unusual]),
+    [['heaviest users', 20, true], ['others', 80, false]]);
+  assert.equal(rows[0].unusual, false);
+});

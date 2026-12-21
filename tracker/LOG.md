@@ -234,3 +234,4 @@
 2026-12-21 P11.14 Migration 0021 and owner-only audited routes for saved investigations, state only; route test run on Postgres 16. Next: P11.15.
 2026-12-21 P11.15 Save the view, list it and reopen it from Explore; 1 test. Next: none.
 2026-12-21 Owner: start phase P10. P10 OPEN; P10.5 split into P10.5a to P10.5c (tracker only). Next: P10.5a.
+2026-12-21 P10.5a Record density strata and unusual flag added to core strata; demo cuts; unit test. Next: P10.5b.

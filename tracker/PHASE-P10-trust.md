@@ -7,7 +7,6 @@ most useful. Started by the owner on 2026-12-21. BLOCKED: P10.3 waits on the own
 |----|-----|------|-------|-----|--------|
 | P10.3 | Code groups: related codes roll up into an owner-approved concept, members visible | M | P10.1 | §12, ND-14 | BLOCKED |
 | P10.5 | Stratify by age band, sex and record density; show unusual subgroups | M | P9.3 | §12, ND-2 | SPLIT |
-| P10.5a | Core strata: link counts by age band, sex and record density; mark unusual subgroups (demo cut-offs) | S | P9.3 | §12, ND-2 | TODO |
 | P10.5b | Strata job and route: masked, audited, owner-only result; db test extended | S | P10.5a | §12, ND-2 | TODO |
 | P10.5c | Explore: strata panel | S | P10.5b | §12 | TODO |
 | P10.6 | Replication across batches: found, confirmed or failed side by side | M | P9.6 | §12, ND-35 | TODO |
