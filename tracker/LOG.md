@@ -116,3 +116,4 @@
 2026-12-21 UI Owner request: Home, Data (demo and upload) and Users screens, tabbed green design after the Analytics app. Next: none.
 2026-12-21 Fix: failed imports free the batch name; status polling survives a missed answer; migration 0016. Next: none.
 2026-12-21 Owner idea: exploration workspace planned as P9 (LOCKED), plan section 11, ND-33 to ND-35 PROPOSED. Next: none.
+2026-12-21 Owner wants exhaustive analytics and charts: P9.11 to P9.18 added, plan section 11 widened. Next: none.

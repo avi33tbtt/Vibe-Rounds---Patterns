@@ -16,3 +16,11 @@ and null cohorts, the Signal view lists the planted link and not the null one. L
 | P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | TODO |
 | P9.9 | Heatmap, then neighbour network, over P9.2 results | L | P9.6 | §11 | TODO |
 | P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | TODO |
+| P9.11 | Transition matrix, time-to-next and time heatmap, pathway comparison | L | P9.10 | §11, ND-5 | TODO |
+| P9.12 | Journeys: treatment start and switching, recurrence, repeat encounters, alluvial view | L | P9.10 | §11, ND-17 | TODO |
+| P9.13 | Network communities and bridge elements | M | P9.9 | §11, ND-33 | TODO |
+| P9.14 | Cohort views: grouped bars, box plots, network comparison, cohort-specific links | L | P9.7 | §11 | TODO |
+| P9.15 | Charts: histogram, box plot, scatter, treemap, chord | L | P9.8 | §11 | TODO |
+| P9.16 | (YOU) Accept methods for survival, forest, adjusted estimates and patient similarity | S | P9.7 | §11, ND-6 | TODO |
+| P9.17 | Kaplan-Meier and forest plots with adjusted estimates | L | P9.16 | §11, ND-18 | TODO |
+| P9.18 | Similar patient histories, inside the owner's own batch | M | P9.16 | §11, ND-19 | TODO |

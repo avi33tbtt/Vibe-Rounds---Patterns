@@ -29,6 +29,15 @@ without the owner's OK.
 
 One engine result (counts, denominators, limits) feeds every view.
 
-## Left out for now
-Network communities and bridge elements, patient similarity, Kaplan-Meier, forest, treemap and chord
-charts, adjusted estimates. Each needs a clear question and, for statistics, a reviewed method.
+## Full coverage (owner: exhaustive analytics and visualizations)
+Everything in the idea discussion is in scope. Explore view offers all of it; Signal view keeps the screen
+readable. Nothing is hidden for being weak, only ranked and labelled.
+- Relationships: co-occurrence, temporal links, shared patients, strength, network, communities, bridges.
+- Time: sequences, Sankey, transition matrix, time-to-next, time heatmap, pathway comparison, journeys,
+  treatment start and switching, recurrence, repeat encounters, similar patient histories.
+- Cohorts: grouped bars, UpSet, box plots, heatmap, network comparison, cohort-specific links.
+- Elements: histogram, box plot, trend, source flags, availability, coding mismatches.
+- Charts: scatter, forest, Kaplan-Meier, treemap, chord.
+
+Kaplan-Meier, forest, adjusted estimates and similarity need a method the owner accepts first.
+Pie, 3D and gauge charts stay out, as the discussion advised.
