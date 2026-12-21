@@ -33,13 +33,22 @@ function patternRouter(db) {
     if (!name || name.length > 120) return void res.status(400).json({ error: 'name needs 1 to 120 characters' });
     const made = read(req, res);
     if (!made) return;
+    let foundIn = null;
+    if (req.body.foundIn !== undefined) {
+      const id = asId(String(req.body.foundIn));
+      const batch = id ? await getBatch(db, id) : null;
+      if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+        return void res.status(404).json({ error: 'No such batch' });
+      }
+      foundIn = batch.id;
+    }
     // One statement, so a pattern never exists without its first version.
     const { rows } = await db.query(
-      `WITH p AS (INSERT INTO pattern (owner, name) VALUES ($1, $2) RETURNING id)
+      `WITH p AS (INSERT INTO pattern (owner, name, found_in_batch) VALUES ($1, $2, $5) RETURNING id)
        INSERT INTO pattern_version (pattern_id, version, definition, hash)
        SELECT id, 1, $3, $4 FROM p RETURNING pattern_id AS id, version, hash`,
-      [res.locals.user, name, JSON.stringify(made.definition), made.hash]);
-    res.locals.auditDetail = { pattern: rows[0].id, version: 1 };
+      [res.locals.user, name, JSON.stringify(made.definition), made.hash, foundIn]);
+    res.locals.auditDetail = { pattern: rows[0].id, version: 1, ...(foundIn && { foundIn }) };
     res.status(201).json(rows[0]);
   });
 

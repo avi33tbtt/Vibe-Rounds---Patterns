@@ -41,6 +41,13 @@ test('patterns: versioned, never edited, sign-in needed', { skip }, async () => 
     assert.equal((await call('/api/patterns/999/versions', { definition })).status, 404);
     const { patterns } = await (await call('/api/patterns')).json();
     assert.deepEqual(patterns.map((p) => [p.version, p.definition.windowDays]), [[1, 90], [2, 30]]);
+    // A draft can only say it was found in the person's own complete batch (ND-35).
+    const { rows: [{ id: found }] } = await db.query(
+      `INSERT INTO batch (name, suffix, owner, data_kind, state, resource_count)
+       VALUES ('f', 'f', 'tester', 'synthetic', 'complete', 1) RETURNING id`);
+    assert.equal((await call('/api/patterns', { name: 'x', definition, foundIn: 999 })).status, 404);
+    assert.equal((await call('/api/patterns', { name: 'found', definition, foundIn: found })).status, 201);
+    assert.deepEqual((await db.query('SELECT found_in_batch AS f FROM pattern ORDER BY id')).rows.map((r) => r.f), [null, found]);
     await assert.rejects(db.query('UPDATE pattern_version SET hash = hash'), /append only/);
     await assert.rejects(db.query('DELETE FROM pattern_version'), /append only/);
   } finally {
