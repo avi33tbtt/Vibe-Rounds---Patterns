@@ -87,3 +87,4 @@
 2026-12-21 P4.4 outcomeOf: six states for one patient, first A and first B; 1 test. Next: P4.5.
 2026-12-21 P4.5 Synthetic cohorts: planted, null, confounded; seeded, truth worked out; 5 tests. Next: P4.6.
 2026-12-21 P4.6 Wilson 95% interval and crude counts; reference values from statsmodels; coverage over 100 seeds; 6 tests. Next: P4.7.
+2026-12-21 P4.7 Split into P4.7a table and evidenceOf, P4.7b job, P4.7c routes (tracker only). Next: P4.7a.
