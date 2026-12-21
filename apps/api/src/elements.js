@@ -82,15 +82,21 @@ async function meaningSql(db) {
 
 // The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
 // meaning is null when no name is loaded; class and kind come from the rules at read time.
-async function readElements(db, batchId, { classes } = {}) {
+async function readElements(db, batchId, { classes, patient = null, resourceType = null } = {}) {
   const meaning = await meaningSql(db);
   const { rows } = await db.query(
-    `${POINTS}, element AS (
-       SELECT system, code, ${COUNTS} FROM point WHERE code IS NOT NULL GROUP BY system, code)
-     SELECT e.*, ${meaning} AS meaning
+    `${POINTS}, chosen AS (
+       SELECT * FROM point WHERE code IS NOT NULL AND ($3::text IS NULL OR resource_type = $3)),
+     element AS (SELECT system, code, ${COUNTS} FROM chosen GROUP BY system, code),
+     dates AS (
+       SELECT system, code, time_kind, min(time_start) AS first, max(time_start) AS last
+       FROM chosen WHERE time_start IS NOT NULL GROUP BY system, code, time_kind)
+     SELECT e.*, ${meaning} AS meaning,
+       (SELECT coalesce(jsonb_agg(jsonb_build_object('timeKind', d.time_kind, 'first', d.first, 'last', d.last)
+          ORDER BY d.time_kind), '[]') FROM dates d WHERE d.system = e.system AND d.code = e.code) AS dates
      FROM element e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
      ORDER BY e.system, e.code`,
-    [batchId, null]);
+    [batchId, patient, resourceType]);
   // identified is false for a code with no name: such an element is never paired (R5).
   const elements = rows.map((row) => ({ ...row, identified: row.meaning !== null, ...classify(row.system, row.code) }));
   return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
@@ -102,7 +108,7 @@ const NOTES = {
 };
 
 // Data with no code or no name, grouped for display (R5). Time kinds stay apart (ND-5).
-async function readUnidentified(db, batchId) {
+async function readUnidentified(db, batchId, { patient = null } = {}) {
   const meaning = await meaningSql(db);
   const { rows } = await db.query(
     `${POINTS}, unidentified AS (
@@ -122,7 +128,7 @@ async function readUnidentified(db, batchId) {
         FROM dates d WHERE (d.resource_type, d.reason) = (t.resource_type, t.reason)
           AND d.system IS NOT DISTINCT FROM t.system AND d.code IS NOT DISTINCT FROM t.code) AS dates
      FROM total t ORDER BY t.reason, t.resource_type, t.system, t.code`,
-    [batchId, null]);
+    [batchId, patient]);
   return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
 }
 

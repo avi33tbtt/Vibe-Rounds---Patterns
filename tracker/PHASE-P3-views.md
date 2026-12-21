@@ -9,7 +9,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 | P3.2 | Patient list and patient summary using the one count source | S | P2.4 | R4 | SPLIT |
 | P3.2b | Patient list and summary screens | S | P3.2a | R4 | BLOCKED |
 | P3.3 | Patient conditions and treatments tables, grouped by class | S | P2.3 | R1 | SPLIT |
-| P3.3a | Patient conditions and treatments API, grouped by class | S | P2.3 | R1 | TODO |
 | P3.3b | Patient conditions and treatments screen | S | P3.3a | R1 | BLOCKED |
 | P3.4 | Timeline with episodes and ticks (R3) | M | P3.3 | R3 | TODO |
 | P3.5 | Background versus linked treatments; missing-pair explanation (R2) | M | P3.3 | R2 | TODO |

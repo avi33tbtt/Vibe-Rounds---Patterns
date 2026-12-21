@@ -1,6 +1,10 @@
 const express = require('express');
+const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { getBatch } = require('./batches.js');
-const { countBatch, listPatients, readElements } = require('./elements.js');
+const { countBatch, listPatients, readElements, readUnidentified } = require('./elements.js');
+
+const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
+  .map((name) => ({ class: name, elements: elements.filter((e) => e.class === name) }));
 
 // Read-only views of one batch. Only its owner sees it; anyone else gets "not found".
 function viewRouter(db) {
@@ -35,6 +39,24 @@ function viewRouter(db) {
     const { records, dataPoints, elements } = await countBatch(db, batch, { patient });
     if (!records) return void res.status(404).json({ error: 'No such patient' });
     res.json({ patientId: patient, records, dataPoints, elements });
+  });
+
+  // Conditions default to the diagnosis classes (R1); ?class=all or ?class=a,b changes that.
+  // Treatments are only elements of kind treatment: unmatched is never a treatment (ND-14).
+  router.get('/api/batches/:batch/patients/:patient/conditions-treatments', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const asked = typeof req.query.class === 'string' ? req.query.class : undefined;
+    const classes = asked === 'all' ? undefined : asked?.split(',') ?? DEFAULT_DIAGNOSIS_CLASSES;
+    const conditions = await readElements(db, batch, { patient, classes, resourceType: 'Condition' });
+    const treatments = (await readElements(db, batch, { patient })).filter((e) => e.kind === 'treatment');
+    res.json({
+      conditions: byClass(conditions), treatments: byClass(treatments),
+      unidentified: await readUnidentified(db, batch, { patient }),
+    });
   });
 
   return router;

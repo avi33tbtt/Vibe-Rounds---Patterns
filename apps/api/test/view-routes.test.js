@@ -55,6 +55,19 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(await json(`/api/batches/${batch}/patients/SYN-001`), counts);
     assert.equal((await get(`/api/batches/${batch}/patients/nobody`)).status, 404);
 
+    // Conditions and treatments by class (R1).
+    const route = `/api/batches/${batch}/patients/SYN-001/conditions-treatments`;
+    const view = await json(route);
+    const codes = (groups) => groups.map((g) => [g.class, g.elements.map((e) => e.code)]);
+    assert.deepEqual(codes(view.conditions),
+      [['clinical condition', ['271737000', '59621000']], ['pregnancy', ['72892002']]]);
+    assert.deepEqual(view.treatments.flatMap((g) => g.elements.map((e) => e.code)).sort(),
+      ['310798', '314076', '76601001']);
+    assert.deepEqual(view.conditions[1].elements[0].dates,
+      [{ timeKind: 'onset', first: '2017-02-01', last: '2023-03-01' }]);
+    assert.ok(view.unidentified.some((g) => g.reason === 'no code'));
+    assert.ok((await json(`${route}?class=all`)).conditions.some((g) => g.class === 'social determinant'));
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

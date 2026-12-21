@@ -60,3 +60,4 @@
 2026-12-21 Start phase P3. P3.1 to P3.3 split into API and screen rows; screens BLOCKED on React/Vite OK. Next: P3.1a.
 2026-12-21 P3.1a GET elements route with class filter, owner only; 1 test. Next: P3.2a.
 2026-12-21 P3.2a Patient list (paged) and summary routes from the one count source; 1 test extended. Next: P3.3a.
+2026-12-21 P3.3a Conditions and treatments route grouped by class; 1 test extended. Next: P3.6.
