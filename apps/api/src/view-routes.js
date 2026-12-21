@@ -1,10 +1,30 @@
 const express = require('express');
+const { formatNumber } = require('../../../packages/core/format/number.js');
+const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { getBatch } = require('./batches.js');
-const { countBatch, listPatients, readElements, readUnidentified } = require('./elements.js');
+const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
   .map((name) => ({ class: name, elements: elements.filter((e) => e.class === name) }));
+
+const PAGE = 200;
+
+// Newest first. The change is from the previous value in the same unit; stored values stay exact (R6).
+function labRows(points) {
+  return points.map((p, i) => {
+    const { value, unit } = p.content?.valueQuantity ?? {};
+    const before = points.slice(0, i).findLast((q) => q.content?.valueQuantity?.unit === unit)
+      ?.content.valueQuantity.value;
+    const number = Number.isFinite(value);
+    return {
+      time: p.time_start, timeKind: p.time_kind, value: value ?? null, unit: unit ?? null,
+      shown: number ? formatNumber(value) : null,
+      change: number && Number.isFinite(before) ? formatNumber(value - before) : null,
+      status: p.content?.status ?? null, ...flagOf(value, unit, p.flag ?? {}),
+    };
+  }).reverse();
+}
 
 // Read-only views of one batch. Only its owner sees it; anyone else gets "not found".
 function viewRouter(db) {
@@ -57,6 +77,24 @@ function viewRouter(db) {
       conditions: byClass(conditions), treatments: byClass(treatments),
       unidentified: await readUnidentified(db, batch, { patient }),
     });
+  });
+
+  // Labs. Without ?system and ?code: one line per element. With them: that element's rows, a page at a time (R13).
+  router.get('/api/batches/:batch/patients/:patient/labs', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const { system, code } = req.query;
+    const elements = await readElements(db, batch, { patient, resourceType: 'Observation' });
+    if (!code) return void res.json({ elements });
+    const element = elements.find((e) => e.code === code && e.system === system);
+    if (!element) return void res.status(404).json({ error: 'No such element' });
+    const offset = /^\d{1,9}$/.test(req.query.offset) ? Number(req.query.offset) : 0;
+    const points = (await readPoints(db, batch, patient, 'Observation'))
+      .filter((p) => p.code === code && p.system === system);
+    res.json({ element, total: points.length, offset, rows: labRows(points).slice(offset, offset + PAGE) });
   });
 
   return router;

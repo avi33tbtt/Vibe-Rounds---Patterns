@@ -68,6 +68,15 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.ok(view.unidentified.some((g) => g.reason === 'no code'));
     assert.ok((await json(`${route}?class=all`)).conditions.some((g) => g.class === 'social determinant'));
 
+    // Labs: flag source, rounding and paging (R6, R7, R13).
+    const labs = (code) => `/api/batches/${batch}/patients/SYN-001/labs?system=http://loinc.org&code=${code}`;
+    assert.deepEqual((await json(labs('4548-4'))).rows.map((r) => [r.source, r.flag]),
+      [['none', null], ['result flag', 'H'], ['stored range', 'high']]);
+    assert.equal((await json(labs('18262-6'))).rows[0].change, '40.21');
+    const first = await json(labs('2339-0'));
+    assert.deepEqual([first.total, first.rows.length, first.rows[0].time], [210, 200, '2024-07-28']);
+    assert.equal((await json(`${labs('2339-0')}&offset=200`)).rows.length, 10);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

@@ -17,7 +17,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 | P3.5a | Linked and background treatments API | S | P3.3a | R2 | TODO |
 | P3.5b | Treatment pairs screen | S | P3.5a | R2 | BLOCKED |
 | P3.6 | Labs panel: flag source column, display rounding (R6, R7), paging (R13) | S | P2.6 | R6, R7, R13 | SPLIT |
-| P3.6a | Labs API: flag source, rounding, paging | S | P2.6 | R6, R7, R13 | TODO |
 | P3.6b | Labs panel screen | S | P3.6a | R6, R7, R13 | BLOCKED |
 | P3.7 | Decision nodes: one event for zero-length prescriptions, bundle folding (R8) | S | P3.5 | R8 | TODO |
 | P3.8 | Stable ordering of paired rows (R11) | S | P3.5 | R11 | TODO |

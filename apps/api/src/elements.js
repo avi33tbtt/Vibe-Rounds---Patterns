@@ -26,6 +26,7 @@ function toRecord(r, patient) {
   return {
     resource_type: r.resourceType, resource_id: r.id, patient_id: patient, system: coding?.system,
     code: coding?.code, time_kind: kind, time_start: start, time_end: end, content: contentOf(r),
+    flag: { interpretation: r.interpretation, referenceRange: r.referenceRange },
   };
 }
 
@@ -37,7 +38,7 @@ async function buildElements(db, batch) {
   await db.query(
     `INSERT INTO element_record
      SELECT $1, x.* FROM jsonb_to_recordset($2) AS x(resource_type text, resource_id text, patient_id text,
-       system text, code text, time_kind text, time_start text, time_end text, content jsonb)
+       system text, code text, time_kind text, time_start text, time_end text, content jsonb, flag jsonb)
      ON CONFLICT DO NOTHING`,
     [batch.id, JSON.stringify(rows.map((row) => toRecord(row.json_content, row.patient_id)))]);
 }
@@ -45,7 +46,8 @@ async function buildElements(db, batch) {
 // The one count source (R4, ND-15; words as in docs/glossary.md). Every count comes from these points.
 // A record with no code, time or content is never merged, so its own id is part of its key.
 const POINTS = `WITH point AS (
-  SELECT patient_id, resource_type, system, code, time_kind, time_start, time_end, count(*) AS copies
+  SELECT patient_id, resource_type, system, code, time_kind, time_start, time_end, content,
+    min(flag::text)::jsonb AS flag, count(*) AS copies
   FROM element_record WHERE batch_id = $1 AND ($2::text IS NULL OR patient_id = $2)
   GROUP BY patient_id, resource_type, system, code, time_kind, time_start, time_end, content,
     CASE WHEN code IS NULL OR time_start IS NULL OR content IS NULL THEN resource_id END)`;
@@ -70,6 +72,16 @@ async function listPatients(db, batchId, { offset = 0, limit = 200 } = {}) {
      FROM point GROUP BY patient_id ORDER BY patient_id LIMIT $3 OFFSET $4`,
     [batchId, null, limit, offset]);
   return { total: (await countBatch(db, batchId)).patients, offset, patients: rows };
+}
+
+// One patient's data points, for views that work point by point.
+async function readPoints(db, batchId, patient, resourceType = null) {
+  const { rows } = await db.query(
+    `${POINTS} SELECT resource_type, system, code, time_kind, time_start, time_end, content, flag
+     FROM point WHERE $3::text IS NULL OR resource_type = $3
+     ORDER BY system, code, time_start NULLS LAST, content::text`,
+    [batchId, patient, resourceType]);
+  return rows;
 }
 
 // The other apps' SNOMED names are used when that table is there. Needs e and c in the query.
@@ -132,4 +144,4 @@ async function readUnidentified(db, batchId, { patient = null } = {}) {
   return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
 }
 
-module.exports = { buildElements, countBatch, listPatients, readElements, readUnidentified };
+module.exports = { buildElements, countBatch, listPatients, readElements, readPoints, readUnidentified };
