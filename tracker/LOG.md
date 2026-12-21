@@ -201,3 +201,4 @@
 2026-12-21 P9.17a Kaplan-Meier core, log-log interval, needs 20, points only for 5+ outcomes (demo); 2 unit tests. Next: P9.17b.
 2026-12-21 P9.17b Survival job and route (3 source files); db test extended. Next: P9.17c.
 2026-12-21 P9.17c Explore: survival curve and table; 1 markup test. Next: P9.17d.
+2026-12-21 P9.17d Crude, sex and age risk differences, Newcombe interval, 20 per side (demo); 2 unit tests. Next: P9.17e.
