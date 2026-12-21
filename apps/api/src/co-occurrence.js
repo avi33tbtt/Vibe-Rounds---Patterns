@@ -262,6 +262,7 @@ const communityJob = {
       element: withName({ system: p.system, code: p.code }),
       available: state.available,
       pairs: found.pairs,
+      joins: found.joins,
       groups: found.groups.map((g) => g.map(withName)),
     };
   },

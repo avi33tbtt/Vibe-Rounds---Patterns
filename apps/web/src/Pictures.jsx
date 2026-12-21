@@ -61,7 +61,7 @@ export function Network({ element, links }) {
   );
 }
 
-export function Communities({ result: { element, groups, pairs, available } }) {
+export function Communities({ result: { element, groups, joins = [], pairs, available } }) {
   const count = groups.reduce((n, g) => n + g.length, 0);
   if (!count) return <p>No element has a shown, raised link with {name(element)}, so there is nothing to group.</p>;
   return (
@@ -76,6 +76,38 @@ export function Communities({ result: { element, groups, pairs, available } }) {
           {g.map((m) => `${name(m)}${m.bridge ? ' (bridge)' : ''}`).join(', ')}
         </li>
       ))}</ul>
+      <Chord groups={groups} joins={joins} />
     </>
+  );
+}
+
+// Joins between linked elements as chords of a circle. Every chord is drawn alike: no counts are given out.
+export function Chord({ groups, joins }) {
+  const members = groups.flat();
+  if (!joins.length) return null;
+  const spot = new Map(members.map((m, i) => {
+    const angle = (2 * Math.PI * i) / members.length - Math.PI / 2;
+    return [key(m), { x: 320 + 150 * Math.cos(angle), y: 200 + 150 * Math.sin(angle) }];
+  }));
+  return (
+    <details>
+      <summary>Chord view</summary>
+      <p className="quiet">A chord is a join between two linked elements. Its width and place mean nothing.</p>
+      <svg viewBox="0 0 640 400" width="100%" role="img" aria-label="Joins between linked elements" fill="currentColor">
+        {joins.map(([a, b]) => (
+          <path key={`${a} ${b}`} d={`M ${spot.get(a).x} ${spot.get(a).y} Q 320 200 ${spot.get(b).x} ${spot.get(b).y}`}
+            fill="none" stroke="currentColor" strokeOpacity="0.5" strokeWidth="2" />
+        ))}
+        {members.map((m) => {
+          const { x, y } = spot.get(key(m));
+          return (
+            <g key={key(m)}>
+              <circle cx={x} cy={y} r="6" />
+              <text x={x} y={y < 200 ? y - 12 : y + 22} textAnchor="middle" fontSize="13">{name(m).slice(0, 24)}</text>
+            </g>
+          );
+        })}
+      </svg>
+    </details>
   );
 }

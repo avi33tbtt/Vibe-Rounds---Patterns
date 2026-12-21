@@ -438,3 +438,11 @@ test('treemap sizes boxes by patients and leaves out elements under 5', async ()
   assert.match(html, /1 elements\s+with fewer than 5/);
   assert.doesNotMatch(html, /Rare/);
 });
+
+test('chord view draws one chord per join and nothing without joins', async () => {
+  const m = (code) => ({ system: 's', code, meaning: code });
+  const groups = [[m('Beta'), m('Gamma')], [m('Zeta')]];
+  const html = await render('Pictures.jsx', 'Chord', { groups, joins: [['s|Beta', 's|Gamma']] });
+  assert.equal(html.match(/<path /g).length, 1);
+  assert.equal(await render('Pictures.jsx', 'Chord', { groups, joins: [] }), '');
+});

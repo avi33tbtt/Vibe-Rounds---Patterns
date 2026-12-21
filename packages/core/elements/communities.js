@@ -39,9 +39,9 @@ function reach(joined, from, without) {
 
 // No counts are given out: a group says only that each join in it has 5 patients or more (ND-2).
 function findGroups({ selected, single, pair }, linked) {
-  const joins = (a, b) => a !== b && pair[a][b] >= 5
+  const isJoined = (a, b) => a !== b && pair[a][b] >= 5
     && Math.max(pair[a][b] / single[a] - single[b] / selected, pair[a][b] / single[b] - single[a] / selected) >= GAP - 1e-9;
-  const joined = linked.map((_, a) => linked.flatMap((__, b) => (joins(a, b) ? [b] : [])));
+  const joined = linked.map((_, a) => linked.flatMap((__, b) => (isJoined(a, b) ? [b] : [])));
   const groups = [];
   const placed = new Set();
   linked.forEach((_, start) => {
@@ -53,7 +53,8 @@ function findGroups({ selected, single, pair }, linked) {
       return { ...linked[m], bridge: others.length > 1 && reach(joined, others[0], m).size < others.length };
     }));
   });
-  return { groups: groups.sort((a, b) => b.length - a.length), pairs: (linked.length * (linked.length - 1)) / 2 };
+  const joins = joined.flatMap((others, a) => others.filter((b) => b > a).map((b) => [keyOf(linked[a]), keyOf(linked[b])]));
+  return { groups: groups.sort((a, b) => b.length - a.length), joins, pairs: (linked.length * (linked.length - 1)) / 2 };
 }
 
 module.exports = { pickLinked, startPairs, addPairs, findGroups };

@@ -16,7 +16,8 @@ test('connected groups name the bridge, need 5 patients for a join and take only
   add('cd', 6, ['C', 'D']);
   add('e', 4, ['E', 'B']);
   add('none', 20, []);
-  const { groups, pairs } = findGroups(addPairs(startPairs(linked), byPatient, e('A'), linked), linked);
+  const { groups, joins, pairs } = findGroups(addPairs(startPairs(linked), byPatient, e('A'), linked), linked);
   assert.equal(pairs, 6);
+  assert.deepEqual(joins, [['s|B', 's|C'], ['s|C', 's|D']]);
   assert.deepEqual(groups.map((g) => g.map((m) => `${m.code}${m.bridge ? '*' : ''}`)), [['B', 'C*', 'D'], ['E']]);
 });
