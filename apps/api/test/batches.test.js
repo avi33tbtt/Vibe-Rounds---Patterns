@@ -1,8 +1,9 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { addBatch, endBatch, getBatch, storeEntries } from '../src/batches.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { addBatch, endBatch, getBatch, storeEntries } = require('../src/batches.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -15,7 +16,7 @@ test('batch store: synthetic attestation only, raw rows stored once, upload clea
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     const upload = { entry: ['a', 'b', 'c'].map((id) => ({ resource: { resourceType: 'Patient', id } })) };
     await assert.rejects(addBatch(db, 'ann', 'real', 3, upload), /data_kind/);
     const id = await addBatch(db, 'ann', 'synthetic', 3, upload);

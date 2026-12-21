@@ -1,7 +1,8 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from './migrate.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('./migrate.js');
 
 const url = process.env.TEST_DATABASE_URL;
 // CI must never pass just because this test was skipped.
@@ -15,7 +16,7 @@ test('all migrations apply to an empty schema, then nothing changes', { skip }, 
   try {
     await client.query(`CREATE SCHEMA ${schema}`);
     await client.query(`SET search_path TO ${schema}`);
-    const files = await loadMigrations(new URL('./migrations/', import.meta.url));
+    const files = await loadMigrations(pathToFileURL(`${__dirname}/`.concat('./migrations/')));
     assert.deepEqual(await migrate(client, files), files.map((f) => f.name));
     assert.deepEqual(await migrate(client, files), []);
     const { rows } = await client.query('SELECT count(*)::int AS n FROM schema_migrations');

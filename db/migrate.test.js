@@ -1,6 +1,7 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { loadMigrations, migrate } from './migrate.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { loadMigrations, migrate } = require('./migrate.js');
 
 const m = (name, sql = name) => ({ name, sql, checksum: `sum:${sql}` });
 
@@ -42,7 +43,7 @@ test('refuses edited, missing or late-numbered migrations', async () => {
 });
 
 test('the real migration files load and leave transactions to the runner', async () => {
-  const files = await loadMigrations(new URL('./migrations/', import.meta.url));
+  const files = await loadMigrations(pathToFileURL(`${__dirname}/`.concat('./migrations/')));
   assert.ok(files.length > 0);
   // BEGIN inside a $$ function body is not a transaction statement.
   for (const f of files) assert.doesNotMatch(f.sql.replace(/\$\$[\s\S]*?\$\$/g, ''), /^\s*(BEGIN|COMMIT|ROLLBACK)\b/im, f.name);

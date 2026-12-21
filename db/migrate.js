@@ -1,12 +1,12 @@
-import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
-import pg from 'pg';
+const { createHash } = require('node:crypto');
+const { readdir, readFile } = require('node:fs/promises');
+const { pathToFileURL } = require('node:url');
+const pg = require('pg');
 
 const NAME = /^\d{4}_[a-z0-9_]+\.sql$/;
 const LOCK_KEY = 7215001; // any fixed number; stops two runs at once
 
-export async function loadMigrations(dir) {
+async function loadMigrations(dir) {
   const names = (await readdir(dir)).filter((n) => n.endsWith('.sql')).sort();
   const numbers = new Set();
   return Promise.all(names.map((name) => {
@@ -22,7 +22,7 @@ export async function loadMigrations(dir) {
 
 // db must be one connection (not a pool), so the lock and the transactions stay together.
 // A migration file must not contain BEGIN, COMMIT or ROLLBACK.
-export async function migrate(db, migrations) {
+async function migrate(db, migrations) {
   await db.query('SELECT pg_advisory_lock($1)', [LOCK_KEY]);
   try {
     await db.query(`CREATE TABLE IF NOT EXISTS schema_migrations (
@@ -57,21 +57,23 @@ export async function migrate(db, migrations) {
 }
 
 async function main() {
-  await import('dotenv/config');
+  require('dotenv/config');
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL (see .env.example)');
   const client = new pg.Client({ connectionString: process.env.DATABASE_URL });
   await client.connect();
   try {
-    const done = await migrate(client, await loadMigrations(new URL('./migrations/', import.meta.url)));
+    const done = await migrate(client, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('./migrations/'))));
     console.log(done.length ? `Applied: ${done.join(', ')}` : 'Nothing to apply');
   } finally {
     await client.end();
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (require.main === module) {
   main().catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
   });
 }
+
+module.exports = { loadMigrations, migrate };

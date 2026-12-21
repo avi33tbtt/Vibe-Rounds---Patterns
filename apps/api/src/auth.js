@@ -1,12 +1,12 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
-import express from 'express';
-import { createSession, readSession, revokeSession } from './sessions.js';
+const { createHash, timingSafeEqual } = require('node:crypto');
+const express = require('express');
+const { createSession, readSession, revokeSession } = require('./sessions.js');
 
 const COOKIE = 'vr_session';
 const TTL = 8 * 60 * 60; // seconds; no sliding renewal
 const MAX_TRIES = 5;
 const WINDOW_MS = 15 * 60 * 1000;
-export const MIN_PASSWORD = 12;
+const MIN_PASSWORD = 12;
 
 const digest = (s) => createHash('sha256').update(s).digest();
 const same = (a, b) => timingSafeEqual(digest(a), digest(b));
@@ -20,7 +20,7 @@ function tokenFrom(req) {
 }
 
 // Sign-in routes, then a gate: every route added after this router needs a session (ND-27).
-export function authRouter({ db, username, password, secureCookie = true }) {
+function authRouter({ db, username, password, secureCookie = true }) {
   const router = express.Router();
   const open = !!username && !!password && password.length >= MIN_PASSWORD;
   const tries = new Map(); // per address, in memory
@@ -70,3 +70,5 @@ export function authRouter({ db, username, password, secureCookie = true }) {
 
   return router;
 }
+
+module.exports = { MIN_PASSWORD, authRouter };

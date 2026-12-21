@@ -1,9 +1,10 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { addJob, cancelJob, claimJob, getJob } from '../src/jobs.js';
-import { runOne, testJob } from '../src/runner.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { addJob, cancelJob, claimJob, getJob } = require('../src/jobs.js');
+const { runOne, testJob } = require('../src/runner.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -16,7 +17,7 @@ test('runner: finishes, cancels between chunks, hides errors, recovers stale job
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     const add = (kind, params = {}) => addJob(db, 'ann', kind, params);
     const get = async (id) => (await getJob(db, id, 'ann'));
 

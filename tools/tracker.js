@@ -1,8 +1,7 @@
 // Tracker helper (row P1.10): node tools/tracker.js next | status | done <id> "note" | check-sizes
-import { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import process from 'node:process';
-import { pathToFileURL } from 'node:url';
+const { appendFileSync, readdirSync, readFileSync, statSync, writeFileSync } = require('node:fs');
+const { join } = require('node:path');
+const process = require('node:process');
 
 const INDEX = 'TRACKER.md';
 const PHASE = /^\| (P\d+) \|[^|]*\| `([^`]+)` \| (\w+) \|/gm;
@@ -20,7 +19,7 @@ function phases(root) {
 }
 
 // A need is met when no live row has that id or a child of it (rule 3).
-export function next(root) {
+function next(root) {
   const all = phases(root);
   const live = all.flatMap((p) => p.rows).filter((r) => r.status !== 'DONE').map((r) => r.id);
   const met = (need) => !live.some((id) => id === need || id.replace(/[a-z]$/, '') === need);
@@ -28,11 +27,11 @@ export function next(root) {
     .find((r) => r.status === 'TODO' && !r.title.includes('(YOU)') && r.needs.every(met));
 }
 
-export function status(root) {
+function status(root) {
   return phases(root).map((p) => `${p.name} ${p.state}: ${p.rows.filter((r) => r.status !== 'DONE').length} live rows`);
 }
 
-export function done(root, id, note, date = new Date().toISOString().slice(0, 10)) {
+function done(root, id, note, date = new Date().toISOString().slice(0, 10)) {
   const phase = phases(root).find((p) => p.rows.some((r) => r.id === id));
   const row = phase?.rows.find((r) => r.id === id);
   if (!row || row.status !== 'TODO' && row.status !== 'IN PROGRESS') throw new Error(`No open row ${id}`);
@@ -61,7 +60,7 @@ export function done(root, id, note, date = new Date().toISOString().slice(0, 10
 }
 
 // The size budget in TRACKER.md, in KB of 1024 bytes.
-export function checkSizes(root) {
+function checkSizes(root) {
   const list = (dir, match) => readdirSync(join(root, dir)).filter((n) => match.test(n)).map((n) => `${dir}/${n}`);
   const budget = [
     [INDEX, 5], ['plan.md', 2.5],
@@ -88,7 +87,7 @@ function main([command, id, note]) {
   } else throw new Error('Use: next | status | done <id> "note" | check-sizes');
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (require.main === module) {
   try {
     main(process.argv.slice(2));
   } catch (error) {
@@ -96,3 +95,5 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     process.exitCode = 1;
   }
 }
+
+module.exports = { next, status, done, checkSizes };

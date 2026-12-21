@@ -1,13 +1,12 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-import { fileURLToPath, URL } from 'node:url';
-import { checkSizes, done, next } from './tracker.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } = require('node:fs');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
+const { checkSizes, done, next } = require('./tracker.js');
 
 test('the repository tracker files are within the size budget', () => {
-  assert.deepEqual(checkSizes(fileURLToPath(new URL('..', import.meta.url))), []);
+  assert.deepEqual(checkSizes(join(__dirname, '..')), []);
 });
 
 test('next respects needs; done removes the row and its split parent', () => {

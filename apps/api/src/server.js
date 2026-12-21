@@ -1,8 +1,8 @@
-import 'dotenv/config';
-import pg from 'pg';
-import { createApp } from './app.js';
-import { MIN_PASSWORD } from './auth.js';
-import { startRunner } from './runner.js';
+require('dotenv/config');
+const pg = require('pg');
+const { createApp } = require('./app.js');
+const { MIN_PASSWORD } = require('./auth.js');
+const { startRunner } = require('./runner.js');
 
 const port = Number(process.env.PORT || 3057);
 // One shared sign-in (ND-27), so listen on this machine only unless HOST says otherwise.

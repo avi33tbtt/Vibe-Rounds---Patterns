@@ -1,9 +1,9 @@
-import { createHash, randomBytes } from 'node:crypto';
+const { createHash, randomBytes } = require('node:crypto');
 
 const hash = (token) => createHash('sha256').update(token).digest('hex');
 
 // Returns the token for the cookie. It cannot be recovered from the database.
-export async function createSession(db, userName, ttlSeconds) {
+async function createSession(db, userName, ttlSeconds) {
   if (!Number.isInteger(ttlSeconds) || ttlSeconds <= 0) throw new Error('Session lifetime must be a positive whole number of seconds');
   const token = randomBytes(32).toString('base64url');
   await db.query('DELETE FROM session WHERE expires_at <= now()');
@@ -15,7 +15,7 @@ export async function createSession(db, userName, ttlSeconds) {
 }
 
 // The user name of a live session, or null if the token is unknown, expired or revoked.
-export async function readSession(db, token) {
+async function readSession(db, token) {
   const { rows } = await db.query(
     'SELECT user_name FROM session WHERE token_hash = $1 AND revoked_at IS NULL AND expires_at > now()',
     [hash(token)],
@@ -23,6 +23,8 @@ export async function readSession(db, token) {
   return rows[0]?.user_name ?? null;
 }
 
-export async function revokeSession(db, token) {
+async function revokeSession(db, token) {
   await db.query('UPDATE session SET revoked_at = now() WHERE token_hash = $1 AND revoked_at IS NULL', [hash(token)]);
 }
+
+module.exports = { createSession, readSession, revokeSession };

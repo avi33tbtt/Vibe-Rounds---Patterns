@@ -1,7 +1,7 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { buildFixture } from '../fixture/syn001.js';
-import { validateBundle } from './validate.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { buildFixture } = require('../fixture/syn001.js');
+const { validateBundle } = require('./validate.js');
 
 test('the fixture passes; bad entries are named by position', () => {
   assert.deepEqual(validateBundle(buildFixture()), []);

@@ -1,10 +1,9 @@
 // npm run terminology <file.json>: a list of { system, code, display }.
-import { readFile } from 'node:fs/promises';
-import { pathToFileURL } from 'node:url';
-import pg from 'pg';
-import { loadConcepts } from './terminology.js';
+const { readFile } = require('node:fs/promises');
+const pg = require('pg');
+const { loadConcepts } = require('./terminology.js');
 
-export function parseConcepts(text) {
+function parseConcepts(text) {
   const list = JSON.parse(text);
   if (!Array.isArray(list) || !list.length) throw new Error('The file must hold a non-empty list');
   const keys = new Set();
@@ -21,7 +20,7 @@ export function parseConcepts(text) {
 }
 
 async function main(file) {
-  await import('dotenv/config');
+  require('dotenv/config');
   if (!file) throw new Error('Use: npm run terminology <file.json>');
   if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL (see .env.example)');
   const concepts = parseConcepts(await readFile(file, 'utf8'));
@@ -35,9 +34,11 @@ async function main(file) {
   }
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (require.main === module) {
   main(process.argv[2]).catch((error) => {
     console.error(error.message);
     process.exitCode = 1;
   });
 }
+
+module.exports = { parseConcepts };

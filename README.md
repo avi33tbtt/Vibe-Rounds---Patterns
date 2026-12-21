@@ -18,7 +18,7 @@ Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. There i
 
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 
-The code is plain JavaScript (ND-28). Lint with `npm run lint`; CI runs it.
+The code is plain JavaScript (ND-28), loaded with `require`. Lint with `npm run lint`; CI runs it.
 
 ## Layout
 

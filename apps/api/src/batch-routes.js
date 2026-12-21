@@ -1,11 +1,11 @@
-import express from 'express';
-import { addBatch } from './batches.js';
-import { addJob } from './jobs.js';
+const express = require('express');
+const { addBatch } = require('./batches.js');
+const { addJob } = require('./jobs.js');
 
 const MAX_ENTRIES = 5000;
 
 // Mounted behind the sign-in gate. Progress and result come from the job routes, owner only.
-export function batchRouter(db) {
+function batchRouter(db) {
   const router = express.Router();
 
   router.post('/api/batches', express.json({ limit: '5mb' }), async (req, res) => {
@@ -25,3 +25,5 @@ export function batchRouter(db) {
 
   return router;
 }
+
+module.exports = { batchRouter };

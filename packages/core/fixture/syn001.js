@@ -23,9 +23,9 @@ const medication = (id, code, start, end) => ({
   ...(end && { dispenseRequest: { validityPeriod: { start, end } } }),
 });
 
-export const patient = { resourceType: 'Patient', id: 'SYN-001', gender: 'female', birthDate: '1990-01-01' };
+const patient = { resourceType: 'Patient', id: 'SYN-001', gender: 'female', birthDate: '1990-01-01' };
 
-export function conditionsAndMedications() {
+function conditionsAndMedications() {
   return [
     condition('A-1', '59621000', '2020-03-10'),
     condition('A-2', '271737000', '2017-04-05'),
@@ -60,7 +60,7 @@ const immunization = (id, date) => ({
   occurrenceDateTime: date,
 });
 
-export function proceduresObservationsImmunizations() {
+function proceduresObservationsImmunizations() {
   const injections = ['2019-03-01', '2019-06-01', '2019-09-01', '2019-12-01'];
   const screenings = ['2019-04-01', '2020-04-01', '2021-04-01'];
   const bundled = ['104326007', '117010004', '44608003', '47758006', '314098000'];
@@ -84,7 +84,9 @@ export function proceduresObservationsImmunizations() {
   ];
 }
 
-export function buildFixture() {
+function buildFixture() {
   const resources = [patient, ...conditionsAndMedications(), ...proceduresObservationsImmunizations()];
   return { resourceType: 'Bundle', type: 'collection', entry: resources.map((resource) => ({ resource })) };
 }
+
+module.exports = { patient, conditionsAndMedications, proceduresObservationsImmunizations, buildFixture };

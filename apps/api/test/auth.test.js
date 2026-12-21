@@ -1,7 +1,7 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import { createApp } from '../src/app.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const { createApp } = require('../src/app.js');
 
 // Stands for the session table (the SQL itself is tested in sessions.test.js).
 function fakeDb() {

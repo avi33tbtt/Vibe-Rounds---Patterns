@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { buildFixture, conditionsAndMedications } from './syn001.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { buildFixture, conditionsAndMedications } = require('./syn001.js');
 
 test('parts A to H: record counts, one exact repeat, one zero-length, one unidentified', () => {
   const all = conditionsAndMedications();

@@ -4,7 +4,7 @@ const TYPES = new Set(['Patient', 'Condition', 'MedicationRequest', 'Procedure',
 const ID = /^[A-Za-z0-9.-]{1,64}$/;
 const MAX_PROBLEMS = 20;
 
-export function validateBundle(bundle) {
+function validateBundle(bundle) {
   if (bundle?.resourceType !== 'Bundle' || !Array.isArray(bundle.entry) || !bundle.entry.length) {
     return ['Not a Bundle with entries'];
   }
@@ -25,3 +25,5 @@ export function validateBundle(bundle) {
   });
   return problems.slice(0, MAX_PROBLEMS);
 }
+
+module.exports = { validateBundle };

@@ -1,8 +1,9 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { addJob, cancelJob, claimJob, failJob, finishJob, getJob, setProgress, stopJob } from '../src/jobs.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { addJob, cancelJob, claimJob, failJob, finishJob, getJob, setProgress, stopJob } = require('../src/jobs.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -20,7 +21,7 @@ test('job queue: claim once, progress, cancel, finish, fail, owner only', { skip
   const second = await connect();
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
 
     const a = await addJob(db, 'ann', 'count', { n: 3 });
     const b = await addJob(db, 'ann', 'count');

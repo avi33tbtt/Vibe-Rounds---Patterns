@@ -1,11 +1,12 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { buildFixture } from '../../../packages/core/fixture/syn001.js';
-import { addBatch, getBatch } from '../src/batches.js';
-import { addJob, getJob } from '../src/jobs.js';
-import { runOne } from '../src/runner.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
+const { addBatch, getBatch } = require('../src/batches.js');
+const { addJob, getJob } = require('../src/jobs.js');
+const { runOne } = require('../src/runner.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -18,7 +19,7 @@ test('import job stores the whole fixture, and nothing from a bad Bundle', { ski
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     const run = async (bundle) => {
       const count = bundle.entry.length;
       const batch = await addBatch(db, 'ann', 'synthetic', count, bundle);

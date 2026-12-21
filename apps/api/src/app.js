@@ -1,12 +1,12 @@
-import express from 'express';
-import { audit } from './audit.js';
-import { authRouter } from './auth.js';
-import { batchRouter } from './batch-routes.js';
-import { jobRouter } from './job-routes.js';
+const express = require('express');
+const { audit } = require('./audit.js');
+const { authRouter } = require('./auth.js');
+const { batchRouter } = require('./batch-routes.js');
+const { jobRouter } = require('./job-routes.js');
 
 const noDb = { db: { query: async () => { throw new Error('No database'); } } };
 
-export function createApp(auth = noDb) {
+function createApp(auth = noDb) {
   const app = express();
   app.disable('x-powered-by');
   app.get('/api/health', (_req, res) => {
@@ -26,3 +26,5 @@ export function createApp(auth = noDb) {
   });
   return app;
 }
+
+module.exports = { createApp };

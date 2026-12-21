@@ -1,8 +1,8 @@
-import express from 'express';
-import { addJob, cancelJob, getJob } from './jobs.js';
+const express = require('express');
+const { addJob, cancelJob, getJob } = require('./jobs.js');
 
 // Mounted behind the sign-in gate. A job is visible to its owner only; anyone else gets "not found".
-export function jobRouter(db) {
+function jobRouter(db) {
   const router = express.Router();
   const idFrom = (req) => {
     const id = String(req.params.id);
@@ -39,3 +39,5 @@ export function jobRouter(db) {
 
   return router;
 }
+
+module.exports = { jobRouter };

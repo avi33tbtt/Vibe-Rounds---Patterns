@@ -1,6 +1,6 @@
-import { setImmediate as yieldTurn } from 'node:timers/promises';
-import { importJob } from './import.js';
-import { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } from './jobs.js';
+const { setImmediate: yieldTurn } = require('node:timers/promises');
+const { importJob } = require('./import.js');
+const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
 // A job kind is a number of chunks. Each chunk must finish well within STALE_SECONDS.
 // A job that is recovered starts again from the first chunk.
@@ -8,7 +8,7 @@ import { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } from
 const STALE_SECONDS = 300;
 
 // Harmless job used to check the runner: counts its own chunks.
-export const testJob = {
+const testJob = {
   total: (p) => {
     const n = p?.chunks ?? 5;
     if (!Number.isInteger(n) || n < 1 || n > 1000) throw new Error('chunks must be 1 to 1000');
@@ -18,10 +18,10 @@ export const testJob = {
   result: (soFar) => ({ counted: soFar }),
 };
 
-export const handlers = { test: testJob, import: importJob };
+const handlers = { test: testJob, import: importJob };
 
 // Runs one queued job to its end. False if there was none.
-export async function runOne(db, kinds = handlers) {
+async function runOne(db, kinds = handlers) {
   await recoverStale(db, STALE_SECONDS);
   const job = await claimJob(db);
   if (!job) return false;
@@ -51,7 +51,7 @@ export async function runOne(db, kinds = handlers) {
 }
 
 // Works through the queue, one job at a time. Returns a function that stops it.
-export function startRunner(db, idleMs = 1000) {
+function startRunner(db, idleMs = 1000) {
   let stopped = false;
   let timer;
   const tick = async () => {
@@ -69,3 +69,5 @@ export function startRunner(db, idleMs = 1000) {
     clearTimeout(timer);
   };
 }
+
+module.exports = { testJob, handlers, runOne, startRunner };

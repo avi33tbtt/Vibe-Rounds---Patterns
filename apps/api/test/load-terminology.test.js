@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { parseConcepts } from '../src/load-terminology.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { parseConcepts } = require('../src/load-terminology.js');
 
 test('the file is checked: shape, empty values, repeats', () => {
   const row = { system: 's', code: '1', display: 'Placeholder' };

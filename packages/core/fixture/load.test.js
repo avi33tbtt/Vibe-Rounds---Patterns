@@ -1,7 +1,7 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { loadFixture } from './load.js';
-import { patient } from './syn001.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { loadFixture } = require('./load.js');
+const { patient } = require('./syn001.js');
 
 test('the fixture loads; a repeated id or a missing patient is refused', () => {
   assert.equal(loadFixture().length, 246); // 245 records and the patient

@@ -1,8 +1,9 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { displayName, loadConcepts } from '../src/terminology.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { displayName, loadConcepts } = require('../src/terminology.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -15,7 +16,7 @@ test('codes load, reload replaces the name, a bad row loads nothing', { skip }, 
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     const one = { system: 'test-system', code: '1', display: 'Placeholder A' };
     await loadConcepts(db, [one]);
     await loadConcepts(db, [{ ...one, display: 'Placeholder B' }]);

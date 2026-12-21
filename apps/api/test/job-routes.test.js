@@ -1,11 +1,12 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { createApp } from '../src/app.js';
-import { addJob } from '../src/jobs.js';
-import { runOne } from '../src/runner.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { createApp } = require('../src/app.js');
+const { addJob } = require('../src/jobs.js');
+const { runOne } = require('../src/runner.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -21,7 +22,7 @@ test('job routes: sign-in needed, start, status, cancel, owner only, audited', {
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     let cookie = '';
     const call = (path, body) => fetch(`http://127.0.0.1:${(server.address()).port}${path}`, {
       method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body),

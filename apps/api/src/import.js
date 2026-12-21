@@ -1,10 +1,10 @@
-import { validateBundle } from '../../../packages/core/import/validate.js';
-import { endBatch, getBatch, storeEntries } from './batches.js';
+const { validateBundle } = require('../../../packages/core/import/validate.js');
+const { endBatch, getBatch, storeEntries } = require('./batches.js');
 
-export const CHUNK = 100;
+const CHUNK = 100;
 
 // params: { batch, count }. Everything is checked before the first row is stored.
-export const importJob = {
+const importJob = {
   total: (p) => Math.ceil(p.count / CHUNK),
   chunk: async (index, p, soFar, db) => {
     const batch = await getBatch(db, p.batch);
@@ -26,3 +26,5 @@ export const importJob = {
     ? { batch: p.batch, stored: 0, problems: soFar.problems }
     : { batch: p.batch, stored: p.count, problems: [] },
 };
+
+module.exports = { CHUNK, importJob };

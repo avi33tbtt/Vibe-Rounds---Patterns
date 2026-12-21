@@ -48,3 +48,4 @@
 2026-12-21 P2.2b npm run terminology loader; 1 test; tried end to end. Next: P2.3.
 2026-12-21 P2.6 Number display helper (R6); 1 test. Next: P2.3.
 2026-12-21 ND-28: converted TypeScript to JavaScript, removed type check. Next: P2.3.
+2026-12-21 Owner: switched module loading to require (CommonJS). Next: match shared tables.

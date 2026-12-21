@@ -1,18 +1,18 @@
 // The attestation is part of the batch row, so no batch can exist without it.
-export async function addBatch(db, owner, dataKind, count, upload) {
+async function addBatch(db, owner, dataKind, count, upload) {
   const { rows } = await db.query(
     'INSERT INTO batch (owner, data_kind, resource_count, upload) VALUES ($1, $2, $3, $4) RETURNING id',
     [owner, dataKind, count, JSON.stringify(upload)]);
   return rows[0].id;
 }
 
-export async function getBatch(db, id) {
+async function getBatch(db, id) {
   const { rows } = await db.query('SELECT * FROM batch WHERE id = $1', [id]);
   return rows[0] ?? null;
 }
 
 // Copies entries from..from+size-1 of the upload. Safe to run again after a restart.
-export async function storeEntries(db, id, from, size) {
+async function storeEntries(db, id, from, size) {
   await db.query(
     `INSERT INTO raw_resource (batch_id, resource_type, resource_id, content)
      SELECT b.id, e.item->'resource'->>'resourceType', e.item->'resource'->>'id', e.item->'resource'
@@ -22,8 +22,10 @@ export async function storeEntries(db, id, from, size) {
     [id, from, size]);
 }
 
-export async function endBatch(db, id, state) {
+async function endBatch(db, id, state) {
   await db.query(
     "UPDATE batch SET state = $2, upload = NULL, completed_at = now() WHERE id = $1 AND state = 'pending'",
     [id, state]);
 }
+
+module.exports = { addBatch, getBatch, storeEntries, endBatch };

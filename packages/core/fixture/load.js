@@ -1,8 +1,7 @@
 // Loads the synthetic fixture. `npm run fixture` prints it as a FHIR Bundle (JSON).
-import { pathToFileURL } from 'node:url';
-import { buildFixture } from './syn001.js';
+const { buildFixture } = require('./syn001.js');
 
-export function loadFixture(bundle = buildFixture()) {
+function loadFixture(bundle = buildFixture()) {
   const resources = bundle.entry.map((e) => e.resource);
   const ids = new Set();
   const patients = new Set(resources.filter((r) => r.resourceType === 'Patient').map((r) => `Patient/${r.id}`));
@@ -17,8 +16,10 @@ export function loadFixture(bundle = buildFixture()) {
   return resources;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (require.main === module) {
   const bundle = buildFixture();
   loadFixture(bundle);
   console.log(JSON.stringify(bundle, null, 2));
 }
+
+module.exports = { loadFixture };

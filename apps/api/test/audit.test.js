@@ -1,10 +1,11 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { once } from 'node:events';
-import pg from 'pg';
-import { loadMigrations, migrate } from '../../../db/migrate.js';
-import { createApp } from '../src/app.js';
-import { writeAudit } from '../src/audit.js';
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { createApp } = require('../src/app.js');
+const { writeAudit } = require('../src/audit.js');
 
 const account = { username: 'tester', password: 'long-test-password' };
 
@@ -52,7 +53,7 @@ test('audit lines cannot be changed or removed', { skip }, async () => {
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
-    await migrate(db, await loadMigrations(new URL('../../../db/migrations/', import.meta.url)));
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     await writeAudit(db, { user: 'tester', method: 'GET', route: '/api/me', status: 200, address: null, detail: { n: 1 } });
     for (const sql of ['UPDATE audit_log SET status = 0', 'DELETE FROM audit_log', 'TRUNCATE audit_log']) {
       await assert.rejects(db.query(sql), /append only/);

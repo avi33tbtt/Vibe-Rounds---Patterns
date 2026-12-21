@@ -1,6 +1,6 @@
-import { test } from 'node:test';
-import assert from 'node:assert/strict';
-import { formatNumber } from './number.js';
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { formatNumber } = require('./number.js');
 
 test('display rounding only: fixture change, whole, small and bad values', () => {
   const change = 101.91 - 61.7;

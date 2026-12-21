@@ -2,14 +2,14 @@
 
 const HELD = "id = $1 AND attempt = $2 AND state = 'running'";
 
-export async function addJob(db, owner, kind, params = {}) {
+async function addJob(db, owner, kind, params = {}) {
   const { rows } = await db.query('INSERT INTO job (owner, kind, params) VALUES ($1, $2, $3) RETURNING id',
     [owner, kind, JSON.stringify(params)]);
   return rows[0].id;
 }
 
 // The oldest queued job, or null. Two workers never get the same one.
-export async function claimJob(db) {
+async function claimJob(db) {
   const { rows } = await db.query(
     `UPDATE job SET state = 'running', attempt = attempt + 1, heartbeat_at = now()
      WHERE id = (SELECT id FROM job WHERE state = 'queued' ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED)
@@ -18,7 +18,7 @@ export async function claimJob(db) {
 }
 
 // 'cancel' means stop now; 'lost' means this worker no longer holds the job.
-export async function setProgress(db, claim, progress, total) {
+async function setProgress(db, claim, progress, total) {
   const { rows } = await db.query(
     `UPDATE job SET progress = $3, total = $4, heartbeat_at = now() WHERE ${HELD} RETURNING cancel_requested`,
     [claim.id, claim.attempt, progress, total]);
@@ -33,18 +33,18 @@ async function end(db, claim, state, result, error) {
   return rows.length === 1;
 }
 
-export const finishJob = (db, claim, result) => end(db, claim, 'done', result, null);
-export const failJob = (db, claim, error) => end(db, claim, 'failed', null, error.slice(0, 500));
-export const stopJob = (db, claim) => end(db, claim, 'cancelled', null, null);
+const finishJob = (db, claim, result) => end(db, claim, 'done', result, null);
+const failJob = (db, claim, error) => end(db, claim, 'failed', null, error.slice(0, 500));
+const stopJob = (db, claim) => end(db, claim, 'cancelled', null, null);
 
 // The job, only for its owner.
-export async function getJob(db, id, owner) {
+async function getJob(db, id, owner) {
   const { rows } = await db.query('SELECT * FROM job WHERE id = $1 AND owner = $2', [id, owner]);
   return rows[0] ?? null;
 }
 
 // A queued job is cancelled at once; a running one is asked to stop. False if not the owner's or already over.
-export async function cancelJob(db, id, owner) {
+async function cancelJob(db, id, owner) {
   const { rows } = await db.query(
     `UPDATE job SET cancel_requested = true,
        state = CASE WHEN state = 'queued' THEN 'cancelled' ELSE state END,
@@ -55,7 +55,7 @@ export async function cancelJob(db, id, owner) {
 }
 
 // Running jobs with no sign of life are queued again, or ended after maxAttempts or if a cancel was asked.
-export async function recoverStale(db, staleSeconds, maxAttempts = 3) {
+async function recoverStale(db, staleSeconds, maxAttempts = 3) {
   await db.query(
     `UPDATE job SET
        state = CASE WHEN cancel_requested THEN 'cancelled' WHEN attempt >= $2 THEN 'failed' ELSE 'queued' END,
@@ -65,3 +65,5 @@ export async function recoverStale(db, staleSeconds, maxAttempts = 3) {
      WHERE state = 'running' AND heartbeat_at < now() - make_interval(secs => $1)`,
     [staleSeconds, maxAttempts]);
 }
+
+module.exports = { addJob, claimJob, setProgress, finishJob, failJob, stopJob, getJob, cancelJob, recoverStale };

@@ -1,4 +1,4 @@
-export async function writeAudit(db, line) {
+async function writeAudit(db, line) {
   await db.query(
     'INSERT INTO audit_log (user_name, method, route, status, address, detail) VALUES ($1, $2, $3, $4, $5, $6)',
     [line.user, line.method, line.route, line.status, line.address, line.detail ? JSON.stringify(line.detail) : null],
@@ -7,7 +7,7 @@ export async function writeAudit(db, line) {
 
 // Writes one line for every request after this point. A JSON answer is sent only once its line is saved.
 // A route says what was looked at with res.locals.auditDetail (ids and counts only, never patient data).
-export function audit(db) {
+function audit(db) {
   return (req, res, next) => {
     let started = false;
     const write = () => {
@@ -42,3 +42,5 @@ export function audit(db) {
     next();
   };
 }
+
+module.exports = { writeAudit, audit };
