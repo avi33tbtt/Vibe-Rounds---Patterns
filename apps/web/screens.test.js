@@ -58,3 +58,9 @@ test('pair view says timing is not cause and why a pair is missing', async () =>
   assert.match(html, /does not show that one caused/);
   assert.match(html, /Started earlier\./);
 });
+
+test('lab rows name where each flag comes from', async () => {
+  const rows = [{ time: '2022-03-10', shown: '5.9', unit: '%', flag: null, source: 'none', change: '-0.2' }];
+  const html = await render('Labs.jsx', 'LabRows', { rows });
+  assert.match(html, /no flag or range/);
+});

@@ -4,8 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P3.6 | Labs panel: flag source column, display rounding (R6, R7), paging (R13) | S | P2.6 | R6, R7, R13 | SPLIT |
-| P3.6b | Labs panel screen | S | P3.6a | R6, R7, R13 | TODO |
 | P3.7 | Decision nodes: one event for zero-length prescriptions, bundle folding (R8) | S | P3.5 | R8 | TODO |
 | P3.8 | Stable ordering of paired rows (R11) | S | P3.5 | R11 | TODO |
 | P3.9 | Population counterparts of P3.3 and P3.5, small cells under 5 hidden | L | P3.5 | ND-2 | TODO |
