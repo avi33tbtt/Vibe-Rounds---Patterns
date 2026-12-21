@@ -167,3 +167,4 @@
 2026-12-21 P9.11 split into P9.11a to P9.11d (tracker only). Next: P9.11a.
 2026-12-21 P9.11a Core transitions with time bands, hidden when they would reveal a path; 1 unit test. Next: P9.11b.
 2026-12-21 P9.11b Explore: transition matrix and time heatmap; 1 markup test. Next: P9.11c.
+2026-12-21 P9.11c Sequence job splits paths by one more element, no overall figure; db test extended. Next: P9.11d.

@@ -123,7 +123,9 @@ const compareJob = {
   },
 };
 
-// Overlap and order for a few elements. params: { batch, patients, system, code, others: [{ system, code }] }.
+// Overlap and order for a few elements. params: { batch, patients, system, code, others: [{ system, code }],
+// split? }. With "split", patients with and without that element are counted apart, and no overall figure is
+// given to subtract from.
 const chosenOf = (p) => [{ system: p.system, code: p.code }, ...p.others];
 const sequenceJob = {
   total: coOccurrenceJob.total,
@@ -131,17 +133,24 @@ const sequenceJob = {
     const state = soFar ?? {
       names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
       sequences: startSequences(),
+      without: startSequences(),
     };
     const offset = index * PER_CHUNK;
-    addSequences(state.sequences, await readFirstTimes(db, p.batch, offset, PER_CHUNK),
-      await readFirstKindTimes(db, p.batch, offset, PER_CHUNK), chosenOf(p));
+    const present = await readFirstTimes(db, p.batch, offset, PER_CHUNK);
+    const dated = await readFirstKindTimes(db, p.batch, offset, PER_CHUNK);
+    const lacks = ([, rows]) => !!p.split && !rows.some((r) => key(r) === key(p.split));
+    addSequences(state.sequences, new Map([...present].filter((x) => !lacks(x))), dated, chosenOf(p));
+    addSequences(state.without, new Map([...present].filter(lacks)), dated, chosenOf(p));
     return state;
   },
-  result: (state, p) => ({
-    batch: p.batch,
-    elements: chosenOf(p).map((e) => ({ ...e, meaning: state.names.get(key(e)) })),
-    ...finishSequences(state.sequences),
-  }),
+  result: (state, p) => {
+    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+    const elements = chosenOf(p).map(withName);
+    const of = (sequences) => ({ elements, ...finishSequences(sequences) });
+    return p.split
+      ? { batch: p.batch, split: withName(p.split), groups: [of(state.sequences), of(state.without)] }
+      : { batch: p.batch, ...of(state.sequences) };
+  },
 };
 
 module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob };

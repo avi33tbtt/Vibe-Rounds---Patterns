@@ -230,8 +230,13 @@ function viewRouter(db) {
       return void res.status(404).json({ error: '2 to 4 different named elements from this batch are needed' });
     }
     const [first, ...others] = [...found].map(({ system, code }) => ({ system, code }));
+    const third = elements.find((e) => e.system === req.body.split?.system && e.code === req.body.split?.code);
+    if (req.body.split !== undefined && (!third || found.has(third))) {
+      return void res.status(404).json({ error: 'The element to split by must be another named element' });
+    }
+    const split = third && { system: third.system, code: third.code };
     const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'sequences', { batch, patients, ...first, others });
+    const job = await addJob(db, res.locals.user, 'sequences', { batch, patients, ...first, others, ...(split && { split }) });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
   });
