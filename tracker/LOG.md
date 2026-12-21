@@ -256,3 +256,4 @@
 2026-12-22 P12.2 API: matching ids (paged 200) and comorbidity routes, owner only, audited; 186 tests, lint pass. Next: P12.3.
 2026-12-22 Owner: research templates added, plan section 17, P16.1 to P16.15 (LOCKED), ND-46 proposed. Tracker only. Next: P12.3.
 2026-12-22 Owner: accept ND-46; P12 and above all open (P16 unlocked). Tracker only. Next: P12.3.
+2026-12-22 Owner: accept ND-42 to ND-45. Tracker only. Next: P12.3.

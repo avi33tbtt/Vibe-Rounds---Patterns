@@ -27,7 +27,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 - Last delivered: P12.2.
 - **Next row: P12.3**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
-- Build order: P12 to P16 (table order). ND-46 accepted 2026-12-22.
+- Build order: P12 to P16 (table order). ND-42 to ND-46 accepted 2026-12-22.
 - ACCEPTED 2026-12-21: ND-33 to ND-39. ND-40, ND-41 accepted by the owner. P11 OPEN; P10 OPEN.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
