@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P2.1d.
-- **Next row: P2.2a**. P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
+- Last delivered: P2.2a.
+- **Next row: P2.2b**. P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
 ## PHASES (release order)
@@ -35,7 +35,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 |-------|------|------|--------|------|-----|
 | P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
 | P1 | Foundation | `docs/archive/PHASE-P1-foundation.md` | DONE | 0 | 0 |
-| P2 | Data in | `tracker/PHASE-P2-data-in.md` | OPEN | 7 | 1 |
+| P2 | Data in | `tracker/PHASE-P2-data-in.md` | OPEN | 6 | 1 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |
 | P5 | Registry and review | none yet | LOCKED | | |
