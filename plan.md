@@ -1,79 +1,118 @@
-# VibeRounds Patterns: Plan
+# VibeRounds Patterns: Product Plan
 
-Prototype. Synthetic or de-identified, ethically approved and legally permitted data only. Not for clinical use.
-Owner: Avinash (`avi33tbtt`). Written 2026-12-21 from the audit of `Vibe-Rounds---Pattern-Analytics` (source commit `d2d45af`, tracker snapshot "Last delivered: EH9a").
+Owner: Avinash (`avi33tbtt`). Version 2, 2026-12-21. Replaces version 1 (a fix list for the old app).
 
-## 1. What this plan is
+## 1. Purpose and status
 
-The audit outcome (`2.txt`) is a text capture of one screen: **Elements, Patient mode**, batch `test1` (852 elements, 97 patients), case `00bcbfc6-...` (892 raw rows). It shows the patient list, the condition and treatment tables, the timeline, "what followed a diagnosis" pairs, evidence note, pathway suggestion, decision nodes and the notable-labs panel.
+This repo builds the **product version** of VibeRounds pattern analytics: a clean, overhauled app meant for real use.
 
-This plan turns what that capture shows into a fix list, an order of work and acceptance checks. It does not change any decision already accepted in the old repo's `DECISIONS.md` (PD-1 to PD-46). A fix that needs a new decision says so and gets a new PD row, never an edit.
+`Vibe-Rounds---Pattern-Analytics` (pinned at commit `d2d45af`) is the **experiment**. It is a reference, not a base:
 
-**Coverage limit.** Only one patient and one tab were captured. The other tabs (Data, Populations, Explorer, Test Your Cascade, Discover, Registry, Review, Revalidate, Relationships, Share, Validation) and Population mode were not. Findings below are about what the capture shows. Module names are probable and come from a text search of the old repo; each row confirms them before changing code.
+- No code is copied by default. A module is ported only after a written decision (row says what, why, and what is rewritten), never by bulk copy.
+- Its accepted decisions (PD-1 to PD-46) are inputs. Each is reviewed once in phase P0 as **keep, change or drop**. New decisions here use the prefix **ND-** so the two numbering systems never clash.
+- Its audit (one capture of Elements, Patient mode, batch `test1`, one case) is evidence of what the experiment gets wrong. Findings become product requirements (section 4). The capture file stays out of both repos.
 
-## 2. Assumptions to confirm (next chat, before row AU0)
+Everything marked *proposed* is my reading of the old README and plan; the owner confirms or changes it in P0.
 
-| # | Assumption | If wrong |
-|---|-----------|----------|
-| A1 | This repo is the working repo for the fixes. Code is copied from the old repo at pinned commit `d2d45af` (as PD-1: copy at a pinned commit, a staleness test, no submodules). | If fixes are made in the old repo, skip AU0 and keep this repo for plan and tracker only. |
-| A2 | The old repo's tracker method carries over: one row per session, sizes S/M/L, M and L split before building, chunk guard, "do next". | Say what to change; tracker files are written next chat. |
-| A3 | `2.txt` stays out of both repos. It holds patient-level rows (synthetic here, but the habit matters). Tests use a small built fixture instead (AU1). | Commit it under a clearly named `audit/` folder. |
+## 2. Product definition (proposed)
 
-## 3. Findings
+**What it is.** A tool that takes FHIR clinical data, turns it into contextual clinical elements (code + meaning + context + time), finds statistical patterns, and keeps each as a versioned, reviewed piece of knowledge that can be revalidated and shared.
 
-Severity: **H** misleads a reader or breaks a stated rule, **M** weakens trust or usefulness, **L** polish. Size is a first estimate; M and L are split before any code.
+**Core loop.** Import a dataset, look at one patient or a population, find or test a pattern, record the evidence, have it reviewed by a person, revalidate when data changes, share it.
 
-| ID | Finding and evidence in the capture | Probable place | Fix | Sev | Size |
-|----|-------------------------------------|----------------|-----|-----|------|
-| F1 | Non-clinical findings are treated as diagnoses outside the condition table. The timeline labels "Educated to high school level" and "Has a criminal record" as `diagnosis`. "Treatment follows diagnosis" pairs Part-time employment, Not in labor force, Social isolation and Has a criminal record with drugs and dental care. Decision nodes link Full-time employment to a substance-use assessment. The condition table groups them correctly, so the class is known. | `story-links.js`, `story-nodes-routes.js`, timeline builder; `element-class.js` | Apply the same element class filter everywhere the story uses "diagnosis". Default: clinical conditions plus pregnancy (ES8 intent). Other classes behind an explicit switch. | H | M |
-| F2 | "Already active when recorded" pairs flood the list: hydrochlorothiazide and lisinopril are paired with nearly every diagnosis (sore throat, sinusitis, eclampsia, miscarriage...). The one expected pair, Essential hypertension with those two drugs (dx 2012, start 2016), is not in the captured list. 20 pairs got an AI kind; 19 came back "Unrelated or unknown". | `story-links.js`, `story-indication.js` | Collapse "already active" into one "background treatments" line per patient. Rank started-after pairs first. Show how long before the diagnosis a drug began, and say why a pair is absent when it is outside the window. | H | M |
-| F3 | One row per code merges episodes. "Normal pregnancy" is a bar from 2017-06 to 2024-05 (two pregnancies, one bar). Intramuscular injection (26 points, 2019 to 2026) and Depression screening (20 points) read as continuous. The text says a bar runs first to last time. | timeline builder, `explorer-routes.js` grouping | Split into episodes where the status resolves or the gap is large; draw repeated one-off procedures as ticks, not bars. Keep one row per code in the tables. | M | M |
-| F4 | Counts disagree. Patient list says 892 data points, Encounter 73. The patient page says 891 distinct data points, Encounters 72. The list counts raw rows (comment in `explorer-routes.js`: duplicates are not collapsed), the page counts distinct points, and both use the words "data points". Immunizations appear as "Other 15". | `explorer-routes.js`, patient list UI | Label the list column "Raw rows" (or show distinct); name "Other" as Immunizations; one test that list and page agree for a fixture case. | M | S |
-| F5 | Medication with no code and no name: 5 data points. It shows as `no code` in treatments, `no name (no code)` in four pair rows and as a timeline line. No place to see what the source row actually held. | `story.js`, `story-pairs-sql.js` | Group as "Medication, not identified" with count, time range and a data-quality note. Never pair it. Show the raw text field if one exists. | M | S |
-| F6 | Float noise in the lab change table: 40.209999999999994, 8.420000000000002, -16.79 beside 61.7 and 101.91. | `notable.js` (delta), display layer | Round at display only (keep the stored delta exact); fixed digits per unit; percent to one decimal. | L | S |
-| F7 | Abnormal flags hide their source. The panel says range stored on the result, then its own flag, then a demo default, but a row does not say which applied. Glucose 69.92 mg/dL shows "low" (a demo default). Calcium, chloride and carbon dioxide show "not judged". 31 tests have numbers; most are not judged. | `lab-ranges.js`, `notable.js` | Add a "range from" column: stored, result flag, demo default, none. Keep the "demo default, not clinician reviewed" wording (PD-8). | M | S |
-| F8 | Decision nodes are noisy. "Camila pack ended on the same day as strep was first recorded" and "started on the same day" are the same one-moment prescription counted as both. About 20 prenatal tests are listed as separate starts on the day pregnancy was first recorded. 47 changes in all. | `decision-nodes.js`, `story-nodes.js` | Treat a zero-length prescription as one event. Fold same-timestamp bundles into one node with a count and an expandable list. | M | M |
-| F9 | Pathway suggestion failed with "no usable pathway in the reply. Nothing was kept. Try again." The message gives no reason, no hint of what the reply looked like, and no way to see it. | `pathway-prompt.js` (check), pathway routes and UI | Say why (empty, wrong shape, step count); offer "show raw reply" for the signed-in person only; one automatic retry with a stricter instruction; keep the schema check. | M | S |
-| F10 | Evidence note for a generic procedure ("Postoperative care for dental procedure") returns level 0, class E and four generic research questions. Costs a model call, adds little. | `evidence-prompt.js`, `evidence-routes.js` | Warn before the call when a code is a bundle or has no specific agent or outcome; still allow it. Keep "Save as draft" and the unverified label. | L | S |
-| F11 | Ordering. The list says "earliest diagnosis first", but rows for one diagnosis split across blocks (Has a criminal record appears in three places). | `story-links.js` sort | Sort by diagnosis, then treatment time; group rows under their diagnosis. | L | S |
-| F12 | Sensitive material is shown with no special handling: criminal record, reports of violence, domestic abuse screening, substance-use screening, miscarriage, contraception, social isolation. "Every look is logged" is good; there is no class flag, no role gate and no masking in lists or exports. | `element-class.js`, `security.js`, patient routes | **New decision (next free PD number):** which classes are "sensitive", who may open them, whether they are masked in Population views and in every share package. Then implement. Does not weaken PD-10 or PD-15. | H | L (decision first) |
-| F13 | "Model kind" and "Evidence" call openrouter.ai with names and codes. The page says so. Needs a check, not a fix: off by default, browser-side with the person's own key (PD-13), audit line written. | `ai-review*.js`, `pathway-*.js`, `evidence-*.js` | Verification row only (AU6c). | L | S |
+**Users (to confirm).** Researcher or analyst (runs and reads patterns), clinical reviewer (approves interpretations), administrator (data, access, audit).
 
-## 4. Order of work
+**First release (MVP) is deliberately small:**
 
-Principle: make the numbers true, then the meaning right, then the signal clean, then the AI parts, then the policy-heavy part. A small fixture goes in first so every later row has a test.
+1. Import a FHIR batch and show true counts.
+2. Population and patient views whose meaning is right.
+3. Test a pattern you define (Test Your Cascade equivalent), with crude statistics and honest limits.
+4. A registry with versions and a human review.
 
-| Phase | Name | Rows | Why here |
-|-------|------|------|----------|
-| AU0 | Bootstrap (only if A1 holds) | AU0a config, tests, scripts; AU0b server, db, security; AU0c `index.html` and tracker tooling; each S after split | Nothing else can run without code. |
-| AU1 | Fixture | AU1 build a synthetic patient that reproduces F1 to F8 (employment and criminal-record findings, two chronic drugs, a no-code drug, two pregnancies, a same-timestamp prescription, a prenatal bundle, a repeated procedure, float-noise labs) | Every fix below asserts against it. Built from patterns, not copied from `2.txt`. |
-| AU2 | Make the numbers true | F4, F5, F6, F7 | Small, safe, visible. |
-| AU3 | Make the meaning right | F1, then F2, then F3 | F1 first: it removes most noise from F2 and from AI calls. |
-| AU4 | Clean the signal | F8, F11 | Needs AU3's classes. |
-| AU5 | AI parts | F9, F10 | Independent; after AU3 so fewer wasted calls. |
-| AU6 | Sensitive classes | AU6a decision proposal (PD row, owner accepts), AU6b implement masking and gate, AU6c F13 verification | Needs the owner's decision; do last, not skipped. |
-| AU7 | Wider audit | Repeat the capture for Population mode and the tabs not seen, on 2 to 3 other patients | Finds what this one capture could not. Adds rows to this plan. |
+**After MVP:** automatic discovery, AI assistance, revalidation, sharing packages, external validation, cross-dataset knowledge. The experiment built about 100 further rows of features (heatmap, explorer, workbench, trajectories, assistant). None is in MVP; each re-enters only through a roadmap decision.
 
-## 5. Done means (per finding)
+## 3. What the experiment taught
 
-1. A fixture-based test fails before the fix and passes after; only the new or edited tests are run (tracker rule: never the full suite per row).
-2. Wording stays association only, never cause (PD-9); counts under 5 stay hidden (PD-10); no clinical content invented (PD-8).
-3. A change to what a number or label means updates the on-screen "Count words" help in the same row.
-4. No new dependency, no `localStorage` for patient data, parameterised SQL only, read-only views only.
-5. The row's log line is at most 200 characters and names the finding id.
+| Area | Experiment | Product direction (proposed) |
+|------|-----------|------------------------------|
+| Code layout | About 190 JS files in the repo root, one large `index.html`, no build step | Modules in folders by domain (import, elements, patient, patterns, review, share), shared core, a real front-end build |
+| Scope | Features added faster than they were checked | MVP first; every feature needs a user, an acceptance test and an owner |
+| Meaning | Class of an element known in one place, ignored in others | One element-meaning layer used by every view (see R1) |
+| Numbers | Same words for different counts in different screens | One glossary, one source for each count, tested for agreement (R4) |
+| AI | Off by default, schema-checked, helpful ideas, weak failure handling | Keep the stance; add usable errors, cost gating, clear provenance (R9, R10) |
+| Process | One row per session, split rule, strong rigour, heavy bookkeeping | Keep one-row-at-a-time and the split rule; lighter files (section 8) |
+| Data policy | Synthetic or approved data only | Must be rewritten for real use (section 6) |
 
-## 6. Open questions for the owner
+## 4. Requirements from the audit
 
-1. Confirm A1 to A3.
-2. F2: should "already active" links appear at all in Patient mode, or only on request?
-3. F12: which element classes count as sensitive, and who may open them?
-4. F3: is an episode split by status change, by gap length, or both? (Default proposed: status resolves, or gap over 365 days.)
-5. AU7: which other patients and batches should be captured?
+Evidence is from the capture. Severity: H misleads a reader or breaks a rule, M weakens trust, L polish.
 
-## 7. Next chat
+| ID | Requirement | Evidence in the capture | Sev |
+|----|-------------|-------------------------|-----|
+| R1 | **One meaning layer.** Employment, education, criminal record, social isolation, workflow reminders and clinical conditions are different classes. A diagnosis list, timeline, pair view or decision node uses the same class filter; the default is clinical conditions plus pregnancy. | Timeline calls "Educated to high school level" and "Has a criminal record" diagnoses; employment and criminal record are paired with drugs and dental care | H |
+| R2 | **Background treatment is not a link.** A drug already running is shown once as background, never paired with every diagnosis. Pairs start from treatments started after a diagnosis; say why an expected pair is missing. | Two blood-pressure drugs paired with nearly every diagnosis; no hypertension pair in the list; 19 of 20 AI kinds "unrelated" | H |
+| R3 | **Episodes, not spans.** A code recorded in separate episodes (two pregnancies) is not one bar; repeated one-off procedures are ticks, not bars. | Pregnancy bar 2017 to 2024; injection (26 points) and depression screening (20) drawn as continuous | M |
+| R4 | **One count, one meaning.** List, detail and summary agree or carry different words (raw rows, distinct data points, elements, patients). Named classes ("Other" is Immunizations). | List 892 and Encounter 73 against page 891 and 72 | M |
+| R5 | **Unidentified data is visible, not paired.** Items with no code or no name are grouped with count, dates and a quality note. | "no code" medication, 5 points; four "no name (no code)" pair rows | M |
+| R6 | **Honest numbers.** Round at display, exact in storage. | 40.209999999999994, 8.420000000000002 | L |
+| R7 | **Say where a flag came from.** Stored range, result flag, default range or none, per row. Default ranges are labelled as unreviewed. | "Low" glucose of 69.92 from a default; several tests "not judged" | M |
+| R8 | **Events, not noise.** A zero-length prescription is one event. Bundles at one timestamp fold into one node with a count. | Same prescription "ended" and "started" the same day; about 20 prenatal tests as separate starts | M |
+| R9 | **AI failure is explained.** Say why, offer the raw reply to the signed-in person, retry once with stricter instructions, keep the schema check. | "no usable pathway in the reply. Nothing was kept. Try again." | M |
+| R10 | **AI costs a call, so say when it will add little.** Warn on bundle or non-specific codes before sending. Keep "unverified" and "send names and codes only" notices. | Evidence note on "Postoperative care" returned level 0, class E | L |
+| R11 | **Stable order.** Rows for one diagnosis stay together. | One diagnosis split across three blocks | L |
+| R12 | **Sensitive classes have rules.** Criminal record, violence, abuse and substance-use screening, pregnancy loss, contraception: flagged, role-gated, masked in population views and exports. Needs ND decision. | All shown to any signed-in user without a flag | H |
+| R13 | **Cut the first-screen load.** Long groups page or filter, not "first 200 of 561" with no way on. | Labs and observations list | L |
 
-Create the tracker in this repo from sections 3 and 4: `TRACKER.md` (rules and snapshot, copied from the old repo and adjusted for A2), one `tracker/PHASE-AU*.md` per phase with rows sized S, M or L and their `Needs`, and `tracker/LOG.md`. First row after confirmation: **AU0a** (or **AU1** if A1 is "no").
+## 5. Principles that carry over (non-negotiable)
 
-## 8. Security note
+1. A pattern is an association, never a cause. Wording says "followed by", "associated with".
+2. Small cells (under 5 patients) are hidden outside the owner's session and in every export.
+3. Three statuses kept apart: statistical, AI assessment, human review. AI never confirms a clinical claim.
+4. History is append-only. A human verification points at one pattern version and one evidence run.
+5. Time has kinds (effective, onset, recorded, encounter); they are never silently merged.
+6. No invented clinical content. Wording, code lists, thresholds and prompts are "demo" until the clinical content owner approves them.
+7. Every view of patient data is audited. "Removing ids" is not de-identification.
 
-A GitHub token was pasted in chat to push this file. Treat it as exposed: revoke it at GitHub, Settings, Developer settings, Personal access tokens, and make a new one limited to this repo (Contents: read and write) for the next session.
+These are carried as **ND-1 to ND-7**, reviewed in P0 against the old PD rows they come from.
+
+## 6. Real-use policy (decision needed before any real data)
+
+The experiment allowed only synthetic or approved de-identified data and said "not for clinical use". A product changes that, so P0 produces a written policy covering: intended use and what it is not (decision support or research only), whether it may be a regulated medical device in the markets you target, data sources and consent, de-identification method, hosting and country, retention and deletion, access control and audit, incident process, and who signs off. These need qualified legal and clinical-governance input; this plan does not settle them. **Until the policy is accepted, the product runs on synthetic data only.**
+
+## 7. Roadmap
+
+| Phase | Goal | Exit check |
+|-------|------|-----------|
+| P0 Decide | Confirm section 2; review PD-1 to 46 as keep, change or drop; choose stack, UI approach, hosting, auth (ND rows); draft section 6 policy | Owner has accepted the ND rows; stack and repo layout fixed |
+| P1 Foundation | Repo layout, CI, migrations, auth and roles, audit log, job runner, glossary, a built synthetic fixture covering R1 to R8 | Empty app signs in, runs a test job, logs access; fixture loads |
+| P2 Data in | FHIR batch import, terminology, contextual elements, one count source (R4, R5, R6) | Counts agree across every screen on the fixture |
+| P3 Population and patient views | Element dictionary, patient story, timeline, background versus linked treatments, labs (R1, R2, R3, R7, R8, R11, R13) | Each requirement has a passing fixture test |
+| P4 Patterns | Test a defined pattern, crude statistics with limits, small-cell masking, evidence runs | A pattern runs end to end on the fixture |
+| P5 Registry and review | Versions, three statuses, human review, append-only history | A pattern is reviewed and pinned to a run |
+| P6 AI assist | Optional, off by default; failures and cost warnings per R9, R10 | AI off or broken never blocks a user |
+| P7 Sensitive data and sharing | R12 implemented; pattern-only export first | Export contains no cell under 5 and no sensitive-class detail |
+| P8 Hardening | Performance on a real-size batch, security review, backup, docs, pilot with named users | Pilot sign-off |
+| P9 Later | Discovery, revalidation, external validation, cross-dataset, workbench | Each needs a roadmap decision |
+
+Wider audit of the experiment (Population mode and the tabs not captured) runs in parallel to P0 and P1 on two or three other patients; it adds requirements here, it does not add code.
+
+## 8. Working method
+
+Kept from the experiment: one task row per session ("do next"), sizes S, M, L, M and L split before building, tests run only for the row, short replies. Changed: lighter tracker files (one index, one file per phase, one log), no size caps on the plan itself, decisions logged as `ND-n` rows that are never edited, only superseded.
+
+## 9. Open questions
+
+1. Confirm the product definition, users and MVP scope in section 2.
+2. Stack and UI approach: stay with Node, Express and PostgreSQL? Add a front-end build and a UI framework? (Proposed: keep Node and PostgreSQL; add a build.)
+3. Hosting and where real data may live (section 6).
+4. Who is the clinical content owner and the named reviewer in the product?
+5. Is the product single-organisation or multi-tenant?
+6. Which two or three other patients or batches should the wider audit capture?
+
+## 10. Next chat
+
+Create the tracker from sections 7 and 8: `TRACKER.md` (rules, snapshot, phase table), `tracker/PHASE-P0` to `P3` with rows sized S, M or L, `tracker/LOG.md`, and `DECISIONS.md` seeded with ND-1 to ND-7. First row: P0, review of the old decisions.
+
+## 11. Security note
+
+A GitHub token was pasted into chat. Treat it as exposed: revoke it (GitHub, Settings, Developer settings, Personal access tokens) and make a new one limited to this repo (Contents read and write) before the next session.
