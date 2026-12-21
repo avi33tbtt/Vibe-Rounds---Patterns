@@ -162,3 +162,4 @@
 2026-12-21 P9.10 split into P9.10a to P9.10d (tracker only). Next: P9.10a.
 2026-12-21 P9.10a Core overlap and ordered paths, kind on each step, small groups hidden; 1 unit test. Next: P9.10b.
 2026-12-21 P9.10b Sequence job and route (3 source files: runner line); db test extended. Next: P9.10c.
+2026-12-21 P9.10c Explore: overlap bars and path table for up to 4 elements; 1 markup test. Next: P9.10d.

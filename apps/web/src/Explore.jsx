@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
+import { SequenceView } from './Sequences.jsx';
 import { Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -218,6 +219,27 @@ function CompareWith({ batch, element, others }) {
   );
 }
 
+function SequencePick({ batch, element, others }) {
+  const [picked, setPicked] = useState(['', '', '']);
+  const chosen = [...new Set(picked)].map((id) => others.find((e) => key(e) === id)).filter(Boolean);
+  return (
+    <>
+      <p>{picked.map((id, at) => (
+        <label key={at}>Also {at + 1}{' '}
+          <select value={id} onChange={(e) => setPicked(picked.map((old, i) => (i === at ? e.target.value : old)))}>
+            <option value="">None</option>
+            {others.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+          </select>{' '}
+        </label>
+      ))}</p>
+      {!chosen.length ? <p className="quiet">Choose at least one more element.</p> : (
+        <Count key={chosen.map(key).join()} batch={batch} element={element} kind="sequences" label="Show overlap and order"
+          Result={SequenceView} extra={{ others: chosen.map(({ system, code }) => ({ system, code })) }} />
+      )}
+    </>
+  );
+}
+
 export function Picker({ batch, elements, selected = '', onSelect }) {
   const [chosen, setChosen] = useState(selected);
   const named = elements.filter((e) => e.identified).sort((a, b) => name(a).localeCompare(name(b)));
@@ -239,6 +261,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Lab detail</h2>
       <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
         Result={LabDetailView} />
+      <h2>Overlap and order</h2>
+      <SequencePick key={`order|${key(element)}`} batch={batch} element={element}
+        others={named.filter((e) => key(e) !== key(element))} />
       <h2>Compare two groups</h2>
       <CompareWith key={`compare|${key(element)}`} batch={batch} element={element}
         others={named.filter((e) => key(e) !== key(element))} />

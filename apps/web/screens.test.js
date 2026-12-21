@@ -301,3 +301,15 @@ test('neighbour network is capped, dashes a lower share and says so', async () =
   assert.equal(html.match(/<line /g).length, 12);
   assert.equal(html.match(/stroke-dasharray/g).length, 1);
 });
+
+test('overlap and order name the date kind, say what is hidden and that order is not cause', async () => {
+  const step = (element, kind) => [{ element, kind }];
+  const result = { elements: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], any: 24, unordered: null,
+    sets: { shown: [{ of: [0, 1], patients: 15 }], hidden: 1 },
+    paths: { shown: [{ of: [step(0, 'onset'), step(1, 'effective')], patients: 7 }], hidden: 2 } };
+  const html = (await render('Sequences.jsx', 'SequenceView', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /Alpha \+ Beta: 15/);
+  assert.match(html, /Alpha \(onset\) → Beta \(effective\)/);
+  assert.match(html, /is not cause/);
+  assert.match(html, /unknown \(no day-level date\): Hidden\. ?2 small groups/);
+});
