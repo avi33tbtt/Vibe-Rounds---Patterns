@@ -25,3 +25,21 @@ test('overlap and paths name their time kind, keep same day together and hide sm
     { of: [[{ element: 0, kind: 'onset' }]], patients: 9 },
     { of: [[{ element: 0, kind: 'onset' }], [{ element: 1, kind: 'effective' }]], patients: 7 }] });
 });
+
+test('a small path cannot be worked out from its overlap total', () => {
+  const chosen = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
+  const present = new Map();
+  const dated = new Map();
+  const add = (name, n, ...rows) => {
+    for (let i = 0; i < n; i++) {
+      present.set(`${name}${i}`, rows.map(([code]) => ({ system: 's', code })));
+      dated.set(`${name}${i}`, rows.map(([code, start]) => ({ system: 's', code, start, timeKind: 'onset' })));
+    }
+  };
+  add('ab', 13, ['A', '2020-01-01'], ['B', '2020-02-01']);
+  add('year', 2, ['A', '2020'], ['B', '2020-02-01']);
+  add('a', 3, ['A', '2020-01-01']);
+  const result = finishSequences(addSequences(startSequences(), present, dated, chosen));
+  // 15 have both and 2 of them are unordered: the 13 is hidden too.
+  assert.deepEqual([result.paths.shown, result.unordered], [[], null]);
+});

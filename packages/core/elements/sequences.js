@@ -5,7 +5,8 @@ const keyOf = ({ system, code }) => `${system}|${code}`;
 // Demo rule (ND-6): the kind used when a patient has more than one for an element.
 const KINDS = ['onset', 'effective', 'encounter', 'recorded'];
 
-const startSequences = () => ({ any: 0, unordered: 0, sets: new Map(), paths: new Map() });
+// paths: Map(set id -> Map(path id -> patients)); an unknown order is the path null.
+const startSequences = () => ({ any: 0, sets: new Map(), paths: new Map() });
 const bump = (map, value) => {
   const id = JSON.stringify(value);
   map.set(id, (map.get(id) ?? 0) + 1);
@@ -20,17 +21,19 @@ function addSequences(state, present, dated, chosen) {
     if (!has.length) continue;
     state.any += 1;
     bump(state.sets, has);
+    const id = JSON.stringify(has);
+    const mine = state.paths.get(id) ?? state.paths.set(id, new Map()).get(id);
     const firsts = has.map((i) => {
       const mine = (dated.get(patient) ?? []).filter((r) => keyOf(r) === keys[i] && r.start?.length >= 10);
       const found = KINDS.map((kind) => mine.find((r) => r.timeKind === kind)).find(Boolean);
       return found && { element: i, kind: found.timeKind, day: found.start.slice(0, 10) };
     });
     if (firsts.some((f) => !f)) {
-      state.unordered += 1;
+      bump(mine, null);
       continue;
     }
     const days = Map.groupBy(firsts.sort((a, b) => a.day.localeCompare(b.day) || a.element - b.element), (f) => f.day);
-    bump(state.paths, [...days.values()].map((step) => step.map(({ element, kind }) => ({ element, kind }))));
+    bump(mine, [...days.values()].map((step) => step.map(({ element, kind }) => ({ element, kind }))));
   }
   return state;
 }
@@ -46,18 +49,21 @@ function suppress(map) {
   return { shown, hidden: cut };
 }
 
-function finishSequences({ any, unordered, sets, paths }) {
+// Paths are hidden within their own overlap group, so a group's total less its shown paths is never 1 to 4.
+function finishSequences({ any, sets, paths }) {
   if (any < 5) return { any: '<5', unordered: null, sets: { shown: [], hidden: 0 }, paths: { shown: [], hidden: 0 } };
-  // "Unordered" joins the paths, as they add up to a shown total together.
-  const all = new Map(paths);
-  if (unordered) all.set('null', unordered);
-  const found = suppress(all);
-  const loose = found.shown.find((p) => p.of === null);
+  const groups = [...paths.values()].map((map) => ({ map, ...suppress(map) }));
+  const shown = groups.flatMap((g) => g.shown);
+  const loose = groups.filter((g) => g.map.has('null'));
+  const found = loose.map((g) => g.shown.find((p) => p.of === null));
   return {
     any,
-    unordered: unordered ? loose?.patients ?? null : 0,
+    unordered: found.every(Boolean) ? found.reduce((n, p) => n + p.patients, 0) : null,
     sets: suppress(sets),
-    paths: { shown: found.shown.filter((p) => p.of !== null), hidden: found.hidden },
+    paths: {
+      shown: shown.filter((p) => p.of !== null).sort((a, b) => b.patients - a.patients),
+      hidden: groups.reduce((n, g) => n + g.hidden, 0),
+    },
   };
 }
 
