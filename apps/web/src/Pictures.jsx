@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { Mode } from './investigation.js';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -5,6 +7,17 @@ const key = (e) => `${e.system}|${e.code}`;
 const percent = (x) => (x === null ? 'Hidden' : `${Math.round(x * 100)}%`);
 // Darker is a larger share. The number is always written too; a hidden cell has no colour.
 const shade = (x) => (x === null ? undefined : { background: `rgba(59, 130, 246, ${(x * 0.45).toFixed(2)})` });
+
+// A link's name. Inside an investigation it is a button that makes it the linked element of every lens.
+export function LinkName({ element }) {
+  const shared = useContext(Mode);
+  if (!shared?.pick) return name(element);
+  return (
+    <button type="button" aria-pressed={shared.linked === key(element)} onClick={() => shared.pick(element)}>
+      {name(element)}
+    </button>
+  );
+}
 
 // The same figures as the table, as colour. Every link, sorted by code.
 export function Heatmap({ result: { element, elements } }) {
@@ -18,7 +31,7 @@ export function Heatmap({ result: { element, elements } }) {
         </tr></thead>
         <tbody>{elements.map((e) => (
           <tr key={key(e)}>
-            <td>{name(e)}</td>
+            <td><LinkName element={e} /></td>
             <td className="num" style={shade(e.share)}>{percent(e.share)}</td>
             <td className="num" style={shade(e.baseRate)}>{percent(e.baseRate)}</td>
           </tr>
@@ -32,26 +45,39 @@ export function Heatmap({ result: { element, elements } }) {
 const MOST = 12;
 
 export function Network({ element, links }) {
+  const shared = useContext(Mode);
   if (!links.length) return null;
   const shown = links.slice(0, MOST);
   const spot = (i) => {
     const angle = (2 * Math.PI * i) / shown.length - Math.PI / 2;
     return { x: 320 + 190 * Math.cos(angle), y: 220 + 160 * Math.sin(angle) };
   };
+  // A node can be picked by mouse or keyboard.
+  const pickable = (e) => shared?.pick && {
+    role: 'button', tabIndex: 0, style: { cursor: 'pointer' }, 'aria-pressed': shared.linked === key(e),
+    onClick: () => shared.pick(e),
+    onKeyDown: (event) => {
+      if (event.key !== 'Enter' && event.key !== ' ') return;
+      event.preventDefault();
+      shared.pick(e);
+    },
+  };
   return (
     <details>
       <summary>Neighbour network</summary>
       <p className="quiet">Showing {shown.length} of {links.length} Signal links. A thicker line is a larger share; a
         dashed line is a share below that of all patients. Position and length mean nothing. Not cause.</p>
-      <svg viewBox="0 0 640 440" width="100%" role="img" aria-label={`Links of ${name(element)}`} fill="currentColor">
+      <svg viewBox="0 0 640 440" width="100%" role={shared?.pick ? 'group' : 'img'}
+        aria-label={`Links of ${name(element)}`} fill="currentColor">
         {shown.map((e, i) => (
           <line key={key(e)} x1="320" y1="220" x2={spot(i).x} y2={spot(i).y} stroke="currentColor" strokeOpacity="0.5"
             strokeWidth={1 + e.share * 6} strokeDasharray={e.share < e.baseRate ? '6 4' : undefined} />
         ))}
         {shown.map((e, i) => (
-          <g key={key(e)} transform={`translate(${spot(i).x} ${spot(i).y})`}>
-            <circle r="6" />
-            <text y="20" textAnchor="middle" fontSize="12">{name(e).slice(0, 28)} {percent(e.share)}</text>
+          <g key={key(e)} transform={`translate(${spot(i).x} ${spot(i).y})`} {...pickable(e)}>
+            <circle r={shared?.linked === key(e) ? 10 : 6} />
+            <text y="20" textAnchor="middle" fontSize="12"
+              textDecoration={shared?.linked === key(e) ? 'underline' : undefined}>{name(e).slice(0, 28)} {percent(e.share)}</text>
           </g>
         ))}
         <circle cx="320" cy="220" r="10" />

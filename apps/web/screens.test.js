@@ -565,3 +565,20 @@ test('a finished count is shown again without counting, and is dropped at sign-o
   }
   assert.doesNotMatch(await render('Explore.jsx', 'Count', props), /kept result/);
 });
+
+test('a link in the table, heatmap or network can be picked only inside an investigation', async () => {
+  const { Mode } = await vite.ssrLoadModule('/src/investigation.js');
+  const { CoOccurrenceTable } = await vite.ssrLoadModule('/src/Explore.jsx');
+  const { Heatmap, Network } = await vite.ssrLoadModule('/src/Pictures.jsx');
+  const link = (code) => ({ system: 's', code, meaning: code, both: 9, share: 0.9, baseRate: 0.2 });
+  const element = { system: 's', code: 'A', meaning: 'A' };
+  const elements = [link('B'), link('C')];
+  const result = { element, elements, selected: 10, total: 20, compared: 2 };
+  const value = { mode: 'explore', setMode: () => {}, linked: 's|C', pick: () => {} };
+  for (const [View, props] of [[CoOccurrenceTable, { result }], [Heatmap, { result }],
+    [Network, { element, links: elements }]]) {
+    const inside = renderToStaticMarkup(createElement(Mode.Provider, { value }, createElement(View, props)));
+    assert.match(inside, /(<button|role="button")[^>]*aria-pressed="false"[\s\S]*(<button|role="button")[^>]*aria-pressed="true"/);
+    assert.doesNotMatch(renderToStaticMarkup(createElement(View, props)), /role="button"|aria-pressed="false">(B|C)</);
+  }
+});

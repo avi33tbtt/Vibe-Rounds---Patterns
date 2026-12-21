@@ -10,7 +10,7 @@ import { LENSES, Mode, parseState, toHash } from './investigation.js';
 import { SurvivalView } from './Survival.jsx';
 import { Pathways } from './Sequences.jsx';
 import { RecurrenceView } from './Journeys.jsx';
-import { Communities, Heatmap, Network } from './Pictures.jsx';
+import { Communities, Heatmap, LinkName, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -58,7 +58,7 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
           </tr></thead>
           <tbody>{elements.map((e) => (
             <tr key={key(e)}>
-              <td>{name(e)}<br /><small>{codeText(e)}</small></td>
+              <td><LinkName element={e} /><br /><small>{codeText(e)}</small></td>
               <td className="num">{e.both}</td><td className="num">{percent(e.share)}</td>
               <td className="num">{percent(e.baseRate)}</td>
             </tr>
@@ -342,7 +342,10 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
   };
   const option = (e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>;
   return (
-    <Mode.Provider value={onChange ? { mode, setMode: (next) => change({ mode: next }) } : null}>
+    <Mode.Provider value={onChange ? {
+      mode, setMode: (next) => change({ mode: next }),
+      linked: other ? key(other) : '', pick: (next) => change({ linked: key(next) }),
+    } : null}>
       <p><label>Element{' '}
         <select value={key(element)} onChange={(e) => change({ element: e.target.value })}>{named.map(option)}</select>
       </label>{' '}

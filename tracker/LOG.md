@@ -225,3 +225,4 @@
 2026-12-21 P11.5 Cohorts and Labs lenses; lenses stay mounted when hidden. Next: P11.6.
 2026-12-21 P11.6 Treemap, medication journey, repeat encounters moved to Population; 1 test. Next: P11.7.
 2026-12-21 P11.7 Finished counts kept in memory (50 at most), emptied at sign-in, sign-out or 401; 1 test. Next: P11.8.
+2026-12-21 P11.8 A link in the table, heatmap or network sets the linked element; 1 test. Next: P11.9.
