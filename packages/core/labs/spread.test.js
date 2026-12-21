@@ -9,6 +9,6 @@ test('lab histogram has open ends, hides small bins and needs 20 patients', () =
   const { units: [mg], hidden } = finishSpread(addSpread(startSpread(), byPatient));
   assert.equal(hidden, 1);
   assert.deepEqual([mg.patients, mg.edges[0], mg.edges.at(-1)], [26, 10, 20]);
-  // The single values 1 and 999 add up to 2, so the next smallest bin is hidden with them.
-  assert.equal(mg.counts.filter((n) => n === null).length, 3);
+  // 999 falls in the open top bin. The single 1 is hidden, and the next smallest bin with it.
+  assert.deepEqual([mg.counts[0], mg.counts.filter((n) => n === null).length], [null, 2]);
 });

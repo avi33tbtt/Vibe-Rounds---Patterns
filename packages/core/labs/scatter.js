@@ -17,8 +17,8 @@ function addScatter(state, byPatient, x, y) {
   return state;
 }
 
-// Cells of 1 to 4 are hidden. A row or column total can be roughly worked out from the cuts, so in each one
-// the hidden cells must also add up to 5 or more, or the next smallest there is hidden too.
+// Cells of 1 to 4 are hidden. A row or column total can be roughly worked out from the cuts, so a line with a
+// hidden cell needs at least two, adding up to 5 or more. Otherwise its next smallest is hidden too.
 function maskGrid(grid) {
   const hidden = grid.map((row) => row.map((n) => n > 0 && n < 5));
   const lines = [...grid.map((row, r) => row.map((_, c) => [r, c])), ...grid[0].map((_, c) => grid.map((__, r) => [r, c]))];
@@ -26,8 +26,10 @@ function maskGrid(grid) {
     changed = false;
     for (const line of lines) {
       const sum = line.reduce((n, [r, c]) => n + (hidden[r][c] ? grid[r][c] : 0), 0);
-      const next = line.filter(([r, c]) => !hidden[r][c] && grid[r][c] > 0).sort(([a, b], [d, e]) => grid[a][b] - grid[d][e])[0];
-      if (sum > 0 && sum < 5 && next) {
+      const size = ([r, c]) => grid[r][c] || Infinity; // a zero cell is taken only when nothing else is left
+      const next = line.filter(([r, c]) => !hidden[r][c]).sort((a, b) => size(a) - size(b))[0];
+      const count = line.filter(([r, c]) => hidden[r][c]).length;
+      if (count > 0 && (count < 2 || sum < 5) && next) {
         hidden[next[0]][next[1]] = true;
         changed = true;
       }
