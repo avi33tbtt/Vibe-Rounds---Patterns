@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
+import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, Network } from './Pictures.jsx';
@@ -310,6 +311,7 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       </label></p>
       <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
         Result={CoOccurrenceTable} />
+      <Treemap elements={named} />
       <h2>Groups and bridges</h2>
       <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
         label="Show groups among linked elements" Result={Communities} />

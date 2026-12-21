@@ -428,3 +428,13 @@ test('binned scatter shows hidden cells and says it is not cause', async () => {
   assert.equal(html.match(/>Hidden</g).length, 2);
   assert.match(html, /not cause/);
 });
+
+test('treemap sizes boxes by patients and leaves out elements under 5', async () => {
+  const e = (code, patients) => ({ system: 's', code, meaning: code, patients });
+  const html = (await render('Treemap.jsx', 'Treemap', { elements: [e('Big', 30), e('Small', 10), e('Rare', 4)] }))
+    .replaceAll('<!-- -->', '');
+  assert.equal(html.match(/<rect /g).length, 2);
+  assert.match(html, /width="480"/);
+  assert.match(html, /1 elements\s+with fewer than 5/);
+  assert.doesNotMatch(html, /Rare/);
+});
