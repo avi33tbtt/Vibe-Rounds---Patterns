@@ -169,3 +169,4 @@
 2026-12-21 P9.11b Explore: transition matrix and time heatmap; 1 markup test. Next: P9.11c.
 2026-12-21 P9.11c Sequence job splits paths by one more element, no overall figure; db test extended. Next: P9.11d.
 2026-12-21 P9.11d Explore: with and without pathways side by side; 1 markup test. Next: P9.12.
+2026-12-21 P9.12 split into P9.12a to P9.12g (tracker only). Next: P9.12a.
