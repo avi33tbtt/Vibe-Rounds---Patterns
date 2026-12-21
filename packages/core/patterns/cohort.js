@@ -1,6 +1,6 @@
 // Synthetic cohorts with a known truth (ND-26). Invented to test the machinery, not clinical content.
-// Same seed, same cohort. Every patient is followed to the end of the history, so nobody is
-// "insufficient follow-up" here; P4.10 adds that case.
+// Same seed, same cohort. Drawn patients are followed to the end of the history; shortFollowUp and undated
+// add patients after them whose state is known: "insufficient follow-up" and "unknown".
 const DAY = 86400000;
 const START = Date.UTC(2018, 0, 1);
 const SPAN = 1095; // days of history
@@ -41,7 +41,7 @@ function expected(rule) {
 }
 
 // Returns { scenario, truth, patients }. A patient is { id, stratum, a, b, lastSeen }, ready for outcomeOf.
-function generateCohort({ scenario, patients = 400, seed = 1 } = {}) {
+function generateCohort({ scenario, patients = 400, seed = 1, shortFollowUp = 0, undated = 0 } = {}) {
   const rule = SCENARIOS[scenario];
   if (!rule) throw new Error(`scenario must be one of ${Object.keys(SCENARIOS).join(', ')}`);
   if (!Number.isInteger(patients) || patients < 1 || patients > 100000) throw new Error('patients must be 1 to 100000');
@@ -58,7 +58,12 @@ function generateCohort({ scenario, patients = 400, seed = 1 } = {}) {
       id: `COH-${String(i).padStart(5, '0')}`, stratum, a: hasA ? [iso(aDay)] : [], b, lastSeen: iso(SPAN - 1),
     });
   }
-  return { scenario, truth: { ...rule, expected: expected(rule) }, patients: list };
+  const add = (a, lastSeen) => list.push({
+    id: `COH-${String(list.length + 1).padStart(5, '0')}`, stratum: 'low', a: [a], b: [], lastSeen,
+  });
+  for (let i = 0; i < shortFollowUp; i += 1) add(iso(100), iso(130)); // only 30 days of data after A
+  for (let i = 0; i < undated; i += 1) add('', iso(SPAN - 1)); // A with no date written down
+  return { scenario, truth: { ...rule, expected: expected(rule), added: { shortFollowUp, undated } }, patients: list };
 }
 
 module.exports = { generateCohort, SCENARIOS, WINDOW };
