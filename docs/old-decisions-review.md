@@ -27,7 +27,7 @@ Verdict per decision: **KEEP**, **CHANGE** or **DROP**. ND-n = already proposed 
 
 ## Summary
 
-KEEP 9 (PD-4, 5, 6, 7, 9, 10, 11, 12, 15, 16 incl. three "later"), CHANGE 7 (PD-2, 3, 8, 13, 14, 17, 18), DROP 1 (PD-1). Six rows already live as ND-1 to ND-7.
+KEEP 10 (PD-4, 5, 6, 7, 9, 10, 12, and 11, 15, 16 as "later"), CHANGE 7 (PD-2, 3, 8, 13, 14, 17, 18), DROP 1 (PD-1). Six rows already live as ND-1 to ND-7.
 
 Candidates for P0.2c to number: pattern identity and versioning; derived lifecycle label; multiple-testing record; AI payload and call location; sharing modes; external validation as a separate track; second reviewer by default.
 
