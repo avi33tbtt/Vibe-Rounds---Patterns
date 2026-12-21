@@ -1,5 +1,6 @@
 import { Load } from './Load.jsx';
 import { codeText } from './words.js';
+import PopulationPairs from './PopulationPairs.jsx';
 
 export function PopulationGroups({ groups, empty }) {
   if (!groups.length) return <p>{empty}</p>;
@@ -30,6 +31,7 @@ export default function Population({ batch }) {
         <PopulationGroups groups={conditions} empty="No clinical conditions or pregnancies recorded." />
         <h2>Treatments</h2>
         <PopulationGroups groups={treatments} empty="No treatments recorded under the demo rules." />
+        <PopulationPairs batch={batch} />
       </>
     )}</Load>
   );

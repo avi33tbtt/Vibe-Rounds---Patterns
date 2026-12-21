@@ -1,0 +1,60 @@
+import { useEffect, useState } from 'react';
+import { call } from './api.js';
+import { codeText } from './words.js';
+
+const name = (e) => e.meaning ?? codeText(e);
+
+export function PairCounts({ pairs }) {
+  if (!pairs.length) return <p>No pairs found. Items without a loaded name are not paired.</p>;
+  return (
+    <div className="scroll"><table>
+      <thead><tr>
+        <th>Diagnosis</th><th>Treatment</th><th className="num">Patients: followed by</th>
+        <th className="num">Patients: started before</th>
+      </tr></thead>
+      <tbody>{pairs.map((p) => (
+        <tr key={`${p.diagnosis.system}|${p.diagnosis.code} ${p.treatment.system}|${p.treatment.code}`}>
+          <td>{name(p.diagnosis)}</td><td>{name(p.treatment)}</td>
+          <td className="num">{p.followedBy}</td><td className="num">{p.startedBefore}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
+export default function PopulationPairs({ batch }) {
+  const [id, setId] = useState();
+  const [job, setJob] = useState();
+  const [error, setError] = useState('');
+  const running = !error && !!id && (!job || job.state === 'queued' || job.state === 'running');
+  const fail = (failure) => setError(failure.message);
+  const start = () => {
+    setError('');
+    setJob(undefined);
+    setId(undefined);
+    call(`/api/batches/${batch}/population/treatment-pairs`, {}).then((r) => setId(r.job), fail);
+  };
+  // Asks about the job once a second until it ends.
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(setJob, fail), 1000);
+    return () => window.clearTimeout(timer);
+  }, [id, job, running]);
+
+  return (
+    <>
+      <h2>Treatment pairs</h2>
+      <p className="quiet">Order of dates only, not cause. Fewer than 5 patients is shown as &lt;5.</p>
+      {running ? (
+        <p role="status">
+          Counting{job?.total ? `: part ${job.progress} of ${job.total}` : ''}.{' '}
+          <button type="button" onClick={() => call(`/api/jobs/${id}/cancel`, {}).catch(fail)}>Cancel</button>
+        </p>
+      ) : <p><button type="button" onClick={start}>Count treatment pairs</button></p>}
+      {error && <p className="warn" role="alert">{error}. Count again to retry.</p>}
+      {job?.state === 'done' && <PairCounts pairs={job.result.pairs} />}
+      {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Count again to retry.</p>}
+      {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
+    </>
+  );
+}

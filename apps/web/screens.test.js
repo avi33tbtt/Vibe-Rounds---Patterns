@@ -71,3 +71,10 @@ test('population table shows a small group as hidden', async () => {
   assert.match(html, /&lt;5/);
   assert.match(html, /Hidden/);
 });
+
+test('population pair counts say what each number is', async () => {
+  const side = { ...element, meaning: 'Placeholder' };
+  const pairs = [{ diagnosis: side, treatment: side, followedBy: 5, startedBefore: '<5' }];
+  const html = await render('PopulationPairs.jsx', 'PairCounts', { pairs });
+  assert.match(html, /Patients: followed by/);
+});
