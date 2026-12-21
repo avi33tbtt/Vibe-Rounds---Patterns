@@ -1,5 +1,6 @@
 const express = require('express');
 const { buildPayload } = require('../../../packages/core/ai/payload.js');
+const { warningsFor } = require('../../../packages/core/ai/warnings.js');
 const { checkReply, whyRefused } = require('../../../packages/core/ai/reply.js');
 const { askModel } = require('./ai-provider.js');
 const { readSettings } = require('./ai-settings.js');
@@ -59,20 +60,42 @@ const aiAssessmentJob = (fetchImpl) => ({
 // Asking changes no status: the review and the lifecycle label stay as they are (ND-3).
 function assessRouter(db) {
   const router = express.Router();
-  router.post('/api/patterns/:id/runs/:run/assessment', async (req, res) => {
+  const route = '/api/patterns/:id/runs/:run/assessment';
+
+  // The run, if this person may ask about it: the pattern's owner, or a reviewer or admin.
+  async function runFor(req, res) {
     const id = asId(req.params.id);
     const run = asId(req.params.run);
     const mayReview = res.locals.roles.includes('admin') || res.locals.roles.includes('reviewer');
     const { rows } = id && run ? await db.query(
-      `SELECT 1 FROM evidence_run e JOIN pattern p ON p.id = e.pattern_id
+      `SELECT v.definition FROM evidence_run e JOIN pattern p ON p.id = e.pattern_id
+       JOIN pattern_version v ON v.pattern_id = e.pattern_id AND v.version = e.version
        WHERE e.id = $1 AND p.id = $2 AND (p.owner = $3 OR $4)`, [run, id, res.locals.user, mayReview]) : { rows: [] };
     if (!rows.length) return void res.status(404).json({ error: 'No such run' });
-    const { enabled, apiKey, model } = await readSettings(db);
-    if (!enabled || !apiKey || !model) return void res.status(409).json({ error: 'AI is off or not set up' });
+    return { id, run, definition: rows[0].definition };
+  }
+  const isReady = ({ enabled, apiKey, model }) => !!(enabled && apiKey && model);
+
+  // What to know before sending. Nothing is sent by asking this.
+  router.get(route, async (req, res) => {
+    const found = await runFor(req, res);
+    if (!found) return;
+    const { a, b } = found.definition;
+    const names = { a: await displayName(db, a.system, a.code), b: await displayName(db, b.system, b.code) };
+    res.locals.auditDetail = { pattern: found.id, run: found.run };
+    res.json({ ready: isReady(await readSettings(db)), warnings: warningsFor(names) });
+  });
+
+  router.post(route, async (req, res) => {
+    const found = await runFor(req, res);
+    if (!found) return;
+    if (!isReady(await readSettings(db))) return void res.status(409).json({ error: 'AI is off or not set up' });
+    const { id, run } = found;
     const job = await addJob(db, res.locals.user, 'ai-assessment', { pattern: id, run, user: res.locals.user });
     res.locals.auditDetail = { pattern: id, run, job };
     res.status(202).json({ job });
   });
+
   return router;
 }
 

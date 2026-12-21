@@ -53,6 +53,8 @@ test('assessment: aggregates sent, reply labelled unverified, every call audited
     await call('/api/ai/settings', { enabled: true, apiKey: 'sk-test-0123456789', model: 'a/b-model' });
     assert.equal((await call(`/api/patterns/${id}/runs/999/assessment`, {})).status, 404);
 
+    const before = await (await call(route)).json();
+    assert.deepEqual([before.ready, before.warnings.length], [true, 2]); // no names are loaded
     const sent = [];
     const ask = async (reply) => {
       const fake = async (_to, options) => {

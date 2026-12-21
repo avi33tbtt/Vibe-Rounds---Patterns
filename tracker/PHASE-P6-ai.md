@@ -4,5 +4,4 @@ Goal and exit: `plan/05-roadmap.md`, P6 (AI off or broken never blocks a user). 
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P6.6 | Warn before sending bundle or non-specific codes | S | P6.3 | R10 | TODO |
 | P6.7 | Screen and end-to-end test with the model faked (phase exit) | S | P6.5, P6.6 | ND-3 | TODO |
