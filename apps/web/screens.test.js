@@ -50,3 +50,11 @@ test('timeline draws two episodes as two bars', async () => {
   const html = await render('Timeline.jsx', 'Lanes', { lanes: [{ ...element, bars, ticks: [] }] });
   assert.equal(html.match(/<rect/g).length, 2);
 });
+
+test('pair view says timing is not cause and why a pair is missing', async () => {
+  const side = { ...element, meaning: 'Placeholder', start: '2020-03-10', timeKind: 'onset' };
+  const notLinked = [{ diagnosis: side, treatment: side, reason: 'Started earlier.' }];
+  const html = await render('Pairs.jsx', 'PairView', { linked: [], background: [], notLinked });
+  assert.match(html, /does not show that one caused/);
+  assert.match(html, /Started earlier\./);
+});

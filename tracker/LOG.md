@@ -70,3 +70,4 @@
 2026-12-21 P3.2b Patient list (paged) and summary screens; 1 test. Next: P3.3b.
 2026-12-21 P3.3b Patient conditions and treatments screen, class switch, unidentified list; 1 test. Next: P3.4b.
 2026-12-21 P3.4b Timeline screen: bars, ticks, dates, demo gap stated; 1 test. Next: P3.5b.
+2026-12-21 P3.5b Treatment pairs screen: followed by, started before, why missing; 1 test. Next: P3.6b.
