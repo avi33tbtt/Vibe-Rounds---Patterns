@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.6 | Insights tab: ids and data table | S | P12.4, P12.5 | §14 | TODO |
 | P12.7 | Charts: one id, and one small chart per id | S | P12.6 | §14 | TODO |
 | P12.8 | Combined chart of all ids with the median trend | S | P12.7 | §14 | TODO |
 | P12.9 | Exit check: both or any, comorbidity filter, counts agree across views | S | P12.8 | §14, ND-15 | TODO |

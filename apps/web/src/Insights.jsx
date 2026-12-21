@@ -21,21 +21,27 @@ export function fromHash(hash) {
   }
 }
 
+// Pages are of patients, 200 at a time.
+function Pager({ total, offset, shown, onPage }) {
+  const end = offset + shown;
+  if (total <= shown) return null;
+  return (
+    <p>
+      Showing patients {offset + 1} to {end}.{' '}
+      <button type="button" disabled={!offset} onClick={() => onPage(Math.max(0, offset - 200))}>Previous</button>{' '}
+      <button type="button" disabled={end >= total} onClick={() => onPage(end)}>Next</button>
+    </p>
+  );
+}
+
 export function PatientIds({ batch, result: { total, offset, patientIds }, onPage }) {
-  const end = offset + patientIds.length;
   return (
     <>
       <p className="totals">{count(total, 'patients')}</p>
       <ul>{patientIds.map((id) => (
         <li key={id}><a href={`#/${batch}/patients/${encodeURIComponent(id)}`}>{id}</a></li>
       ))}</ul>
-      {total > patientIds.length && (
-        <p>
-          Showing {offset + 1} to {end}.{' '}
-          <button type="button" disabled={!offset} onClick={() => onPage(Math.max(0, offset - 200))}>Previous</button>{' '}
-          <button type="button" disabled={end >= total} onClick={() => onPage(end)}>Next</button>
-        </p>
-      )}
+      <Pager total={total} offset={offset} shown={patientIds.length} onPage={onPage} />
     </>
   );
 }
@@ -84,15 +90,50 @@ export function Comorbidities({ items, excluded, onChange }) {
   );
 }
 
-function Remaining({ batch, body }) {
+const TABS = [['patients', 'Patient ids', PatientIds], ['data', 'Insights', DataTable]];
+
+function Remaining({ batch, body, tab }) {
   const [offset, setOffset] = useState(0);
-  const state = usePost(`/api/batches/${batch}/insights/patients`, { ...body, offset });
-  return <Answer state={state}>{(data) => <PatientIds batch={batch} result={data} onPage={setOffset} />}</Answer>;
+  const state = usePost(`/api/batches/${batch}/insights/${tab}`, { ...body, offset });
+  const View = TABS.find(([key]) => key === tab)[2];
+  return <Answer state={state}>{(data) => <View batch={batch} result={data} onPage={setOffset} />}</Answer>;
+}
+
+// The ids and one row per data point, by patient, then element, then time. Undated points come last.
+export function DataTable({ batch, result: { total, offset, patientIds, series }, onPage }) {
+  const rows = series.flatMap(({ points, ...one }) => points.map((point) => ({ ...one, ...point })))
+    .sort((a, b) => a.patientId.localeCompare(b.patientId) || keyOf(a).localeCompare(keyOf(b))
+      || (a.time ?? '\uffff').localeCompare(b.time ?? '\uffff'));
+  const link = (id) => <a href={`#/${batch}/patients/${encodeURIComponent(id)}`}>{id}</a>;
+  return (
+    <>
+      <p className="totals">{count(total, 'patients')}</p>
+      <p>{patientIds.map((id) => <span key={id}>{link(id)} </span>)}</p>
+      <Pager total={total} offset={offset} shown={patientIds.length} onPage={onPage} />
+      {!rows.length ? <p>No data points for these patients.</p> : (
+        <div className="scroll"><table>
+          <thead><tr>
+            <th>Patient</th><th>Element</th><th>Time</th><th>Kind of time</th>
+            <th className="num">Value</th><th>Unit</th>
+          </tr></thead>
+          <tbody>{rows.map((row, i) => (
+            <tr key={i}>
+              <td>{link(row.patientId)}</td>
+              <td>{row.meaning ?? <span className="warn">No name loaded</span>}<br /><small>{codeText(row)}</small></td>
+              <td>{row.time ?? 'No date'}</td><td>{row.timeKind ?? ''}</td>
+              <td className="num">{row.value ?? ''}</td><td>{row.unit ?? ''}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </>
+  );
 }
 
 // The unticked comorbidities are kept here, in memory only, and start empty for each new choice.
 function Matching({ batch, selected, mode }) {
   const [excluded, setExcluded] = useState([]);
+  const [tab, setTab] = useState('patients');
   const state = usePost(`/api/batches/${batch}/insights/comorbidities`, { selected, mode });
   return (
     <>
@@ -103,9 +144,11 @@ function Matching({ batch, selected, mode }) {
           <Comorbidities items={comorbidities} excluded={excluded} onChange={setExcluded} />
         </>
       )}</Answer>
-      <h3>Patient ids</h3>
-      {/* A changed filter starts again at the first page. */}
-      <Remaining key={JSON.stringify(excluded)} batch={batch} body={{ selected, mode, excluded }} />
+      <p>{TABS.map(([key, title]) => (
+        <button key={key} type="button" aria-pressed={tab === key} onClick={() => setTab(key)}>{title}</button>
+      ))}</p>
+      {/* A changed filter or tab starts again at the first page. */}
+      <Remaining key={JSON.stringify([tab, excluded])} batch={batch} tab={tab} body={{ selected, mode, excluded }} />
     </>
   );
 }

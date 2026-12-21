@@ -739,3 +739,15 @@ test('comorbidities: all ticked by default, unticked ones stay listed with their
   assert.doesNotMatch(none, /checked/);
   assert.match(none, /Placeholder/);
 });
+
+test('insights tab: ids and a row per data point, in time order with units', async () => {
+  const series = [{
+    system: 'http://loinc.org', code: '4548-4', meaning: null, unit: '%', timeKind: 'effective', numeric: true,
+    points: [{ patientId: 'SYN-001', time: null, value: 7 }, { patientId: 'SYN-001', time: '2020-03-10', value: 6.4 }],
+  }];
+  const result = { total: 1, offset: 0, patientIds: ['SYN-001'], series };
+  const html = await render('Insights.jsx', 'DataTable', { batch: 1, result, onPage: () => {} });
+  assert.match(html, /1 patient</);
+  assert.match(html, /href="#\/1\/patients\/SYN-001"/);
+  assert.match(html, /2020-03-10.*effective.*6\.4.*%.*No date/);
+});
