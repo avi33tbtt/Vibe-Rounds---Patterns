@@ -331,3 +331,11 @@ test('transition matrix and time heatmap write each number and show hidden gaps'
   assert.match(html, /rgba\(59, 130, 246, 0\.45\)">8</);
   assert.match(html, /Hidden/);
 });
+
+test('pathway comparison shows both groups and says a difference is not cause', async () => {
+  const group = { elements: [], any: '<5' };
+  const result = { split: { meaning: 'Zeta' }, groups: [group, group] };
+  const html = (await render('Sequences.jsx', 'Pathways', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /With Zeta.*Without Zeta/);
+  assert.match(html, /is not cause/);
+});

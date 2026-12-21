@@ -121,3 +121,21 @@ export function SequenceView({ result: { elements, any, unordered, sets, paths, 
     </>
   );
 }
+
+// One view, or the two groups of a pathway comparison.
+export function Pathways({ result }) {
+  if (!result.groups) return <SequenceView result={result} />;
+  return (
+    <>
+      <p className="warn">Crude figures for two groups, not adjusted. A difference in pathways is not cause.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem' }}>
+        {result.groups.map((group, i) => (
+          <section key={i} style={{ flex: '1 1 20rem', minWidth: 0 }}>
+            <h3>{i ? 'Without' : 'With'} {name(result.split)}</h3>
+            <SequenceView result={group} />
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}

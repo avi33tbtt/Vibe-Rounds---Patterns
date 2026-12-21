@@ -6,8 +6,6 @@ it does not wait for P7 (synthetic data only).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P9.11 | Transition matrix, time-to-next and time heatmap, pathway comparison | L | P9.10 | §11, ND-5 | SPLIT |
-| P9.11d | Explore: show the two sets of pathways side by side; 1 markup test | S | P9.11c | §11, ND-5 | TODO |
 | P9.12 | Journeys: treatment start and switching, recurrence, repeat encounters, alluvial view | L | P9.10 | §11, ND-17 | TODO |
 | P9.13 | Network communities and bridge elements | M | P9.9 | §11, ND-33 | TODO |
 | P9.14 | Cohort views: grouped bars, box plots, network comparison, cohort-specific links | L | P9.7 | §11 | TODO |

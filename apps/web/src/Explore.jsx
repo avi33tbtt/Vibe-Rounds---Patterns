@@ -3,7 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
-import { SequenceView } from './Sequences.jsx';
+import { Pathways } from './Sequences.jsx';
 import { Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -221,7 +221,11 @@ function CompareWith({ batch, element, others }) {
 
 function SequencePick({ batch, element, others }) {
   const [picked, setPicked] = useState(['', '', '']);
+  const [splitBy, setSplitBy] = useState('');
   const chosen = [...new Set(picked)].map((id) => others.find((e) => key(e) === id)).filter(Boolean);
+  const rest = others.filter((e) => !chosen.includes(e));
+  const split = rest.find((e) => key(e) === splitBy);
+  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <p>{picked.map((id, at) => (
@@ -233,8 +237,17 @@ function SequencePick({ batch, element, others }) {
         </label>
       ))}</p>
       {!chosen.length ? <p className="quiet">Choose at least one more element.</p> : (
-        <Count key={chosen.map(key).join()} batch={batch} element={element} kind="sequences" label="Show overlap and order"
-          Result={SequenceView} extra={{ others: chosen.map(({ system, code }) => ({ system, code })) }} />
+        <>
+          <p><label>Compare with and without{' '}
+            <select value={split ? key(split) : ''} onChange={(e) => setSplitBy(e.target.value)}>
+              <option value="">No comparison</option>
+              {rest.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+            </select>
+          </label></p>
+          <Count key={`${chosen.map(key).join()}|${split ? key(split) : ''}`} batch={batch} element={element} kind="sequences"
+            label="Show overlap and order" Result={Pathways}
+            extra={{ others: chosen.map(side), ...(split && { split: side(split) }) }} />
+        </>
       )}
     </>
   );
