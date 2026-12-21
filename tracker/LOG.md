@@ -227,3 +227,4 @@
 2026-12-21 P11.7 Finished counts kept in memory (50 at most), emptied at sign-in, sign-out or 401; 1 test. Next: P11.8.
 2026-12-21 P11.8 A link in the table, heatmap or network sets the linked element; 1 test. Next: P11.9.
 2026-12-21 P11.9 One Signal / Explore switch above the lenses; heatmap follows it; unranked lenses say so; 1 test. Next: P11.10.
+2026-12-21 P11.10 Evidence lens for one link; each check apart, not run until run; shared counts; 1 test. Next: P11.11.

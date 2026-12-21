@@ -5,7 +5,6 @@ a draft without leaving the page; changing lens does not count again; the plante
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P11.10 | Evidence lens: base rate, timing, strata, stability and artifact checks for one link | S | P11.7, P11.8 | §13, ND-18 | TODO |
 | P11.11 | Save a draft pattern from the Evidence lens | S | P11.10 | §13, ND-35 | TODO |
 | P11.12 | Network: add a picked node’s neighbours one step at a time, capped, with a trail | S | P11.8 | §13, ND-33 | TODO |
 | P11.13 | Sankey: pick a pathway to see its counts and denominator | S | P11.5 | §13 | TODO |

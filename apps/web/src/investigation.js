@@ -2,7 +2,7 @@
 // only, never patient ids, and nothing in browser storage.
 import { createContext } from 'react';
 
-export const LENSES = { links: 'Links', time: 'Time', cohorts: 'Cohorts', labs: 'Labs' };
+export const LENSES = { links: 'Links', time: 'Time', cohorts: 'Cohorts', labs: 'Labs', evidence: 'Evidence' };
 export const Mode = createContext(null);
 
 const decode = (part = '') => {

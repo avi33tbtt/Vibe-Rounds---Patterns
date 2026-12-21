@@ -176,10 +176,12 @@ export function SaveDraft({ batch, result: { element, elements } }) {
 }
 
 // Starts the count for one element and asks about the job once a second until it ends.
-export function Count({ batch, element, kind, label, Result, extra }) {
+export function Count({ batch, element, kind, label, Result, extra, idle }) {
   const kept = JSON.stringify([batch, kind, element.system, element.code, extra]);
   const [id, setId] = useState();
-  const [job, setJob] = useState(() => finished.get(kept));
+  const [own, setJob] = useState();
+  // A count finished in another lens is read from memory, never worked out twice.
+  const job = id ? own : own ?? finished.get(kept);
   const [error, setError] = useState('');
   const running = !error && !!id && (!job || job.state === 'queued' || job.state === 'running');
   const fail = (failure) => setError(failure.message);
@@ -209,12 +211,13 @@ export function Count({ batch, element, kind, label, Result, extra }) {
         </p>
       ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
+      {idle && !running && job?.state !== 'done' && <p className="quiet">{idle}</p>}
       {job?.state === 'done' && <Result result={job.result} />}
-      {job?.state === 'done' && kind === 'co-occurrence' && <LinkHeatmap result={job.result} />}
-      {job?.state === 'done' && kind === 'co-occurrence' && (
+      {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
+      {job?.state === 'done' && Result === CoOccurrenceTable && (
         <Network element={job.result.element} links={signalLinks(job.result.elements)} />
       )}
-      {job?.state === 'done' && kind === 'co-occurrence' && <SaveDraft batch={batch} result={job.result} />}
+      {job?.state === 'done' && Result === CoOccurrenceTable && <SaveDraft batch={batch} result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
       {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
     </>
@@ -338,6 +341,45 @@ function SequencePick({ batch, element, others }) {
   );
 }
 
+// The evidence for one link, each kind apart and with no combined score (ND-18). Counts are shared with
+// the other lenses.
+export function Evidence({ batch, element, other }) {
+  const side = { other: { system: other.system, code: other.code } };
+  const same = (e) => key(e) === key(other);
+  const BaseRate = ({ result: { selected, elements } }) => {
+    const link = elements.find(same);
+    return link
+      ? <p>Patients with both: {link.both}. Share of the {selected} with {name(element)}: {percent(link.share)}. Share
+        of all patients: {percent(link.baseRate)}.</p>
+      : <p>No patient is listed with both.</p>;
+  };
+  const Timing = ({ result }) => {
+    const rows = result.rows.filter(same);
+    return rows.length ? <TimingTable result={{ ...result, rows }} />
+      : <p>No timing row for this pair.</p>;
+  };
+  const checks = [
+    ['Base rate', 'co-occurrence', 'Count the base rate', BaseRate],
+    ['Timing', 'timing', 'Check timing', Timing],
+    ['Sex and age', 'strata', 'Compare by sex and age', ForestView, side],
+    ['Stability', 'stability', 'Check stability', StabilityView, side],
+    ['Recording artifacts', 'link-checks', 'Check for artifacts', ChecksView, side],
+  ];
+  return (
+    <>
+      <p>{name(element)} and {name(other)}. Each check is read on its own; there is no combined score.</p>
+      <p className="warn">Recorded together is not order and not cause.</p>
+      {checks.map(([title, kind, label, Result, extra]) => (
+        <div key={kind}>
+          <h3>{title}</h3>
+          <Count batch={batch} element={element} kind={kind} label={label} Result={Result} extra={extra}
+            idle="Not run." />
+        </div>
+      ))}
+    </>
+  );
+}
+
 export function Picker({ batch, elements, selected = '', linked = '', lens = 'links', mode, onChange }) {
   const [local, setLocal] = useState(selected);
   const chosen = onChange ? selected : local;
@@ -401,6 +443,11 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
         <SequencePick key={`order|${key(element)}`} batch={batch} element={element} others={others} />
         <h2>Compare two groups</h2>
         <CompareWith key={`compare|${key(element)}`} batch={batch} element={element} others={others} />
+      </section>
+      <section hidden={shown !== 'evidence'}>
+        <h2>Evidence for one link</h2>
+        {other ? <Evidence key={`${key(element)}|${key(other)}`} batch={batch} element={element} other={other} />
+          : <p>There is no second element, so there is no link.</p>}
       </section>
       {lab && (
         <section hidden={shown !== 'labs'}>

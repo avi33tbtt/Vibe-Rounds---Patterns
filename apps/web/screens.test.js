@@ -534,7 +534,7 @@ test('investigation shows one lens, the linked element and no Labs lens for a co
   assert.match(html, /Linked element/);
   assert.match(html, /aria-pressed="true">Time</);
   assert.doesNotMatch(html, />Labs</);
-  assert.equal(html.match(/<section hidden=""/g).length, 2);
+  assert.equal(html.match(/<section hidden=""/g).length, 3);
 });
 
 test('batch-wide views are on Population and no longer on Explore', async () => {
@@ -589,4 +589,22 @@ test('one Signal / Explore switch sits above the lenses, and unranked lenses say
     onChange: () => {} });
   assert.equal(html.match(/>Signal</g).length, 1);
   assert.equal(html.match(/it has no ranking/g).length, 2);
+});
+
+test('evidence shows each check apart, says not run, and reads a finished count without recounting', async () => {
+  const api = await vite.ssrLoadModule('/src/api.js');
+  api.finished.clear();
+  const element = { system: 's', code: 'A', meaning: 'A' };
+  const other = { system: 's', code: 'B', meaning: 'B' };
+  const empty = await render('Explore.jsx', 'Evidence', { batch: 1, element, other });
+  assert.equal(empty.match(/Not run\./g).length, 5);
+  assert.doesNotMatch(empty, /passed/);
+  api.keep(JSON.stringify([1, 'co-occurrence', 's', 'A', undefined]), { state: 'done',
+    result: { element, selected: 10, total: 20, compared: 1,
+      elements: [{ ...other, both: 9, share: 0.9, baseRate: 0.5 }] } });
+  const html = (await render('Explore.jsx', 'Evidence', { batch: 1, element, other })).replaceAll('<!-- -->', '');
+  assert.match(html, /Patients with both: 9\. Share of the 10 with A: 90%/);
+  assert.equal(html.match(/Not run\./g).length, 4);
+  assert.doesNotMatch(html, /Save as a draft|Heatmap/);
+  api.finished.clear();
 });
