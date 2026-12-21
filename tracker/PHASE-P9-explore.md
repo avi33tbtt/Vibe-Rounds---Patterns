@@ -6,8 +6,6 @@ it does not wait for P7 (synthetic data only).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | SPLIT |
-| P9.8c | Explore: lab detail for the selected element; 1 markup test | S | P9.8b | §11, ND-6 | TODO |
 | P9.9 | Heatmap, then neighbour network, over P9.2 results | L | P9.6 | §11 | TODO |
 | P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | TODO |
 | P9.11 | Transition matrix, time-to-next and time heatmap, pathway comparison | L | P9.10 | §11, ND-5 | TODO |

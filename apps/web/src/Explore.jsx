@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
+import { LabDetailView } from './LabDetail.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -230,6 +231,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />
+      <h2>Lab detail</h2>
+      <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
+        Result={LabDetailView} />
       <h2>Compare two groups</h2>
       <CompareWith key={`compare|${key(element)}`} batch={batch} element={element}
         others={named.filter((e) => key(e) !== key(element))} />

@@ -272,3 +272,15 @@ test('links of a third element show beside the whole group share', async () => {
   assert.match(html, /Links of Zeta/);
   assert.match(html, /Whole group: 12 \(60%/);
 });
+
+test('lab detail keeps units apart, names the flag source and lists codes with the same name', async () => {
+  const result = { element: { system: 's', code: 'L', meaning: 'Lab' }, sameName: [{ system: 's', code: 'M', patients: '<5' }],
+    units: [{ unit: 'mg', patients: 9, records: 12, spread: { low: 1, median: 2, high: 3 },
+      flags: [{ source: 'result flag', flag: 'H', records: 12, patients: 9 }] },
+    { unit: 'g', patients: '<5', records: null, spread: null, flags: null }] };
+  const html = await render('LabDetail.jsx', 'LabDetailView', { result });
+  assert.match(html, /H \(result flag\): 12/);
+  assert.match(html, /more than one unit/);
+  assert.match(html, /Hidden/);
+  assert.match(html, /same name.*s M/);
+});
