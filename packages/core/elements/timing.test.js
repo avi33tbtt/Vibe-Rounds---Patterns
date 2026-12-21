@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { startTiming, addTiming, finishTiming } = require('./timing.js');
+const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp } = require('./timing.js');
 
 test('timing counts order and gaps from first records, keeps time kinds apart and hides small cells', () => {
   const row = (code, start, timeKind = 'onset') => ({ system: 's', code, timeKind, start });
@@ -23,4 +23,14 @@ test('timing counts order and gaps from first records, keeps time kinds apart an
   assert.deepEqual(b.gaps.before, { under30: 0, under365: 0, more: 6, unknown: 0 });
   assert.deepEqual([c.patients, c.states, c.gaps], ['<5', null, { before: null, after: null }]);
   assert.deepEqual([d.fromKind, d.toKind, d.states.unknown], ['onset', 'recorded', 12]);
+});
+
+test('follow-up runs from the selected element to the last record of the same time kind', () => {
+  const row = (code, start, last = start, timeKind = 'onset') => ({ system: 's', code, timeKind, start, last });
+  const patients = (n, rows) => Array.from({ length: n }, (_, i) => [`${rows[0].start}-${i}`, rows]);
+  const timing = addFollowUp(startTiming(), new Map([
+    ...patients(5, [row('A', '2020-01-01'), row('B', '2019-01-01', '2022-01-01')]),
+    ...patients(6, [row('A', '2021-01-01'), row('B', '2030-01-01', '2030-01-01', 'recorded')]),
+  ]), { system: 's', code: 'A' });
+  assert.deepEqual(finishFollowUp(timing), [{ timeKind: 'onset', bands: { unknown: 0, none: 6, under365: 0, more: 5 } }]);
 });

@@ -137,3 +137,4 @@
 2026-12-21 P9.5b Timing job and route beside co-occurrence (3 source files: runner line); db test extended. Next: P9.5c.
 2026-12-21 P9.5c Explore: before and after table per date-kind pair, hidden cells, not-cause warning; 1 markup test. Next: P9.5d.
 2026-12-21 P9.5d split into P9.5d to P9.5f; ND-38 (methods, P9.16) proposed, awaiting owner. Next: P9.5d.
+2026-12-21 P9.5d Timing job: follow-up after the selected element, per time kind, small cells hidden; 1 unit test. Next: P9.5e.

@@ -1,5 +1,5 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
-const { startTiming, addTiming, finishTiming } = require('../../../packages/core/elements/timing.js');
+const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp } = require('../../../packages/core/elements/timing.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -34,9 +34,10 @@ const coOccurrenceJob = {
 // First time of each element and time kind per patient, for one slice of patients (ND-5).
 async function readFirstKindTimes(db, batchId, offset, limit) {
   const { rows } = await db.query(
-    `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) AS start
+    `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) AS start,
+       max(time_start) FILTER (WHERE length(time_start) >= 10) AS last
      FROM element_record
-     WHERE batch_id = $1 AND code IS NOT NULL AND time_kind IS NOT NULL AND patient_id IN (
+     WHERE batch_id = $1 AND time_kind IS NOT NULL AND patient_id IN (
        SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
      GROUP BY patient_id, system, code, time_kind`,
     [batchId, limit, offset]);
@@ -54,6 +55,8 @@ const timingJob = {
     const byPatient = await readFirstKindTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
     const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
     addTiming(state.timing, named, p);
+    // Follow-up counts every record, named or not.
+    addFollowUp(state.timing, byPatient, p);
     return state;
   },
   result: (state, p) => {
@@ -62,6 +65,7 @@ const timingJob = {
       batch: p.batch,
       element: withName({ system: p.system, code: p.code }),
       rows: finishTiming(state.timing).map(withName),
+      followUp: finishFollowUp(state.timing),
     };
   },
 };

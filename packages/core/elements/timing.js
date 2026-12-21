@@ -71,4 +71,28 @@ function finishTiming(timing) {
   });
 }
 
-module.exports = { startTiming, addTiming, finishTiming };
+const AFTER = ['unknown', 'none', 'under365', 'more'];
+
+// Days from the first record of the selected element to the patient's last day-dated record of the same
+// time kind. A first record with no day is "unknown", never zero (ND-17). Demo bands (ND-6).
+function addFollowUp(timing, byPatient, selected) {
+  const wanted = keyOf(selected);
+  timing.followUp ??= {};
+  for (const rows of byPatient.values()) {
+    for (const mine of firsts(rows.filter((r) => keyOf(r) === wanted))) {
+      const counts = timing.followUp[mine.timeKind] ??= zeros(AFTER);
+      const last = rows.filter((r) => r.timeKind === mine.timeKind && r.last).map((r) => r.last).sort().at(-1);
+      if (!mine.start || mine.start.length < 10) counts.unknown += 1;
+      else {
+        const days = (Date.parse(last.slice(0, 10)) - Date.parse(mine.start.slice(0, 10))) / DAY;
+        counts[days <= 0 ? 'none' : days < 365 ? 'under365' : 'more'] += 1;
+      }
+    }
+  }
+  return timing;
+}
+
+const finishFollowUp = (timing) => Object.entries(timing.followUp ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  .map(([timeKind, counts]) => ({ timeKind, bands: masked(counts) }));
+
+module.exports = { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp };
