@@ -249,3 +249,4 @@
 2026-12-21 Owner: do P10.17. Split into P10.17a to P10.17c. Tracker only. Next: P10.17a.
 2026-12-21 Owner: new phase P12, insights on the Elements tab (plan section 14). Tracker only. Next: P12.1.
 2026-12-21 P12.1 Core: ids with both or any ticked elements, comorbidity list and drop; 4 tests, lint pass. Next: P12.2.
+2026-12-21 Owner: ND-43 fixes, pattern chains, edit and delete; plan sections 15, 16; P12.10 to P12.19 added. 185 tests pass. Next: P12.2.
