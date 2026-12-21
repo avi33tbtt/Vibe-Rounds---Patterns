@@ -1,0 +1,16 @@
+# Phase P1: Foundation
+
+Goal and exit: plan section 7, P1. Starts after P0.9. Sizes are first estimates; M rows are split before building.
+
+| ID | Row | Size | Needs | Ref | Status |
+|----|-----|------|-------|-----|--------|
+| P1.1 | Repo skeleton: folders by domain, `package.json`, test runner, lint, `.env.example`, README | S | P0.9 | §3, §7 | TODO |
+| P1.2 | CI workflow: install, lint, tests on every push | S | P1.1 | §7 | TODO |
+| P1.3 | Database migrations tool and first migration (schema, users, roles) | M | P1.1 | §7 | TODO |
+| P1.4 | Sign-in, sessions, roles (admin, reviewer, user) | M | P1.3 | §7 | TODO |
+| P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |
+| P1.6 | Job runner: chunks, progress, cancel, owner-only result | M | P1.3 | rule 10 | TODO |
+| P1.7 | `docs/glossary.md`: records, data points, elements, patients, classes; the one source for count words (R4) | S | P0.9 | R4 | TODO |
+| P1.8 | Fixture design `docs/fixture-design.md`: one synthetic patient and what each part must trigger (R1 to R8) | S | P1.7 | §4 | TODO |
+| P1.9 | Build the fixture as FHIR resources plus a loader | M | P1.8, P1.3 | §4 | TODO |
+| P1.10 | `tools/tracker.js`: `next`, `status`, `done <id> "note"` | S | P1.1 | §8 | TODO |

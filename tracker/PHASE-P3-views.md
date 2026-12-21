@@ -1,0 +1,15 @@
+# Phase P3: Population and patient views
+
+Goal and exit: plan section 7, P3. Every requirement row ends with a passing fixture test. Starts after P2 is DONE.
+
+| ID | Row | Size | Needs | Ref | Status |
+|----|-----|------|-------|-----|--------|
+| P3.1 | Element dictionary view for a batch, class filter, glossary words | M | P2.4 | R1, R4 | TODO |
+| P3.2 | Patient list and patient summary using the one count source | S | P2.4 | R4 | TODO |
+| P3.3 | Patient conditions and treatments tables, grouped by class | S | P2.3 | R1 | TODO |
+| P3.4 | Timeline with episodes and ticks (R3) | M | P3.3 | R3 | TODO |
+| P3.5 | Background versus linked treatments; missing-pair explanation (R2) | M | P3.3 | R2 | TODO |
+| P3.6 | Labs panel: flag source column, display rounding (R6, R7), paging (R13) | S | P2.6 | R6, R7, R13 | TODO |
+| P3.7 | Decision nodes: one event for zero-length prescriptions, bundle folding (R8) | S | P3.5 | R8 | TODO |
+| P3.8 | Stable ordering of paired rows (R11) | S | P3.5 | R11 | TODO |
+| P3.9 | Population counterparts of P3.3 and P3.5, small cells under 5 hidden | L | P3.5 | ND-2 | TODO |

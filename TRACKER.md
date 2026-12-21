@@ -1,0 +1,47 @@
+# VibeRounds Patterns: Tracker (index)
+
+Product build. Synthetic data only until the real-use policy is accepted (plan section 6). Plan: `plan.md`. Decisions: `DECISIONS.md`.
+
+## READ THIS FIRST (rules for Claude)
+
+1. Trigger: the owner says **"do next"**. Do exactly one row, then stop.
+2. Read only: this file, then the one phase file holding the next row, then only the `plan.md` section that row's Ref names. Never read other phase files.
+3. **Split rule.** Every row has a Size: `S`, `M` or `L`. `S` is built. **`M` and `L` are never built directly:** split first, in a tracker-only session. Mark the parent `SPLIT`, add children (`P1.4a`, `P1.4b`) each sized `S`, set the first child as next, stop. A `Needs` id is met when no live row has that id or a child of it.
+4. **Chunk guard for an `S` row:** about 250 changed source lines and 120 of test; at most 2 source files and 1 test file; one UI section and one new endpoint family; reads at most about 400 lines of other files. A row bigger than expected is split at once, before any code. Never half-build.
+5. **Pick** the first `TODO` row in phase-table order, then row order, whose Needs are `DONE` and whose phase is `OPEN`. `LOCKED` phases wait for "start phase X". Rows marked (YOU) are the owner's; never mark them `DONE`.
+6. **Conventions:** plan section 5 principles (ND-1 to ND-7); parameterised SQL only; read-only views for analysis; every route audited and permission-checked; no new dependency without the owner's OK; no `localStorage` for patient data; no invented clinical content; never weaken a safeguard to pass a test.
+7. **Verify lightly:** run only the new or edited tests plus safety tests the row names. No model calls in tests. Never claim an unseen pass.
+8. **Deliver** by commit to `main` with the row id in the message. Finished row: set `DONE`, add a note, add one log line (200 characters max) to `tracker/LOG.md`, update SNAPSHOT here.
+9. Replies short. One row at a time.
+10. **Heavy work** (scans a whole batch, imports, mines, revalidates, or calls a model) runs as a job with chunks, progress, cancel and an owner-only result, never inside one request.
+11. Decisions are `ND-n` rows in `DECISIONS.md`. An accepted row is never edited; a new row supersedes it.
+
+Other commands: `status`, `redo|skip|split <id>`, `start phase <X>`, `unlock all`. Until row P1.10 exists the tracker is edited by hand.
+Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
+
+## SNAPSHOT
+
+- Last delivered: tracker setup (2026-12-21).
+- **Next row: P0.1** (YOU: confirm the product definition). Then P0.2a.
+- ND-1 to ND-7 proposed, not yet accepted.
+
+## PHASES (release order)
+
+| Phase | Name | File | Status | Rows | M/L |
+|-------|------|------|--------|------|-----|
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 11 | 0 |
+| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 10 | 4 |
+| P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
+| P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
+| P4 | Patterns | none yet | LOCKED | | |
+| P5 | Registry and review | none yet | LOCKED | | |
+| P6 | AI assist | none yet | LOCKED | | |
+| P7 | Sensitive data and sharing | none yet | LOCKED | | |
+| P8 | Hardening | none yet | LOCKED | | |
+| P9 | Later | none yet | LOCKED | | |
+
+Phase files for P4 to P9 are written when the phase before them is `DONE`. A parallel track, **wider audit**, runs inside P0.
+
+## Logs
+
+`tracker/LOG.md`.
