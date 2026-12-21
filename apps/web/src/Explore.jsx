@@ -27,6 +27,22 @@ export function signalLinks(elements) {
     .sort((a, b) => Math.abs(gap(b)) - Math.abs(gap(a)) || name(a).localeCompare(name(b)));
 }
 
+function ModeSwitch({ mode, setMode }) {
+  return [['signal', 'Signal'], ['explore', 'Explore']].map(([id, label]) => (
+    <button key={id} type="button" aria-pressed={mode === id} onClick={() => setMode(id)}>{label}</button>
+  ));
+}
+
+// The heatmap lists the same links as the table: Signal ones, or all of them.
+function LinkHeatmap({ result }) {
+  const elements = useContext(Mode)?.mode === 'signal' ? signalLinks(result.elements) : result.elements;
+  return <Heatmap result={{ ...result, elements }} />;
+}
+
+const NoRanking = () => (
+  <p className="quiet">Signal and Explore do not change this lens: it has no ranking, so every row is listed.</p>
+);
+
 export function CoOccurrenceTable({ result, initialView = 'signal' }) {
   const shared = useContext(Mode);
   const [local, setLocal] = useState(initialView);
@@ -38,9 +54,7 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
     <>
       <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
       <p>
-        {[['signal', 'Signal'], ['explore', 'Explore']].map(([id, label]) => (
-          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
-        ))}{' '}
+        {!shared && <ModeSwitch mode={view} setMode={setView} />}{' '}
         Showing {elements.length} of {count(result.elements.length, 'links')}.
       </p>
       <p className="quiet">{view === 'signal'
@@ -196,7 +210,7 @@ export function Count({ batch, element, kind, label, Result, extra }) {
       ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
       {job?.state === 'done' && <Result result={job.result} />}
-      {job?.state === 'done' && kind === 'co-occurrence' && <Heatmap result={job.result} />}
+      {job?.state === 'done' && kind === 'co-occurrence' && <LinkHeatmap result={job.result} />}
       {job?.state === 'done' && kind === 'co-occurrence' && (
         <Network element={job.result.element} links={signalLinks(job.result.elements)} />
       )}
@@ -358,6 +372,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
           <button key={id} type="button" aria-pressed={shown === id} onClick={() => change({ lens: id })}>{label}</button>
         ))}
       </p>
+      {onChange && <p>Links shown: <ModeSwitch mode={mode} setMode={(next) => change({ mode: next })} /></p>}
 
       {/* Lenses are hidden, not removed, so a finished count survives a change of lens. */}
       <section hidden={shown !== 'links'}>
@@ -369,6 +384,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
           label="Show groups among linked elements" Result={Communities} />
       </section>
       <section hidden={shown !== 'time'}>
+        <NoRanking />
         <h2>Before and after</h2>
         <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
           label="Show before and after" Result={BeforeAfter} />
@@ -380,6 +396,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
           Result={RecurrenceView} />
       </section>
       <section hidden={shown !== 'cohorts'}>
+        <NoRanking />
         <h2>Overlap and order</h2>
         <SequencePick key={`order|${key(element)}`} batch={batch} element={element} others={others} />
         <h2>Compare two groups</h2>

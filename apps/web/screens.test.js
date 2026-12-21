@@ -582,3 +582,11 @@ test('a link in the table, heatmap or network can be picked only inside an inves
     assert.doesNotMatch(renderToStaticMarkup(createElement(View, props)), /role="button"|aria-pressed="false">(B|C)</);
   }
 });
+
+test('one Signal / Explore switch sits above the lenses, and unranked lenses say so', async () => {
+  const e = (code) => ({ system: 's', code, meaning: code, identified: true, kind: 'not set', patients: 7 });
+  const html = await render('Explore.jsx', 'Picker', { batch: 1, elements: [e('A'), e('B')], mode: 'signal',
+    onChange: () => {} });
+  assert.equal(html.match(/>Signal</g).length, 1);
+  assert.equal(html.match(/it has no ranking/g).length, 2);
+});
