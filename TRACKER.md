@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P1.4b (session table and store).
-- **Next row: P1.4c** (env sign-in). Sign-in is env user name and password (ND-27). Owner rows: P1.12 (type check and lint), P1.13 (before real data).
+- Last delivered: P1.4c (env sign-in, sign-out, deny by default).
+- **Next row: P1.5** (audit log). Sign-in is env user name and password (ND-27). Owner rows: P1.12 (type check and lint), P1.13 (before real data).
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
 
 ## PHASES (release order)
@@ -34,7 +34,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
 | P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
-| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 10 | 4 |
+| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 9 | 4 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |

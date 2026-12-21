@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.4c | Sign-in and sign-out with `APP_USERNAME` and `APP_PASSWORD` from env (stays locked if unset; failed tries limited), session cookie, deny by default; test | S | P1.4b | ND-27 | TODO |
 | P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |
 | P1.6 | Job runner: chunks, progress, cancel, owner-only result | M | P1.3 | rule 10 | TODO |
 | P1.7 | `docs/glossary.md`: records, data points, elements, patients, classes; the one source for count words (R4) | S | P0.9 | R4 | TODO |

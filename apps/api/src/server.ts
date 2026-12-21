@@ -1,11 +1,22 @@
 import 'dotenv/config';
+import pg from 'pg';
 import { createApp } from './app.ts';
+import { MIN_PASSWORD } from './auth.ts';
 
 const port = Number(process.env.PORT || 3057);
-// No sign-in yet (row P1.4), so listen on this machine only unless HOST says otherwise.
+// One shared sign-in (ND-27), so listen on this machine only unless HOST says otherwise.
 const host = process.env.HOST || '127.0.0.1';
 
-createApp().listen(port, host, (error?: Error) => {
+if (!process.env.DATABASE_URL) throw new Error('Set DATABASE_URL (see .env.example)');
+const db = new pg.Pool({ connectionString: process.env.DATABASE_URL });
+db.on('error', (error) => console.error(error.message));
+
+const { APP_USERNAME: username, APP_PASSWORD: password } = process.env;
+if (!username || !password || password.length < MIN_PASSWORD) {
+  console.warn(`Sign-in is locked: set APP_USERNAME and APP_PASSWORD (at least ${MIN_PASSWORD} characters)`);
+}
+
+createApp({ db, username, password, secureCookie: process.env.NODE_ENV !== 'development' }).listen(port, host, (error?: Error) => {
   if (error) throw error;
   console.log(`API on http://${host}:${port}`);
 });

@@ -12,6 +12,10 @@ Needs Node 22.18 or newer (`.nvmrc`).
     npm run migrate   # needs PostgreSQL and DATABASE_URL
     npm test
 
+## Sign in
+
+Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. There is no sign-in page yet; the API routes are `POST /api/sign-in` (JSON `username`, `password`), `GET /api/me` and `POST /api/sign-out`. One shared account, synthetic data only (ND-27).
+
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 
 Node runs the TypeScript files directly by removing the types. Types are **not checked**, and there is no lint step yet (row P1.12).
