@@ -64,6 +64,36 @@ function viewRouter(db) {
     res.json({ batches: rows });
   });
 
+  // Saved investigations: the state of the screen only, so reopening counts again (ND-4: added, never changed).
+  router.get('/api/batches/:batch/investigations', async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT id, name, state, created_at AS "createdAt" FROM saved_investigation
+       WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100`,
+      [res.locals.user, req.params.batch]);
+    res.json({ investigations: rows });
+  });
+
+  router.post('/api/batches/:batch/investigations', express.json({ limit: '4kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const { name, element, linked, lens, mode } = req.body ?? {};
+    const title = typeof name === 'string' ? name.trim() : '';
+    if (!title || title.length > 120) return void res.status(400).json({ error: 'name needs 1 to 120 characters' });
+    if (!['links', 'time', 'cohorts', 'labs', 'evidence'].includes(lens) || !['signal', 'explore'].includes(mode)) {
+      return void res.status(400).json({ error: 'Unknown lens or mode' });
+    }
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const [from, to] = [element, linked].map((x) => elements.find((e) => e.system === x?.system && e.code === x?.code));
+    if (!from || !to || from === to) return void res.status(404).json({ error: 'Two different named elements are needed' });
+    const side = ({ system, code }) => ({ system, code });
+    // Only these fields are kept, whatever else was sent.
+    const state = { element: side(from), linked: side(to), lens, mode };
+    const { rows } = await db.query(
+      `INSERT INTO saved_investigation (owner, batch_id, name, state) VALUES ($1, $2, $3, $4) RETURNING id`,
+      [res.locals.user, batch, title, JSON.stringify(state)]);
+    res.locals.auditDetail = { batch, investigation: rows[0].id };
+    res.status(201).json(rows[0]);
+  });
+
   // Element dictionary. ?class=a,b filters the list; totals always cover the whole batch.
   router.get('/api/batches/:batch/elements', async (req, res) => {
     const classes = typeof req.query.class === 'string' ? req.query.class.split(',') : undefined;

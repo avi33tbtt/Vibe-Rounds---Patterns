@@ -93,6 +93,23 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(pairs.background.map((t) => t.code), ['310798']);
     assert.match(pairs.notLinked[0].reason, /already started/);
 
+    // Saved investigations keep state only, for the owner only, and are audited.
+    const save = (id, body) => fetch(`${base}/api/batches/${id}/investigations`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify(body),
+    });
+    const [one, two] = (await json(`/api/batches/${batch}/elements`)).elements.filter((e) => e.identified)
+      .map(({ system, code }) => ({ system, code }));
+    const wanted = { name: 'First look', element: one, linked: two, lens: 'evidence', mode: 'signal' };
+    assert.equal((await save(batch, { ...wanted, results: [1] })).status, 201);
+    assert.equal((await save(other, wanted)).status, 404);
+    assert.equal((await save(batch, { ...wanted, lens: 'nope' })).status, 400);
+    assert.equal((await save(batch, { ...wanted, linked: one })).status, 404);
+    const [kept] = (await json(`/api/batches/${batch}/investigations`)).investigations;
+    assert.deepEqual(kept.state, { element: one, linked: two, lens: 'evidence', mode: 'signal' });
+    assert.equal((await get(`/api/batches/${other}/investigations`)).status, 404);
+    const audited = await db.query(`SELECT 1 FROM vrp_audit_log WHERE detail ? 'investigation'`);
+    assert.equal(audited.rows.length, 1);
+
     // Timeline (R3): two pregnancies are two bars; repeated one-offs are ticks.
     const { lanes } = await json(`/api/batches/${batch}/patients/SYN-001/timeline`);
     const laneOf = (code) => lanes.find((l) => l.code === code);
