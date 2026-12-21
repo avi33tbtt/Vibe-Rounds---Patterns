@@ -45,6 +45,7 @@ export function authRouter({ db, username, password, secureCookie = true }: Auth
 
     tries.delete(address);
     const token = await createSession(db, username!, TTL);
+    res.locals.user = username;
     res.cookie(COOKIE, token, { ...cookie, maxAge: TTL * 1000 });
     res.json({ user: username, role: 'admin' });
   });

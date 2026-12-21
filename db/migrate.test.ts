@@ -44,5 +44,6 @@ test('refuses edited, missing or late-numbered migrations', async () => {
 test('the real migration files load and leave transactions to the runner', async () => {
   const files = await loadMigrations(new URL('./migrations/', import.meta.url));
   assert.ok(files.length > 0);
-  for (const f of files) assert.doesNotMatch(f.sql, /^\s*(BEGIN|COMMIT|ROLLBACK)\b/im, f.name);
+  // BEGIN inside a $$ function body is not a transaction statement.
+  for (const f of files) assert.doesNotMatch(f.sql.replace(/\$\$[\s\S]*?\$\$/g, ''), /^\s*(BEGIN|COMMIT|ROLLBACK)\b/im, f.name);
 });
