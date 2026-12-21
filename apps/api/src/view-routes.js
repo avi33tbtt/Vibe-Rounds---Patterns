@@ -272,7 +272,7 @@ function viewRouter(db) {
 
   // Starts the co-occurrence count, the before-and-after count or the lab detail for one named element.
   // Progress and result are on the job routes.
-  for (const kind of ['co-occurrence', 'timing', 'lab-detail', 'recurrence', 'communities']) {
+  for (const kind of ['co-occurrence', 'timing', 'lab-detail', 'recurrence', 'communities', 'lab-spread']) {
     router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '2kb' }), async (req, res) => {
       const { batch } = req.params;
       const { system, code } = req.body ?? {};

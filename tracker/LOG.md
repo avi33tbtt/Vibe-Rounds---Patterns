@@ -190,3 +190,4 @@
 2026-12-21 P9.14d Lab values per group, median per patient, box needs 20 (demo); unit test, db test extended. Next: P9.14e.
 2026-12-21 P9.14e Explore: box plots per group and unit; 1 markup test. Next: P9.15.
 2026-12-21 P9.15 split into P9.15a to P9.15f; box plot already done in P9.14. Next: P9.15a.
+2026-12-21 P9.15a Lab histogram core and job, open-ended bins, needs 20 patients (demo); unit test, db test extended. Next: P9.15b.
