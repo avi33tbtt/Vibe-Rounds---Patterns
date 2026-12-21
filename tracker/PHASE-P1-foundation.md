@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.2 | CI workflow: install, tests (lint after P1.12) on every push | S | P1.1 | §7 | TODO |
 | P1.3 | Database migrations tool and first migration (schema, users, roles) | M | P1.1 | §7 | TODO |
 | P1.4 | Sign-in, sessions, roles (admin, reviewer, user) | M | P1.3 | §7 | TODO |
 | P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |

@@ -16,3 +16,4 @@
 2026-12-21 P0.8 Owner: one older capture (one case, Patient mode) is enough; added R14 to R17. P0 done. Pushed direct. Next: start phase P1.
 2026-12-21 Owner: start phase P1. P1 OPEN. P1.1 needs dependency approval (ND-8). Pushed direct. Next: P1.1.
 2026-12-21 P1.1 Skeleton, health route, 1 test. Owner: same dependencies as the old project; no type check or lint, new row P1.12. Pushed direct. Next: P1.2.
+2026-12-21 P1.2 CI workflow: npm ci and npm test on push and pull request. Pushed direct. Next: P1.3 (split).
