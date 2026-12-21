@@ -248,3 +248,4 @@
 2026-12-21 P10.15b Heatmap and network follow the label filter, count left out, show all. 149 pass, 29 db skipped; lint, web build pass. Next: P10.7.
 2026-12-21 Owner: do P10.17. Split into P10.17a to P10.17c. Tracker only. Next: P10.17a.
 2026-12-21 Owner: new phase P12, insights on the Elements tab (plan section 14). Tracker only. Next: P12.1.
+2026-12-21 P12.1 Core: ids with both or any ticked elements, comorbidity list and drop; 4 tests, lint pass. Next: P12.2.

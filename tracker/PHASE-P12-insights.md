@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.1 | Core: ids that have both or any of the ticked elements; drop ids by comorbidity | S | | §14 | TODO |
 | P12.2 | API: matching ids and comorbidity list routes | S | P12.1 | §14, ND-7 | TODO |
 | P12.3 | Elements tab: tick boxes, Insights section, Both or Any, Patient ids tab | S | P12.2 | §14 | TODO |
 | P12.4 | Comorbidities filter with Select all and Unselect all | S | P12.3 | §14 | TODO |
