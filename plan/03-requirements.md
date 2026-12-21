@@ -1,4 +1,4 @@
-# Plan: requirements R1 to R13 from the audit (section 4)
+# Plan: requirements R1 to R17 from the audit (section 4)
 
 Find one row: `grep '^| R4 ' plan/03-requirements.md`.
 
@@ -21,3 +21,7 @@ Evidence is from the capture. Severity: H misleads a reader or breaks a rule, M 
 | R11 | **Stable order.** Rows for one diagnosis stay together. | One diagnosis split across three blocks | L |
 | R12 | **Sensitive classes have rules.** Criminal record, violence, abuse and substance-use screening, pregnancy loss, contraception: flagged, role-gated, masked in population views and exports. Needs ND decision. | All shown to any signed-in user without a flag | H |
 | R13 | **Cut the first-screen load.** Long groups page or filter, not "first 200 of 561" with no way on. | Labs and observations list | L |
+| R14 | **Summaries use the whole record.** Never count, date or list elements from a truncated page of rows. | Patient element table is built from the first 200 rows per group (confirmed in code), so lab counts and last dates are too low and disagree with the test values table | H |
+| R15 | **Answers about a person are not lab results.** Survey, social and administrative items get their own class; address, income, race and insurance follow R12. | Address, income, race, insurance and household size listed among labs and observations | H |
+| R16 | **Change only where it means something.** No percentage change on questionnaire or ordinal scores. | A screening score going from 1 to 2 shown as 100% change | M |
+| R17 | **Readable times.** Show the recorded precision in plain form; keep the raw value in exports. | Times shown as raw ISO text with milliseconds | L |

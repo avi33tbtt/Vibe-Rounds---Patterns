@@ -4,4 +4,3 @@ Goal and exit: `plan/05-roadmap.md`, P0. Done when ND rows are accepted and stac
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P0.8 | (YOU) Capture the wider audit on 2 or 3 more patients and send the text in chat (follow `docs/audit-protocol.md`); Claude turns new findings into R-rows in `plan.md` | S | P0.7 | §9 Q6 | TODO |

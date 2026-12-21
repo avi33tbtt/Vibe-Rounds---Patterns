@@ -8,7 +8,7 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 |-----|------|
 | §1 purpose, §2 product definition and first release | `plan/01-product.md` |
 | §3 what the experiment taught | `plan/02-lessons.md` |
-| §4, R1 to R13 requirements (use `grep '^| R4 '`) | `plan/03-requirements.md` |
+| §4, R1 to R17 requirements (use `grep '^| R4 '`) | `plan/03-requirements.md` |
 | §5 principles | `DECISIONS.md`, rows ND-1 to ND-7 (`grep '^| ND-2 '`) |
 | §6 real-use policy | `plan/04-real-use-policy.md` |
 | §7 roadmap and phase exit checks | `plan/05-roadmap.md` |
