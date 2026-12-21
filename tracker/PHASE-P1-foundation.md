@@ -4,7 +4,11 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.4 | Sign-in, sessions, roles (admin, reviewer, user) | M | P1.3 | §7 | TODO |
+| P1.4a | (YOU) Choose the identity provider and approve an OpenID Connect library (suggested: Keycloak, `openid-client`) | S | P1.3b | ND-10 | TODO |
+| P1.4b | Server-side sessions: migration and store (create, read, expire, revoke); only a hash of the token stored; test | S | P1.3c | ND-10 | TODO |
+| P1.4c | Permission list for admin, reviewer, user; session cookie and require-permission check, deny by default; inactive or role-less accounts refused; test | S | P1.4b | ND-10 | TODO |
+| P1.4d | OpenID Connect sign-in, callback, sign-out; multi-factor required for admin and reviewer; test with a fake provider | S | P1.4a, P1.4c | ND-10 | TODO |
+| P1.4e | First admin and emergency admin path, documented; test (sign-in audit lines come with P1.5) | S | P1.4d | ND-10 | TODO |
 | P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |
 | P1.6 | Job runner: chunks, progress, cancel, owner-only result | M | P1.3 | rule 10 | TODO |
 | P1.7 | `docs/glossary.md`: records, data points, elements, patients, classes; the one source for count words (R4) | S | P0.9 | R4 | TODO |
