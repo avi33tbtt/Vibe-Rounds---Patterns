@@ -204,3 +204,4 @@
 2026-12-21 P9.17d Crude, sex and age risk differences, Newcombe interval, 20 per side (demo); 2 unit tests. Next: P9.17e.
 2026-12-21 P9.17e Strata job and route, shares the survival route; db test extended. Next: P9.17f.
 2026-12-21 P9.17f Explore: forest plot, no pooled score; 1 markup test. Next: P9.18.
+2026-12-21 P9.18 split into P9.18a to P9.18c (tracker only). Next: P9.18a.

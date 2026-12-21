@@ -10,4 +10,7 @@ it does not wait for P7 (synthetic data only).
 | P9.13 | Network communities and bridge elements | M | P9.9 | §11, ND-33 | SPLIT |
 | P9.14 | Cohort views: grouped bars, box plots, network comparison, cohort-specific links | L | P9.7 | §11 | SPLIT |
 | P9.15 | Charts: histogram, box plot, scatter, treemap, chord | L | P9.8 | §11 | SPLIT |
-| P9.18 | Similar patient histories, inside the owner's own batch | M | P9.16 | §11, ND-19 | TODO |
+| P9.18 | Similar patient histories, inside the owner's own batch | M | P9.16 | §11, ND-19 | SPLIT |
+| P9.18a | Similar patients core: Jaccard overlap of element codes | S | P9.16 | §11, ND-19, ND-38 | TODO |
+| P9.18b | Similar patients job and route, audited | S | P9.18a | §11, ND-19, ND-38 | TODO |
+| P9.18c | Patient view: similar histories tab | S | P9.18b | §11, ND-19, ND-38 | TODO |
