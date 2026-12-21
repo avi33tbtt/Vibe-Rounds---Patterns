@@ -2,3 +2,5 @@
 
 2026-12-21 Tracker setup: TRACKER.md, phases P0 to P3, DECISIONS.md with ND-1 to ND-7 proposed. Next: P0.1.
 2026-12-21 P0.2a Reviewed PD-1 to PD-18: 10 keep, 7 change, 1 drop; candidates listed in docs/old-decisions-review.md. Next: P0.2b.
+2026-12-21 P0.1 Owner confirmed the product definition in plan/01-product.md as written.
+2026-12-21 P0.2b Reviewed PD-19 to PD-30: 10 keep, 2 change, 0 drop; open point PD-22. Next: P0.2c.

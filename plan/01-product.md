@@ -12,7 +12,7 @@ This repo builds the **product version** of VibeRounds pattern analytics: a clea
 
 Everything marked *proposed* is my reading of the old README and plan; the owner confirms or changes it in P0.
 
-## 2. Product definition (proposed)
+## 2. Product definition (confirmed by owner 2026-12-21, row P0.1)
 
 **What it is.** A tool that takes FHIR clinical data, turns it into contextual clinical elements (code + meaning + context + time), finds statistical patterns, and keeps each as a versioned, reviewed piece of knowledge that can be revalidated and shared.
 

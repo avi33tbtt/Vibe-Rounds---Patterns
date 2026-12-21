@@ -32,3 +32,30 @@ KEEP 10 (PD-4, 5, 6, 7, 9, 10, 12, and 11, 15, 16 as "later"), CHANGE 7 (PD-2, 3
 Candidates for P0.2c to number: pattern identity and versioning; derived lifecycle label; multiple-testing record; AI payload and call location; sharing modes; external validation as a separate track; second reviewer by default.
 
 Open points for the owner: PD-3 (one table set per batch or one shared set), PD-13 (where the AI call runs).
+
+## Part 2: PD-19 to PD-30 (row P0.2b)
+
+"Cascade" is the experiment's name for ordered, time-windowed patterns. In the product the matching work is "test a pattern" (P4) and "discovery" (P9).
+
+| Old | Topic | Verdict | Reason (one line) | Goes to |
+|-----|-------|---------|-------------------|---------|
+| PD-19 | Cascade is a module inside the app; no second app or data pipeline | KEEP | One app, one pipeline. The feature name is chosen in P4. | candidate |
+| PD-20 | Reads only the contextual elements; a stored table only if measured speed needs it | KEEP | Same single meaning layer as R1 (P2.3). | candidate |
+| PD-21 | Test a defined pattern before automatic discovery | KEEP | Matches the first release (P4, then P9). | plan §7 |
+| PD-22 | v1 event types: conditions, observations, mixed; medications and procedures later | CHANGE | The audit shows treatments are central to patient views (P3). Event types for the first pattern test are decided when P4 starts. | open point, P4 |
+| PD-23 | PrefixSpan written in-repo; no isolation forest, regression, survival or causal methods; strata only | KEEP, later | The "no causal methods" limit holds (ND-1). The algorithm itself belongs to discovery (P9). | ND-1, P9 |
+| PD-24 | Outcomes "no B", "B before A", "B after A", "same time", "insufficient follow-up", "unknown" never merged | KEEP | Needed for honest pattern tests (P4). | candidate |
+| PD-25 | Episode: same patient and code within a gap is one episode (demo gaps: 1 day observation, 30 days condition) | KEEP | Audit R3 needs episodes in the timeline too. One definition for timeline and patterns; gaps stay demo values. | candidate, P3.4 |
+| PD-26 | Population association mining and single-patient anomaly detection are separate; one patient is never a population finding | KEEP | Keeps views honest. | candidate |
+| PD-27 | Future phases U to Z; a sensitivity variation is stored against the base version, not as a new version | CHANGE | The phase list is replaced by the roadmap. The variation rule stays, for later (P9). | P9 |
+| PD-28 | Evidence dimensions shown separately, no combined confidence score; conflicts surfaced, not replaced by the newest | KEEP | Avoids false precision. | candidate |
+| PD-29 | Cohort comparisons crude and labelled; adjusted analysis needs a new decision | KEEP, later | Follows ND-1. Comparisons are post-first-release (P9). | P9 |
+| PD-30 | Not in scope: diagnosis, treatment or prescribing advice, unvalidated risk prediction, real-time alerts, general chatbot, second FHIR pipeline, live multi-site exchange | KEEP | Becomes the product's non-goals list. Revisit only by a new decision. | candidate |
+
+### Part 2 summary
+
+KEEP 10 (PD-19, 20, 21, 24, 25, 26, 28, 30, and 23, 29 as "later"), CHANGE 2 (PD-22, 27), DROP 0. Nothing here is accepted until P0.9.
+
+Candidates for P0.2c to number: single app and single pipeline; one meaning layer as the only read source; outcome categories never merged; one episode definition; population versus patient separation; evidence dimensions with no combined score; product non-goals.
+
+Open point for the owner: PD-22, which event types the first pattern test must support (P4).

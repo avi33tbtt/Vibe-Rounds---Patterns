@@ -25,15 +25,15 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.2a (`docs/old-decisions-review.md`).
-- **Next row: P0.1** (YOU: confirm the product definition). Next buildable: P0.2b.
+- Last delivered: P0.2b (`docs/old-decisions-review.md`, part 2). P0.1 confirmed by the owner.
+- **Next row: P0.2c** (PD-31 to PD-46, then list proposed ND rows).
 - ND-1 to ND-7 proposed, not yet accepted.
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 10 | 0 |
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 8 | 0 |
 | P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 10 | 4 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
