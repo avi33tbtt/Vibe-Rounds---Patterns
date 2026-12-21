@@ -27,6 +27,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 - Last delivered: P12.1.
 - **Next row: P12.2**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
+- **Intake first:** the owner's next 3 "do next" add tracker rows only (`plan/12-analytics.md`, Intake). Delete this line after the third.
 - ACCEPTED 2026-12-21: ND-33 to ND-39. ND-40, ND-41 accepted by the owner. P11 OPEN; P10 OPEN.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 

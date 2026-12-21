@@ -14,6 +14,11 @@ const { readQuality } = require('./quality.js');
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
   .map((name) => ({ class: name, elements: elements.filter((e) => e.class === name) }));
 
+// Observations: those with a number value or listed as a lab, then the rest.
+const byValue = (elements) => [['Labs and measurements', true], ['Other observations', false]]
+  .map(([title, lab]) => ({ class: title, elements: elements.filter((e) => (e.kind === 'investigation') === lab) }))
+  .filter((group) => group.elements.length);
+
 // Treatments are grouped by what was done, not by the finding classes.
 const byKind = (elements) => [['treatment', 'Medications and treatments'], ['procedure', 'Procedures']]
   .map(([kind, title]) => ({ class: title, elements: elements.filter((e) => e.kind === kind) }))
@@ -230,8 +235,12 @@ function viewRouter(db) {
     // Every recorded condition, grouped by class, so nothing imported is left out.
     const conditions = await readElements(db, batch, { resourceType: 'Condition' });
     const treatments = (await readElements(db, batch)).filter(isIntervention);
+    const observations = await readElements(db, batch, { resourceType: 'Observation' });
     const safe = (elements) => elements.map(({ dates: _dates, ...e }) => maskSmall(e));
-    res.json({ conditions: byClass(safe(conditions)), treatments: byKind(safe(treatments)) });
+    res.json({
+      conditions: byClass(safe(conditions)), treatments: byKind(safe(treatments)),
+      observations: byValue(safe(observations)),
+    });
   });
 
   // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.

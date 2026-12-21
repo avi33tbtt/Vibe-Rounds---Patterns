@@ -136,6 +136,9 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const population = await json(`/api/batches/${crowd}/population/conditions-treatments`);
     assert.deepEqual(population.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.dates]),
       [['271737000', '<5', null, undefined], ['59621000', 5, 5, undefined]]);
+    // Observations are on Population too, so labs are not left out.
+    const whole = await json(`/api/batches/${batch}/population/conditions-treatments`);
+    assert.ok(whole.observations.some((g) => g.class === 'Labs and measurements' && g.elements.some((e) => e.code === '4548-4')));
 
     // Population pairs run as a job; a pair seen in 1 patient is masked (ND-2, R2).
     const started = await fetch(`${base}/api/batches/${batch}/population/treatment-pairs`, { method: 'POST', headers: { cookie } });

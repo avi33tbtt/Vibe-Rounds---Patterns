@@ -1,51 +1,54 @@
 # Plan: exploring similar patients (section 15)
 
-Source: owner request, 2026-12-21. Rows: not yet in the tracker (to be added next).
+Source: owner requests, 2026-12-21 and 2026-12-22. Rows: not yet in the tracker (see section 16, intake).
 
 ## Idea
 Today "Find similar patients" ranks 10 patients by shared codes. Instead: **choose what "similar" means, get
-that group, then see how the group differs in everything that was not used to match.**
-Example: match on the same diagnosis, then see how comorbidities and labs vary. Or match on a lab pattern,
-then see which diagnoses turn up.
+that group, then see how it varies in everything not used to match.** Start from a patient, or from any feature.
 
-## Match by (one or several, combined with All or Any)
-| Lens | A patient matches when |
-|------|------------------------|
-| Diagnosis or finding | has the chosen conditions of this patient |
-| Treatment | had the chosen medications or procedures |
-| Lab present | has the chosen test |
-| Lab value | latest value is within a chosen band of this patient's, same unit |
-| Above or below range | latest result is flagged the same way (file flag or stored range only) |
-| Lab trend | series is rising, falling, steady or swinging the same way (3 or more dated values) |
-| Age and sex | same age band, same sex |
-| Order | had the same elements in the same order (uses pattern chains) |
+## Match by (combine with All, Any, or "at least k of n"; any lens can also exclude)
+| Lens | A patient matches when | Then look at |
+|------|------------------------|--------------|
+| Diagnosis or finding | has the chosen ones | comorbidity variation, labs |
+| Comorbidity profile | shares most of the whole set (overlap slider) | what differs |
+| Treatment | had the chosen medications or procedures | diagnoses, lab trends |
+| Lab present | has the chosen tests | diagnoses, comorbidities |
+| Lab value | latest, first, highest or lowest is in a chosen band, same unit | diagnoses |
+| Above or below range | chosen result is high, low or normal (file flag or stored range) | diagnoses, comorbidities |
+| Lab combination | several labs flagged the same way at once | diagnoses |
+| Lab trend | rising, falling, steady or swinging (3 or more dated values) | diagnoses, treatments |
+| Crossing | went from in range to out of range, or back | what was recorded around it |
+| Age and sex | age band, sex | everything |
+| Sequence | had elements in the same order, within a window | what came next |
+| Timing | chosen element first recorded at a similar age | comorbidities |
 
-Each chosen feature is a chip that can be removed or changed, and the group updates.
+Each feature is a chip that can be removed or changed; the group and its size update.
 
 ## See variation (every dimension not used to match)
-- Comorbidities: share in the group beside the share in the whole batch, biggest gap first.
-- Labs: spread, share above and below range, and trend mix.
-- Treatments: what was given, and what differs.
-- Age and sex: distribution of the group beside the batch.
-- Subgroups: split the group by one element (with and without) and set the two side by side.
+- Comorbidities: share in group beside share in batch, biggest gap first; how many each patient has.
+- Common combinations: the most frequent diagnosis sets inside the group.
+- Labs: spread, share above and below range, trend mix, lines over time with the median.
+- Treatments: what was given, order, what differs.
+- Age distribution and sex, group beside batch.
+- Heatmap: patients by elements, so sub-clusters are visible.
+- Split: by one element, age band, sex or lab flag, and set the sides beside each other.
 
 ## Explore onward
-- Click any row to add it as a match feature, or to exclude it ("like this, but without X").
-- A trail shows each step with the group size, and any step can be undone.
-- Open a patient from the group and start again from that patient.
-- Save the view (features only) and reopen it; draft a pattern from it.
+- Click any row to require or exclude it. A trail shows each step with group size; any step can be undone.
+- Compare two saved groups. Open a patient and restart from them.
+- Each patient row shows why it matched and what differs.
+- Save the view (features only), or draft a pattern from it.
 
 ## Screen (Patients tab, "Similar patients")
-Feature chips, then group size, then tabs: Patients, Comorbidities, Labs, Treatments, Age and sex.
-The patient list shows why each one matched and what differs.
+Chips, group size, then tabs: Patients, Comorbidities, Labs, Treatments, Age and sex, Heatmap.
 
 ## Rules
 - Same batch only (ND-38). Group figures under 5 are hidden (ND-2). One patient is never a population finding.
-- No invented ranges or thresholds: units stay apart, nothing is converted; trend cut-offs are demo values (ND-6).
+- No invented ranges: units stay apart, nothing is converted. Trend and band cut-offs are demo values (ND-6).
 - Time kinds stay apart (ND-5). A missing record is not a negative. Difference is not cause (ND-1).
-- Trend and value matching use only data up to a shown date, so the comparison says what it compared.
+- Value and trend matching say which dates they used. Heavy matching runs as a job (TRACKER rule 10).
 
 ## Order
-1. Core matcher and diagnosis lens. 2. Variation: comorbidities. 3. Flag lens and labs view.
-4. Trend and value lenses. 5. Age and sex (needs section 16 demographics). 6. Trail, exclude, subgroups.
-7. Save and draft pattern.
+1. Core matcher, diagnosis and comorbidity lenses. 2. Job route and screen with chips. 3. Comorbidity variation.
+4. Flag, value and combination lenses; labs view. 5. Trend and crossing lenses. 6. Age and sex (needs P12.15).
+7. Treatment, sequence and timing lenses. 8. Trail, exclude, split, heatmap. 9. Compare, save, draft pattern.

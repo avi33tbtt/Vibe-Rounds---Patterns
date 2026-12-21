@@ -43,13 +43,15 @@ export function PopulationGroups({ groups, empty }) {
 export default function Population({ batch }) {
   return (
     <>
-      <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments }) => (
+      <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments, observations }) => (
         <>
           <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
           <h2>Conditions</h2>
           <PopulationGroups groups={conditions} empty="No conditions recorded." />
           <h2>Treatments</h2>
           <PopulationGroups groups={treatments} empty="No medications or procedures recorded." />
+          <h2>Labs and observations</h2>
+          <PopulationGroups groups={observations} empty="No observations recorded." />
           <PopulationPairs batch={batch} />
         </>
       )}</Load>
