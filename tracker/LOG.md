@@ -175,3 +175,4 @@
 2026-12-21 P9.12c Explore: medication journey table and alluvial view; 1 markup test. Next: P9.12d.
 2026-12-21 P9.12d Recurrence core and job, 30 day gap (demo), small groups hidden; unit test, db test extended (5 source files: runner, route). Next: P9.12e.
 2026-12-21 P9.12e Explore: recurrence table; 1 markup test. Next: P9.12f.
+2026-12-21 P9.12f Encounter class and dates kept in encounter_record (migration 0018), filled on new imports only; 1 db test. Next: P9.12g.

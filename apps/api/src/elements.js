@@ -33,7 +33,7 @@ function toRecord(r, patient) {
 }
 
 // Writes the records of one uploaded part in one statement. Safe to run again.
-// Encounters and allergies are kept in the shared tables only; they are not elements yet.
+// Encounters and allergies are not elements. Encounter class and dates are kept in their own table.
 async function buildElements(db, batch, resources) {
   const records = resources.filter((r) => Object.hasOwn(SOURCES, r.resourceType))
     .map((r) => toRecord(r, r.subject.reference.replace(/^Patient\//, '')));
@@ -43,6 +43,17 @@ async function buildElements(db, batch, resources) {
        system text, code text, time_kind text, time_start text, time_end text, content jsonb, flag jsonb)
      ON CONFLICT DO NOTHING`,
     [batch.id, JSON.stringify(records)]);
+
+  const encounters = resources.filter((r) => r.resourceType === 'Encounter').map((r) => ({
+    resource_id: r.id, patient_id: r.subject.reference.replace(/^Patient\//, ''), class: r.class?.code,
+    time_start: r.period?.start, time_end: r.period?.end,
+  }));
+  await db.query(
+    `INSERT INTO encounter_record
+     SELECT $1, x.* FROM jsonb_to_recordset($2)
+       AS x(resource_id text, patient_id text, class text, time_start text, time_end text)
+     ON CONFLICT DO NOTHING`,
+    [batch.id, JSON.stringify(encounters)]);
 }
 
 // The one count source (R4, ND-15; words as in docs/glossary.md). Every count comes from these points.

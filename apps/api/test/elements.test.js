@@ -66,3 +66,32 @@ test('import builds one element record per record, time kinds apart', { skip }, 
     await db.end();
   }
 });
+
+test('import keeps encounter class and dates apart from element records', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `encounter_test_${process.pid}_${Date.now()}`;
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(path.join(__dirname, '../../../db/migrations/'))));
+    const subject = { reference: 'Patient/p1' };
+    const bundle = { resourceType: 'Bundle', entry: [
+      { resourceType: 'Patient', id: 'p1' },
+      { resourceType: 'Encounter', id: 'e1', subject, class: { code: 'IMP' }, period: { start: '2020-01-01', end: '2020-01-04' } },
+      { resourceType: 'Encounter', id: 'e2', subject },
+    ].map((resource) => ({ resource })) };
+    const batch = await upload(db, 'ann', 'synthetic', 'visits', 3, bundle);
+    await addJob(db, 'ann', 'import', { batch, parts: 1, count: 3 });
+    await runOne(db);
+    const { rows } = await db.query(
+      'SELECT patient_id, class, time_start, time_end FROM encounter_record ORDER BY resource_id');
+    assert.deepEqual(rows, [{ patient_id: 'p1', class: 'IMP', time_start: '2020-01-01', time_end: '2020-01-04' },
+      { patient_id: 'p1', class: null, time_start: null, time_end: null }]);
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM element_record')).rows[0].n, 0);
+  } finally {
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});
