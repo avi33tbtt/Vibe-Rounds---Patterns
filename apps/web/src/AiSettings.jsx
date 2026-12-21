@@ -16,7 +16,7 @@ export function AiForm({ settings, onSave, onTest, message, error, testing }) {
   return (
     <form className="sign-in" onSubmit={submit}>
       <p className={settings.enabled ? undefined : 'quiet'}>AI is {settings.enabled ? 'on' : 'off'}. Everything else works either way.</p>
-      <span><input id="ai-on" name="enabled" type="checkbox" defaultChecked={settings.enabled} /> <label htmlFor="ai-on">Turn AI on</label></span>
+      <span className="check"><input id="ai-on" name="enabled" type="checkbox" defaultChecked={settings.enabled} /> <label htmlFor="ai-on">Turn AI on</label></span>
       <label>Provider<select name="provider" value={provider} onChange={(e) => setProvider(e.target.value)}>
         {settings.providers.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
       </select></label>

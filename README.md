@@ -21,6 +21,10 @@ Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. The web
 
 Approving a pattern needs a named `reviewer` or `admin`, and a pattern made by a different named account (ND-24). Run `npm start` once first, so the tables exist.
 
+## AI (optional, off by default)
+
+An admin opens **AI settings** in the app, picks a provider (OpenRouter, ChatGPT, Claude or Gemini), enters a key and model, and turns AI on. The key is stored unencrypted in the database and is never sent back to the browser. The model gets codes, names and masked counts only (ND-21, ND-32). The assessment route exists; its screen is row P6.7.
+
 ## Screens
 
 With `npm start` running and `NODE_ENV=development` in `.env`, run `npm run web` in a second terminal and open http://127.0.0.1:5173. `npm run web:build` builds it into `apps/web/dist`, which the API then serves at its own address.
