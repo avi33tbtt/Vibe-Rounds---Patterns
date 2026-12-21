@@ -26,7 +26,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 ## SNAPSHOT
 
 - Last delivered: P0.8, closed by owner on one older capture (R14 to R17). P0 is done.
-- **Next row: none open.** Say "start phase P1".
+- **Next row: P1.1** (repo skeleton); waits for the owner to approve dev dependencies (ND-8).
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
 
 ## PHASES (release order)
@@ -34,7 +34,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
 | P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
-| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 11 | 5 |
+| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 11 | 5 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |
