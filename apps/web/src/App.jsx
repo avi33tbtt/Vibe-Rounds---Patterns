@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import AiSettings from './AiSettings.jsx';
 import Population from './Population.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
@@ -82,6 +83,7 @@ function Views({ batches }) {
   const route = useRoute();
   // The registry is not tied to a batch: a reviewer may have imported none.
   if (route.view === 'registry') return <><h1>Registry</h1><Registry /></>;
+  if (route.view === 'ai') return <><h1>AI settings</h1><AiSettings /></>;
   if (!batches.length) return <p>No batches yet. Import one with POST /api/batches, then reload this page.</p>;
   const batch = batches.find((b) => String(b.id) === route.batch) ?? batches[0];
   return (
@@ -104,7 +106,8 @@ function Views({ batches }) {
 
 export default function App() {
   const [user, setUser] = useState();
-  const check = () => call('/api/me').then((me) => setUser(me.user), () => setUser(null));
+  const [role, setRole] = useState();
+  const check = () => call('/api/me').then((me) => { setRole(me.role); setUser(me.user); }, () => setUser(null));
   useEffect(() => { check(); }, []);
   if (user === undefined) return null;
   if (!user) return <SignIn onDone={check} />;
@@ -115,6 +118,7 @@ export default function App() {
         <strong>VibeRounds Patterns</strong>
         <a href="#/0/registry">Registry</a>
         <a href="#/">Batches</a>
+        {role === 'admin' && <a href="#/0/ai">AI settings</a>}
         <span className="quiet">Synthetic data only. Not for clinical use.</span>
         <button type="button" onClick={signOut}>Sign out</button>
       </header>

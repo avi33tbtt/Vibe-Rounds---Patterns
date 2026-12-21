@@ -4,8 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P6 (AI off or broken never blocks a user). 
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P6.0 | AI settings in the browser, like the Analytics app | M | P5.6 | ND-32 | SPLIT |
-| P6.0b | Screen: AI settings for an admin | S | P6.0a | ND-32 | TODO |
 | P6.2 | Setting, off by default; test that every screen works with it off | S | P6.0b | ND-21 | TODO |
 | P6.3 | Payload builder: names, codes and aggregates only; test that no patient row can reach it | S | P6.2 | ND-21 | TODO |
 | P6.4 | Reply schema check, replies labelled unverified, every call audited | S | P6.3 | ND-21, ND-3 | TODO |

@@ -137,3 +137,11 @@ test('review shows the run with its limits before the decision, and keeps status
   const list = await render('Review.jsx', 'ReviewList', { reviews });
   for (const text of [/Human: <strong>verified/, /Statistical: computed/, /AI assessment: none/]) assert.match(list, text);
 });
+
+test('AI settings show only the end of a saved key and never fill the key box', async () => {
+  const providers = [{ id: 'openrouter', label: 'OpenRouter', hint: 'provider/model-name' }];
+  const settings = { provider: 'openrouter', providers, hasKey: true, keyLast4: 'abcd', model: 'a/b' };
+  const html = await render('AiSettings.jsx', 'AiForm', { settings, onSave() {}, onTest() {} });
+  for (const text of [/type="password"/, /saved, ends abcd/, /value="a\/b"/, /Test connection/]) assert.match(html, text);
+  assert.ok(!/name="apiKey"[^>]*value=/.test(html));
+});

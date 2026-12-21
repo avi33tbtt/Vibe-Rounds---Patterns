@@ -106,3 +106,4 @@
 2026-12-21 P5.5 Review a run in the registry: result and limits first, then decision and note; history listed; 1 markup test. Next: P5.6.
 2026-12-21 P5.6 Named accounts e2e: review pins a run, a new run means revalidation. Phase P5 done; owner started P6. Next: none.
 2026-12-21 P6.0a Migration 0014, admin routes, connection test as a job; key never returned; 1 db test with a faked provider. Next: P6.0b.
+2026-12-21 P6.0b AI settings screen for admins: provider, key, model, test connection; 1 markup test. Next: P6.2.
