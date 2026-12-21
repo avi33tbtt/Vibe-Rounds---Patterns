@@ -4,12 +4,13 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
-const { addBatch, getBatch, storeBatch, tablesExist } = require('../src/batches.js');
+const { addBatch, completeBatch, getBatch, storeResources, tablesExist } = require('../src/batches.js');
+const { normalise } = require('../../../packages/core/import/normalise.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
 
-test('batch store: synthetic attestation only, shared per-batch tables filled, upload cleared', { skip }, async () => {
+test('batch store: synthetic attestation only, shared per-batch tables filled, stored once', { skip }, async () => {
   assert.ok(url, 'TEST_DATABASE_URL is not set');
   const db = new pg.Client({ connectionString: url });
   await db.connect();
@@ -18,11 +19,13 @@ test('batch store: synthetic attestation only, shared per-batch tables filled, u
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
     await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
-    const upload = buildFixture();
-    await assert.rejects(addBatch(db, 'ann', 'real', 'Demo 1', 246, upload), /data_kind/);
-    const id = await addBatch(db, 'ann', 'synthetic', 'Demo 1', 246, upload);
+    const { resources } = normalise(buildFixture());
+    await assert.rejects(addBatch(db, 'ann', 'real', 'Demo 1', 246), /data_kind/);
+    const id = await addBatch(db, 'ann', 'synthetic', 'Demo 1', 246);
     assert.equal(await tablesExist(db, 'demo_1'), false);
-    await storeBatch(db, await getBatch(db, id));
+    await storeResources(db, await getBatch(db, id), resources);
+    await storeResources(db, await getBatch(db, id), resources); // again changes nothing
+    await completeBatch(db, id);
     assert.equal(await tablesExist(db, 'demo_1'), true);
     const count = async (t) => (await db.query(`SELECT count(*)::int AS n FROM fhir_${t}_demo_1`)).rows[0].n;
     for (const t of ['coverage', 'eob', 'organization', 'allergy']) assert.equal(await count(t), 0);

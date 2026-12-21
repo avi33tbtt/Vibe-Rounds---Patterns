@@ -7,7 +7,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { createApp } = require('../src/app.js');
-const { addBatch } = require('../src/batches.js');
+const { upload } = require('./upload.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 
@@ -26,10 +26,10 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
     await migrate(db, await loadMigrations(pathToFileURL(path.join(__dirname, '../../../db/migrations/'))));
-    const batch = await addBatch(db, 'tester', 'synthetic', 'demo', 246, buildFixture());
-    await addJob(db, 'tester', 'import', { batch, count: 246 });
+    const batch = await upload(db, 'tester', 'synthetic', 'demo', 246, buildFixture());
+    await addJob(db, 'tester', 'import', { batch, parts: 1, count: 246 });
     await runOne(db);
-    const other = await addBatch(db, 'someone', 'synthetic', 'theirs', 246, buildFixture());
+    const other = await upload(db, 'someone', 'synthetic', 'theirs', 246, buildFixture());
     let cookie = '';
     const base = `http://127.0.0.1:${server.address().port}`;
     const get = (route) => fetch(base + route, { headers: { cookie } });
@@ -112,8 +112,8 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     });
     const people = [1, 2, 3, 4, 5].flatMap((n) => [{ resourceType: 'Patient', id: `P${n}` }, condition(`c${n}`, n, '59621000')]);
     const entry = [...people, condition('rare', 1, '271737000')].map((resource) => ({ resource }));
-    const crowd = await addBatch(db, 'tester', 'synthetic', 'crowd', entry.length, { resourceType: 'Bundle', type: 'collection', entry });
-    await addJob(db, 'tester', 'import', { batch: crowd, count: entry.length });
+    const crowd = await upload(db, 'tester', 'synthetic', 'crowd', entry.length, { resourceType: 'Bundle', type: 'collection', entry });
+    await addJob(db, 'tester', 'import', { batch: crowd, parts: 1, count: entry.length });
     await runOne(db);
     const population = await json(`/api/batches/${crowd}/population/conditions-treatments`);
     assert.deepEqual(population.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.dates]),

@@ -168,7 +168,7 @@ function viewRouter(db) {
     const names = new Map((await readElements(db, batch, { patient })).map((e) => [`${e.system}|${e.code}`, e]));
     const shown = (await readPoints(db, batch, patient)).filter((p) => (p.resource_type === 'Condition'
       ? DEFAULT_DIAGNOSIS_CLASSES.includes(names.get(`${p.system}|${p.code}`)?.class)
-      : ['MedicationRequest', 'Procedure'].includes(p.resource_type)));
+      : ['MedicationRequest', 'MedicationStatement', 'Procedure'].includes(p.resource_type)));
     const nodes = nodesOf(shown).map((n) => ({
       ...n, events: n.events.map((e) => ({ ...e, meaning: names.get(`${e.system}|${e.code}`)?.meaning ?? null })),
     }));

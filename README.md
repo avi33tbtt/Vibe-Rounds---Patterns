@@ -47,3 +47,7 @@ The code is plain JavaScript (ND-28), loaded with `require`. Lint with `npm run 
 | `db/migrations` | database migrations |
 
 Plan: `plan.md`. Decisions: `DECISIONS.md`. Tracker: `TRACKER.md`.
+
+## Import
+
+Sign in, open the **Data** tab, name the batch and pick one or many FHIR `.json` or `.ndjson` files, or a folder. Bundles, lists of resources and single resources are accepted. Types the app does not use (Organization, Claim and so on) are skipped and counted. Synthetic data only.

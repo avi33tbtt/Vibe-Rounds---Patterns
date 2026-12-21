@@ -157,3 +157,19 @@ test('AI screen: off says so, warnings come before sending, replies say unverifi
   const bad = await render('Assessment.jsx', 'AssessmentResult', { result: { ok: false, error: 'Refused.', raw: '<b>confirmed</b>' } });
   assert.match(bad, /&lt;b&gt;confirmed/);
 });
+
+test('import sends one file per request into one batch and leaves out a bad file', async () => {
+  const { importFiles } = await vite.ssrLoadModule('/src/Import.jsx');
+  const file = (name, text) => ({ name, text: async () => text });
+  const sent = [];
+  const send = async (path, body) => {
+    sent.push(path);
+    if (path === '/api/jobs/9') return { state: 'done', result: { stored: 2, problems: [] } };
+    return body.more ? { batch: '4', skipped: { Claim: 1 } } : { job: '9' };
+  };
+  const files = [file('a.json', '{}'), file('bad.json', '{'), file('b.ndjson', '{"a":1}\n{"a":2}\n')];
+  const result = await importFiles(files, 'demo', () => {}, send, async () => {});
+  assert.deepEqual(sent, ['/api/batches', '/api/batches/4/parts', '/api/batches/4/parts', '/api/jobs/9']);
+  assert.deepEqual([result.sent, result.skipped, result.stored], [2, { Claim: 2 }, 2]);
+  assert.match(result.problems[0], /^bad\.json/);
+});

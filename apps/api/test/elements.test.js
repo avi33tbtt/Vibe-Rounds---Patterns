@@ -6,7 +6,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
-const { addBatch } = require('../src/batches.js');
+const { upload } = require('./upload.js');
 const { countBatch, readElements, readUnidentified } = require('../src/elements.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
@@ -23,8 +23,8 @@ test('import builds one element record per record, time kinds apart', { skip }, 
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
     await migrate(db, await loadMigrations(pathToFileURL(path.join(__dirname, '../../../db/migrations/'))));
-    const batch = await addBatch(db, 'ann', 'synthetic', 'demo', 246, buildFixture());
-    await addJob(db, 'ann', 'import', { batch, count: 246 });
+    const batch = await upload(db, 'ann', 'synthetic', 'demo', 246, buildFixture());
+    await addJob(db, 'ann', 'import', { batch, parts: 1, count: 246 });
     await runOne(db);
     const { rows } = await db.query(
       `SELECT count(*)::int AS records, count(DISTINCT (system, code)) FILTER (WHERE code IS NOT NULL)::int AS elements,

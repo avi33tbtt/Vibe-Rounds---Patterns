@@ -5,6 +5,8 @@ const SOURCES = {
   Condition: ['diagnosis', 'code', (r) => [['onset', r.onsetDateTime, r.abatementDateTime], ['recorded', r.recordedDate]]],
   Observation: ['observation', 'code', (r) => [['effective', r.effectiveDateTime], ['recorded', r.issued]]],
   MedicationRequest: ['medication', 'medicationCodeableConcept', (r) => [['recorded', r.authoredOn]]],
+  MedicationStatement: ['medication', 'medicationCodeableConcept',
+    (r) => [['effective', r.effectiveDateTime ?? r.effectivePeriod?.start, r.effectivePeriod?.end], ['recorded', r.dateAsserted]]],
   Procedure: ['procedure', 'code',
     (r) => [['effective', r.performedDateTime ?? r.performedPeriod?.start, r.performedPeriod?.end]]],
   Immunization: ['immunization', 'vaccineCode', (r) => [['effective', r.occurrenceDateTime]]],
@@ -30,17 +32,17 @@ function toRecord(r, patient) {
   };
 }
 
-// Reads the shared batch tables and writes all records in one statement. Safe to run again.
-async function buildElements(db, batch) {
-  const sql = Object.values(SOURCES)
-    .map(([table]) => `SELECT patient_id, json_content FROM fhir_${table}_${batch.suffix}`).join(' UNION ALL ');
-  const { rows } = await db.query(sql);
+// Writes the records of one uploaded part in one statement. Safe to run again.
+// Encounters and allergies are kept in the shared tables only; they are not elements yet.
+async function buildElements(db, batch, resources) {
+  const records = resources.filter((r) => Object.hasOwn(SOURCES, r.resourceType))
+    .map((r) => toRecord(r, r.subject.reference.replace(/^Patient\//, '')));
   await db.query(
     `INSERT INTO element_record
      SELECT $1, x.* FROM jsonb_to_recordset($2) AS x(resource_type text, resource_id text, patient_id text,
        system text, code text, time_kind text, time_start text, time_end text, content jsonb, flag jsonb)
      ON CONFLICT DO NOTHING`,
-    [batch.id, JSON.stringify(rows.map((row) => toRecord(row.json_content, row.patient_id)))]);
+    [batch.id, JSON.stringify(records)]);
 }
 
 // The one count source (R4, ND-15; words as in docs/glossary.md). Every count comes from these points.

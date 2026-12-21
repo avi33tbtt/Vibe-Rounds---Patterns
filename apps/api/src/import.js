@@ -1,26 +1,29 @@
-const { validateBundle } = require('../../../packages/core/import/validate.js');
 const { buildElements } = require('./elements.js');
-const { getBatch, rejectBatch, storeBatch, tablesExist } = require('./batches.js');
+const { completeBatch, getBatch, readPart, rejectBatch, storeResources, tablesExist } = require('./batches.js');
 
-// params: { batch, count }. The first chunk stores everything at once, so other apps never see half a batch.
-// The second builds this app's element records.
+// params: { batch, parts, count }. One chunk per uploaded file, then one that marks the batch complete.
+// This app shows a batch only once it is complete. Storing a part again changes nothing.
 const importJob = {
-  total: () => 2,
+  total: (p) => p.parts + 1,
   chunk: async (index, p, soFar, db) => {
     const batch = await getBatch(db, p.batch);
     if (!batch) throw new Error('No such batch');
-    if (index === 1) {
-      if (batch.state === 'complete') await buildElements(db, batch);
-      return soFar;
-    }
-    // Already ended by an earlier attempt.
     if (batch.state !== 'pending') return { problems: batch.state === 'rejected' ? ['The batch was rejected'] : [] };
-    const problems = validateBundle(batch.upload);
-    // Another app may have made these tables since the upload.
-    if (!problems.length && await tablesExist(db, batch.suffix)) problems.push('A batch with this name already exists');
-    if (problems.length) await rejectBatch(db, p.batch);
-    else await storeBatch(db, batch);
-    return { problems };
+    if (index === 0) {
+      // Another app may have made these tables since the upload. Rows of our own mean this is a restart.
+      const { rows } = await db.query('SELECT 1 FROM element_record WHERE batch_id = $1 LIMIT 1', [batch.id]);
+      if (!rows.length && await tablesExist(db, batch.suffix)) {
+        await rejectBatch(db, batch.id);
+        return { problems: ['A batch with this name already exists'] };
+      }
+    }
+    if (index === p.parts) await completeBatch(db, batch.id);
+    else {
+      const resources = await readPart(db, batch.id, index);
+      await storeResources(db, batch, resources);
+      await buildElements(db, batch, resources);
+    }
+    return soFar ?? { problems: [] };
   },
   result: (soFar, p) => ({ batch: p.batch, stored: soFar.problems.length ? 0 : p.count, problems: soFar.problems }),
 };
