@@ -132,12 +132,16 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
       { system: 's', code: 'A', other: { system: 's', code: 'B' } })).json();
     await runOne(db);
     // 12 patients, under 20 per side, so every row is hidden. No sex or birth date was given.
-    assert.deepEqual((await (await call(`/api/jobs/${strata.job}`)).json()).result.rows,
-      [['all', 'Everyone'], ['sex', 'other or unknown'], ['age', 'unknown']]
-        .map(([dimension, name]) => ({ dimension, name, result: null })));
+    const { rows: layers } = (await (await call(`/api/jobs/${strata.job}`)).json()).result;
+    assert.ok(layers.every((r) => r.result === null && r.unusual === false));
+    assert.deepEqual(layers.filter((r) => r.dimension !== 'records').map((r) => [r.dimension, r.name]),
+      [['all', 'Everyone'], ['sex', 'other or unknown'], ['age', 'unknown']]);
+    assert.ok(layers.some((r) => r.dimension === 'records'));
 
     const people = await readPeople(db, batch, ['p0']);
-    assert.deepEqual(people.get('p0'), { patient_id: 'p0', sex: 'unknown', birth: null });
+    const { records, ...person } = people.get('p0');
+    assert.deepEqual(person, { patient_id: 'p0', sex: 'unknown', birth: null });
+    assert.ok(records > 0);
 
     assert.equal((await call(`/api/batches/${batch}/patients/nobody/similar`, {})).status, 404);
     const alike = await (await call(`/api/batches/${batch}/patients/p0/similar`, {})).json();
