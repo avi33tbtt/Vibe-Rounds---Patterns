@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P1.8 (`docs/fixture-design.md`).
-- **Next row: P1.9a** (fixture parts A to H). P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
+- Last delivered: P1.9a.
+- **Next row: P1.9b**. P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
 ## PHASES (release order)
