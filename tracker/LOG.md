@@ -38,3 +38,4 @@
 2026-12-21 P1.9b Fixture parts I to N and Bundle; expected counts test. Next: P1.9c.
 2026-12-21 P1.9c Fixture loader and npm run fixture, 1 test. Next: P1.10.
 2026-12-21 P1.10 Tracker tool; npm test checks size budget; 2 tests. Next: none.
+2026-12-21 Owner: start phase P2. P2.1 split into P2.1a to P2.1d (tracker only). Next: P2.1a.
