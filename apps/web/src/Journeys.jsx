@@ -55,3 +55,22 @@ export function RecurrenceView({ result: { total, states } }) {
     </>
   );
 }
+
+const VISITS = [['none', 'No encounter recorded'], ['one', '1'], ['few', '2 or 3'], ['several', '4 to 9'], ['many', '10 or more']];
+
+export function EncounterView({ result: { total, bands } }) {
+  if (total === '<5') return <p>Fewer than 5 patients, so nothing is shown.</p>;
+  return (
+    <>
+      <p>{total} patients have an element record.</p>
+      <p className="warn">No encounter recorded is not proof of none. A batch imported before encounters were kept
+        shows none until it is imported again.</p>
+      <div className="scroll"><table>
+        <thead><tr><th>Encounters recorded</th><th className="num">Patients</th></tr></thead>
+        <tbody>{VISITS.map(([id, text]) => (
+          <tr key={id}><td>{text}</td><td className="num">{bands[id] ?? 'Hidden'}</td></tr>
+        ))}</tbody>
+      </table></div>
+    </>
+  );
+}

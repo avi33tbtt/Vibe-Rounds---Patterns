@@ -4,7 +4,7 @@ import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
-import { JourneyView, RecurrenceView } from './Journeys.jsx';
+import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -287,6 +287,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Medication journey</h2>
       <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
       <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
+      <h2>Repeat encounters</h2>
+      <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
+      <Count batch={batch} element={{}} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
     </>
   );
 }

@@ -359,3 +359,10 @@ test('recurrence shows hidden rows and does not read one day as no return', asyn
   assert.match(html, /Hidden/);
   assert.match(html, /not\s+proof it did not come back/);
 });
+
+test('repeat encounters shows hidden bands and does not read none recorded as none', async () => {
+  const bands = { none: null, one: 7, few: 8, several: null, many: null };
+  const html = await render('Journeys.jsx', 'EncounterView', { result: { total: 23, bands } });
+  assert.match(html, /Hidden/);
+  assert.match(html, /is not proof of none/);
+});
