@@ -51,6 +51,15 @@ function viewRouter(db) {
     next();
   });
 
+  // The owner's imported batches, newest first, for the screens to choose from.
+  router.get('/api/batches', async (_req, res) => {
+    const { rows } = await db.query(
+      `SELECT id, name, completed_at AS "completedAt" FROM batch
+       WHERE owner = $1 AND state = 'complete' ORDER BY id DESC`,
+      [res.locals.user]);
+    res.json({ batches: rows });
+  });
+
   // Element dictionary. ?class=a,b filters the list; totals always cover the whole batch.
   router.get('/api/batches/:batch/elements', async (req, res) => {
     const classes = typeof req.query.class === 'string' ? req.query.class.split(',') : undefined;

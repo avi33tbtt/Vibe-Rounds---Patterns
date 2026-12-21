@@ -1,0 +1,77 @@
+import { useEffect, useState } from 'react';
+import { call } from './api.js';
+import { Load } from './Load.jsx';
+import Dictionary from './Dictionary.jsx';
+
+function SignIn({ onDone }) {
+  const [error, setError] = useState('');
+  const submit = async (event) => {
+    event.preventDefault();
+    const { username, password } = Object.fromEntries(new window.FormData(event.target));
+    try {
+      await call('/api/sign-in', { username, password });
+      onDone();
+    } catch (failure) {
+      setError(failure.message);
+    }
+  };
+  return (
+    <main>
+      <h1>Sign in</h1>
+      <form className="sign-in" onSubmit={submit}>
+        <label>User name<input name="username" autoComplete="username" required /></label>
+        <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
+        <button>Sign in</button>
+        {error && <p className="warn" role="alert">{error}</p>}
+      </form>
+    </main>
+  );
+}
+
+// Addresses look like #/<batch>/<view>/<patient>.
+function useRoute() {
+  const [hash, setHash] = useState(location.hash);
+  useEffect(() => {
+    const changed = () => setHash(location.hash);
+    window.addEventListener('hashchange', changed);
+    return () => window.removeEventListener('hashchange', changed);
+  }, []);
+  const [, batch, view = 'elements', patient] = hash.split('/');
+  return { batch, view, patient: patient && decodeURIComponent(patient) };
+}
+
+function Views({ batches }) {
+  const route = useRoute();
+  if (!batches.length) return <p>No batches yet. Import one with POST /api/batches, then reload this page.</p>;
+  const batch = batches.find((b) => String(b.id) === route.batch) ?? batches[0];
+  return (
+    <>
+      <p><label>Batch{' '}
+        <select value={batch.id} onChange={(e) => { location.hash = `/${e.target.value}/${route.view}`; }}>
+          {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+        </select>
+      </label></p>
+      <h1>Element dictionary</h1>
+      <Dictionary key={batch.id} batch={batch.id} />
+    </>
+  );
+}
+
+export default function App() {
+  const [user, setUser] = useState();
+  const check = () => call('/api/me').then((me) => setUser(me.user), () => setUser(null));
+  useEffect(() => { check(); }, []);
+  if (user === undefined) return null;
+  if (!user) return <SignIn onDone={check} />;
+  const signOut = () => call('/api/sign-out', {}).then(() => setUser(null));
+  return (
+    <>
+      <header>
+        <strong>VibeRounds Patterns</strong>
+        <span className="quiet">Synthetic data only. Not for clinical use.</span>
+        <button type="button" onClick={signOut}>Sign out</button>
+      </header>
+      <main><Load path="/api/batches">{({ batches }) => <Views batches={batches} />}</Load></main>
+    </>
+  );
+}

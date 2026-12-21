@@ -65,3 +65,5 @@
 2026-12-21 P3.6a Labs route: flag source, rounding, change, paging; no default ranges; migration 0009. Next: P3.4a.
 2026-12-21 P3.5a Treatment pairs route: followed by, background, why missing; 1 test extended. Next: P3.4a.
 2026-12-21 P3.4a Timeline route: episodes and ticks, demo gap 30 days; 1 test extended. Next: none.
+2026-12-21 Owner approved react, react-dom, vite, @vitejs/plugin-react. Screen rows unblocked. Next: P3.1b.
+2026-12-21 P3.1b Sign-in, batch picker (GET /api/batches) and dictionary screen; 1 test. Next: P3.2b.

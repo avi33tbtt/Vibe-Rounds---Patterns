@@ -42,6 +42,9 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.equal((await get(`/api/batches/${other}/elements`)).status, 404);
     assert.equal((await get('/api/batches/abc/elements')).status, 404);
 
+    // Only the owner's batches are listed.
+    assert.deepEqual((await json('/api/batches')).batches.map((b) => b.name), ['demo']);
+
     // Element dictionary (R1, R4).
     const all = await json(`/api/batches/${batch}/elements`);
     assert.deepEqual(all.totals, { records: 245, dataPoints: 244, patients: 1, elements: 21 });

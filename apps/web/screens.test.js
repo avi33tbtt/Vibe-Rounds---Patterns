@@ -1,0 +1,31 @@
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const { createElement } = require('react');
+const { renderToStaticMarkup } = require('react-dom/server');
+
+// Vite compiles the JSX, so no test library is needed.
+let vite;
+before(async () => {
+  const { createServer } = await import('vite');
+  vite = await createServer({
+    root: __dirname, configFile: `${__dirname}/vite.config.mjs`, logLevel: 'error', appType: 'custom',
+    server: { middlewareMode: true, hmr: false, ws: false },
+  });
+});
+after(() => vite.close());
+
+const render = async (file, name, props) => {
+  const module = await vite.ssrLoadModule(`/src/${file}`);
+  return renderToStaticMarkup(createElement(module[name], props));
+};
+
+const element = {
+  system: 'http://loinc.org', code: '4548-4', meaning: null, class: 'other finding', kind: 'investigation',
+  records: 3, dataPoints: 2, patients: 1,
+};
+
+test('element dictionary table: a code with no name says so', async () => {
+  const html = await render('Dictionary.jsx', 'ElementTable', { elements: [element] });
+  assert.match(html, /No name loaded/);
+  assert.match(html, /LOINC 4548-4/);
+});

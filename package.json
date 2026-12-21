@@ -13,15 +13,21 @@
     "fixture": "node packages/core/fixture/load.js",
     "terminology": "node apps/api/src/load-terminology.js",
     "test": "node --test \"{apps,packages,db,tools}/**/*.test.js\"",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "web": "vite apps/web",
+    "web:build": "vite build apps/web"
   },
   "dependencies": {
     "dotenv": "17.4.2",
     "express": "5.3.0",
-    "pg": "8.23.1"
+    "pg": "8.23.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "eslint": "10.16.0"
+    "@vitejs/plugin-react": "6.3.1",
+    "eslint": "10.16.0",
+    "vite": "8.4.1"
   }
 }
