@@ -4,4 +4,3 @@ Goal and exit: `plan/05-roadmap.md`, P5 (a pattern is reviewed and pinned to a r
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P5.6 | End-to-end test (phase exit): review a version, pin it to a run, run again, see the label change | S | P5.5 | ND-4 | TODO |
