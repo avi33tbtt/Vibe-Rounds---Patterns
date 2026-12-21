@@ -15,6 +15,9 @@ most useful. Started by the owner on 2026-12-21. BLOCKED: P10.3 and P10.6b wait 
 | P10.11 | Five workspaces: Discover, Explore, Compare, Understand, Validate | M | P10.10 | §12 | BLOCKED |
 | P10.12 | Select many elements, a category or a found group; filter and expand links; open edge evidence | M | P9.9 | §12 | BLOCKED |
 | P10.16 | AI proposes code groups from codes and names; the owner approves each | M | P10.13, P10.3 | §12, ND-6 | TODO |
-| P10.17 | Ask in words: the model picks an analysis and elements, shown for confirmation, then the app runs it | M | P10.13, P9.6 | §12, ND-25 | TODO |
+| P10.17 | Ask in words: the model picks an analysis and elements, shown for confirmation, then the app runs it | M | P10.13, P9.6 | §12, ND-25 | SPLIT |
+| P10.17a | Core: ask payload (question, names, codes; no patient rows) and strict reply check against a fixed analysis list | S | P9.6 | §12, ND-21, ND-25 | TODO |
+| P10.17b | Ask job and routes: cost and what is sent shown first, audited, owner-only | S | P10.17a | §12, ND-37 | TODO |
+| P10.17c | Explore: type a question, see the chosen analysis and elements, confirm, then it runs | S | P10.17b | §12, ND-37 | TODO |
 | P10.18 | AI plain summary of one investigation and suggested next checks, labelled unverified | M | P10.14, P11.14 | §12, ND-3 | TODO |
 | P10.19 | Score AI triage on planted and null links: kept, buried, falsely raised | M | P10.14, P10.9 | §12, ND-26 | TODO |

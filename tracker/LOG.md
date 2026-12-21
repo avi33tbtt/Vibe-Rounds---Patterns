@@ -246,3 +246,4 @@
 2026-12-21 Owner: do P10.15. Split into P10.15a and P10.15b. Tracker only. Next: P10.15a.
 2026-12-21 P10.15a Explore table sorts and filters by triage label; statistics order default, show all. Screen tests, lint, web build pass. Next: P10.7.
 2026-12-21 P10.15b Heatmap and network follow the label filter, count left out, show all. 149 pass, 29 db skipped; lint, web build pass. Next: P10.7.
+2026-12-21 Owner: do P10.17. Split into P10.17a to P10.17c. Tracker only. Next: P10.17a.
