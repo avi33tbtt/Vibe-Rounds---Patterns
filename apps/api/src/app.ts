@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import { audit } from './audit.ts';
 import { authRouter, type AuthOptions } from './auth.ts';
+import { jobRouter } from './job-routes.ts';
 
 const noDb: AuthOptions = { db: { query: async () => { throw new Error('No database'); } } };
 
@@ -12,6 +13,7 @@ export function createApp(auth: AuthOptions = noDb) {
   });
   app.use(audit(auth.db)); // every request below is recorded; health holds no data
   app.use(authRouter(auth)); // routes below this line need a session
+  app.use(jobRouter(auth.db));
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
