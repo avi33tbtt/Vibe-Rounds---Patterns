@@ -25,15 +25,15 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.2c (review of all 46 old decisions). P0.6 recorded: content owner is Vibe Rounds.
-- **Next row: P0.2d** (write ND-11 to ND-26 as proposed rows).
-- ND-1 to ND-7 ACCEPTED 2026-12-21. ND-8 to ND-26 not yet written or accepted.
+- Last delivered: P0.2d (ND-11 to ND-26 written as PROPOSED).
+- **Next row: P0.3** (stack and UI approach, proposed ND-8). Then P0.4, P0.5, P0.7.
+- ND-1 to ND-7 ACCEPTED 2026-12-21. ND-11 to ND-26 PROPOSED; ND-8 to ND-10 not yet written.
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 8 | 0 |
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 7 | 0 |
 | P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 10 | 4 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |

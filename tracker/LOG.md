@@ -6,3 +6,4 @@
 2026-12-21 P0.2b Reviewed PD-19 to PD-30: 10 keep, 2 change, 0 drop; open point PD-22. Next: P0.2c.
 2026-12-21 P0.6 Owner: clinical content owner and reviewer role is Vibe Rounds. ND-1 to ND-7 ACCEPTED.
 2026-12-21 P0.2c Reviewed PD-31 to PD-46 (11 keep, 2 change, 3 drop); all 46: 31 keep, 11 change, 4 drop; ND-11 to ND-26 listed. Next: P0.2d.
+2026-12-21 P0.2d Wrote ND-11 to ND-26 into DECISIONS.md as PROPOSED, one row each. Next: P0.3.

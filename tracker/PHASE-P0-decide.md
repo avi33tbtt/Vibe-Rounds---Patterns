@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P0. Done when ND rows are accepted and stac
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P0.2d | Write ND-11 to ND-26 into `DECISIONS.md` as PROPOSED rows, one line each, from the last section of `docs/old-decisions-review.md` (read it with `sed -n`, never whole) | S | | DECISIONS.md | TODO |
 | P0.3 | Stack and UI approach: options, trade-offs, recommendation as proposed ND-8 | S | P0.1 | §9 Q2 | TODO |
 | P0.4 | Hosting, tenancy and auth options as proposed ND-9 and ND-10 | S | P0.1 | §9 Q3, Q5 | TODO |
 | P0.5 | Draft real-use policy skeleton `docs/real-use-policy-draft.md` (topics from plan §6, questions for legal and clinical governance; no answers invented) | S | P0.1 | §6 | TODO |
