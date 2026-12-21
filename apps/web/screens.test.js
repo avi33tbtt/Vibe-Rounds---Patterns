@@ -547,3 +547,21 @@ test('batch-wide views are on Population and no longer on Explore', async () => 
     assert.doesNotMatch(explore, words);
   }
 });
+
+test('a finished count is shown again without counting, and is dropped at sign-out', async () => {
+  const api = await vite.ssrLoadModule('/src/api.js');
+  const result = { any: 0, paths: [], unordered: 0, hidden: false };
+  api.keep(JSON.stringify([1, 'recurrence', 's', 'A', undefined]), { state: 'done', result });
+  const props = { batch: 1, element: { system: 's', code: 'A' }, kind: 'recurrence', label: 'Show',
+    Result: () => 'kept result' };
+  assert.match(await render('Explore.jsx', 'Count', props), /kept result/);
+  assert.doesNotMatch(await render('Explore.jsx', 'Count', { ...props, batch: 2 }), /kept result/);
+  const real = globalThis.window;
+  globalThis.window = { fetch: async () => ({ ok: true, status: 200, json: async () => ({}) }) };
+  try {
+    await api.call('/api/sign-out', {});
+  } finally {
+    globalThis.window = real;
+  }
+  assert.doesNotMatch(await render('Explore.jsx', 'Count', props), /kept result/);
+});

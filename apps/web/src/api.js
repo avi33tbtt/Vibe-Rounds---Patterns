@@ -1,10 +1,21 @@
 import { useEffect, useState } from 'react';
 
+// Finished counts, in memory only, so coming back to a view does not count again. Emptied whenever the
+// signed-in person may have changed, because a result belongs to the person who asked for it.
+export const finished = new Map();
+const MOST_KEPT = 50;
+export function keep(key, job) {
+  finished.delete(key);
+  finished.set(key, job);
+  if (finished.size > MOST_KEPT) finished.delete(finished.keys().next().value);
+}
+
 export async function call(path, body) {
   const res = await window.fetch(path, body && {
     method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
+  if (res.status === 401 || (res.ok && /^\/api\/sign-(in|out)$/.test(path))) finished.clear();
   if (!res.ok) throw Object.assign(new Error(data.error ?? 'The server did not answer'), { status: res.status });
   return data;
 }

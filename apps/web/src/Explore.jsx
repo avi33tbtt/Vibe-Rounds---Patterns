@@ -1,5 +1,5 @@
 import { useEffect, useState, useContext } from 'react';
-import { call } from './api.js';
+import { call, finished, keep } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
@@ -163,13 +163,15 @@ export function SaveDraft({ batch, result: { element, elements } }) {
 
 // Starts the count for one element and asks about the job once a second until it ends.
 export function Count({ batch, element, kind, label, Result, extra }) {
+  const kept = JSON.stringify([batch, kind, element.system, element.code, extra]);
   const [id, setId] = useState();
-  const [job, setJob] = useState();
+  const [job, setJob] = useState(() => finished.get(kept));
   const [error, setError] = useState('');
   const running = !error && !!id && (!job || job.state === 'queued' || job.state === 'running');
   const fail = (failure) => setError(failure.message);
   const start = () => {
     setError('');
+    finished.delete(kept);
     setJob(undefined);
     setId(undefined);
     const { system, code } = element;
@@ -177,7 +179,11 @@ export function Count({ batch, element, kind, label, Result, extra }) {
   };
   useEffect(() => {
     if (!running) return undefined;
-    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(setJob, fail), 1000);
+    const take = (answer) => {
+      if (answer.state === 'done') keep(kept, answer);
+      setJob(answer);
+    };
+    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(take, fail), 1000);
     return () => window.clearTimeout(timer);
   }, [id, job, running]);
   return (
