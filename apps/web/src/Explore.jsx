@@ -4,7 +4,7 @@ import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
-import { JourneyView } from './Journeys.jsx';
+import { JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -272,6 +272,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />
+      <h2>Recorded again</h2>
+      <Count key={`again|${key(element)}`} batch={batch} element={element} kind="recurrence" label="Show recurrence"
+        Result={RecurrenceView} />
       <h2>Lab detail</h2>
       <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
         Result={LabDetailView} />

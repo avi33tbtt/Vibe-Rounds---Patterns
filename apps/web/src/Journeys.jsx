@@ -34,3 +34,24 @@ export function JourneyView({ result: { any, paths, unordered, hidden } }) {
     </>
   );
 }
+
+const STATES = [['within365', 'Recorded again 30 to 364 days after a record'], ['later', 'Recorded again 365 days or more after'],
+  ['closeOnly', 'Recorded on other days, all under 30 days apart'], ['oneDay', 'Recorded on one day only'],
+  ['unknown', 'Unknown (no day-level date)']];
+
+export function RecurrenceView({ result: { total, states } }) {
+  if (total === '<5') return <p>Fewer than 5 patients have this, so nothing is shown.</p>;
+  return (
+    <>
+      <p>{total} patients have this element. Each is in one row.</p>
+      <p className="warn">A second record may be follow-up of the same problem, not a new episode. One day only is not
+        proof it did not come back.</p>
+      <div className="scroll"><table>
+        <thead><tr><th>Records</th><th className="num">Patients</th></tr></thead>
+        <tbody>{STATES.map(([id, text]) => (
+          <tr key={id}><td>{text}</td><td className="num">{states[id] ?? 'Hidden'}</td></tr>
+        ))}</tbody>
+      </table></div>
+    </>
+  );
+}

@@ -352,3 +352,10 @@ test('medication journey names date kinds, never reads a missing record as none,
   assert.match(html, />Hidden</);
   assert.equal(html.match(/<path /g).length, 1);
 });
+
+test('recurrence shows hidden rows and does not read one day as no return', async () => {
+  const states = { within365: null, later: 0, closeOnly: 7, oneDay: 8, unknown: null };
+  const html = await render('Journeys.jsx', 'RecurrenceView', { result: { total: 23, states } });
+  assert.match(html, /Hidden/);
+  assert.match(html, /not\s+proof it did not come back/);
+});
