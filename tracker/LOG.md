@@ -218,3 +218,4 @@
 2026-12-21 P10.4c Explore: stability panel; 1 markup test. Next: P10.5.
 2026-12-21 Owner asks: names from source display (ND-39, backfilled) and admin batch delete (ND-23). Next: P10.5.
 2026-12-21 Audit plan: P11 added, P10 locked, ND-40/41 proposed; repaired merged P10 rows. Next: P11.2.
+2026-12-21 P11.1 owner accepted ND-40 and ND-41 in chat. Next: P11.2.
