@@ -8,9 +8,8 @@ import { ChecksView } from './LinkChecks.jsx';
 import { StabilityView } from './Stability.jsx';
 import { LENSES, Mode, parseState, toHash } from './investigation.js';
 import { SurvivalView } from './Survival.jsx';
-import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
-import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
+import { RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -389,15 +388,6 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
             Result={LabDetailView} />
         </section>
       )}
-
-      <hr />
-      <h2>Whole batch</h2>
-      <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
-      <Treemap elements={named} />
-      <h3>Medication journey</h3>
-      <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
-      <h3>Repeat encounters</h3>
-      <Count batch={batch} element={{}} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
     </Mode.Provider>
   );
 }

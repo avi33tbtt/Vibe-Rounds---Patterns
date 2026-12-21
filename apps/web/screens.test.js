@@ -536,3 +536,14 @@ test('investigation shows one lens, the linked element and no Labs lens for a co
   assert.doesNotMatch(html, />Labs</);
   assert.equal(html.match(/<section hidden=""/g).length, 2);
 });
+
+test('batch-wide views are on Population and no longer on Explore', async () => {
+  const e = (code) => ({ system: 's', code, meaning: code, identified: true, kind: 'not set', patients: 7 });
+  const elements = [e('A'), e('B')];
+  const population = await render('Population.jsx', 'BatchViews', { batch: 1, elements });
+  const explore = await render('Explore.jsx', 'Picker', { batch: 1, elements });
+  for (const words of [/Show medication journey/, /Show repeat encounters/, /<rect /]) {
+    assert.match(population, words);
+    assert.doesNotMatch(explore, words);
+  }
+});

@@ -1,6 +1,24 @@
 import { Load } from './Load.jsx';
 import { codeText } from './words.js';
 import PopulationPairs from './PopulationPairs.jsx';
+import { Count } from './Explore.jsx';
+import { Treemap } from './Treemap.jsx';
+import { EncounterView, JourneyView } from './Journeys.jsx';
+
+// Views over every patient in the batch, whatever element is being investigated (ND-40).
+export function BatchViews({ batch, elements }) {
+  const named = elements.filter((e) => e.identified);
+  return (
+    <>
+      <h2>Elements by patients</h2>
+      <Treemap elements={named} />
+      <h2>Medication journey</h2>
+      <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
+      <h2>Repeat encounters</h2>
+      <Count batch={batch} element={{}} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
+    </>
+  );
+}
 
 export function PopulationGroups({ groups, empty }) {
   if (!groups.length) return <p>{empty}</p>;
@@ -24,15 +42,20 @@ export function PopulationGroups({ groups, empty }) {
 
 export default function Population({ batch }) {
   return (
-    <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments }) => (
-      <>
-        <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
-        <h2>Conditions</h2>
-        <PopulationGroups groups={conditions} empty="No clinical conditions or pregnancies recorded." />
-        <h2>Treatments</h2>
-        <PopulationGroups groups={treatments} empty="No treatments recorded under the demo rules." />
-        <PopulationPairs batch={batch} />
-      </>
-    )}</Load>
+    <>
+      <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments }) => (
+        <>
+          <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
+          <h2>Conditions</h2>
+          <PopulationGroups groups={conditions} empty="No clinical conditions or pregnancies recorded." />
+          <h2>Treatments</h2>
+          <PopulationGroups groups={treatments} empty="No treatments recorded under the demo rules." />
+          <PopulationPairs batch={batch} />
+        </>
+      )}</Load>
+    <Load path={`/api/batches/${batch}/elements`}>
+      {({ elements }) => <BatchViews batch={batch} elements={elements} />}
+    </Load>
+    </>
   );
 }
