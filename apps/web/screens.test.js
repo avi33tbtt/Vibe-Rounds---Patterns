@@ -339,3 +339,16 @@ test('pathway comparison shows both groups and says a difference is not cause', 
   assert.match(html, /With Zeta.*Without Zeta/);
   assert.match(html, /is not cause/);
 });
+
+test('medication journey names date kinds, never reads a missing record as none, and shows hidden bands', async () => {
+  const med = (meaning, code) => [{ system: 's', code, meaning, kind: 'recorded' }];
+  const result = { any: 20, unordered: null, hidden: 2, paths: [
+    { first: med('Alpha', 'A'), next: med('Beta', 'B'), patients: 9, gaps: null },
+    { first: med('Alpha', 'A'), next: null, patients: 7, gaps: null }] };
+  const html = (await render('Journeys.jsx', 'JourneyView', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /Alpha \(recorded\)<\/td><td>Beta \(recorded\)/);
+  assert.match(html, /No new medication recorded/);
+  assert.match(html, /is not proof of none/);
+  assert.match(html, />Hidden</);
+  assert.equal(html.match(/<path /g).length, 1);
+});

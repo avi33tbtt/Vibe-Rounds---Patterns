@@ -1,0 +1,36 @@
+import { Sankey } from './Sequences.jsx';
+import { codeText } from './words.js';
+
+const name = (m) => `${m.meaning ?? codeText(m)} (${m.kind})`;
+const stepText = (step) => step.map(name).join(' + ');
+const BANDS = [['under30', 'Under 30 days'], ['under365', '30 to 364 days'], ['more', '365 days or more']];
+const NONE = 'No new medication recorded';
+
+// The first medication recorded and the next new one. The flow is drawn from the shown rows only.
+export function JourneyView({ result: { any, paths, unordered, hidden } }) {
+  if (any === '<5') return <p>Fewer than 5 patients have a medication record, so nothing is shown.</p>;
+  // The flow diagram refers to elements by position.
+  const elements = [];
+  const at = (m) => ({ element: elements.push({ meaning: m.meaning ?? codeText(m) }) - 1, kind: m.kind });
+  const flows = paths.map((p) => ({ of: [p.first, p.next].filter(Boolean).map((step) => step.map(at)), patients: p.patients }));
+  return (
+    <>
+      <p>{any} patients have a medication record.</p>
+      <p className="warn">The first record here may not be the first treatment ever, and a new medication is not proof
+        of a switch or a stop. No new one recorded is not proof of none. Order is not cause.</p>
+      <Sankey elements={elements} paths={flows} />
+      <div className="scroll"><table>
+        <thead><tr><th>First recorded</th><th>Next new</th><th className="num">Patients</th>
+          {BANDS.map(([id, text]) => <th key={id} className="num">{text}</th>)}</tr></thead>
+        <tbody>{paths.map((p) => (
+          <tr key={JSON.stringify([p.first, p.next])}>
+            <td>{stepText(p.first)}</td><td>{p.next ? stepText(p.next) : NONE}</td><td className="num">{p.patients}</td>
+            {BANDS.map(([id]) => <td key={id} className="num">{p.next ? p.gaps?.[id] ?? 'Hidden' : '–'}</td>)}
+          </tr>
+        ))}</tbody>
+      </table></div>
+      <p className="quiet">"+" means the same day. Order unknown (a medication with no day-level date or no name):{' '}
+        {unordered ?? 'Hidden'}.{hidden > 0 && ` ${hidden} small groups are hidden.`}</p>
+    </>
+  );
+}

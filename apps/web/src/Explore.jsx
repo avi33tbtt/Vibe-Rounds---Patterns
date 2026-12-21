@@ -4,6 +4,7 @@ import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
+import { JourneyView } from './Journeys.jsx';
 import { Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
@@ -280,6 +281,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Compare two groups</h2>
       <CompareWith key={`compare|${key(element)}`} batch={batch} element={element}
         others={named.filter((e) => key(e) !== key(element))} />
+      <h2>Medication journey</h2>
+      <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
+      <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
     </>
   );
 }
