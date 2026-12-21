@@ -1,6 +1,7 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
 const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
 const { startComparison, addComparison, finishComparison, finishWithin } = require('../../../packages/core/elements/compare.js');
+const { startSequences, addSequences, finishSequences } = require('../../../packages/core/elements/sequences.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -122,4 +123,25 @@ const compareJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob };
+// Overlap and order for a few elements. params: { batch, patients, system, code, others: [{ system, code }] }.
+const chosenOf = (p) => [{ system: p.system, code: p.code }, ...p.others];
+const sequenceJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? {
+      names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
+      sequences: startSequences(),
+    };
+    const offset = index * PER_CHUNK;
+    addSequences(state.sequences, await readFirstTimes(db, p.batch, offset, PER_CHUNK),
+      await readFirstKindTimes(db, p.batch, offset, PER_CHUNK), chosenOf(p));
+    return state;
+  },
+  result: (state, p) => ({
+    batch: p.batch,
+    elements: chosenOf(p).map((e) => ({ ...e, meaning: state.names.get(key(e)) })),
+    ...finishSequences(state.sequences),
+  }),
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob };

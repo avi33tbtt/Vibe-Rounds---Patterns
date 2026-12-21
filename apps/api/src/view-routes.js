@@ -220,6 +220,22 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts overlap and order for 2 to 4 named elements.
+  router.post('/api/batches/:batch/sequences', express.json({ limit: '4kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const asked = [req.body, ...(Array.isArray(req.body?.others) ? req.body.others : [])];
+    const found = new Set(asked.map((x) => elements.find((e) => e.system === x?.system && e.code === x?.code)));
+    if (asked.length < 2 || asked.length > 4 || found.size !== asked.length || found.has(undefined)) {
+      return void res.status(404).json({ error: '2 to 4 different named elements from this batch are needed' });
+    }
+    const [first, ...others] = [...found].map(({ system, code }) => ({ system, code }));
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'sequences', { batch, patients, ...first, others });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the co-occurrence count, the before-and-after count or the lab detail for one named element.
   // Progress and result are on the job routes.
   for (const kind of ['co-occurrence', 'timing', 'lab-detail']) {
