@@ -108,3 +108,4 @@
 2026-12-21 P6.0a Migration 0014, admin routes, connection test as a job; key never returned; 1 db test with a faked provider. Next: P6.0b.
 2026-12-21 P6.0b AI settings screen for admins: provider, key, model, test connection; 1 markup test. Next: P6.2.
 2026-12-21 P6.2 AI off by default with a switch; off or broken, every screen request still answers; calls refused when off. Next: P6.3.
+2026-12-21 P6.3 buildPayload: codes, terminology names and masked counts only; refuses small counts and free text; 2 tests. Next: P6.4.

@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P6 (AI off or broken never blocks a user). 
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P6.3 | Payload builder: names, codes and aggregates only; test that no patient row can reach it | S | P6.2 | ND-21 | TODO |
 | P6.4 | Reply schema check, replies labelled unverified, every call audited | S | P6.3 | ND-21, ND-3 | TODO |
 | P6.5 | Failures explained, one retry with stricter instructions, raw reply shown to the signed-in person | S | P6.4 | R9 | TODO |
 | P6.6 | Warn before sending bundle or non-specific codes | S | P6.3 | R10 | TODO |
