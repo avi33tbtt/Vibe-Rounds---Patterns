@@ -1,5 +1,6 @@
 const express = require('express');
 const { formatNumber } = require('../../../packages/core/format/number.js');
+const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episodes.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
@@ -124,6 +125,25 @@ function viewRouter(db) {
     res.json(pairTreatments(
       firstTimes(diagnoses.map((e) => ({ ...e, resourceType: 'Condition' })), points),
       firstTimes(treatments, points)));
+  });
+
+  // Timeline: episodes as bars, one-offs as ticks (R3). Same class filter as the conditions list (R1).
+  router.get('/api/batches/:batch/patients/:patient/timeline', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const conditions = await readElements(db, batch, {
+      patient, classes: DEFAULT_DIAGNOSIS_CLASSES, resourceType: 'Condition',
+    });
+    const treatments = (await readElements(db, batch, { patient })).filter((e) => e.kind === 'treatment');
+    const points = await readPoints(db, batch, patient);
+    const lane = (e) => ({
+      system: e.system, code: e.code, meaning: e.meaning, class: e.class, kind: e.kind,
+      ...episodesOf(points.filter((p) => p.system === e.system && p.code === e.code)),
+    });
+    res.json({ gapDays: GAP_DAYS, lanes: [...conditions, ...treatments].map(lane) });
   });
 
   return router;

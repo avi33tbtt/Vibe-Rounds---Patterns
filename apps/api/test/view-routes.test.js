@@ -90,6 +90,12 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(pairs.background.map((t) => t.code), ['310798']);
     assert.match(pairs.notLinked[0].reason, /already started/);
 
+    // Timeline (R3): two pregnancies are two bars; repeated one-offs are ticks.
+    const { lanes } = await json(`/api/batches/${batch}/patients/SYN-001/timeline`);
+    const laneOf = (code) => lanes.find((l) => l.code === code);
+    assert.equal(laneOf('72892002').bars.length, 2);
+    assert.deepEqual([laneOf('76601001').bars.length, laneOf('76601001').ticks.length], [0, 4]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
