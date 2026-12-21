@@ -5,7 +5,6 @@ Goal and exit: `plan/05-roadmap.md`, P2. Starts after P1 is DONE.
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P2.1 | FHIR batch import as a job: validate, store raw, record batch (data-use attestation first) | L | P1.6, P1.9 | §6, §7 | SPLIT |
-| P2.1a | Batch and raw-resource tables and store; attestation recorded; test | S | P1.6, P1.9 | §6, §7 | TODO |
 | P2.1b | Bundle validator in `packages/core`; test | S | P1.9 | §7 | TODO |
 | P2.1c | Import job: validate then store in chunks; test | S | P2.1a, P2.1b | §7 | TODO |
 | P2.1d | `POST /api/batches`, attestation required, owner only, audited; test | S | P2.1c | §6 | TODO |
