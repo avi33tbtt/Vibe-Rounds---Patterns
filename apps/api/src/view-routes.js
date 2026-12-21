@@ -199,17 +199,20 @@ function viewRouter(db) {
     res.json(await readQuality(db, req.params.batch));
   });
 
-  // Starts the co-occurrence count for one named element. Progress and result are on the job routes.
-  router.post('/api/batches/:batch/co-occurrence', express.json({ limit: '2kb' }), async (req, res) => {
-    const { batch } = req.params;
-    const { system, code } = req.body ?? {};
-    const known = (await readElements(db, batch)).some((e) => e.identified && e.system === system && e.code === code);
-    if (!known) return void res.status(404).json({ error: 'No named element with that code in this batch' });
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'co-occurrence', { batch, patients, system, code });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
+  // Starts the co-occurrence count, or the before-and-after count, for one named element. Progress and
+  // result are on the job routes.
+  for (const kind of ['co-occurrence', 'timing']) {
+    router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '2kb' }), async (req, res) => {
+      const { batch } = req.params;
+      const { system, code } = req.body ?? {};
+      const known = (await readElements(db, batch)).some((e) => e.identified && e.system === system && e.code === code);
+      if (!known) return void res.status(404).json({ error: 'No named element with that code in this batch' });
+      const { patients } = await countBatch(db, batch);
+      const job = await addJob(db, res.locals.user, kind, { batch, patients, system, code });
+      res.locals.auditDetail = { batch, job };
+      res.status(202).json({ job });
+    });
+  }
 
   return router;
 }

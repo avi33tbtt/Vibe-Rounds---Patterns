@@ -32,7 +32,7 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const entry = Array.from({ length: 12 }, (_, i) => [
       { resource: { resourceType: 'Patient', id: `p${i}` } },
       ...[i < 8 && 'A', i < 6 && 'B', 'unnamed'].filter(Boolean).map((code) => ({ resource: {
-        resourceType: 'Condition', id: `${code}${i}`, subject: { reference: `Patient/p${i}` }, code: { coding: [{ system: 's', code }] },
+        resourceType: 'Condition', id: `${code}${i}`, subject: { reference: `Patient/p${i}` }, code: { coding: [{ system: 's', code }] }, onsetDateTime: code === 'B' ? '2020-02-01' : '2020-01-01',
       } })),
     ]).flat();
     const { batch } = await (await call('/api/batches',
@@ -51,6 +51,16 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     });
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(rows[0].n >= 1);
+
+    assert.equal((await call(`/api/batches/${batch}/timing`, { system: 's', code: 'unnamed' })).status, 404);
+    const timed = await (await call(`/api/batches/${batch}/timing`, { system: 's', code: 'A' })).json();
+    await runOne(db);
+    const { rows: timing } = (await (await call(`/api/jobs/${timed.job}`)).json()).result;
+    assert.deepEqual(timing, [{
+      system: 's', code: 'B', fromKind: 'onset', toKind: 'onset', patients: 6, meaning: 'Beta',
+      states: { before: 0, same: 0, after: 6, unknown: 0 },
+      gaps: { before: { under30: 0, under365: 0, more: 0, unknown: 0 }, after: { under30: 0, under365: 6, more: 0, unknown: 0 } },
+    }]);
   } finally {
     server.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
