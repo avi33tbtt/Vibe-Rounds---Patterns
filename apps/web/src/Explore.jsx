@@ -5,6 +5,7 @@ import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
 import { ForestView } from './Forest.jsx';
 import { ChecksView } from './LinkChecks.jsx';
+import { StabilityView } from './Stability.jsx';
 import { SurvivalView } from './Survival.jsx';
 import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
@@ -262,6 +263,8 @@ function TimeTo({ batch, element, others }) {
         Result={ForestView} extra={{ other: { system: other.system, code: other.code } }} />
       <Count key={`checks|${key(other)}`} batch={batch} element={element} kind="link-checks" label="Check for artifacts"
         Result={ChecksView} extra={{ other: { system: other.system, code: other.code } }} />
+      <Count key={`stable|${key(other)}`} batch={batch} element={element} kind="stability" label="Check stability"
+        Result={StabilityView} extra={{ other: { system: other.system, code: other.code } }} />
     </>
   );
 }

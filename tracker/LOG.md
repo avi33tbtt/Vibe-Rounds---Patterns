@@ -215,3 +215,4 @@
 2026-12-21 P10.1 owner accepted ND-36 in chat; no code groups approved. P10.3 BLOCKED on owner choice. P10.4 split. Next: P10.4a.
 2026-12-21 P10.4a Stability core: 20 hashed splits, patients needed to remove link, 40 per side (demo); 2 tests. Next: P10.4b.
 2026-12-21 P10.4b Stability job and route; db test extended. Next: P10.4c.
+2026-12-21 P10.4c Explore: stability panel; 1 markup test. Next: P10.5.

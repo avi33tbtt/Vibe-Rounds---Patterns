@@ -488,3 +488,11 @@ test('artifact panel shows counts, hides small groups and gives no verdict', asy
   assert.match(html, /no patients/);
   assert.match(html, /not a verdict/);
 });
+
+test('stability panel states splits, carrying patients and that halves are not replication', async () => {
+  const r = { difference: 0.25, splits: 20, held: 18, low: 0.1, high: 0.4, both: 30, needed: '<5' };
+  const html = (await render('Stability.jsx', 'StabilityView', { result: { result: r } })).replaceAll('<!-- -->', '');
+  assert.match(html, /18 of 20 splits/);
+  assert.match(html, /fewer than 5 of the 30/);
+  assert.match(html, /not a replication/);
+});
