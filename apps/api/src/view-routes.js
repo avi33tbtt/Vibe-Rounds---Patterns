@@ -199,6 +199,22 @@ function viewRouter(db) {
     res.json(await readQuality(db, req.params.batch));
   });
 
+  // Starts a comparison of two groups, one per named element.
+  router.post('/api/batches/:batch/compare', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const find = (x) => elements.find((e) => e.system === x?.system && e.code === x?.code);
+    const [first, second] = [find(req.body), find(req.body?.other)];
+    if (!first || !second || first === second) {
+      return void res.status(404).json({ error: 'Two different named elements from this batch are needed' });
+    }
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'compare',
+      { batch, patients, system: first.system, code: first.code, other: { system: second.system, code: second.code } });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the co-occurrence count, or the before-and-after count, for one named element. Progress and
   // result are on the job routes.
   for (const kind of ['co-occurrence', 'timing']) {

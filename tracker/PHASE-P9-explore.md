@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.7 | Compare two cohorts built from elements: prevalence with intervals, differences in links | L | P9.6 | §11 | SPLIT |
-| P9.7b | Comparison job and route; 1 db test | S | P9.7a | §11, ND-2 | TODO |
 | P9.7c | Explore: compare two groups; 1 markup test | S | P9.7b | §11, ND-2 | TODO |
 | P9.7d | Differences in links of the selected element between the groups: core and job; 1 test | S | P9.7c | §11, ND-2 | TODO |
 | P9.7e | Explore: show the differences in links; 1 markup test | S | P9.7d | §11, ND-2 | TODO |

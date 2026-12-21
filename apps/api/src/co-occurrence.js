@@ -1,5 +1,6 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
 const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
+const { startComparison, addComparison, finishComparison } = require('../../../packages/core/elements/compare.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -88,4 +89,29 @@ const timingJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob };
+// Two groups, one per element. params: { batch, patients, system, code, other: { system, code } }.
+const compareJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? {
+      names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
+      comparison: startComparison(),
+    };
+    const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
+    addComparison(state.comparison, named, [p, p.other]);
+    return state;
+  },
+  result: (state, p) => {
+    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+    const found = finishComparison(state.comparison);
+    return {
+      batch: p.batch,
+      groups: [{ system: p.system, code: p.code }, p.other].map(withName),
+      ...found,
+      elements: found.elements.map(withName),
+    };
+  },
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob };

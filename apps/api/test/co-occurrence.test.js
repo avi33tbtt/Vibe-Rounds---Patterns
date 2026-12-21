@@ -69,6 +69,16 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
       states: { before: 0, same: 0, after: 6, unknown: 0 },
       gaps: { before: { under30: 0, under365: 0, more: 0, unknown: 0 }, after: { under30: 0, under365: 6, more: 0, unknown: 0 } },
     }]);
+
+    const compare = `/api/batches/${batch}/compare`;
+    const a = { system: 's', code: 'A' };
+    assert.equal((await call(compare, { ...a, other: a })).status, 404);
+    // B and A: all 6 with B also have A, so that group is empty and no element rows are given.
+    const compared = await (await call(compare, { ...a, other: { system: 's', code: 'B' } })).json();
+    await runOne(db);
+    const { result } = await (await call(`/api/jobs/${compared.job}`)).json();
+    assert.deepEqual([result.sizes, result.both, result.elements], [['<5', '<5'], 6, []]);
+    assert.deepEqual(result.groups.map((g) => g.meaning), ['Alpha', 'Beta']);
   } finally {
     server.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
