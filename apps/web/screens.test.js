@@ -126,3 +126,14 @@ test('registry shows each version with its label and its runs', async () => {
   const html = await render('Registry.jsx', 'RegistryEntry', { pattern: entry, history });
   for (const text of [/revalidation required/, /Run 7/, /made by ann/, /abcdef012345</]) assert.match(html, text);
 });
+
+test('review shows the run with its limits before the decision, and keeps statuses apart', async () => {
+  const run = { id: '7', version: 1, batch: '1', createdAt: '2026-12-21T10:00:00Z',
+    result: { patientsWithA: 20, counts: { 'B after A': 10 }, share: 0.5, interval: { low: 0.3, high: 0.7 }, limits: ['Crude only.'] } };
+  const form = await render('Review.jsx', 'ReviewForm', { run, onDecide() {}, error: 'You cannot approve a pattern you created' });
+  assert.ok(form.indexOf('Crude only.') < form.indexOf('Save decision for run 7'));
+  for (const text of [/needs investigation/, /role="alert"/]) assert.match(form, text);
+  const reviews = [{ id: '1', version: 1, runId: '7', reviewer: 'ben', human: 'verified', statistical: 'computed', ai: 'none', note: 'ok', createdAt: run.createdAt }];
+  const list = await render('Review.jsx', 'ReviewList', { reviews });
+  for (const text of [/Human: <strong>verified/, /Statistical: computed/, /AI assessment: none/]) assert.match(list, text);
+});

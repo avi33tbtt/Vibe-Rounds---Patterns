@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { Load } from './Load.jsx';
+import Review, { ReviewList } from './Review.jsx';
 import { codeText } from './words.js';
 
 const day = (at) => String(at).slice(0, 10);
 
 // One pattern: each version with its derived label (ND-12) and every stored run, newest first.
-export function RegistryEntry({ pattern, history }) {
+export function RegistryEntry({ pattern, history, canReview, onSaved }) {
+  const [open, setOpen] = useState();
   return (
     <section>
       <h2>{pattern.name}</h2>
@@ -20,8 +23,19 @@ export function RegistryEntry({ pattern, history }) {
               Follow-up needed: {v.definition.minFollowUpDays} days. <small>Fingerprint {v.hash.slice(0, 12)}</small>
             </p>
             {runs.length ? (
-              <ul>{runs.map((run) => <li key={run.id}>Run {run.id}: batch {run.batch}, {day(run.createdAt)}</li>)}</ul>
+              <ul>{runs.map((run) => (
+                <li key={run.id}>
+                  Run {run.id}: batch {run.batch}, {day(run.createdAt)}{' '}
+                  {canReview && (
+                    <button type="button" aria-expanded={open === run.id} onClick={() => setOpen(open === run.id ? undefined : run.id)}>
+                      {open === run.id ? 'Close' : 'Review'}
+                    </button>
+                  )}
+                  {open === run.id && <Review pattern={pattern.id} run={run} onSaved={() => { setOpen(undefined); onSaved(); }} />}
+                </li>
+              ))}</ul>
             ) : <p className="quiet">No runs yet.</p>}
+            <ReviewList reviews={history.reviews.filter((r) => r.version === v.version)} />
           </div>
         );
       })}
@@ -29,14 +43,22 @@ export function RegistryEntry({ pattern, history }) {
   );
 }
 
+// The number in the address makes the history load again after a decision.
+function Entry({ pattern, canReview }) {
+  const [saved, setSaved] = useState(0);
+  return (
+    <Load path={`/api/patterns/${pattern.id}/reviews?saved=${saved}`}>{(history) => (
+      <RegistryEntry pattern={pattern} history={history} canReview={canReview} onSaved={() => setSaved((n) => n + 1)} />
+    )}</Load>
+  );
+}
+
 export default function Registry() {
   return (
-    <Load path="/api/registry">{({ patterns }) => (
-      patterns.length ? patterns.map((pattern) => (
-        <Load key={pattern.id} path={`/api/patterns/${pattern.id}/reviews`}>
-          {(history) => <RegistryEntry pattern={pattern} history={history} />}
-        </Load>
-      )) : <p>No patterns yet.</p>
+    <Load path="/api/registry">{({ canReview, patterns }) => (
+      patterns.length
+        ? patterns.map((pattern) => <Entry key={pattern.id} pattern={pattern} canReview={canReview} />)
+        : <p>No patterns yet.</p>
     )}</Load>
   );
 }

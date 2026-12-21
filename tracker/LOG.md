@@ -103,3 +103,4 @@
 2026-12-21 P5.0a Named accounts (app_user, scrypt, migration 0013), roles checked each request, npm run account; 1 db test. Next: P5.3.
 2026-12-21 P5.3 Submit review and read history with labels; approval needs two different named accounts (ND-24); 1 db test. Next: P5.4.
 2026-12-21 P5.4 Registry screen and GET /api/registry: own patterns, or all for reviewers; labels and runs; 1 markup test. Next: P5.5.
+2026-12-21 P5.5 Review a run in the registry: result and limits first, then decision and note; history listed; 1 markup test. Next: P5.6.
