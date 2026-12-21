@@ -149,3 +149,4 @@
 2026-12-21 P9.7a Core comparison of two groups with intervals, small cells hidden; 1 unit test. Next: P9.7b.
 2026-12-21 P9.7b Comparison job and route (3 source files: runner line); db test extended. Next: P9.7c.
 2026-12-21 P9.7c Explore: compare two groups table; 1 markup test. Next: P9.7d.
+2026-12-21 P9.7d and P9.7e reworded: links are of a third element (the selected one defines a group). Next: P9.7d.
