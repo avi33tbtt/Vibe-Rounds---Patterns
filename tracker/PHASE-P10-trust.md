@@ -1,6 +1,6 @@
 # Phase P10: Later: trust, discovery and workspaces
 
-Goal: make what P9 shows checkable and repeatable. LOCKED until "start phase P10". P10.2 to P10.6 are the
+Goal: make what P9 shows checkable and repeatable. Opened by the owner. P10.2 to P10.6 are the
 most useful and can follow P9.3 (P10.2, P10.3, P10.5 first).
 
 | ID | Row | Size | Needs | Ref | Status |
