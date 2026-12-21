@@ -16,9 +16,17 @@ Opened by the owner on 2026-12-21.
 | P12.9 | Exit check: both or any, comorbidity filter, counts agree across views | S | P12.8 | §14, ND-15 | TODO |
 | P12.10 | Patterns: funnel, patients at each step | S | — | §16, ND-2 | TODO |
 | P12.11 | Patterns: time between steps | S | P12.10 | §16, ND-2 | TODO |
-| P12.12 | Patterns: per-step windows, absent and any-of steps | M | P12.10 | §16, ND-2 | TODO |
-| P12.13 | Patterns: what comes next, click to add | M | P12.10 | §16, ND-2 | TODO |
-| P12.14 | Patterns: compare groups; list patients at a step | M | P12.10 | §16, ND-2 | TODO |
+| P12.12 | Patterns: per-step windows, absent and any-of steps | M | P12.10 | §16, ND-2 | SPLIT |
+| P12.12a | Core: per-step windows | S | P12.10 | §16, ND-6 | TODO |
+| P12.12b | Core: absent and any-of steps | S | P12.12a | §16, ND-5 | TODO |
+| P12.12c | API and screen: set windows, absent and any-of in the form | S | P12.12b | §16 | TODO |
+| P12.13 | Patterns: what comes next, click to add | M | P12.10 | §16, ND-2 | SPLIT |
+| P12.13a | Core and API: what comes next, beside base rate | S | P12.10 | §16, ND-2 | TODO |
+| P12.13b | Screen: next list, click to add, count before saving | S | P12.13a | §16, ND-2 | TODO |
+| P12.14 | Patterns: compare groups; list patients at a step | M | P12.10 | §16, ND-2 | SPLIT |
+| P12.14a | Core and API: same chain with and without an element, by age band or sex | S | P12.10, P12.15 | §16, ND-2 | TODO |
+| P12.14b | Screen: compare groups side by side | S | P12.14a | §16, ND-2 | TODO |
+| P12.14c | API and screen: owner lists patients who completed or stopped at a step | S | P12.10 | §16, ND-7 | TODO |
 | P12.15 | Meaning layer: age and sex from Patient resources | S | — | §16, ND-13 | TODO |
 | P12.16 | Population: overview with age and sex | S | P12.15 | §16, ND-2 | TODO |
 | P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | TODO |
