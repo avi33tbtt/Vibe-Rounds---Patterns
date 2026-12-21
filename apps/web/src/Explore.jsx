@@ -56,8 +56,41 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
   );
 }
 
+const GAPS = [['under30', 'under 30 days'], ['under365', '30 to 364 days'], ['more', '365 days or more'],
+  ['unknown', 'gap unknown']];
+const gapText = (gaps) => (gaps
+  ? GAPS.filter(([id]) => gaps[id]).map(([id, label]) => `${gaps[id]} ${label}`).join(', ') || '-' : 'Hidden');
+
+export function TimingTable({ result: { element, rows } }) {
+  if (!rows.length) return <p>No other named element is recorded in patients with {name(element)}.</p>;
+  return (
+    <>
+      <p className="quiet">First record of each, compared with the first record of {name(element)}. Each pair of date
+        kinds has its own row. Unknown means the dates are too coarse to order.</p>
+      <p className="warn">Earlier or later in the records is not cause, and may not be the order things happened.</p>
+      <div className="scroll"><table>
+        <thead><tr>
+          <th>Also recorded</th><th>Date kinds (selected / other)</th><th className="num">Patients</th>
+          <th className="num">Before</th><th className="num">Same day</th><th className="num">After</th>
+          <th className="num">Unknown</th><th>Gaps before</th><th>Gaps after</th>
+        </tr></thead>
+        <tbody>{rows.map((r) => (
+          <tr key={`${key(r)}|${r.fromKind}|${r.toKind}`}>
+            <td>{name(r)}<br /><small>{codeText(r)}</small></td><td>{r.fromKind} / {r.toKind}</td>
+            <td className="num">{r.patients}</td>
+            {['before', 'same', 'after', 'unknown'].map((s) => (
+              <td key={s} className="num">{r.states ? r.states[s] : 'Hidden'}</td>
+            ))}
+            <td>{gapText(r.gaps.before)}</td><td>{gapText(r.gaps.after)}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </>
+  );
+}
+
 // Starts the count for one element and asks about the job once a second until it ends.
-function Count({ batch, element }) {
+function Count({ batch, element, kind, label, Result }) {
   const [id, setId] = useState();
   const [job, setJob] = useState();
   const [error, setError] = useState('');
@@ -68,7 +101,7 @@ function Count({ batch, element }) {
     setJob(undefined);
     setId(undefined);
     const { system, code } = element;
-    call(`/api/batches/${batch}/co-occurrence`, { system, code }).then((r) => setId(r.job), fail);
+    call(`/api/batches/${batch}/${kind}`, { system, code }).then((r) => setId(r.job), fail);
   };
   useEffect(() => {
     if (!running) return undefined;
@@ -82,9 +115,9 @@ function Count({ batch, element }) {
           Counting{job?.total ? `: part ${job.progress} of ${job.total}` : ''}.{' '}
           <button type="button" onClick={() => call(`/api/jobs/${id}/cancel`, {}).catch(fail)}>Cancel</button>
         </p>
-      ) : <p><button type="button" className="primary" onClick={start}>Show what goes with it</button></p>}
+      ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
-      {job?.state === 'done' && <CoOccurrenceTable result={job.result} />}
+      {job?.state === 'done' && <Result result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
       {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
     </>
@@ -104,7 +137,11 @@ function Picker({ batch, elements }) {
           {named.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
-      <Count key={key(element)} batch={batch} element={element} />
+      <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
+        Result={CoOccurrenceTable} />
+      <h2>Before and after</h2>
+      <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
+        label="Show before and after" Result={TimingTable} />
     </>
   );
 }

@@ -213,3 +213,15 @@ test('data quality table shows record counts and hides small groups', async () =
   const dates = await render('Quality.jsx', 'PrecisionTable', { types: [{ ...types[0], precision: null }] });
   assert.match(dates, /Hidden/);
 });
+
+test('before and after table keeps date kinds, shows hidden cells and says order is not cause', async () => {
+  const none = { under30: 0, under365: 0, more: 0, unknown: 0 };
+  const row = { system: 's', code: 'B', meaning: 'Beta', fromKind: 'onset', toKind: 'recorded', patients: 12,
+    states: { before: 0, same: 0, after: 12, unknown: 0 }, gaps: { before: none, after: { ...none, under30: 12 } } };
+  const hidden = { ...row, code: 'C', meaning: 'Gamma', patients: '<5', states: null, gaps: { before: null, after: null } };
+  const result = { element: { system: 's', code: 'A', meaning: 'Alpha' }, rows: [row, hidden] };
+  const html = await render('Explore.jsx', 'TimingTable', { result });
+  assert.match(html, /onset.*recorded.*12 under 30 days/);
+  assert.match(html, /Gamma.*&lt;5.*Hidden/);
+  assert.match(html, /is not cause/);
+});

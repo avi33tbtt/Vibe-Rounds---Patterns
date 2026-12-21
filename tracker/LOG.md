@@ -135,3 +135,4 @@
 2026-12-21 P9.5 split into P9.5a to P9.5d (tracker only). Next: P9.5a.
 2026-12-21 P9.5a Core timing: order and gap bands per time-kind pair, small cells hidden; 1 unit test. Next: P9.5b.
 2026-12-21 P9.5b Timing job and route beside co-occurrence (3 source files: runner line); db test extended. Next: P9.5c.
+2026-12-21 P9.5c Explore: before and after table per date-kind pair, hidden cells, not-cause warning; 1 markup test. Next: P9.5d.
