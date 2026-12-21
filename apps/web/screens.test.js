@@ -707,3 +707,23 @@ test('heatmap and network follow the label filter and say how many are left out'
     assert.match(none, /Show all/);
   }
 });
+
+test('elements insights: tick boxes, codes only in the address, patient ids with their count', async () => {
+  const table = await render('Dictionary.jsx', 'ElementTable',
+    { elements: [element], ticked: ['http://loinc.org|4548-4'], onTick: () => {} });
+  assert.match(table, /type="checkbox"[^>]*checked/);
+
+  const { toHash, fromHash } = await vite.ssrLoadModule('/src/Insights.jsx');
+  const keys = ['http://loinc.org|4548-4', 'http://snomed.info/sct|44054006'];
+  const hash = toHash(1, 'any', keys);
+  assert.equal(hash.split('/').length, 6); // slashes inside a system are encoded
+  assert.deepEqual(fromHash(hash), { mode: 'any', keys });
+  assert.deepEqual(fromHash('#/1/elements'), { mode: 'both', keys: [] });
+  assert.deepEqual(fromHash('#/1/elements/both/%'), { mode: 'both', keys: [] });
+
+  const result = { total: 201, offset: 0, patientIds: ['SYN-001'] };
+  const html = await render('Insights.jsx', 'PatientIds', { batch: 1, result, onPage: () => {} });
+  assert.match(html, /201 patients/);
+  assert.match(html, /href="#\/1\/patients\/SYN-001"/);
+  assert.match(html, /Next/);
+});

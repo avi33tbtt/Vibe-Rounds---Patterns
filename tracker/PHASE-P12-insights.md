@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.3 | Elements tab: tick boxes, Insights section, Both or Any, Patient ids tab | S | P12.2 | §14 | TODO |
 | P12.4 | Comorbidities filter with Select all and Unselect all | S | P12.3 | §14 | TODO |
 | P12.5 | Core and API: data points of ticked elements for the remaining ids | S | P12.2 | §14, ND-5 | TODO |
 | P12.6 | Insights tab: ids and data table | S | P12.4, P12.5 | §14 | TODO |
