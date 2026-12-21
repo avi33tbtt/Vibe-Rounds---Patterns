@@ -689,3 +689,21 @@ test('triage labels filter and group the table; statistics order is the default'
   assert.match(html, /Model label, unverified/);
   assert.doesNotMatch(html, /Link b/);
 });
+
+test('heatmap and network follow the label filter and say how many are left out', async () => {
+  const { TriageView } = await vite.ssrLoadModule('/src/Triage.jsx');
+  const { LinkHeatmap, GrowingNetwork } = await vite.ssrLoadModule('/src/Explore.jsx');
+  const link = (code) => ({ system: 's', code, meaning: `Link ${code}`, both: 6, share: 0.6, baseRate: 0.2 });
+  const elements = [link('a'), link('b')];
+  const value = { labels: new Map([['s|a', 'expected']]), only: 'expected', byLabel: false };
+  for (const [View, props] of [[LinkHeatmap, { result: { element: link('x'), elements } }],
+    [GrowingNetwork, { batch: 1, element: link('x'), links: elements }]]) {
+    const html = renderToStaticMarkup(createElement(TriageView.Provider, { value }, createElement(View, props)));
+    assert.match(html, /1 of 2 links left out/);
+    assert.match(html, /Link a/);
+    assert.doesNotMatch(html, /Link b/);
+    const none = renderToStaticMarkup(createElement(TriageView.Provider, { value: { ...value, only: 'worth a look' } },
+      createElement(View, props)));
+    assert.match(none, /Show all/);
+  }
+});

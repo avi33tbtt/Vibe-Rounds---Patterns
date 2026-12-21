@@ -35,10 +35,28 @@ function ModeSwitch({ mode, setMode }) {
   ));
 }
 
-// The heatmap lists the same links as the table: Signal ones, or all of them.
-function LinkHeatmap({ result }) {
-  const elements = useContext(Mode)?.mode === 'signal' ? signalLinks(result.elements) : result.elements;
-  return <Heatmap result={{ ...result, elements }} />;
+// Says what the label filter leaves out of a picture, with the way back.
+function LeftOut({ what, total, shown }) {
+  const triage = useContext(TriageView);
+  if (shown === total) return null;
+  return (
+    <p>{what}: {total - shown} of {count(total, 'links')} left out by the label filter.{' '}
+      <button type="button" onClick={() => triage.setOnly('all')}>Show all</button></p>
+  );
+}
+
+// The heatmap lists the same links as the table: Signal ones, or all of them, under the same sort and filter.
+export function LinkHeatmap({ result }) {
+  const mode = useContext(Mode)?.mode;
+  const triage = useContext(TriageView);
+  const listed = mode === 'signal' ? signalLinks(result.elements) : result.elements;
+  const elements = arrange(listed, triage);
+  return (
+    <>
+      <LeftOut what="Heatmap" total={listed.length} shown={elements.length} />
+      <Heatmap result={{ ...result, elements }} />
+    </>
+  );
 }
 
 const NoRanking = () => (
@@ -194,8 +212,10 @@ const STEPS = 3;
 // The network grows one picked node at a time. The trail says which counts each new node came from.
 export function GrowingNetwork({ batch, element, links, initial = [] }) {
   const linked = useContext(Mode)?.linked;
+  const triage = useContext(TriageView);
   const [trail, setTrail] = useState(initial);
-  const nodes = [...links.slice(0, 12), ...trail.flatMap((step) => step.links)];
+  const kept = arrange(links, triage); // labels cover this element's own links, not added neighbours
+  const nodes = [...kept.slice(0, 12), ...trail.flatMap((step) => step.links)];
   const on = new Set([element, ...nodes].map(key));
   const picked = nodes.find((e) => key(e) === linked);
   const open = picked && trail.length < STEPS && !trail.some((step) => step.from === key(picked));
@@ -209,7 +229,11 @@ export function GrowingNetwork({ batch, element, links, initial = [] }) {
   if (!links.length) return null;
   return (
     <>
-      <Network element={element} links={links} added={trail} />
+      <LeftOut what="Network" total={links.length} shown={kept.length} />
+      {kept.length < links.length && trail.length > 0 && (
+        <p className="quiet">Neighbours added from a left-out link are not drawn until it is shown again.</p>
+      )}
+      <Network element={element} links={kept} added={trail} />
       {trail.length > 0 && (
         <p>Trail: {[name(element), ...trail.map((step) => step.name)].join(' → ')}{' '}
           <button type="button" onClick={() => setTrail(trail.slice(0, -1))}>Remove last step</button></p>
