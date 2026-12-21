@@ -10,13 +10,22 @@ const SOURCES = {
   Immunization: ['immunization', 'vaccineCode', (r) => [['effective', r.occurrenceDateTime]]],
 };
 
+// Value (with its unit) and status: two records that differ here are two data points.
+function contentOf(r) {
+  const values = Object.entries(r).filter(([key]) => key.startsWith('value') || key === 'component');
+  return {
+    ...Object.fromEntries(values), status: r.status, clinicalStatus: r.clinicalStatus,
+    verificationStatus: r.verificationStatus,
+  };
+}
+
 function toRecord(r, patient) {
   const [, field, times] = SOURCES[r.resourceType];
   const coding = r[field]?.coding?.find((c) => c.system && c.code);
   const [kind, start, end] = times(r).find((t) => t[1]) ?? [];
   return {
     resource_type: r.resourceType, resource_id: r.id, patient_id: patient, system: coding?.system,
-    code: coding?.code, time_kind: kind, time_start: start, time_end: end,
+    code: coding?.code, time_kind: kind, time_start: start, time_end: end, content: contentOf(r),
   };
 }
 
@@ -28,9 +37,28 @@ async function buildElements(db, batch) {
   await db.query(
     `INSERT INTO element_record
      SELECT $1, x.* FROM jsonb_to_recordset($2) AS x(resource_type text, resource_id text, patient_id text,
-       system text, code text, time_kind text, time_start text, time_end text)
+       system text, code text, time_kind text, time_start text, time_end text, content jsonb)
      ON CONFLICT DO NOTHING`,
     [batch.id, JSON.stringify(rows.map((row) => toRecord(row.json_content, row.patient_id)))]);
+}
+
+// The one count source (R4, ND-15; words as in docs/glossary.md). Every count comes from these points.
+// A record with no code, time or content is never merged, so its own id is part of its key.
+const POINTS = `WITH point AS (
+  SELECT patient_id, resource_type, system, code, time_kind, time_start, time_end, count(*) AS copies
+  FROM element_record WHERE batch_id = $1
+  GROUP BY patient_id, resource_type, system, code, time_kind, time_start, time_end, content,
+    CASE WHEN code IS NULL OR time_start IS NULL OR content IS NULL THEN resource_id END)`;
+const COUNTS = `coalesce(sum(copies), 0)::int AS records, count(*)::int AS "dataPoints",
+  count(DISTINCT patient_id)::int AS patients`;
+
+// Totals for a whole batch.
+async function countBatch(db, batchId) {
+  const { rows } = await db.query(
+    `${POINTS} SELECT ${COUNTS},
+       count(DISTINCT (system, code)) FILTER (WHERE code IS NOT NULL)::int AS elements FROM point`,
+    [batchId]);
+  return rows[0];
 }
 
 // The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
@@ -39,16 +67,14 @@ async function readElements(db, batchId, { classes } = {}) {
   // The other apps' SNOMED names are used when that table is there.
   const shared = (await db.query("SELECT to_regclass('snomed_concept') IS NOT NULL AS found")).rows[0].found;
   const { rows } = await db.query(
-    `SELECT e.system, e.code, count(*)::int AS records, count(DISTINCT e.patient_id)::int AS patients,
-       coalesce(max(c.display), ${shared ? 'max(s.display)' : 'NULL'}) AS meaning
-     FROM element_record e
-     LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
-     ${shared ? "LEFT JOIN snomed_concept s ON e.system = 'http://snomed.info/sct' AND s.code = e.code" : ''}
-     WHERE e.batch_id = $1 AND e.code IS NOT NULL
-     GROUP BY e.system, e.code ORDER BY e.system, e.code`,
+    `${POINTS}, element AS (
+       SELECT system, code, ${COUNTS} FROM point WHERE code IS NOT NULL GROUP BY system, code)
+     SELECT e.*, coalesce(c.display, ${shared ? '(SELECT max(display) FROM snomed_concept s WHERE s.code = e.code AND e.system = \'http://snomed.info/sct\')' : 'NULL'}) AS meaning
+     FROM element e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
+     ORDER BY e.system, e.code`,
     [batchId]);
   const elements = rows.map((row) => ({ ...row, ...classify(row.system, row.code) }));
   return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
 }
 
-module.exports = { buildElements, readElements };
+module.exports = { buildElements, countBatch, readElements };

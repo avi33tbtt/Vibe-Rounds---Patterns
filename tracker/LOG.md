@@ -55,3 +55,4 @@
 2026-12-21 P2.3a Demo class and kind rules, unapproved; 1 test. Next: P2.3b.
 2026-12-21 P2.3b element_record table, filled by the import job; 1 test. Next: P2.3c.
 2026-12-21 P2.3c readElements: meaning, class and default filter; 1 test. Next: P2.4.
+2026-12-21 P2.4 countBatch and readElements share one count source; 1 test extended; migration 0008. Next: P2.5.

@@ -7,7 +7,7 @@ const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { addBatch } = require('../src/batches.js');
-const { readElements } = require('../src/elements.js');
+const { countBatch, readElements } = require('../src/elements.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 
@@ -36,6 +36,15 @@ test('import builds one element record per record, time kinds apart', { skip }, 
       ['Condition:onset', 'Immunization:effective', 'MedicationRequest:recorded', 'Observation:effective', 'Procedure:effective']);
     // 21 elements; the default diagnosis view is 3 of them (R1).
     assert.equal((await readElements(db, batch)).length, 21);
+    // Every count comes from one source and agrees (R4). Part F is one data point with 2 copies.
+    const totals = await countBatch(db, batch);
+    assert.deepEqual(totals, { records: 245, dataPoints: 244, patients: 1, elements: 21 });
+    const listed = await readElements(db, batch);
+    const sum = (word) => listed.reduce((n, e) => n + e[word], 0);
+    // The one record outside the element list is the unidentified one.
+    assert.deepEqual([sum('records') + 1, sum('dataPoints') + 1], [totals.records, totals.dataPoints]);
+    const lisinopril = listed.find((e) => e.code === '314076');
+    assert.deepEqual([lisinopril.records, lisinopril.dataPoints, lisinopril.patients], [3, 2, 1]);
     await db.query('CREATE TABLE snomed_concept (code text, display text, source text)');
     await db.query("INSERT INTO snomed_concept VALUES ('59621000', 'Placeholder shared', 't')");
     const view = await readElements(db, batch, { classes: DEFAULT_DIAGNOSIS_CLASSES });
