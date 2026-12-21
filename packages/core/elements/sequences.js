@@ -6,7 +6,7 @@ const keyOf = ({ system, code }) => `${system}|${code}`;
 const KINDS = ['onset', 'effective', 'encounter', 'recorded'];
 
 // paths: Map(set id -> Map(path id -> patients)); an unknown order is the path null.
-const startSequences = () => ({ any: 0, sets: new Map(), paths: new Map() });
+const startSequences = () => ({ any: 0, sets: new Map(), paths: new Map(), moves: new Map() });
 const bump = (map, value) => {
   const id = JSON.stringify(value);
   map.set(id, (map.get(id) ?? 0) + 1);
@@ -33,9 +33,45 @@ function addSequences(state, present, dated, chosen) {
       continue;
     }
     const days = Map.groupBy(firsts.sort((a, b) => a.day.localeCompare(b.day) || a.element - b.element), (f) => f.day);
-    bump(mine, [...days.values()].map((step) => step.map(({ element, kind }) => ({ element, kind }))));
+    const steps = [...days.values()];
+    bump(mine, steps.map((step) => step.map(({ element, kind }) => ({ element, kind }))));
+    addMoves(state.moves, steps);
   }
   return state;
+}
+
+const GAPS = ['under30', 'under365', 'more'];
+
+// From each element of a step to each element of the next one, with the days between (demo bands, ND-6).
+function addMoves(moves, steps) {
+  for (let i = 1; i < steps.length; i++) {
+    const days = (Date.parse(steps[i][0].day) - Date.parse(steps[i - 1][0].day)) / 86400000;
+    const band = days < 30 ? 'under30' : days < 365 ? 'under365' : 'more';
+    for (const a of steps[i - 1]) {
+      for (const b of steps[i]) {
+        const move = [{ element: a.element, kind: a.kind }, { element: b.element, kind: b.kind }];
+        const id = JSON.stringify(move);
+        const row = moves.get(id) ?? { move, patients: 0, gaps: { under30: 0, under365: 0, more: 0 } };
+        row.patients += 1;
+        row.gaps[band] += 1;
+        moves.set(id, row);
+      }
+    }
+  }
+}
+
+// A move is shown only if it cannot reveal a hidden path: what the shown paths do not explain is 0 or 5 and more.
+function finishMoves(moves, paths) {
+  const same = (x, y) => x.element === y.element && x.kind === y.kind;
+  const explained = ([a, b]) => paths.reduce((n, { of, patients }) => n
+    + (of.some((step, i) => step.some((s) => same(s, a)) && of[i + 1]?.some((s) => same(s, b))) ? patients : 0), 0);
+  const safe = [...moves.values()].filter((m) => {
+    const rest = m.patients - explained(m.move);
+    return m.patients >= 5 && (rest === 0 || rest >= 5);
+  });
+  return safe.map(({ move, patients, gaps }) => ({
+    move, patients, gaps: GAPS.some((g) => gaps[g] > 0 && gaps[g] < 5) ? null : gaps,
+  }));
 }
 
 // Groups of 1 to 4 patients are left out. If those left out add up to under 5, the next smallest goes too, so
@@ -50,14 +86,15 @@ function suppress(map) {
 }
 
 // Paths are hidden within their own overlap group, so a group's total less its shown paths is never 1 to 4.
-function finishSequences({ any, sets, paths }) {
-  if (any < 5) return { any: '<5', unordered: null, sets: { shown: [], hidden: 0 }, paths: { shown: [], hidden: 0 } };
+function finishSequences({ any, sets, paths, moves }) {
+  if (any < 5) return { any: '<5', moves: [], unordered: null, sets: { shown: [], hidden: 0 }, paths: { shown: [], hidden: 0 } };
   const groups = [...paths.values()].map((map) => ({ map, ...suppress(map) }));
   const shown = groups.flatMap((g) => g.shown);
   const loose = groups.filter((g) => g.map.has('null'));
   const found = loose.map((g) => g.shown.find((p) => p.of === null));
   return {
     any,
+    moves: finishMoves(moves, shown.filter((p) => p.of !== null)),
     unordered: found.every(Boolean) ? found.reduce((n, p) => n + p.patients, 0) : null,
     sets: suppress(sets),
     paths: {

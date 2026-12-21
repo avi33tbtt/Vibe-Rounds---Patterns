@@ -165,3 +165,4 @@
 2026-12-21 P9.10c Explore: overlap bars and path table for up to 4 elements; 1 markup test. Next: P9.10d.
 2026-12-21 P9.10d Explore: flow diagram from shown paths only; 1 markup test. Next: P9.11.
 2026-12-21 P9.11 split into P9.11a to P9.11d (tracker only). Next: P9.11a.
+2026-12-21 P9.11a Core transitions with time bands, hidden when they would reveal a path; 1 unit test. Next: P9.11b.

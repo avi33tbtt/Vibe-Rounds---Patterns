@@ -43,3 +43,21 @@ test('a small path cannot be worked out from its overlap total', () => {
   // 15 have both and 2 of them are unordered: the 13 is hidden too.
   assert.deepEqual([result.paths.shown, result.unordered], [[], null]);
 });
+
+test('moves carry time bands and are hidden when they would reveal a hidden path', () => {
+  const chosen = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }, { system: 's', code: 'C' }];
+  const present = new Map();
+  const dated = new Map();
+  const add = (name, n, ...rows) => {
+    for (let i = 0; i < n; i++) {
+      present.set(`${name}${i}`, rows.map(([code]) => ({ system: 's', code })));
+      dated.set(`${name}${i}`, rows.map(([code, start]) => ({ system: 's', code, start, timeKind: 'onset' })));
+    }
+  };
+  add('ab', 8, ['A', '2020-01-01'], ['B', '2020-01-11']);
+  const run = () => finishSequences(addSequences(startSequences(), present, dated, chosen)).moves;
+  assert.deepEqual(run().map((m) => [m.patients, m.gaps]), [[8, { under30: 8, under365: 0, more: 0 }]]);
+  // Two more go A, B, C: their paths are hidden, so the A to B count (10) would give them away.
+  add('abc', 2, ['A', '2020-01-01'], ['B', '2020-02-01'], ['C', '2021-03-01']);
+  assert.deepEqual(run(), []);
+});
