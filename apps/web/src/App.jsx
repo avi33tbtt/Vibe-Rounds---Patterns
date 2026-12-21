@@ -10,6 +10,7 @@ import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
 import Events from './Events.jsx';
+import Explore from './Explore.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
 import Patterns from './Patterns.jsx';
@@ -63,6 +64,7 @@ const TABS = {
 };
 
 function Page({ batch, route }) {
+  if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} /></>;
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
@@ -85,10 +87,10 @@ function Page({ batch, route }) {
 
 const TITLES = {
   home: 'Home', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
-  patterns: 'Patterns', registry: 'Registry', ai: 'AI settings', users: 'Users',
+  explore: 'Explore', patterns: 'Patterns', registry: 'Registry', ai: 'AI settings', users: 'Users',
 };
 const ADMIN = ['ai', 'users'];
-const NEEDS_BATCH = ['elements', 'patients', 'population', 'patterns'];
+const NEEDS_BATCH = ['elements', 'patients', 'population', 'explore', 'patterns'];
 
 function Views({ batches, admin, reload }) {
   const route = useRoute();

@@ -175,3 +175,17 @@ test('import sends one file per request into one batch and leaves out a bad file
   assert.deepEqual([result.sent, result.skipped, result.stored], [2, { Claim: 2 }, 2]);
   assert.match(result.problems[0], /^bad\.json/);
 });
+
+test('co-occurrence table shows share beside base rate, hidden cells and the chance warning', async () => {
+  const result = {
+    element: { system: 's', code: 'A', meaning: 'Alpha' }, total: 12, selected: 8, compared: 2,
+    elements: [
+      { system: 's', code: 'B', meaning: 'Beta', both: 6, share: 0.75, baseRate: 0.5 },
+      { system: 's', code: 'C', meaning: 'Gamma', both: '<5', share: null, baseRate: null },
+    ],
+  };
+  const html = await render('Explore.jsx', 'CoOccurrenceTable', { result });
+  assert.match(html, /75%.*50%/);
+  assert.match(html, /&lt;5.*Hidden/);
+  assert.match(html, /by chance/);
+});

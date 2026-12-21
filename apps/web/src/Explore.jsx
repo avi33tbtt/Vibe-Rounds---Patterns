@@ -1,0 +1,94 @@
+import { useEffect, useState } from 'react';
+import { call } from './api.js';
+import { Load } from './Load.jsx';
+import { codeText, count } from './words.js';
+
+const name = (e) => e.meaning ?? codeText(e);
+const key = (e) => `${e.system}|${e.code}`;
+const percent = (share) => (share === null ? 'Hidden' : `${Math.round(share * 100)}%`);
+
+export function CoOccurrenceTable({ result }) {
+  const { element, selected, total, compared, elements } = result;
+  return (
+    <>
+      <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
+      <p className="warn">Every link is listed, unranked. With many comparisons, some links appear by chance.</p>
+      {!elements.length ? <p>No other named element is recorded in these patients.</p> : (
+        <div className="scroll"><table>
+          <thead><tr>
+            <th>Also recorded</th><th className="num">Patients with both</th>
+            <th className="num">Share of those selected</th><th className="num">Share of all patients</th>
+          </tr></thead>
+          <tbody>{elements.map((e) => (
+            <tr key={key(e)}>
+              <td>{name(e)}<br /><small>{codeText(e)}</small></td>
+              <td className="num">{e.both}</td><td className="num">{percent(e.share)}</td>
+              <td className="num">{percent(e.baseRate)}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+    </>
+  );
+}
+
+// Starts the count for one element and asks about the job once a second until it ends.
+function Count({ batch, element }) {
+  const [id, setId] = useState();
+  const [job, setJob] = useState();
+  const [error, setError] = useState('');
+  const running = !error && !!id && (!job || job.state === 'queued' || job.state === 'running');
+  const fail = (failure) => setError(failure.message);
+  const start = () => {
+    setError('');
+    setJob(undefined);
+    setId(undefined);
+    const { system, code } = element;
+    call(`/api/batches/${batch}/co-occurrence`, { system, code }).then((r) => setId(r.job), fail);
+  };
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(setJob, fail), 1000);
+    return () => window.clearTimeout(timer);
+  }, [id, job, running]);
+  return (
+    <>
+      {running ? (
+        <p role="status">
+          Counting{job?.total ? `: part ${job.progress} of ${job.total}` : ''}.{' '}
+          <button type="button" onClick={() => call(`/api/jobs/${id}/cancel`, {}).catch(fail)}>Cancel</button>
+        </p>
+      ) : <p><button type="button" className="primary" onClick={start}>Show what goes with it</button></p>}
+      {error && <p className="warn" role="alert">{error}. Try again.</p>}
+      {job?.state === 'done' && <CoOccurrenceTable result={job.result} />}
+      {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
+      {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
+    </>
+  );
+}
+
+function Picker({ batch, elements }) {
+  const [chosen, setChosen] = useState('');
+  const named = elements.filter((e) => e.identified).sort((a, b) => name(a).localeCompare(name(b)));
+  if (!named.length) return <p>No named elements in this batch, so there is nothing to compare.</p>;
+  const element = named.find((e) => key(e) === chosen) ?? named[0];
+  return (
+    <>
+      <p className="quiet">Recorded in the same patients, at any time. Not order and not cause. Fewer than 5 is shown as &lt;5.</p>
+      <p><label>Element{' '}
+        <select value={key(element)} onChange={(e) => setChosen(e.target.value)}>
+          {named.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={key(element)} batch={batch} element={element} />
+    </>
+  );
+}
+
+export default function Explore({ batch }) {
+  return (
+    <Load path={`/api/batches/${batch}/elements`}>
+      {({ elements }) => <Picker batch={batch} elements={elements} />}
+    </Load>
+  );
+}
