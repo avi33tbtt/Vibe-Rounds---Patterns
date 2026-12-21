@@ -293,3 +293,11 @@ test('heatmap writes every number and gives a hidden cell no colour', async () =
   assert.match(html, /rgba\(59, 130, 246, 0\.36\)">80%/);
   assert.match(html, /<td class="num">Hidden/);
 });
+
+test('neighbour network is capped, dashes a lower share and says so', async () => {
+  const links = Array.from({ length: 14 }, (_, i) => ({ system: 's', code: `B${i}`, share: i ? 0.8 : 0.2, baseRate: 0.5 }));
+  const html = await render('Pictures.jsx', 'Network', { element: { meaning: 'Alpha' }, links });
+  assert.match(html.replaceAll('<!-- -->', ''), /Showing 12 of 14 Signal links/);
+  assert.equal(html.match(/<line /g).length, 12);
+  assert.equal(html.match(/stroke-dasharray/g).length, 1);
+});

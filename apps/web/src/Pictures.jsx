@@ -27,3 +27,36 @@ export function Heatmap({ result: { element, elements } }) {
     </details>
   );
 }
+
+// The selected element and its Signal links, already ranked. Capped so the labels stay readable.
+const MOST = 12;
+
+export function Network({ element, links }) {
+  if (!links.length) return null;
+  const shown = links.slice(0, MOST);
+  const spot = (i) => {
+    const angle = (2 * Math.PI * i) / shown.length - Math.PI / 2;
+    return { x: 320 + 190 * Math.cos(angle), y: 220 + 160 * Math.sin(angle) };
+  };
+  return (
+    <details>
+      <summary>Neighbour network</summary>
+      <p className="quiet">Showing {shown.length} of {links.length} Signal links. A thicker line is a larger share; a
+        dashed line is a share below that of all patients. Position and length mean nothing. Not cause.</p>
+      <svg viewBox="0 0 640 440" width="100%" role="img" aria-label={`Links of ${name(element)}`} fill="currentColor">
+        {shown.map((e, i) => (
+          <line key={key(e)} x1="320" y1="220" x2={spot(i).x} y2={spot(i).y} stroke="currentColor" strokeOpacity="0.5"
+            strokeWidth={1 + e.share * 6} strokeDasharray={e.share < e.baseRate ? '6 4' : undefined} />
+        ))}
+        {shown.map((e, i) => (
+          <g key={key(e)} transform={`translate(${spot(i).x} ${spot(i).y})`}>
+            <circle r="6" />
+            <text y="20" textAnchor="middle" fontSize="12">{name(e).slice(0, 28)} {percent(e.share)}</text>
+          </g>
+        ))}
+        <circle cx="320" cy="220" r="10" />
+        <text x="320" y="245" textAnchor="middle" fontSize="13" fontWeight="bold">{name(element).slice(0, 28)}</text>
+      </svg>
+    </details>
+  );
+}
