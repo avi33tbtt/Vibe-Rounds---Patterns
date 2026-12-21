@@ -6,7 +6,11 @@ it does not wait for P7 (synthetic data only).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | TODO |
+| P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | SPLIT |
+| P9.10a | Core: overlap and ordered paths for 2 to 4 elements, small cells; 1 test | S | P9.6 | §11, ND-5 | TODO |
+| P9.10b | Sequence job and route; 1 db test | S | P9.10a | §11, ND-5 | TODO |
+| P9.10c | Explore: choose elements, overlap bars and path table; 1 markup test | S | P9.10b | §11, ND-5 | TODO |
+| P9.10d | Explore: Sankey of the shown paths; 1 markup test | S | P9.10c | §11, ND-5 | TODO |
 | P9.11 | Transition matrix, time-to-next and time heatmap, pathway comparison | L | P9.10 | §11, ND-5 | TODO |
 | P9.12 | Journeys: treatment start and switching, recurrence, repeat encounters, alluvial view | L | P9.10 | §11, ND-17 | TODO |
 | P9.13 | Network communities and bridge elements | M | P9.9 | §11, ND-33 | TODO |
