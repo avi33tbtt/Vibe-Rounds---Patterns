@@ -3,6 +3,8 @@ export type Resource = { resourceType: string; id: string; [field: string]: unkn
 
 const SNOMED = 'http://snomed.info/sct';
 const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
+const LOINC = 'http://loinc.org';
+const CVX = 'http://hl7.org/fhir/sid/cvx';
 const subject = { reference: 'Patient/SYN-001' };
 const concept = (system: string, code: string) => ({ coding: [{ system, code }] });
 
@@ -43,4 +45,47 @@ export function conditionsAndMedications(): Resource[] {
     medication('F-1', '314076', '2020-03-17'), // exact repeat of E-1
     medication('H-1', null, '2020-06-01'),
   ];
+}
+
+const procedure = (id: string, code: string, performed: string): Resource => ({
+  resourceType: 'Procedure', id, subject, status: 'completed', code: concept(SNOMED, code), performedDateTime: performed,
+});
+
+const observation = (id: string, code: string, date: string, value: number, unit: string, extra = {}): Resource => ({
+  resourceType: 'Observation', id, subject, status: 'final', code: concept(LOINC, code), effectiveDateTime: date,
+  valueQuantity: { value, unit }, ...extra,
+});
+
+const immunization = (id: string, date: string): Resource => ({
+  resourceType: 'Immunization', id, patient: subject, status: 'completed', vaccineCode: concept(CVX, '140'),
+  occurrenceDateTime: date,
+});
+
+export function proceduresObservationsImmunizations(): Resource[] {
+  const injections = ['2019-03-01', '2019-06-01', '2019-09-01', '2019-12-01'];
+  const screenings = ['2019-04-01', '2020-04-01', '2021-04-01'];
+  const bundled = ['104326007', '117010004', '44608003', '47758006', '314098000'];
+  const range = { referenceRange: [{ low: { value: 4.0, unit: '%' }, high: { value: 5.6, unit: '%' } }] };
+  const flag = {
+    interpretation: [concept('http://terminology.hl7.org/CodeSystem/v3-ObservationInterpretation', 'H')],
+  };
+  const day = (n: number) => new Date(Date.UTC(2024, 0, 1 + n)).toISOString().slice(0, 10);
+  return [
+    ...injections.map((d, n) => procedure(`I-inj-${n + 1}`, '76601001', d)),
+    ...screenings.map((d, n) => procedure(`I-scr-${n + 1}`, '171207006', d)),
+    ...bundled.map((code, n) => procedure(`J-${n + 1}`, code, '2023-03-20T09:00:00Z')),
+    observation('K-1', '4548-4', '2020-03-10', 6.4, '%', range),
+    observation('K-2', '4548-4', '2021-03-10', 6.1, '%', flag),
+    observation('K-3', '4548-4', '2022-03-10', 5.9, '%'),
+    observation('L-1', '18262-6', '2018-05-01', 61.7, 'mg/dL'),
+    observation('L-2', '18262-6', '2024-06-01', 101.91, 'mg/dL'),
+    ...Array.from({ length: 210 }, (_, n) => observation(`M-${n + 1}`, '2339-0', day(n), 90, 'mg/dL')),
+    immunization('N-1', '2019-10-01'),
+    immunization('N-2', '2020-10-01'),
+  ];
+}
+
+export function buildFixture() {
+  const resources = [patient, ...conditionsAndMedications(), ...proceduresObservationsImmunizations()];
+  return { resourceType: 'Bundle', type: 'collection', entry: resources.map((resource) => ({ resource })) };
 }

@@ -35,3 +35,4 @@
 2026-12-21 P1.8 Fixture design: one synthetic patient, R1 to R8 and R14, expected counts. Pushed direct. Next: P1.9 (split).
 2026-12-21 P1.9 split into P1.9a to P1.9c (tracker only). Next: P1.9a.
 2026-12-21 P1.9a Fixture builder parts A to H, 1 test. Next: P1.9b.
+2026-12-21 P1.9b Fixture parts I to N and Bundle; expected counts test. Next: P1.9c.
