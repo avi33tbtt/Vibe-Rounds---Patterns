@@ -208,3 +208,4 @@
 2026-12-21 P9.18a Jaccard overlap, top 10 (demo); 1 unit test. Next: P9.18b.
 2026-12-21 P9.18b Similar patients job and audited route; db test extended. Next: P9.18c.
 2026-12-21 P9.18c Patient view: similar histories tab; 1 markup test. Next: P10.2.
+2026-12-21 P10.2 split into P10.2a to P10.2c (tracker only). Next: P10.2a.
