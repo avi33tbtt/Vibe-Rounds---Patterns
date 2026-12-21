@@ -5,7 +5,6 @@ Goal and exit: `plan/05-roadmap.md`, P2. Starts after P1 is DONE.
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P2.1 | FHIR batch import as a job: validate, store raw, record batch (data-use attestation first) | L | P1.6, P1.9 | §6, §7 | SPLIT |
-| P2.1c | Import job: validate then store in chunks; test | S | P2.1a, P2.1b | §7 | TODO |
 | P2.1d | `POST /api/batches`, attestation required, owner only, audited; test | S | P2.1c | §6 | TODO |
 | P2.2 | Terminology: code systems, display names, load and lookup | M | P1.3 | §7 | TODO |
 | P2.3 | Contextual elements: code, meaning, class, time kind (one element-meaning layer, R1) | M | P2.1, P2.2 | R1 | TODO |

@@ -1,4 +1,5 @@
 import { setImmediate as yieldTurn } from 'node:timers/promises';
+import { importJob } from './import.ts';
 import { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } from './jobs.ts';
 import type { Db } from './sessions.ts';
 
@@ -6,7 +7,7 @@ import type { Db } from './sessions.ts';
 // A job that is recovered starts again from the first chunk.
 export type Handler = {
   total: (params: any) => number;
-  chunk: (index: number, params: any, soFar: any) => Promise<any>;
+  chunk: (index: number, params: any, soFar: any, db: Db) => Promise<any>;
   result: (soFar: any, params: any) => object;
 };
 
@@ -23,7 +24,7 @@ export const testJob: Handler = {
   result: (soFar) => ({ counted: soFar }),
 };
 
-export const handlers: Record<string, Handler> = { test: testJob };
+export const handlers: Record<string, Handler> = { test: testJob, import: importJob };
 
 // Runs one queued job to its end. False if there was none.
 export async function runOne(db: Db, kinds: Record<string, Handler> = handlers): Promise<boolean> {
@@ -43,7 +44,7 @@ export async function runOne(db: Db, kinds: Record<string, Handler> = handlers):
         return true;
       }
       if (done === total) break;
-      soFar = await handler.chunk(done, job.params, soFar);
+      soFar = await handler.chunk(done, job.params, soFar, db);
       await yieldTurn(); // let requests through between chunks
     }
     await finishJob(db, job, handler.result(soFar, job.params));

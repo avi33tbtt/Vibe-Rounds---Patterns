@@ -41,3 +41,4 @@
 2026-12-21 Owner: start phase P2. P2.1 split into P2.1a to P2.1d (tracker only). Next: P2.1a.
 2026-12-21 P2.1a Batch and raw-resource tables with synthetic attestation; store; 1 test. Next: P2.1b.
 2026-12-21 P2.1b Bundle validator in packages/core; 1 test. Next: P2.1c.
+2026-12-21 P2.1c Import job: validate, then store in chunks of 100; 1 test. Next: P2.1d.
