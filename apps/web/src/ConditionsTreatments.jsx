@@ -5,7 +5,7 @@ import { codeText, count } from './words.js';
 // The source's own precision, without the time of day. Kinds of time stay labelled (ND-5).
 const when = (dates) => dates.map((d) => {
   const [first, last] = [d.first.slice(0, 10), d.last.slice(0, 10)];
-  return `${d.timeKind} ${first === last ? first : `${first} to ${last}`}`;
+  return `${d.timeKind} ${first === last ? first : `first ${first}, latest ${last}`}`;
 }).join('; ') || 'No date';
 
 export function Groups({ groups, empty }) {

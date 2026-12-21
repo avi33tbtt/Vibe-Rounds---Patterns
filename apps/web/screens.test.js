@@ -42,5 +42,5 @@ test('conditions table groups by class and labels the kind of date', async () =>
   const groups = [{ class: 'pregnancy', elements: [{ ...element, meaning: 'Placeholder', dates }] }];
   const html = await render('ConditionsTreatments.jsx', 'Groups', { groups, empty: 'none' });
   assert.match(html, /<h3>pregnancy<\/h3>/);
-  assert.match(html, /onset 2017-02-01 to 2023-03-01/);
+  assert.match(html, /onset first 2017-02-01, latest 2023-03-01/);
 });
