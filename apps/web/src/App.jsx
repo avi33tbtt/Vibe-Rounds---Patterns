@@ -4,6 +4,7 @@ import { Load } from './Load.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
+import Timeline from './Timeline.jsx';
 
 function SignIn({ onDone }) {
   const [error, setError] = useState('');
@@ -38,18 +39,30 @@ function useRoute() {
     window.addEventListener('hashchange', changed);
     return () => window.removeEventListener('hashchange', changed);
   }, []);
-  const [, batch, view = 'elements', patient] = hash.split('/');
-  return { batch, view, patient: patient && decodeURIComponent(patient) };
+  const [, batch, view = 'elements', patient, tab = 'summary'] = hash.split('/');
+  return { batch, view, tab, patient: patient && decodeURIComponent(patient) };
 }
+
+const TABS = {
+  summary: ['Conditions and treatments', ConditionsTreatments],
+  timeline: ['Timeline', Timeline],
+};
 
 function Page({ batch, route }) {
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
   if (!route.patient) return <><h1>Patients</h1><PatientList batch={batch} /></>;
+  const [, View] = TABS[route.tab] ?? TABS.summary;
   return (
     <div key={route.patient}>
       <h1>Patient {route.patient}</h1>
       <PatientSummary batch={batch} patient={route.patient} />
-      <ConditionsTreatments batch={batch} patient={route.patient} />
+      <nav aria-label="Patient views">
+        {Object.entries(TABS).map(([tab, [label]]) => (
+          <a key={tab} href={`#/${batch}/patients/${encodeURIComponent(route.patient)}/${tab}`}
+            aria-current={route.tab === tab ? 'page' : undefined}>{label}{' '}</a>
+        ))}
+      </nav>
+      <View key={route.tab} batch={batch} patient={route.patient} />
     </div>
   );
 }

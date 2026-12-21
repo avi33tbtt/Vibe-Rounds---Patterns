@@ -4,8 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P3.4 | Timeline with episodes and ticks (R3) | M | P3.3 | R3 | SPLIT |
-| P3.4b | Timeline screen | S | P3.4a | R3 | TODO |
 | P3.5 | Background versus linked treatments; missing-pair explanation (R2) | M | P3.3 | R2 | SPLIT |
 | P3.5b | Treatment pairs screen | S | P3.5a | R2 | TODO |
 | P3.6 | Labs panel: flag source column, display rounding (R6, R7), paging (R13) | S | P2.6 | R6, R7, R13 | SPLIT |

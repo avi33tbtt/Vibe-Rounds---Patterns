@@ -44,3 +44,9 @@ test('conditions table groups by class and labels the kind of date', async () =>
   assert.match(html, /<h3>pregnancy<\/h3>/);
   assert.match(html, /onset first 2017-02-01, latest 2023-03-01/);
 });
+
+test('timeline draws two episodes as two bars', async () => {
+  const bars = [{ start: '2017-02-01', end: '2017-10-20' }, { start: '2023-03-01', end: '2023-11-15' }];
+  const html = await render('Timeline.jsx', 'Lanes', { lanes: [{ ...element, bars, ticks: [] }] });
+  assert.equal(html.match(/<rect/g).length, 2);
+});

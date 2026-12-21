@@ -26,3 +26,9 @@ th { font-weight: 600; }
 .num { text-align: right; font-variant-numeric: tabular-nums; }
 small, .quiet { color: var(--quiet); }
 .warn { color: var(--warn); }
+nav a { margin-right: .75rem; }
+.lane { padding: .5rem 0; border-bottom: 1px solid var(--line); }
+.lane svg { display: block; width: 100%; height: 1.5rem; fill: var(--accent); }
+.base { stroke: var(--line); }
+.tick { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
+.axis { display: flex; justify-content: space-between; margin: 0; }
