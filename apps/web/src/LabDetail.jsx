@@ -34,3 +34,47 @@ export function LabDetailView({ result: { element, units, sameName } }) {
     </>
   );
 }
+
+const name = (e) => e.meaning ?? codeText(e);
+
+// One scale per unit, shared by both groups.
+function Box({ box: { low, q1, median, q3, high }, from, span }) {
+  const x = (v) => 10 + (580 * (v - from)) / span;
+  return (
+    <svg viewBox="0 0 600 30" width="100%" aria-hidden="true" stroke="currentColor" fill="currentColor">
+      <line x1={x(low)} x2={x(high)} y1="15" y2="15" />
+      <rect x={x(q1)} y="5" width={x(q3) - x(q1)} height="20" fillOpacity="0.2" />
+      <line x1={x(median)} x2={x(median)} y1="3" y2="27" strokeWidth="3" />
+    </svg>
+  );
+}
+
+export function BoxPlots({ result: { groups, units, hidden } }) {
+  const titles = groups.map((g, i) => `${name(g)} without ${name(groups[1 - i])}`);
+  return (
+    <>
+      <p className="quiet">One value per patient: their median. The box is the middle half, the thick line the median,
+        the line ends the 10th and 90th percentiles. A group under 20 patients has no box (demo cut-off).</p>
+      <p className="warn">Crude figures, not adjusted, and not a normal range. A difference is not cause.</p>
+      {!units.length && <p>No unit has a group with 20 patients or more.</p>}
+      {units.map((u) => {
+        const boxes = u.groups.flatMap((g) => (g.box ? [g.box] : []));
+        const from = Math.min(...boxes.map((b) => b.low));
+        const span = Math.max(...boxes.map((b) => b.high)) - from || 1;
+        return (
+          <section key={u.unit ?? ''}>
+            <h3>{u.unit ?? 'No unit'}</h3>
+            {u.groups.map((g, i) => (
+              <div key={titles[i]}>
+                <small>{titles[i]}: {g.patients} patients{g.box
+                  && `; 10th ${g.box.low}, 25th ${g.box.q1}, median ${g.box.median}, 75th ${g.box.q3}, 90th ${g.box.high}`}</small>
+                {g.box && <Box box={g.box} from={from} span={span} />}
+              </div>
+            ))}
+          </section>
+        );
+      })}
+      {units.length > 0 && hidden > 0 && <p className="quiet">{hidden} units with only small groups are left out.</p>}
+    </>
+  );
+}

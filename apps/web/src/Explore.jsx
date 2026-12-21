@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
-import { LabDetailView } from './LabDetail.jsx';
+import { BoxPlots, LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, Network } from './Pictures.jsx';
@@ -216,6 +216,28 @@ function CompareWith({ batch, element, others }) {
       </label></p>
       <Count key={`${key(element)}|${key(other)}|${within ? key(within) : ''}`} batch={batch} element={element} kind="compare" label="Compare groups"
         Result={CompareTable} extra={{ other: side(other), ...(within && { within: side(within) }) }} />
+      <LabBoxes key={`boxes|${key(element)}|${key(other)}`} batch={batch} first={element} second={other}
+        labs={[element, ...others].filter((e) => e.kind === 'investigation')} />
+    </>
+  );
+}
+
+// Box plots of one lab in the two groups chosen above.
+function LabBoxes({ batch, first, second, labs }) {
+  const [chosen, setChosen] = useState('');
+  if (!labs.length) return null;
+  const lab = labs.find((e) => key(e) === chosen) ?? labs[0];
+  const side = ({ system, code }) => ({ system, code });
+  return (
+    <>
+      <h3>Lab values in each group</h3>
+      <p><label>Lab{' '}
+        <select value={key(lab)} onChange={(e) => setChosen(e.target.value)}>
+          {labs.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={key(lab)} batch={batch} element={lab} kind="lab-groups" label="Show box plots" Result={BoxPlots}
+        extra={{ first: side(first), second: side(second) }} />
     </>
   );
 }

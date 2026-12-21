@@ -188,3 +188,4 @@
 2026-12-21 P9.14b Explore: links that differ between the groups, 10 points (demo); 1 markup test. Next: P9.14c.
 2026-12-21 P9.14c Explore: one network per group, same places, 8 elements; 1 markup test. Next: P9.14d.
 2026-12-21 P9.14d Lab values per group, median per patient, box needs 20 (demo); unit test, db test extended. Next: P9.14e.
+2026-12-21 P9.14e Explore: box plots per group and unit; 1 markup test. Next: P9.15.

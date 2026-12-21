@@ -403,3 +403,12 @@ test('network comparison draws one network per group and leaves hidden shares ou
   assert.equal(html.match(/<line /g).length, 2);
   assert.doesNotMatch(html, /Gamma/);
 });
+
+test('box plots share a scale, draw no box for a small group and say it is not a normal range', async () => {
+  const result = { groups: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], hidden: 0, units: [{ unit: 'mg', groups: [
+    { patients: 20, box: { low: 2, q1: 5, median: 10, q3: 15, high: 18 } }, { patients: '<20', box: null }] }] };
+  const html = (await render('LabDetail.jsx', 'BoxPlots', { result })).replaceAll('<!-- -->', '');
+  assert.equal(html.match(/<rect /g).length, 1);
+  assert.match(html, /Beta without Alpha: &lt;20 patients/);
+  assert.match(html, /not a normal range/);
+});
