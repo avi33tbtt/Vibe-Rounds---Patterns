@@ -15,3 +15,4 @@
 2026-12-21 P0.7 Audit capture protocol in docs/audit-protocol.md, with P0.8 plan; .gitignore backstop. Pushed direct. Next: P0.8 (YOU).
 2026-12-21 P0.8 Owner: one older capture (one case, Patient mode) is enough; added R14 to R17. P0 done. Pushed direct. Next: start phase P1.
 2026-12-21 Owner: start phase P1. P1 OPEN. P1.1 needs dependency approval (ND-8). Pushed direct. Next: P1.1.
+2026-12-21 P1.1 Skeleton, health route, 1 test. Owner: same dependencies as the old project; no type check or lint, new row P1.12. Pushed direct. Next: P1.2.

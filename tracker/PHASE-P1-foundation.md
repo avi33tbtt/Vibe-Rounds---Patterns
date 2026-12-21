@@ -4,8 +4,7 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.1 | Repo skeleton: folders by domain, `package.json`, test runner, lint, `.env.example`, README | S | P0.9 | §3, §7 | TODO |
-| P1.2 | CI workflow: install, lint, tests on every push | S | P1.1 | §7 | TODO |
+| P1.2 | CI workflow: install, tests (lint after P1.12) on every push | S | P1.1 | §7 | TODO |
 | P1.3 | Database migrations tool and first migration (schema, users, roles) | M | P1.1 | §7 | TODO |
 | P1.4 | Sign-in, sessions, roles (admin, reviewer, user) | M | P1.3 | §7 | TODO |
 | P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |
@@ -15,3 +14,4 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 | P1.9 | Build the fixture as FHIR resources plus a loader | M | P1.8, P1.3 | §4 | TODO |
 | P1.10 | `tools/tracker.js`: `next`, `status`, `done <id> "note"`, and `check-sizes` against the size budget in `TRACKER.md` | S | P1.1 | §8 | TODO |
 | P1.11 | (YOU) Real-use policy answered by legal, privacy and clinical-governance advisers using `docs/real-use-policy-draft.md`, then accepted; the gate for any real data (runs in parallel, never blocks synthetic work) | L | P0.5 | plan/04 | TODO |
+| P1.12 | (YOU) Approve type check and lint tools (TypeScript, ESLint); the old project had neither. Claude then adds them and a `lint` script | S | P1.1 | ND-8 | TODO |

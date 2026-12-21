@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.8, closed by owner on one older capture (R14 to R17). P0 is done.
-- **Next row: P1.1** (repo skeleton); waits for the owner to approve dev dependencies (ND-8).
+- Last delivered: P1.1 (skeleton; express, pg, dotenv).
+- **Next row: P1.2** (CI). P1.12 (YOU): type check and lint.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
 
 ## PHASES (release order)

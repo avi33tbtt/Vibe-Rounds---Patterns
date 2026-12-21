@@ -1,0 +1,25 @@
+# VibeRounds Patterns
+
+Product build. **Synthetic data only** until the real-use policy is accepted. Not for clinical use.
+
+## Run
+
+Needs Node 22.18 or newer (`.nvmrc`).
+
+    npm ci
+    cp .env.example .env
+    npm start        # GET http://127.0.0.1:3057/api/health
+    npm test
+
+Node runs the TypeScript files directly by removing the types. Types are **not checked**, and there is no lint step yet (row P1.12).
+
+## Layout
+
+| Folder | What goes there |
+|--------|-----------------|
+| `apps/api` | typed API |
+| `apps/web` | web app |
+| `packages/core` | shared logic and statistics |
+| `db/migrations` | database migrations |
+
+Plan: `plan.md`. Decisions: `DECISIONS.md`. Tracker: `TRACKER.md`.

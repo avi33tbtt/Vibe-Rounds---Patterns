@@ -1,0 +1,17 @@
+{
+  "name": "viberounds-patterns",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22.18" },
+  "scripts": {
+    "start": "node apps/api/src/server.ts",
+    "test": "node --test \"{apps,packages}/**/*.test.ts\""
+  },
+  "dependencies": {
+    "dotenv": "17.4.2",
+    "express": "5.3.0",
+    "pg": "8.23.1"
+  }
+}
