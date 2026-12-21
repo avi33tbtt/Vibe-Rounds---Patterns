@@ -322,3 +322,12 @@ test('flow diagram draws one link per step change from the shown paths', async (
   assert.equal(html.match(/<path /g).length, 1);
   assert.match(html, /Alpha \(onset\): 16/);
 });
+
+test('transition matrix and time heatmap write each number and show hidden gaps', async () => {
+  const s = (element) => ({ element, kind: 'onset' });
+  const moves = [{ move: [s(0), s(1)], patients: 8, gaps: { under30: 8, under365: 0, more: 0 } },
+    { move: [s(1), s(0)], patients: 6, gaps: null }];
+  const html = await render('Sequences.jsx', 'Transitions', { elements: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], moves });
+  assert.match(html, /rgba\(59, 130, 246, 0\.45\)">8</);
+  assert.match(html, /Hidden/);
+});

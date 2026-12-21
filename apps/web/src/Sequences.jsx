@@ -50,7 +50,45 @@ export function Sankey({ elements, paths }) {
   );
 }
 
-export function SequenceView({ result: { elements, any, unordered, sets, paths } }) {
+const BANDS = [['under30', 'Under 30 days'], ['under365', '30 to 364 days'], ['more', '365 days or more']];
+
+// From a row to the next recorded step in a column. Darker is more patients; every number is written.
+export function Transitions({ elements, moves = [] }) {
+  if (!moves.length) return <p className="quiet">No step to the next one can be shown.</p>;
+  const label = (s) => stepText([s], elements);
+  const [from, to] = [0, 1].map((i) => [...new Set(moves.map((m) => label(m.move[i])))].sort());
+  const at = (a, b) => moves.find((m) => label(m.move[0]) === a && label(m.move[1]) === b);
+  const most = Math.max(...moves.map((m) => m.patients));
+  const shade = (n, of) => (n ? { background: `rgba(59, 130, 246, ${((n / of) * 0.45).toFixed(2)})` } : undefined);
+  return (
+    <>
+      <h3>From one step to the next (patients)</h3>
+      <p className="quiet">A blank cell is none or hidden.</p>
+      <div className="scroll"><table>
+        <thead><tr><th>From / to</th>{to.map((b) => <th key={b} className="num">{b}</th>)}</tr></thead>
+        <tbody>{from.map((a) => (
+          <tr key={a}><td>{a}</td>{to.map((b) => (
+            <td key={b} className="num" style={shade(at(a, b)?.patients, most)}>{at(a, b)?.patients}</td>
+          ))}</tr>
+        ))}</tbody>
+      </table></div>
+      <h3>Time to the next step (patients)</h3>
+      <div className="scroll"><table>
+        <thead><tr><th>Step</th>{BANDS.map(([id, text]) => <th key={id} className="num">{text}</th>)}</tr></thead>
+        <tbody>{moves.map((m) => (
+          <tr key={JSON.stringify(m.move)}>
+            <td>{label(m.move[0])} → {label(m.move[1])}</td>
+            {BANDS.map(([id]) => (
+              <td key={id} className="num" style={shade(m.gaps?.[id], m.patients)}>{m.gaps ? m.gaps[id] : 'Hidden'}</td>
+            ))}
+          </tr>
+        ))}</tbody>
+      </table></div>
+    </>
+  );
+}
+
+export function SequenceView({ result: { elements, any, unordered, sets, paths, moves } }) {
   if (any === '<5') return <p>Fewer than 5 patients have any of these, so nothing is shown.</p>;
   const most = Math.max(1, ...sets.shown.map((s) => s.patients));
   return (
@@ -77,6 +115,7 @@ export function SequenceView({ result: { elements, any, unordered, sets, paths }
           </tr>
         ))}</tbody>
       </table></div>
+      <Transitions elements={elements} moves={moves} />
       <p className="quiet">Order unknown (no day-level date): {unordered ?? 'Hidden'}.
         {paths.hidden > 0 && ` ${paths.hidden} small groups are hidden.`}</p>
     </>

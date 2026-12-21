@@ -166,3 +166,4 @@
 2026-12-21 P9.10d Explore: flow diagram from shown paths only; 1 markup test. Next: P9.11.
 2026-12-21 P9.11 split into P9.11a to P9.11d (tracker only). Next: P9.11a.
 2026-12-21 P9.11a Core transitions with time bands, hidden when they would reveal a path; 1 unit test. Next: P9.11b.
+2026-12-21 P9.11b Explore: transition matrix and time heatmap; 1 markup test. Next: P9.11c.
