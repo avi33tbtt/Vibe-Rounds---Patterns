@@ -4,6 +4,7 @@ Goal and exit: `plan/05-roadmap.md`, P0. Done when ND rows are accepted and stac
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
+| P0.2c | Review PD-31 to PD-46 of the old repo (keep, change or drop), append part 3 to `docs/old-decisions-review.md`; then list all proposed new ND rows from the three parts | S | | §1, §3 | TODO |
 | P0.3 | Stack and UI approach: options, trade-offs, recommendation as proposed ND-8 | S | P0.1 | §9 Q2 | TODO |
 | P0.4 | Hosting, tenancy and auth options as proposed ND-9 and ND-10 | S | P0.1 | §9 Q3, Q5 | TODO |
 | P0.5 | Draft real-use policy skeleton `docs/real-use-policy-draft.md` (topics from plan §6, questions for legal and clinical governance; no answers invented) | S | P0.1 | §6 | TODO |
