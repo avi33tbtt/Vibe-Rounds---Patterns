@@ -89,6 +89,32 @@ export function TimingTable({ result: { element, rows } }) {
   );
 }
 
+const FOLLOW = [['unknown', 'Unknown'], ['none', 'No later record'], ['under365', 'Under 1 year'],
+  ['more', '1 year or more']];
+
+export function Available({ result: { followUp = [], labs = [] } }) {
+  return (
+    <>
+      <h3>Follow-up available after it (patients)</h3>
+      {followUp.map(({ timeKind, bands }) => (
+        <p key={timeKind}>{timeKind}: {bands ? FOLLOW.map(([id, label]) => `${label}: ${bands[id]}`).join(', ') : 'Hidden'}</p>
+      ))}
+      <h3>Lab trends available after it</h3>
+      <p className="quiet">Patients with numeric results in one unit on 2 or more days, from the day of the first
+        record onward. It says a trend can be looked at, not what it shows. No lab listed is not a normal result.</p>
+      {!labs.length ? <p>No lab has results on 2 or more days here.</p> : (
+        <ul>{labs.map((l) => (
+          <li key={`${key(l)}|${l.unit}|${l.fromKind}`}>{name(l)} ({l.unit}, from {l.fromKind} date): {l.patients} patients</li>
+        ))}</ul>
+      )}
+    </>
+  );
+}
+
+function BeforeAfter({ result }) {
+  return <><TimingTable result={result} /><Available result={result} /></>;
+}
+
 // Starts the count for one element and asks about the job once a second until it ends.
 function Count({ batch, element, kind, label, Result }) {
   const [id, setId] = useState();
@@ -141,7 +167,7 @@ function Picker({ batch, elements }) {
         Result={CoOccurrenceTable} />
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
-        label="Show before and after" Result={TimingTable} />
+        label="Show before and after" Result={BeforeAfter} />
     </>
   );
 }

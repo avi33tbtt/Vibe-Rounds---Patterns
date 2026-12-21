@@ -225,3 +225,15 @@ test('before and after table keeps date kinds, shows hidden cells and says order
   assert.match(html, /Gamma.*&lt;5.*Hidden/);
   assert.match(html, /is not cause/);
 });
+
+test('follow-up and lab trend availability are shown, with hidden counts', async () => {
+  const result = {
+    followUp: [{ timeKind: 'onset', bands: { unknown: 0, none: 6, under365: 0, more: 5 } },
+      { timeKind: 'recorded', bands: null }],
+    labs: [{ system: 's', code: 'L', meaning: 'Lab', unit: 'mg', fromKind: 'onset', patients: '<5' }],
+  };
+  const html = await render('Explore.jsx', 'Available', { result });
+  assert.match(html, /No later record: 6/);
+  assert.match(html, /recorded.*Hidden/);
+  assert.match(html, /Lab.*mg.*&lt;5/);
+});
