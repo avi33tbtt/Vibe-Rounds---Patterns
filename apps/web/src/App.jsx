@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import { PatientList, PatientSummary } from './Patients.jsx';
 import Dictionary from './Dictionary.jsx';
 
 function SignIn({ onDone }) {
@@ -40,6 +41,17 @@ function useRoute() {
   return { batch, view, patient: patient && decodeURIComponent(patient) };
 }
 
+function Page({ batch, route }) {
+  if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
+  if (!route.patient) return <><h1>Patients</h1><PatientList batch={batch} /></>;
+  return (
+    <div key={route.patient}>
+      <h1>Patient {route.patient}</h1>
+      <PatientSummary batch={batch} patient={route.patient} />
+    </div>
+  );
+}
+
 function Views({ batches }) {
   const route = useRoute();
   if (!batches.length) return <p>No batches yet. Import one with POST /api/batches, then reload this page.</p>;
@@ -51,8 +63,11 @@ function Views({ batches }) {
           {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
         </select>
       </label></p>
-      <h1>Element dictionary</h1>
-      <Dictionary key={batch.id} batch={batch.id} />
+      <nav>
+        <a href={`#/${batch.id}/elements`} aria-current={route.view === 'elements' ? 'page' : undefined}>Elements</a>{' '}
+        <a href={`#/${batch.id}/patients`} aria-current={route.view === 'patients' ? 'page' : undefined}>Patients</a>
+      </nav>
+      <Page key={batch.id} batch={batch.id} route={route} />
     </>
   );
 }

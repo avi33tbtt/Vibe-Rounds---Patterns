@@ -29,3 +29,10 @@ test('element dictionary table: a code with no name says so', async () => {
   assert.match(html, /No name loaded/);
   assert.match(html, /LOINC 4548-4/);
 });
+
+test('patient list links to the patient and shows counts under their words', async () => {
+  const patients = [{ patientId: 'SYN-001', records: 245, dataPoints: 244, elements: 21 }];
+  const html = await render('Patients.jsx', 'PatientTable', { batch: 1, patients });
+  assert.match(html, /href="#\/1\/patients\/SYN-001"/);
+  assert.match(html, /Data points/);
+});

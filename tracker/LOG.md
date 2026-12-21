@@ -67,3 +67,4 @@
 2026-12-21 P3.4a Timeline route: episodes and ticks, demo gap 30 days; 1 test extended. Next: none.
 2026-12-21 Owner approved react, react-dom, vite, @vitejs/plugin-react. Screen rows unblocked. Next: P3.1b.
 2026-12-21 P3.1b Sign-in, batch picker (GET /api/batches) and dictionary screen; 1 test. Next: P3.2b.
+2026-12-21 P3.2b Patient list (paged) and summary screens; 1 test. Next: P3.3b.
