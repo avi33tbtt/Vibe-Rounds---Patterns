@@ -22,8 +22,9 @@ function reviewRouter(db) {
   async function history(pattern) {
     const [versions, runs, reviews] = await Promise.all([
       db.query('SELECT version FROM pattern_version WHERE pattern_id = $1 ORDER BY version', [pattern]),
-      db.query(`SELECT id, version, batch_id AS batch, created_at AS "createdAt", result FROM evidence_run
-        WHERE pattern_id = $1 ORDER BY id DESC`, [pattern]),
+      db.query(`SELECT r.id, r.version, r.batch_id AS batch, r.created_at AS "createdAt", r.result,
+        r.batch_id IS NOT DISTINCT FROM p.found_in_batch AS discovery
+        FROM evidence_run r JOIN pattern p ON p.id = r.pattern_id WHERE r.pattern_id = $1 ORDER BY r.id DESC`, [pattern]),
       db.query(`SELECT id, version, run_id AS "runId", reviewer, statistical, ai_assessment AS ai, human, note,
         created_at AS "createdAt" FROM review WHERE pattern_id = $1 ORDER BY id DESC`, [pattern]),
     ]);
@@ -77,6 +78,13 @@ function reviewRouter(db) {
     }
     const version = /^[1-9]\d{0,8}$/.test(req.params.version) ? req.params.version : null;
     const runId = asId(String(run ?? ''));
+    // Found by exploring this batch, so a run on it tests nothing (ND-35).
+    if (decision === 'verified' && runId) {
+      const { rows } = await db.query(
+        `SELECT 1 FROM evidence_run r JOIN pattern p ON p.id = r.pattern_id
+         WHERE r.id = $1 AND p.id = $2 AND r.batch_id = p.found_in_batch`, [runId, pattern.id]);
+      if (rows.length) return refuse(403, 'The pattern was found in this batch. Run it on another batch first');
+    }
     const { rows: [added] } = version && runId ? await db.query(
       `INSERT INTO review (pattern_id, version, run_id, reviewer, statistical, human, note)
        SELECT pattern_id, version, id, $4,

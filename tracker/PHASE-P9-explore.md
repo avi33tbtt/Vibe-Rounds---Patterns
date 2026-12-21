@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.6 | Selection kept across views; save a finding as a draft pattern | M | P9.5 | §11, ND-35 | SPLIT |
-| P9.6c | Runs on the found-in batch are marked discovery and cannot be verified; 1 db test | S | P9.6b | §11, ND-35 | TODO |
 | P9.6d | Explore: save a link as a draft pattern; 1 markup test | S | P9.6c | §11, ND-35 | TODO |
 | P9.7 | Compare two cohorts built from elements: prevalence with intervals, differences in links | L | P9.6 | §11 | TODO |
 | P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | TODO |

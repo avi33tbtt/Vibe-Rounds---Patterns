@@ -28,6 +28,7 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
               <ul>{runs.map((run) => (
                 <li key={run.id}>
                   Run {run.id}: batch {run.batch}, {day(run.createdAt)}{' '}
+                  {run.discovery && <span className="warn">Found in this batch: not a test.</span>}{' '}
                   {canReview && (
                     <button type="button" aria-expanded={open === run.id} onClick={() => setOpen(open === run.id ? undefined : run.id)}>
                       {open === run.id ? 'Close' : 'Review'}

@@ -143,3 +143,4 @@
 2026-12-21 P9.6 split into P9.6a to P9.6d (tracker only). Next: P9.6a.
 2026-12-21 P9.6a Selected element kept across tabs; 1 markup test. Next: P9.6b.
 2026-12-21 P9.6b Pattern remembers its found-in batch (migration 0017); db test extended. Next: P9.6c.
+2026-12-21 P9.6c Found-in runs marked discovery, cannot be verified; db test extended. Next: P9.6d.

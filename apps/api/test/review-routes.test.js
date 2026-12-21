@@ -51,6 +51,11 @@ test('reviews: second reviewer only, history kept, label follows the latest run 
     assert.equal((await review(ben, 'verified', { run: 999 })).status, 404);
     assert.equal((await review(ben, 'verified', { note: 'x'.repeat(501) })).status, 400);
     assert.deepEqual((await history()).labels, [{ version: 1, label: 'draft' }]);
+    // Found in the run's batch: it cannot be verified there (ND-35).
+    await db.query('UPDATE pattern SET found_in_batch = 1');
+    assert.equal((await review(ben, 'verified')).status, 403);
+    assert.equal((await history()).runs[0].discovery, true);
+    await db.query('UPDATE pattern SET found_in_batch = NULL');
 
     assert.equal((await (await review(ben, 'verified', { note: 'checked' })).json()).label, 'human verified');
     await newRun();
