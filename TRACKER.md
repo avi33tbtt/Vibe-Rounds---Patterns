@@ -39,7 +39,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P3 | Population and patient views | `docs/archive/PHASE-P3-views.md` | DONE | 0 | 0 |
 | P4 | Patterns | `docs/archive/PHASE-P4-patterns.md` | DONE | 0 | 0 |
 | P5 | Registry and review | `docs/archive/PHASE-P5-registry.md` | DONE | 0 | 0 |
-| P6 | AI assist | `docs/archive/PHASE-P6-ai.md` | DONE | 0 | 1 |
+| P6 | AI assist | `docs/archive/PHASE-P6-ai.md` | DONE | 0 | 0 |
 | P7 | Sensitive data and sharing | `tracker/PHASE-P7-sharing.md` | LOCKED | 5 | 0 |
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later | none yet | LOCKED | | |
