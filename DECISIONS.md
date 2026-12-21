@@ -19,25 +19,31 @@ Clinical content owner and named reviewer role: **Vibe Rounds** (owner, 2026-12-
 
 ND-8 (stack and UI), ND-9 and ND-10 (hosting, tenancy, auth) are written by rows P0.3 and P0.4.
 
-## Proposed rows (written by P0.2d, 2026-12-21; accepted in row P0.10)
+## ND-11 to ND-26 (written by P0.2d; ACCEPTED by the owner 2026-12-21, "accept")
 
-Source decisions are in `docs/old-decisions-review.md`. Status of every row below: PROPOSED.
+Source decisions are in `docs/old-decisions-review.md`.
 
 | ID | Decision | Position | Status |
 |----|----------|----------|--------|
-| ND-11 | Pattern identity and versioning | Each pattern has a permanent id and an integer version. Its definition is canonical JSON with a SHA-256 hash. Any change to codes, time rule, scope or parameters makes a new version. Versions are never edited or deleted. Citations point to id and version. | PROPOSED |
-| ND-12 | Lifecycle label | The label (draft, AI reviewed, human verified, rejected, needs investigation, revalidation required) is derived from the three statuses and the latest evidence run, never stored. | PROPOSED |
-| ND-13 | One app, one meaning layer | One app and one data pipeline. Every view and analysis reads only the contextual elements. An element is system plus code; resource type is provenance. | PROPOSED |
-| ND-14 | Element class and intervention kind | Class (clinical condition, social determinant, behavioural, clinical workflow, pregnancy, other finding) and kind (treatment, investigation, screening, monitoring, follow-up, not set) come from reviewed rules, never a model. Unmatched is Other and is never a treatment. Lists are demo content until the content owner approves them. | PROPOSED |
-| ND-15 | Count words | Records, data points (distinct), elements and patients each have one meaning, defined in one glossary. Every count shows its word, and screens that show the same figure agree. | PROPOSED |
-| ND-16 | Episodes | One definition of an episode (same patient and code within a gap) is used by the timeline and by pattern tests. Gap lengths are demo values. | PROPOSED |
-| ND-17 | Outcome and answer states | "No B recorded", "B before A", "B after A", "same time", "insufficient follow-up" and "unknown" are never merged. A missing record is never a negative finding. | PROPOSED |
-| ND-18 | Evidence presentation | Evidence dimensions are shown separately with no combined confidence score. Conflicting results are shown, never replaced by the newest. | PROPOSED |
-| ND-19 | Population and patient | Population views are aggregate only, with groups under 5 masked (ND-2). One patient is never a population finding. A patient feature with no honest aggregate stays patient-only. | PROPOSED |
-| ND-20 | Treatment and diagnosis signals | The data timing link ("followed by") and any AI indication label are two signals, never merged, never causal. A treatment already running when a diagnosis is recorded is shown once as background, not paired with every diagnosis. | PROPOSED |
-| ND-21 | AI use | Off by default. The model gets names, codes or aggregates only, never patient rows. Replies are checked against a schema, labelled unverified and audited. Where the call runs and who holds the key is decided in phase P6. | PROPOSED |
-| ND-22 | Sharing | Sharing is a package file. Pattern only is the default; aggregate and case modes are off until enabled. Every export is audited and has a manifest with checksums. Case-level export needs recorded governance approval and expert review of the de-identification method. Phase P7. | PROPOSED |
-| ND-23 | Population deletion | Only an admin deletes, after a plan and a typed confirmation. Imported data and summaries go; masked evidence stays; a tombstone records name, counts, who and when. Retention and deletion rules come from the real-use policy. | PROPOSED |
-| ND-24 | Second reviewer | A reviewer cannot approve a pattern they created. On by default. | PROPOSED |
-| ND-25 | Product non-goals | No diagnosis, treatment or prescribing recommendation, no unvalidated risk prediction, no real-time alerts, no general chatbot, no second FHIR pipeline, no live multi-site exchange. Changing this needs a new decision. | PROPOSED |
-| ND-26 | Proof of correctness | The machinery is tested on synthetic data with planted, null, confounded and non-replicating effects. This shows it works, not that it has clinical value. | PROPOSED |
+| ND-11 | Pattern identity and versioning | Each pattern has a permanent id and an integer version. Its definition is canonical JSON with a SHA-256 hash. Any change to codes, time rule, scope or parameters makes a new version. Versions are never edited or deleted. Citations point to id and version. | ACCEPTED 2026-12-21 |
+| ND-12 | Lifecycle label | The label (draft, AI reviewed, human verified, rejected, needs investigation, revalidation required) is derived from the three statuses and the latest evidence run, never stored. | ACCEPTED 2026-12-21 |
+| ND-13 | One app, one meaning layer | One app and one data pipeline. Every view and analysis reads only the contextual elements. An element is system plus code; resource type is provenance. | ACCEPTED 2026-12-21 |
+| ND-14 | Element class and intervention kind | Class (clinical condition, social determinant, behavioural, clinical workflow, pregnancy, other finding) and kind (treatment, investigation, screening, monitoring, follow-up, not set) come from reviewed rules, never a model. Unmatched is Other and is never a treatment. Lists are demo content until the content owner approves them. | ACCEPTED 2026-12-21 |
+| ND-15 | Count words | Records, data points (distinct), elements and patients each have one meaning, defined in one glossary. Every count shows its word, and screens that show the same figure agree. | ACCEPTED 2026-12-21 |
+| ND-16 | Episodes | One definition of an episode (same patient and code within a gap) is used by the timeline and by pattern tests. Gap lengths are demo values. | ACCEPTED 2026-12-21 |
+| ND-17 | Outcome and answer states | "No B recorded", "B before A", "B after A", "same time", "insufficient follow-up" and "unknown" are never merged. A missing record is never a negative finding. | ACCEPTED 2026-12-21 |
+| ND-18 | Evidence presentation | Evidence dimensions are shown separately with no combined confidence score. Conflicting results are shown, never replaced by the newest. | ACCEPTED 2026-12-21 |
+| ND-19 | Population and patient | Population views are aggregate only, with groups under 5 masked (ND-2). One patient is never a population finding. A patient feature with no honest aggregate stays patient-only. | ACCEPTED 2026-12-21 |
+| ND-20 | Treatment and diagnosis signals | The data timing link ("followed by") and any AI indication label are two signals, never merged, never causal. A treatment already running when a diagnosis is recorded is shown once as background, not paired with every diagnosis. | ACCEPTED 2026-12-21 |
+| ND-21 | AI use | Off by default. The model gets names, codes or aggregates only, never patient rows. Replies are checked against a schema, labelled unverified and audited. Where the call runs and who holds the key is decided in phase P6. | ACCEPTED 2026-12-21 |
+| ND-22 | Sharing | Sharing is a package file. Pattern only is the default; aggregate and case modes are off until enabled. Every export is audited and has a manifest with checksums. Case-level export needs recorded governance approval and expert review of the de-identification method. Phase P7. | ACCEPTED 2026-12-21 |
+| ND-23 | Population deletion | Only an admin deletes, after a plan and a typed confirmation. Imported data and summaries go; masked evidence stays; a tombstone records name, counts, who and when. Retention and deletion rules come from the real-use policy. | ACCEPTED 2026-12-21 |
+| ND-24 | Second reviewer | A reviewer cannot approve a pattern they created. On by default. | ACCEPTED 2026-12-21 |
+| ND-25 | Product non-goals | No diagnosis, treatment or prescribing recommendation, no unvalidated risk prediction, no real-time alerts, no general chatbot, no second FHIR pipeline, no live multi-site exchange. Changing this needs a new decision. | ACCEPTED 2026-12-21 |
+| ND-26 | Proof of correctness | The machinery is tested on synthetic data with planted, null, confounded and non-replicating effects. This shows it works, not that it has clinical value. | ACCEPTED 2026-12-21 |
+
+## Proposed (written by P0.3; accepted in row P0.9)
+
+| ID | Decision | Position | Status |
+|----|----------|----------|--------|
+| ND-8 | Stack and UI | Node.js with TypeScript on a supported LTS line, pinned; PostgreSQL. Web app in React with TypeScript on Vite, separate from a typed API. Folders `apps/api`, `apps/web`, `packages/core`, `db/migrations`. One shared set of tables with a batch id (no per-batch table names). Jobs from a PostgreSQL queue table. Shared schemas validate requests and AI replies. Statistics written in `packages/core` and tested against reference values. Every new dependency needs the owner's approval. Options in `docs/stack-options.md`. | PROPOSED |

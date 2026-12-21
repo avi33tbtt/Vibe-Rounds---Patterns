@@ -7,3 +7,5 @@
 2026-12-21 P0.6 Owner: clinical content owner and reviewer role is Vibe Rounds. ND-1 to ND-7 ACCEPTED.
 2026-12-21 P0.2c Reviewed PD-31 to PD-46 (11 keep, 2 change, 3 drop); all 46: 31 keep, 11 change, 4 drop; ND-11 to ND-26 listed. Next: P0.2d.
 2026-12-21 P0.2d Wrote ND-11 to ND-26 into DECISIONS.md as PROPOSED, one row each. Next: P0.3.
+2026-12-21 P0.10 Owner accepted ND-11 to ND-26.
+2026-12-21 P0.3 Stack and UI options; proposed ND-8 (Node TypeScript, PostgreSQL, React and Vite, shared tables, DB job queue). Next: P0.4.
