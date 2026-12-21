@@ -412,3 +412,11 @@ test('box plots share a scale, draw no box for a small group and say it is not a
   assert.match(html, /Beta without Alpha: &lt;20 patients/);
   assert.match(html, /not a normal range/);
 });
+
+test('histogram labels open ends and draws no bar for a hidden bin', async () => {
+  const units = [{ unit: 'mg', patients: 30, edges: [10, 20], counts: [null, 25, null] }];
+  const html = (await render('LabDetail.jsx', 'Histogram', { result: { units } })).replaceAll('<!-- -->', '');
+  assert.match(html, /Under 10: hidden/);
+  assert.match(html, /20 and above: hidden/);
+  assert.equal(html.match(/<rect /g).length, 1);
+});

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
-import { BoxPlots, LabDetailView } from './LabDetail.jsx';
+import { BoxPlots, Histogram, LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, Network } from './Pictures.jsx';
@@ -294,6 +294,13 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Groups and bridges</h2>
       <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
         label="Show groups among linked elements" Result={Communities} />
+      {element.kind === 'investigation' && (
+        <>
+          <h2>Lab values across patients</h2>
+          <Count key={`spread|${key(element)}`} batch={batch} element={element} kind="lab-spread" label="Show histogram"
+            Result={Histogram} />
+        </>
+      )}
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />

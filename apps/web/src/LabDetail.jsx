@@ -78,3 +78,31 @@ export function BoxPlots({ result: { groups, units, hidden } }) {
     </>
   );
 }
+
+const binText = (edges, i) => (i === 0 ? `Under ${edges[0]}`
+  : i === edges.length ? `${edges[i - 1]} and above` : `${edges[i - 1]} to under ${edges[i]}`);
+
+export function Histogram({ result: { units } }) {
+  if (!units.length) return <p>No unit has 20 patients or more with a number, so nothing is shown.</p>;
+  return (
+    <>
+      <p className="warn">One value per patient: their median. Crude figures, not a normal range.</p>
+      {units.map((u) => {
+        const most = Math.max(1, ...u.counts.map((n) => n ?? 0));
+        return (
+          <section key={u.unit ?? ''}>
+            <h3>{u.unit ?? 'No unit'} ({u.patients} patients)</h3>
+            {u.counts.map((n, i) => (
+              <div key={binText(u.edges, i)}>
+                <small>{binText(u.edges, i)}: {n ?? 'hidden'}</small>
+                {n > 0 && <svg width="100%" height="8" aria-hidden="true" fill="currentColor">
+                  <rect height="8" width={`${(100 * n) / most}%`} />
+                </svg>}
+              </div>
+            ))}
+          </section>
+        );
+      })}
+    </>
+  );
+}
