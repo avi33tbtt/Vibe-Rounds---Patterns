@@ -27,3 +27,4 @@
 2026-12-21 P1.4c Env user name and password sign-in, sessions cookie, try limit, 3 tests; tried end to end. Pushed direct. Next: P1.5.
 2026-12-21 P1.5 Append-only audit log, one line per API request (health excluded); 3 tests. Pushed direct. Next: P1.6 (split).
 2026-12-21 Owner put off P1.11, P1.13 to P8 (IDs kept). P1.6 split into P1.6a to P1.6c (tracker only). Pushed direct. Next: P1.6a.
+2026-12-21 P1.6a Job table and queue store, 1 test (PostgreSQL 16). Pushed direct. Next: P1.6b.
