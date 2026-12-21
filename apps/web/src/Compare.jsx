@@ -29,6 +29,31 @@ export function CompareTable({ result: { groups, sizes, both, compared, elements
           ))}</tbody>
         </table></div>
       )}
+      {elements.length > 0 && <GroupBars titles={titles} elements={elements} />}
     </>
+  );
+}
+
+// One pair of bars per element. A hidden share has no bar, so it cannot be read as zero.
+export function GroupBars({ titles, elements }) {
+  return (
+    <details>
+      <summary>Grouped bars</summary>
+      {elements.map((e) => (
+        <div key={`${e.system}|${e.code}`}>
+          <p>{name(e)}</p>
+          {e.groups.map((g, i) => (
+            <div key={titles[i]}>
+              <small>{titles[i]}: {g.share === null ? 'hidden' : percent(g.share)}</small>
+              {g.share !== null && (
+                <svg width="100%" height="8" aria-hidden="true" fill="currentColor" fillOpacity={i ? 0.45 : 1}>
+                  <rect height="8" width={percent(g.share)} />
+                </svg>
+              )}
+            </div>
+          ))}
+        </div>
+      ))}
+    </details>
   );
 }

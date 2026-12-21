@@ -376,3 +376,11 @@ test('communities name the bridge, say how many pairs were looked at and that it
   assert.match(html, /6 pairs looked at/);
   assert.match(html, /Not cause/);
 });
+
+test('grouped bars draw no bar for a hidden share', async () => {
+  const elements = [{ system: 's', code: 'B', meaning: 'Beta', groups: [{ share: 0.8 }, { share: 0.3 }] },
+    { system: 's', code: 'C', meaning: 'Gamma', groups: [{ share: null }, { share: 0.5 }] }];
+  const html = (await render('Compare.jsx', 'GroupBars', { titles: ['One', 'Two'], elements })).replaceAll('<!-- -->', '');
+  assert.equal(html.match(/<rect /g).length, 3);
+  assert.match(html, /One: hidden/);
+});
