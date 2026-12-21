@@ -126,3 +126,4 @@
 2026-12-21 P9.2b Co-occurrence job and route: named elements, masked, comparisons counted, audited; 1 db test. Next: P9.3.
 2026-12-21 P9.3 split into P9.3a, P9.3b. Next: P9.3a.
 2026-12-21 P9.3a Explore tab: element picker, co-occurrence count and table with base rate; 1 markup test. Next: P9.3b.
+2026-12-21 P9.3b Signal view (default) ranked by gap from base rate, Explore shows all; 1 markup test. Next: P9.4.

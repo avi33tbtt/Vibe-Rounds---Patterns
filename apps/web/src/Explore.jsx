@@ -7,13 +7,37 @@ const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
 const percent = (share) => (share === null ? 'Hidden' : `${Math.round(share * 100)}%`);
 
-export function CoOccurrenceTable({ result }) {
-  const { element, selected, total, compared, elements } = result;
+// Demo cut-off, not reviewed (ND-6, ND-34): 10 percentage points from the share of all patients.
+const GAP = 0.1;
+const gap = (e) => e.share - e.baseRate;
+
+// Signal keeps links whose counts can be shown and that differ enough from the base rate, biggest gap first.
+export function signalLinks(elements) {
+  return elements.filter((e) => e.share !== null && e.baseRate !== null && Math.abs(gap(e)) >= GAP - 1e-9)
+    .sort((a, b) => Math.abs(gap(b)) - Math.abs(gap(a)) || name(a).localeCompare(name(b)));
+}
+
+export function CoOccurrenceTable({ result, initialView = 'signal' }) {
+  const [view, setView] = useState(initialView);
+  const { element, selected, total, compared } = result;
+  const elements = view === 'signal' ? signalLinks(result.elements) : result.elements;
   return (
     <>
       <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
-      <p className="warn">Every link is listed, unranked. With many comparisons, some links appear by chance.</p>
-      {!elements.length ? <p>No other named element is recorded in these patients.</p> : (
+      <p>
+        {[['signal', 'Signal'], ['explore', 'Explore']].map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={view === id} onClick={() => setView(id)}>{label}</button>
+        ))}{' '}
+        Showing {elements.length} of {count(result.elements.length, 'links')}.
+      </p>
+      <p className="quiet">{view === 'signal'
+        ? 'Links 10 or more points from the share of all patients, biggest gap first. A demo cut-off; hidden counts are left out.'
+        : 'Every link, unranked, including weak ones and hidden counts.'}</p>
+      <p className="warn">With many comparisons, some links appear by chance. A gap is not importance or cause.</p>
+      {!elements.length ? (
+        <p>{view === 'signal' ? 'No link passes the Signal cut-off. Explore lists every link.'
+          : 'No other named element is recorded in these patients.'}</p>
+      ) : (
         <div className="scroll"><table>
           <thead><tr>
             <th>Also recorded</th><th className="num">Patients with both</th>

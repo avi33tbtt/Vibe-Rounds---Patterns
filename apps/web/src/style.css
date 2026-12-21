@@ -51,3 +51,4 @@ nav a { margin-right: .75rem; }
 .tick { stroke: var(--accent); stroke-width: 3; vector-effect: non-scaling-stroke; }
 .axis { display: flex; justify-content: space-between; margin: 0; }
 .nodes { list-style: none; padding: 0; } .nodes > li { padding: .4rem 0; border-bottom: 1px solid var(--line); } .nodes details { display: inline-block; vertical-align: top; }
+button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
