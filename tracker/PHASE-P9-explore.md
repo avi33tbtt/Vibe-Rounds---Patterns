@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | SPLIT |
-| P9.10a | Core: overlap and ordered paths for 2 to 4 elements, small cells; 1 test | S | P9.6 | §11, ND-5 | TODO |
 | P9.10b | Sequence job and route; 1 db test | S | P9.10a | §11, ND-5 | TODO |
 | P9.10c | Explore: choose elements, overlap bars and path table; 1 markup test | S | P9.10b | §11, ND-5 | TODO |
 | P9.10d | Explore: Sankey of the shown paths; 1 markup test | S | P9.10c | §11, ND-5 | TODO |

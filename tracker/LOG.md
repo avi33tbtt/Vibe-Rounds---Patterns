@@ -160,3 +160,4 @@
 2026-12-21 P9.9a Explore: heatmap of share and base rate, numbers written, hidden uncoloured; 1 markup test. Next: P9.9b.
 2026-12-21 P9.9b Explore: neighbour network of Signal links, capped at 12; 1 markup test. Next: P9.10.
 2026-12-21 P9.10 split into P9.10a to P9.10d (tracker only). Next: P9.10a.
+2026-12-21 P9.10a Core overlap and ordered paths, kind on each step, small groups hidden; 1 unit test. Next: P9.10b.
