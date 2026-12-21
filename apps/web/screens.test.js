@@ -200,3 +200,14 @@ test('Signal is the default view: ranked by the gap from the base rate, weak and
   assert.match(html, /Showing 2 of 4 links.*Big.*Small/);
   assert.doesNotMatch(html, /Common|>Hidden</);
 });
+
+test('data quality table shows record counts and hides small groups', async () => {
+  const six = { records: 6, patients: 6 };
+  const types = [{
+    resourceType: 'Condition', all: { records: 18, patients: 10 }, missingDate: six,
+    missingCode: { records: null, patients: '<5' }, missingName: { records: 0, patients: 0 }, unknownSystem: six,
+  }];
+  const html = await render('Quality.jsx', 'QualityTable', { types });
+  assert.match(html, /Unknown code system/);
+  assert.match(html, />18<.*>6<.*Hidden \(&lt;5 patients\).*>0<.*>6</);
+});
