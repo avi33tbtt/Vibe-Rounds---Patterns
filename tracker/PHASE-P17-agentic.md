@@ -1,6 +1,6 @@
 # Phase P17: Agentic research
 
-Goal and exit: `plan/14-agentic.md`. LOCKED: the owner accepts ND-47, then says "start phase P17".
+Goal and exit: `plan/14-agentic.md`. ND-47 accepted 2026-12-22. LOCKED until the owner says "start phase P17".
 P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
