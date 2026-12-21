@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { startComparison, addComparison, finishComparison } = require('./compare.js');
+const { startComparison, addComparison, finishComparison, finishWithin } = require('./compare.js');
 
 test('comparison leaves out patients with both, gives shares with intervals and hides small parts', () => {
   const e = (code) => ({ system: 's', code });
@@ -20,4 +20,18 @@ test('comparison leaves out patients with both, gives shares with intervals and 
 
   const few = finishComparison(addComparison(startComparison(), new Map(patients('a', 3, () => ['A'])), [e('A'), e('B')]));
   assert.deepEqual([few.sizes, few.elements], [['<5', '<5'], []]);
+});
+
+test('links of a third element sit beside the whole group share', () => {
+  const e = (code) => ({ system: 's', code });
+  const patients = (name, n, codes) => Array.from({ length: n }, (_, i) => [`${name}${i}`, codes(i).map(e)]);
+  // Group A: 20 patients, 10 with Z. C is in 5 of those and 5 of the rest.
+  const all = [...patients('a', 20, (i) => ['A', ...(i < 10 ? ['Z'] : []), ...(i < 5 || (i >= 10 && i < 15) ? ['C'] : [])]),
+    ...patients('b', 20, (i) => ['B', ...(i < 10 ? ['Z'] : [])])];
+  const pair = [e('A'), e('B')];
+  const overall = addComparison(startComparison(), new Map(all), pair);
+  const within = addComparison(startComparison(), new Map(all.filter(([, r]) => r.some((x) => x.code === 'Z'))), pair);
+  const result = finishWithin(within, overall, e('Z'));
+  assert.deepEqual([result.sizes, result.elements.map((x) => x.code)], [[10, 10], ['C']]);
+  assert.deepEqual([result.elements[0].groups[0].share, result.elements[0].base[0].share], [0.5, 0.5]);
 });

@@ -1,6 +1,6 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
 const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
-const { startComparison, addComparison, finishComparison } = require('../../../packages/core/elements/compare.js');
+const { startComparison, addComparison, finishComparison, finishWithin } = require('../../../packages/core/elements/compare.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -89,25 +89,33 @@ const timingJob = {
   },
 };
 
-// Two groups, one per element. params: { batch, patients, system, code, other: { system, code } }.
+// Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
+// links are those of patients who also have that third element, beside each whole group.
 const compareJob = {
   total: coOccurrenceJob.total,
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? {
       names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
       comparison: startComparison(),
+      within: startComparison(),
     };
     const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
     const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
     addComparison(state.comparison, named, [p, p.other]);
+    if (p.within) {
+      const also = new Map([...named].filter(([, rows]) => rows.some((r) => key(r) === key(p.within))));
+      addComparison(state.within, also, [p, p.other]);
+    }
     return state;
   },
   result: (state, p) => {
     const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    const found = finishComparison(state.comparison);
+    const found = p.within ? finishWithin(state.within, state.comparison, p.within)
+      : finishComparison(state.comparison);
     return {
       batch: p.batch,
       groups: [{ system: p.system, code: p.code }, p.other].map(withName),
+      ...(p.within && { within: withName(p.within) }),
       ...found,
       elements: found.elements.map(withName),
     };

@@ -208,9 +208,14 @@ function viewRouter(db) {
     if (!first || !second || first === second) {
       return void res.status(404).json({ error: 'Two different named elements from this batch are needed' });
     }
+    const third = req.body.within === undefined ? null : find(req.body.within);
+    if (req.body.within !== undefined && (!third || third === first || third === second)) {
+      return void res.status(404).json({ error: 'The third element must be another named element' });
+    }
+    const side = ({ system, code }) => ({ system, code });
     const { patients } = await countBatch(db, batch);
     const job = await addJob(db, res.locals.user, 'compare',
-      { batch, patients, system: first.system, code: first.code, other: { system: second.system, code: second.code } });
+      { batch, patients, ...side(first), other: side(second), ...(third && { within: side(third) }) });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
   });

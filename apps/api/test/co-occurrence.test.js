@@ -79,6 +79,11 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const { result } = await (await call(`/api/jobs/${compared.job}`)).json();
     assert.deepEqual([result.sizes, result.both, result.elements], [['<5', '<5'], 6, []]);
     assert.deepEqual(result.groups.map((g) => g.meaning), ['Alpha', 'Beta']);
+    const b = { system: 's', code: 'B' };
+    assert.equal((await call(compare, { ...a, other: b, within: a })).status, 404);
+    const linked = await (await call(compare, { ...a, other: b, within: { system: 's', code: 'L' } })).json();
+    await runOne(db);
+    assert.equal((await (await call(`/api/jobs/${linked.job}`)).json()).result.within.meaning, 'Lab');
   } finally {
     server.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

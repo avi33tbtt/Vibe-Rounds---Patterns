@@ -46,4 +46,25 @@ function finishComparison({ sizes, both, others }) {
   };
 }
 
-module.exports = { startComparison, addComparison, finishComparison };
+// Links of a third element: within each group, among patients who also have it, the share with each other
+// element, beside the whole group's share. A base that would reveal 1 to 4 patients by subtraction is hidden.
+const HIDDEN = { patients: 'Hidden', share: null, interval: null };
+
+function finishWithin(within, overall, third) {
+  const inside = finishComparison(within);
+  const small = (v) => v > 0 && v < 5;
+  const sizesSafe = overall.sizes.every((n, i) => !small(n - within.sizes[i]));
+  return {
+    ...inside,
+    elements: inside.elements.filter((e) => keyOf(e) !== keyOf(third)).map((e) => ({
+      ...e,
+      base: overall.others.get(keyOf(e)).counts.map((x, i) => {
+        const rest = x - within.others.get(keyOf(e)).counts[i];
+        const without = overall.sizes[i] - x - (within.sizes[i] - (x - rest));
+        return sizesSafe && !small(rest) && !small(without) ? part(x, overall.sizes[i]) : HIDDEN;
+      }),
+    })),
+  };
+}
+
+module.exports = { startComparison, addComparison, finishComparison, finishWithin };
