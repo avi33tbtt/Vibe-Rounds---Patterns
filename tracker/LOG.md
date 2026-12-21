@@ -99,3 +99,4 @@
 2026-12-21 P4.11 API serves apps/web/dist without sign-in; Render build must run web:build; 1 test. Phase P4 done and archived. Next: none.
 2026-12-21 P5.0 Owner chose option A (named accounts, ND-31) and started phase P5; account row P5.0a added. Next: P5.1.
 2026-12-21 P5.1 Review table (migration 0012), append-only, tied to a run of the same version; three status columns; 1 db test. Next: P5.2.
+2026-12-21 P5.2 lifecycleLabel from latest review and latest run, never stored; a newer run means revalidation; 6 tests. Next: P5.0a.
