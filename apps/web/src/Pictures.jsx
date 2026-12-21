@@ -44,7 +44,7 @@ export function Heatmap({ result: { element, elements } }) {
 // The selected element and its Signal links, already ranked. Capped so the labels stay readable.
 const MOST = 12;
 
-export function Network({ element, links }) {
+export function Network({ element, links, added = [] }) {
   const shared = useContext(Mode);
   if (!links.length) return null;
   const shown = links.slice(0, MOST);
@@ -62,12 +62,29 @@ export function Network({ element, links }) {
       shared.pick(e);
     },
   };
+  // Added neighbours fan out beyond the node they were added from.
+  const places = new Map(shown.map((e, i) => [key(e), spot(i)]));
+  const extra = [];
+  for (const { from, links: more } of added) {
+    const parent = places.get(from);
+    if (!parent) break;
+    const out = Math.atan2(parent.y - 220, parent.x - 320);
+    more.forEach((e, i) => {
+      const angle = out + (i - (more.length - 1) / 2) * 0.55;
+      const at = { x: parent.x + 170 * Math.cos(angle), y: parent.y + 130 * Math.sin(angle) };
+      places.set(key(e), at);
+      extra.push({ e, at, parent });
+    });
+  }
+  const xs = [0, 640, ...extra.flatMap(({ at }) => [at.x - 110, at.x + 110])];
+  const ys = [0, 440, ...extra.flatMap(({ at }) => [at.y - 20, at.y + 35])];
+  const box = [Math.min(...xs), Math.min(...ys)];
   return (
     <details>
       <summary>Neighbour network</summary>
       <p className="quiet">Showing {shown.length} of {links.length} Signal links. A thicker line is a larger share; a
         dashed line is a share below that of all patients. Position and length mean nothing. Not cause.</p>
-      <svg viewBox="0 0 640 440" width="100%" role={shared?.pick ? 'group' : 'img'}
+      <svg viewBox={`${box[0]} ${box[1]} ${Math.max(...xs) - box[0]} ${Math.max(...ys) - box[1]}`} width="100%" role={shared?.pick ? 'group' : 'img'}
         aria-label={`Links of ${name(element)}`} fill="currentColor">
         {shown.map((e, i) => (
           <line key={key(e)} x1="320" y1="220" x2={spot(i).x} y2={spot(i).y} stroke="currentColor" strokeOpacity="0.5"
@@ -78,6 +95,16 @@ export function Network({ element, links }) {
             <circle r={shared?.linked === key(e) ? 10 : 6} />
             <text y="20" textAnchor="middle" fontSize="12"
               textDecoration={shared?.linked === key(e) ? 'underline' : undefined}>{name(e).slice(0, 28)} {percent(e.share)}</text>
+          </g>
+        ))}
+        {extra.map(({ e, at, parent }) => (
+          <g key={`added ${key(e)}`}>
+            <line x1={parent.x} y1={parent.y} x2={at.x} y2={at.y} stroke="currentColor" strokeOpacity="0.5"
+              strokeWidth={1 + e.share * 6} strokeDasharray={e.share < e.baseRate ? '6 4' : undefined} />
+            <g transform={`translate(${at.x} ${at.y})`} {...pickable(e)}>
+              <circle r={shared?.linked === key(e) ? 10 : 6} />
+              <text y="20" textAnchor="middle" fontSize="12">{name(e).slice(0, 28)} {percent(e.share)}</text>
+            </g>
           </g>
         ))}
         <circle cx="320" cy="220" r="10" />

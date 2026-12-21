@@ -617,3 +617,15 @@ test('evidence saves a draft of exactly the link on screen', async () => {
   assert.equal(html.match(/<option /g).length, 1);
   assert.match(html, /is not a test/);
 });
+
+test('network adds a picked node’s neighbours under caps and keeps a trail', async () => {
+  const link = (code) => ({ system: 's', code, meaning: code, share: 0.9, baseRate: 0.2 });
+  const props = { batch: 1, element: link('A'), links: [link('B')] };
+  const html = (await render('Explore.jsx', 'GrowingNetwork', { ...props,
+    initial: [{ from: 's|B', name: 'B', links: [link('C')] }] })).replaceAll('<!-- -->', '');
+  assert.match(html, /Trail: A → B/);
+  assert.match(html, />C 90%</);
+  const full = await render('Explore.jsx', 'GrowingNetwork', { ...props,
+    initial: ['x', 'y', 'z'].map((from) => ({ from, name: from, links: [] })) });
+  assert.match(full, /stops at/);
+});

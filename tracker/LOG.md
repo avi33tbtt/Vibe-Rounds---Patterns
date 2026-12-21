@@ -229,3 +229,4 @@
 2026-12-21 P11.9 One Signal / Explore switch above the lenses; heatmap follows it; unranked lenses say so; 1 test. Next: P11.10.
 2026-12-21 P11.10 Evidence lens for one link; each check apart, not run until run; shared counts; 1 test. Next: P11.11.
 2026-12-21 P11.11 Draft pattern can be saved from the Evidence lens; 1 test. Next: P11.12.
+2026-12-21 P11.12 Network adds a picked node’s neighbours, 5 a step, 3 steps, with a trail; 1 test. Next: P11.13.

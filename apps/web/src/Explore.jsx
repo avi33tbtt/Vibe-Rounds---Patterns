@@ -175,6 +175,46 @@ export function SaveDraft({ batch, result: { element, elements } }) {
   );
 }
 
+// Caps (demo values): neighbours added per step, and steps.
+const PER_STEP = 5;
+const STEPS = 3;
+
+// The network grows one picked node at a time. The trail says which counts each new node came from.
+export function GrowingNetwork({ batch, element, links, initial = [] }) {
+  const linked = useContext(Mode)?.linked;
+  const [trail, setTrail] = useState(initial);
+  const nodes = [...links.slice(0, 12), ...trail.flatMap((step) => step.links)];
+  const on = new Set([element, ...nodes].map(key));
+  const picked = nodes.find((e) => key(e) === linked);
+  const open = picked && trail.length < STEPS && !trail.some((step) => step.from === key(picked));
+  const Offer = ({ result }) => {
+    const more = signalLinks(result.elements).filter((e) => !on.has(key(e))).slice(0, PER_STEP);
+    return more.length ? (
+      <p><button type="button" onClick={() => setTrail([...trail, { from: key(picked), name: name(picked), links: more }])}>
+        Add {more.length} to the network</button> {more.map(name).join(', ')}</p>
+    ) : <p>No further Signal link of {name(picked)} can be added.</p>;
+  };
+  if (!links.length) return null;
+  return (
+    <>
+      <Network element={element} links={links} added={trail} />
+      {trail.length > 0 && (
+        <p>Trail: {[name(element), ...trail.map((step) => step.name)].join(' → ')}{' '}
+          <button type="button" onClick={() => setTrail(trail.slice(0, -1))}>Remove last step</button></p>
+      )}
+      {open ? (
+        <>
+          <p className="quiet">Neighbours of {name(picked)} are counted among all patients with it, not only those
+            with {name(element)}. A trail is not a path patients took.</p>
+          <Count key={key(picked)} batch={batch} element={picked} kind="co-occurrence"
+            label={`Find neighbours of ${name(picked)}`} Result={Offer} />
+        </>
+      ) : <p className="quiet">{trail.length >= STEPS ? `The network stops at ${STEPS} steps.`
+        : 'Pick a node or link to add its neighbours.'}</p>}
+    </>
+  );
+}
+
 // Starts the count for one element and asks about the job once a second until it ends.
 export function Count({ batch, element, kind, label, Result, extra, idle }) {
   const kept = JSON.stringify([batch, kind, element.system, element.code, extra]);
@@ -215,7 +255,7 @@ export function Count({ batch, element, kind, label, Result, extra, idle }) {
       {job?.state === 'done' && <Result result={job.result} />}
       {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
       {job?.state === 'done' && Result === CoOccurrenceTable && (
-        <Network element={job.result.element} links={signalLinks(job.result.elements)} />
+        <GrowingNetwork batch={batch} element={job.result.element} links={signalLinks(job.result.elements)} />
       )}
       {job?.state === 'done' && Result === CoOccurrenceTable && <SaveDraft batch={batch} result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
