@@ -6,7 +6,6 @@ most useful and can follow P9.3 (P10.2, P10.3, P10.5 first).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P10.3 | Code groups: related codes roll up into an owner-approved concept, members visible | M | P10.4 | Stability over repeated patient splits; is a link driven by a few patients | M | P9.3 | §12, ND-18 | BLOCKED |
-| P10.4a | Stability core: repeated half splits, patients needed to remove the link | S | P9.3 | §12, ND-18 | TODO |
 | P10.4b | Stability job and route | S | P10.4a | §12, ND-18 | TODO |
 | P10.4c | Explore: stability panel | S | P10.4b | §12, ND-18 | TODO |
 | P10.5 | Stratify by age band, sex and record density; show unusual subgroups | M | P9.3 | §12, ND-2 | TODO |
