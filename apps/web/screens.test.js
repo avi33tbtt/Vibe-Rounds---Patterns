@@ -244,3 +244,11 @@ test('Explore opens on the element already selected', async () => {
   const html = await render('Explore.jsx', 'Picker', { batch: 1, elements, selected: 's|B' });
   assert.match(html, /value="s\|B" selected=""/);
 });
+
+test('a link can be saved as a draft, saying a run on this batch is not a test', async () => {
+  const result = { element: { system: 's', code: 'A', meaning: 'Alpha' },
+    elements: [{ system: 's', code: 'B', meaning: 'Beta' }] };
+  const html = await render('Explore.jsx', 'SaveDraft', { batch: 1, result });
+  assert.match(html, /is not a test/);
+  assert.match(html, /Beta.*Save draft/);
+});

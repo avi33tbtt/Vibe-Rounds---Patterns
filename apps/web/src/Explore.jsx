@@ -115,6 +115,39 @@ function BeforeAfter({ result }) {
   return <><TimingTable result={result} /><Available result={result} /></>;
 }
 
+// Saves "selected, then other" as a draft that remembers this batch (ND-35). The day counts are the demo
+// defaults of ND-30, applied by the server.
+export function SaveDraft({ batch, result: { element, elements } }) {
+  const [chosen, setChosen] = useState('');
+  const [said, setSaid] = useState('');
+  if (!elements.length) return null;
+  const other = elements.find((e) => key(e) === chosen) ?? elements[0];
+  const side = ({ system, code }) => ({ system, code });
+  const save = () => {
+    setSaid('');
+    call('/api/patterns', {
+      name: `${name(element)} then ${name(other)}`.slice(0, 120), foundIn: batch,
+      definition: { a: side(element), b: side(other) },
+    }).then(() => setSaid('Saved as a draft. See Patterns.'), (failure) => setSaid(failure.message));
+  };
+  return (
+    <>
+      <h3>Save as a draft pattern</h3>
+      <p className="quiet">"{name(element)}, then B within 90 days" (demo value). Found in this batch, so a run here
+        is not a test. Run it on another batch.</p>
+      <p>
+        <label>B{' '}
+          <select value={key(other)} onChange={(e) => { setChosen(e.target.value); setSaid(''); }}>
+            {elements.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+          </select>
+        </label>{' '}
+        <button type="button" onClick={save}>Save draft</button>
+      </p>
+      {said && <p role="status">{said}</p>}
+    </>
+  );
+}
+
 // Starts the count for one element and asks about the job once a second until it ends.
 function Count({ batch, element, kind, label, Result }) {
   const [id, setId] = useState();
@@ -144,6 +177,7 @@ function Count({ batch, element, kind, label, Result }) {
       ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
       {job?.state === 'done' && <Result result={job.result} />}
+      {job?.state === 'done' && kind === 'co-occurrence' && <SaveDraft batch={batch} result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
       {job?.state === 'cancelled' && <p>The count was cancelled.</p>}
     </>
