@@ -5,6 +5,7 @@ const { aiRouter } = require('./ai-settings.js');
 const { audit } = require('./audit.js');
 const { authRouter } = require('./auth.js');
 const { batchRouter } = require('./batch-routes.js');
+const { deleteRouter } = require('./batch-delete.js');
 const { jobRouter } = require('./job-routes.js');
 const { patternRouter } = require('./pattern-routes.js');
 const { reviewRouter } = require('./review-routes.js');
@@ -27,6 +28,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(authRouter(auth)); // routes below this line need a session
   app.use(jobRouter(auth.db));
   app.use(batchRouter(auth.db));
+  app.use(deleteRouter(auth.db));
   app.use(viewRouter(auth.db));
   app.use(patternRouter(auth.db));
   app.use(reviewRouter(auth.db));

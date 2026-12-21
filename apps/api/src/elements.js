@@ -32,11 +32,30 @@ function toRecord(r, patient) {
   };
 }
 
+// The name the source file gave each code (ND-39). A name already loaded is kept.
+async function keepNames(db, resources) {
+  const names = new Map();
+  for (const r of resources) {
+    const [, field] = SOURCES[r.resourceType];
+    const coding = r[field]?.coding?.find((c) => c.system && c.code);
+    const [system, code, display] = [coding?.system, coding?.code, coding?.display]
+      .map((v) => (typeof v === 'string' ? v.trim() : ''));
+    // Stored under the code exactly as the records hold it.
+    if (system && code && display) names.set(JSON.stringify([system, code]), { system: coding.system, code: coding.code, display });
+  }
+  if (!names.size) return;
+  await db.query(
+    `INSERT INTO concept (system, code, display)
+     SELECT system, code, display FROM jsonb_to_recordset($1) AS c(system text, code text, display text)
+     ON CONFLICT (system, code) DO NOTHING`, [JSON.stringify([...names.values()])]);
+}
+
 // Writes the records of one uploaded part in one statement. Safe to run again.
 // Encounters and allergies are not elements. Encounter class and dates are kept in their own table.
 async function buildElements(db, batch, resources) {
   const records = resources.filter((r) => Object.hasOwn(SOURCES, r.resourceType))
     .map((r) => toRecord(r, r.subject.reference.replace(/^Patient\//, '')));
+  await keepNames(db, resources.filter((r) => Object.hasOwn(SOURCES, r.resourceType)));
   await db.query(
     `INSERT INTO element_record
      SELECT $1, x.* FROM jsonb_to_recordset($2) AS x(resource_type text, resource_id text, patient_id text,

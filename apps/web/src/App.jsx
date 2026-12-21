@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import AiSettings from './AiSettings.jsx';
 import Data from './Data.jsx';
+import { DeleteBatches } from './DeleteBatch.jsx';
 import Home from './Home.jsx';
 import Users from './Users.jsx';
 import Population from './Population.jsx';
@@ -107,7 +108,7 @@ function Views({ batches, admin, reload }) {
 
   let page;
   if (view === 'home') page = <Home batch={batch?.id} batches={batches.length} admin={admin} />;
-  else if (view === 'data') page = <><h1>Data</h1><Data onDone={imported} /></>;
+  else if (view === 'data') page = <><h1>Data</h1><Data onDone={imported} />{admin && <DeleteBatches batches={batches} onDeleted={reload} />}</>;
   else if (view === 'registry') page = <><h1>Registry</h1><Registry /></>;
   else if (view === 'ai') page = <><h1>AI settings</h1><AiSettings /></>;
   else if (view === 'users') page = <><h1>Users</h1><Users /></>;

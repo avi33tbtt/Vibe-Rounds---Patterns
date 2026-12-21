@@ -216,3 +216,4 @@
 2026-12-21 P10.4a Stability core: 20 hashed splits, patients needed to remove link, 40 per side (demo); 2 tests. Next: P10.4b.
 2026-12-21 P10.4b Stability job and route; db test extended. Next: P10.4c.
 2026-12-21 P10.4c Explore: stability panel; 1 markup test. Next: P10.5.
+2026-12-21 Owner asks: names from source display (ND-39, backfilled) and admin batch delete (ND-23). Next: P10.5.

@@ -496,3 +496,10 @@ test('stability panel states splits, carrying patients and that halves are not r
   assert.match(html, /fewer than 5 of the 30/);
   assert.match(html, /not a replication/);
 });
+
+test('delete list shows each batch with a delete button, and nothing is deleted on one click', async () => {
+  const html = await render('DeleteBatch.jsx', 'DeleteBatches', { batches: [{ id: 1, name: 'synthea_a' }] });
+  assert.match(html, /synthea_a/);
+  assert.match(html, /Delete…/);
+  assert.doesNotMatch(html, /Delete for good/);
+});
