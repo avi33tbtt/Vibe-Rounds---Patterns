@@ -1,7 +1,7 @@
 const { setImmediate: yieldTurn } = require('node:timers/promises');
 const { aiAssessmentJob } = require('./ai-assess.js');
 const { aiTestJob } = require('./ai-settings.js');
-const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob } = require('./co-occurrence.js');
+const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob } = require('./co-occurrence.js');
 const { importJob } = require('./import.js');
 const { labDetailJob } = require('./lab-detail.js');
 const { patternEvidenceJob } = require('./pattern-evidence.js');
@@ -26,7 +26,7 @@ const testJob = {
 
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
-  'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, 'lab-detail': labDetailJob,
+  'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, 'lab-detail': labDetailJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),
 };

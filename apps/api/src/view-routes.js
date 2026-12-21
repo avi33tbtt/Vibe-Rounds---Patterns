@@ -241,15 +241,17 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
-  // Starts first and next new medication for the whole batch.
-  router.post('/api/batches/:batch/medication-journey', express.json({ limit: '1kb' }), async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    if (!patients) return void res.status(404).json({ error: 'No data in this batch' });
-    const job = await addJob(db, res.locals.user, 'medication-journey', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
+  // Starts a count over the whole batch: first and next new medication, or encounters per patient.
+  for (const kind of ['medication-journey', 'encounters']) {
+    router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '1kb' }), async (req, res) => {
+      const { batch } = req.params;
+      const { patients } = await countBatch(db, batch);
+      if (!patients) return void res.status(404).json({ error: 'No data in this batch' });
+      const job = await addJob(db, res.locals.user, kind, { batch, patients });
+      res.locals.auditDetail = { batch, job };
+      res.status(202).json({ job });
+    });
+  }
 
   // Starts the co-occurrence count, the before-and-after count or the lab detail for one named element.
   // Progress and result are on the job routes.

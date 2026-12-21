@@ -4,6 +4,7 @@ const { startComparison, addComparison, finishComparison, finishWithin } = requi
 const { startSequences, addSequences, finishSequences } = require('../../../packages/core/elements/sequences.js');
 const { startJourneys, addJourneys, finishJourneys } = require('../../../packages/core/elements/medications.js');
 const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../packages/core/elements/recurrence.js');
+const { startEncounters, addEncounters, finishEncounters } = require('../../../packages/core/elements/encounters.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -221,4 +222,20 @@ const recurrenceJob = {
   }),
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob };
+// Encounters per patient across the batch, among patients with any element record. params: { batch, patients }.
+const encounterJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const { rows } = await db.query(
+      `SELECT count(e.resource_id)::int AS n
+       FROM (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1
+             ORDER BY patient_id LIMIT $2 OFFSET $3) x
+       LEFT JOIN encounter_record e ON e.batch_id = $1 AND e.patient_id = x.patient_id
+       GROUP BY x.patient_id`,
+      [p.batch, PER_CHUNK, index * PER_CHUNK]);
+    return addEncounters(soFar ?? startEncounters(), rows.map((r) => r.n));
+  },
+  result: (counts, p) => ({ batch: p.batch, ...finishEncounters(counts) }),
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob };

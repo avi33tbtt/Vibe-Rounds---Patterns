@@ -177,3 +177,4 @@
 2026-12-21 P9.12e Explore: recurrence table; 1 markup test. Next: P9.12f.
 2026-12-21 P9.12f Encounter class and dates kept in encounter_record (migration 0018), filled on new imports only; 1 db test. Next: P9.12g.
 2026-12-21 P9.12g split into P9.12g and P9.12h (chunk guard). Next: P9.12g.
+2026-12-21 P9.12g Encounters per patient in bands, job and route, small groups hidden; unit test, journey db test extended. Next: P9.12h.
