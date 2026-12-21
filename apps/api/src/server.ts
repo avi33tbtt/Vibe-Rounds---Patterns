@@ -2,6 +2,7 @@ import 'dotenv/config';
 import pg from 'pg';
 import { createApp } from './app.ts';
 import { MIN_PASSWORD } from './auth.ts';
+import { startRunner } from './runner.ts';
 
 const port = Number(process.env.PORT || 3057);
 // One shared sign-in (ND-27), so listen on this machine only unless HOST says otherwise.
@@ -15,6 +16,8 @@ const { APP_USERNAME: username, APP_PASSWORD: password } = process.env;
 if (!username || !password || password.length < MIN_PASSWORD) {
   console.warn(`Sign-in is locked: set APP_USERNAME and APP_PASSWORD (at least ${MIN_PASSWORD} characters)`);
 }
+
+startRunner(db);
 
 createApp({ db, username, password, secureCookie: process.env.NODE_ENV !== 'development' }).listen(port, host, (error?: Error) => {
   if (error) throw error;

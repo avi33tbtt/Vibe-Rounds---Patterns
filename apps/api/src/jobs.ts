@@ -61,3 +61,15 @@ export async function cancelJob(db: Db, id: string, owner: string): Promise<bool
     [id, owner]);
   return rows.length === 1;
 }
+
+// Running jobs with no sign of life are queued again, or ended after maxAttempts or if a cancel was asked.
+export async function recoverStale(db: Db, staleSeconds: number, maxAttempts = 3): Promise<void> {
+  await db.query(
+    `UPDATE job SET
+       state = CASE WHEN cancel_requested THEN 'cancelled' WHEN attempt >= $2 THEN 'failed' ELSE 'queued' END,
+       error = CASE WHEN NOT cancel_requested AND attempt >= $2 THEN 'Stopped responding' END,
+       finished_at = CASE WHEN cancel_requested OR attempt >= $2 THEN now() END,
+       progress = 0
+     WHERE state = 'running' AND heartbeat_at < now() - make_interval(secs => $1)`,
+    [staleSeconds, maxAttempts]);
+}

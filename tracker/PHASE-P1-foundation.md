@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.6b | Job runner: chunks with yield between, progress n of N, cancel, stale job recovery, one test job; test | S | P1.6a | rule 10 | TODO |
 | P1.6c | Job routes: start the test job, status, cancel, result for its owner only; audit detail; test | S | P1.6b, P1.5 | rule 10, ND-7 | TODO |
 | P1.7 | `docs/glossary.md`: records, data points, elements, patients, classes; the one source for count words (R4) | S | P0.9 | R4 | TODO |
 | P1.8 | Fixture design `docs/fixture-design.md`: one synthetic patient and what each part must trigger (R1 to R8) | S | P1.7 | §4 | TODO |
