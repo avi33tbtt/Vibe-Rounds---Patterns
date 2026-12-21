@@ -1,0 +1,80 @@
+const express = require('express');
+const { lifecycleLabel } = require('../../../packages/core/patterns/label.js');
+
+const DECISIONS = ['verified', 'rejected', 'needs investigation'];
+const asId = (value) => (/^[1-9]\d{0,17}$/.test(value) ? value : null);
+const mayReview = (roles) => roles.includes('admin') || roles.includes('reviewer');
+
+// Reviews are added, never changed (ND-4). Reviewers and admins see any pattern's runs (already masked)
+// and reviews; anyone else sees only their own patterns and cannot review.
+function reviewRouter(db) {
+  const router = express.Router();
+
+  async function patternOf(req, res) {
+    const id = asId(req.params.id);
+    const { rows } = id ? await db.query('SELECT id, owner FROM pattern WHERE id = $1', [id]) : { rows: [] };
+    const seen = rows[0] && (rows[0].owner === res.locals.user || mayReview(res.locals.roles));
+    if (!seen) res.status(404).json({ error: 'No such pattern' });
+    return seen ? rows[0] : null;
+  }
+
+  // Everything the label needs, for every version of one pattern, newest first.
+  async function history(pattern) {
+    const [versions, runs, reviews] = await Promise.all([
+      db.query('SELECT version FROM pattern_version WHERE pattern_id = $1 ORDER BY version', [pattern]),
+      db.query(`SELECT id, version, batch_id AS batch, created_at AS "createdAt", result FROM evidence_run
+        WHERE pattern_id = $1 ORDER BY id DESC`, [pattern]),
+      db.query(`SELECT id, version, run_id AS "runId", reviewer, statistical, ai_assessment AS ai, human, note,
+        created_at AS "createdAt" FROM review WHERE pattern_id = $1 ORDER BY id DESC`, [pattern]),
+    ]);
+    const labels = versions.rows.map(({ version }) => ({
+      version,
+      label: lifecycleLabel({
+        review: reviews.rows.find((r) => r.version === version),
+        latestRunId: runs.rows.find((r) => r.version === version)?.id,
+      }),
+    }));
+    return { labels, runs: runs.rows, reviews: reviews.rows };
+  }
+
+  router.get('/api/patterns/:id/reviews', async (req, res) => {
+    const pattern = await patternOf(req, res);
+    if (!pattern) return;
+    res.locals.auditDetail = { pattern: pattern.id };
+    res.json(await history(pattern.id));
+  });
+
+  router.post('/api/patterns/:id/versions/:version/reviews', express.json({ limit: '4kb' }), async (req, res) => {
+    const pattern = await patternOf(req, res);
+    if (!pattern) return;
+    const refuse = (status, error) => void res.status(status).json({ error });
+    if (!mayReview(res.locals.roles)) return refuse(403, 'Only a reviewer or admin can review');
+    const { run, decision, note = '' } = req.body ?? {};
+    if (!DECISIONS.includes(decision)) return refuse(400, `decision must be one of: ${DECISIONS.join(', ')}`);
+    if (typeof note !== 'string' || note.length > 500) return refuse(400, 'note can be up to 500 characters');
+    // Approving needs two different people the app can tell apart (ND-24, ND-31).
+    if (decision === 'verified') {
+      if (pattern.owner === res.locals.user) return refuse(403, 'You cannot approve a pattern you created');
+      const { rows } = await db.query("SELECT 1 FROM app_user WHERE issuer = 'local' AND subject = $1", [pattern.owner]);
+      if (res.locals.shared || !rows.length) {
+        return refuse(403, 'Approval needs a named reviewer and a pattern made by a named account');
+      }
+    }
+    const version = /^[1-9]\d{0,8}$/.test(req.params.version) ? req.params.version : null;
+    const runId = asId(String(run ?? ''));
+    const { rows: [added] } = version && runId ? await db.query(
+      `INSERT INTO review (pattern_id, version, run_id, reviewer, statistical, human, note)
+       SELECT pattern_id, version, id, $4,
+         CASE WHEN result->>'share' IS NULL THEN 'not shown' ELSE 'computed' END, $5, nullif($6, '')
+       FROM evidence_run WHERE id = $1 AND pattern_id = $2 AND version = $3 RETURNING id`,
+      [runId, pattern.id, version, res.locals.user, decision, note.trim()]) : { rows: [] };
+    if (!added) return refuse(404, 'No such run');
+    res.locals.auditDetail = { pattern: pattern.id, version: Number(version), run: runId, review: added.id };
+    const { labels } = await history(pattern.id);
+    res.status(201).json({ id: added.id, label: labels.find((l) => l.version === Number(version)).label });
+  });
+
+  return router;
+}
+
+module.exports = { reviewRouter };

@@ -101,3 +101,4 @@
 2026-12-21 P5.1 Review table (migration 0012), append-only, tied to a run of the same version; three status columns; 1 db test. Next: P5.2.
 2026-12-21 P5.2 lifecycleLabel from latest review and latest run, never stored; a newer run means revalidation; 6 tests. Next: P5.0a.
 2026-12-21 P5.0a Named accounts (app_user, scrypt, migration 0013), roles checked each request, npm run account; 1 db test. Next: P5.3.
+2026-12-21 P5.3 Submit review and read history with labels; approval needs two different named accounts (ND-24); 1 db test. Next: P5.4.
