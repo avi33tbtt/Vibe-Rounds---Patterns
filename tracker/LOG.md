@@ -197,3 +197,4 @@
 2026-12-21 P9.15c fix: a masked grid line now needs two hidden cells (one hidden cell could be worked out); two wrong tests corrected after CI failed. Next: P9.15e.
 2026-12-21 P9.15e Explore: element treemap, under 5 not drawn; 1 markup test. Next: P9.15f.
 2026-12-21 P9.15f Explore: chord view of joins (core and job now return joins, 3 source files); 1 markup test. Next: P9.17.
+2026-12-21 P9.17 split into P9.17a to P9.17f (tracker only). Next: P9.17a.
