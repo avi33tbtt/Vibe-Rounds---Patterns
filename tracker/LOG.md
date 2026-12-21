@@ -145,3 +145,4 @@
 2026-12-21 P9.6b Pattern remembers its found-in batch (migration 0017); db test extended. Next: P9.6c.
 2026-12-21 P9.6c Found-in runs marked discovery, cannot be verified; db test extended. Next: P9.6d.
 2026-12-21 P9.6d Explore saves a link as a draft pattern with its batch; 1 markup test. Next: P9.7.
+2026-12-21 Owner accepted ND-38 (closes P9.16). P9.7 split into P9.7a to P9.7e. Next: P9.7a.
