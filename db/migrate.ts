@@ -50,7 +50,7 @@ export async function migrate(db: Db, migrations: Migration[]): Promise<string[]
         await db.query('COMMIT');
       } catch (error) {
         await db.query('ROLLBACK');
-        throw new Error(`Migration ${m.name} failed: ${(error as Error).message}`);
+        throw new Error(`Migration ${m.name} failed: ${(error as Error).message}`, { cause: error });
       }
     }
     return pending.map((m) => m.name);

@@ -18,7 +18,7 @@ Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. There i
 
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 
-Node runs the TypeScript files directly by removing the types. Types are **not checked**, and there is no lint step yet (row P1.12).
+Node runs the TypeScript files directly by removing the types, so check them with `npm run typecheck`. Lint with `npm run lint`. CI runs both.
 
 ## Layout
 

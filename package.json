@@ -4,15 +4,28 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "engines": { "node": ">=22.18" },
+  "engines": {
+    "node": ">=22.18"
+  },
   "scripts": {
     "start": "node apps/api/src/server.ts",
     "migrate": "node db/migrate.ts",
-    "test": "node --test \"{apps,packages,db}/**/*.test.ts\""
+    "test": "node --test \"{apps,packages,db}/**/*.test.ts\"",
+    "typecheck": "tsc",
+    "lint": "eslint ."
   },
   "dependencies": {
     "dotenv": "17.4.2",
     "express": "5.3.0",
     "pg": "8.23.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/express": "5.0.6",
+    "@types/node": "22.20.7",
+    "@types/pg": "8.23.1",
+    "eslint": "10.16.0",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
   }
 }
