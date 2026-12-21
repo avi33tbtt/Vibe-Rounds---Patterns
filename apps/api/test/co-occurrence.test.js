@@ -102,6 +102,15 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     assert.deepEqual([grouped.available, grouped.pairs, grouped.groups],
       [1, 0, [[{ system: 's', code: 'B', bridge: false, meaning: 'Beta' }]]]);
 
+    const boxes = `/api/batches/${batch}/lab-groups`;
+    const lab3 = { system: 's', code: 'L' };
+    assert.equal((await call(boxes, { ...lab3, first: lab3, second: lab3 })).status, 404);
+    const boxed = await (await call(boxes, { ...lab3, first: { system: 's', code: 'A' }, second: { system: 's', code: 'B' } })).json();
+    await runOne(db);
+    // A without B is 2 patients, under 20, so the unit is only counted.
+    const plotted = (await (await call(`/api/jobs/${boxed.job}`)).json()).result;
+    assert.deepEqual([plotted.units, plotted.hidden], [[], 1]);
+
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);
     const asked = await (await call(order, { system: 's', code: 'A', others: [{ system: 's', code: 'B' }] })).json();

@@ -220,6 +220,23 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts one lab's values in the two compared groups. The names kept with the groups are for the screen.
+  router.post('/api/batches/:batch/lab-groups', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const [lab, first, second] = [req.body, req.body?.first, req.body?.second]
+      .map((x) => elements.find((e) => e.system === x?.system && e.code === x?.code));
+    if (!lab || !first || !second || first === second) {
+      return void res.status(404).json({ error: 'A named lab and two different named elements are needed' });
+    }
+    const side = ({ system, code, meaning }) => ({ system, code, meaning });
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'lab-groups',
+      { batch, patients, system: lab.system, code: lab.code, first: side(first), second: side(second) });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts overlap and order for 2 to 4 named elements.
   router.post('/api/batches/:batch/sequences', express.json({ limit: '4kb' }), async (req, res) => {
     const { batch } = req.params;
