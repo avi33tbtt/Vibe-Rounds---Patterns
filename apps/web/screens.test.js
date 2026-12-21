@@ -313,3 +313,12 @@ test('overlap and order name the date kind, say what is hidden and that order is
   assert.match(html, /is not cause/);
   assert.match(html, /unknown \(no day-level date\): Hidden\. ?2 small groups/);
 });
+
+test('flow diagram draws one link per step change from the shown paths', async () => {
+  const step = (element) => [{ element, kind: 'onset' }];
+  const paths = [{ of: [step(0), step(1)], patients: 7 }, { of: [step(0)], patients: 9 }];
+  const html = (await render('Sequences.jsx', 'Sankey', { elements: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], paths }))
+    .replaceAll('<!-- -->', '');
+  assert.equal(html.match(/<path /g).length, 1);
+  assert.match(html, /Alpha \(onset\): 16/);
+});
