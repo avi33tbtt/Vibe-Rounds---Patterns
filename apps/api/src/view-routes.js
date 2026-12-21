@@ -86,6 +86,19 @@ function viewRouter(db) {
     res.json({ patientId: patient, records, dataPoints, elements });
   });
 
+  // Starts the search for patients with a similar history, in this batch only.
+  router.post('/api/batches/:batch/patients/:patient/similar', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'similar', { batch, patients, patient });
+    res.locals.auditDetail = { batch, patient, job };
+    res.status(202).json({ job });
+  });
+
   // Conditions default to the diagnosis classes (R1); ?class=all or ?class=a,b changes that.
   // Treatments are only elements of kind treatment: unmatched is never a treatment (ND-14).
   router.get('/api/batches/:batch/patients/:patient/conditions-treatments', async (req, res) => {

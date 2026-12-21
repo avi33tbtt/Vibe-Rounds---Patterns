@@ -8,6 +8,7 @@ const { startEncounters, addEncounters, finishEncounters } = require('../../../p
 const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packages/core/elements/communities.js');
 const { startSurvival, addSurvival, finishSurvival } = require('../../../packages/core/elements/survival.js');
 const { startStrata, addStrata, finishStrata } = require('../../../packages/core/elements/strata.js');
+const { startSimilar, addSimilar } = require('../../../packages/core/elements/similar.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -123,6 +124,27 @@ const strataJob = {
     return addStrata(soFar ?? startStrata(), byPatient, people, p, p.other);
   },
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStrata(state) }),
+};
+
+// Patients like one patient, by named element codes. params: { batch, patients, patient }.
+const similarJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    let state = soFar;
+    if (!state) {
+      const names = new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning]));
+      const mine = (await readElements(db, p.batch, { patient: p.patient })).filter((e) => e.identified).map(key);
+      state = { names, mine, found: startSimilar() };
+    }
+    const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
+    addSimilar(state.found, named, state.mine, p.patient);
+    return state;
+  },
+  result: (state, p) => ({
+    batch: p.batch, patient: p.patient, elements: new Set(state.mine).size, compared: state.found.compared,
+    similar: state.found.best.map((s) => ({ ...s, shared: s.shared.map((k) => state.names.get(k)) })),
+  }),
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
@@ -299,4 +321,4 @@ const communityJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, readPeople };
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, readPeople };
