@@ -64,8 +64,8 @@ const TABS = {
   timeline: ['Timeline', Timeline],
 };
 
-function Page({ batch, route }) {
-  if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} /></>;
+function Page({ batch, route, selected, onSelect }) {
+  if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} selected={selected} onSelect={onSelect} /></>;
   if (route.view === 'quality') return <><h1>Data quality</h1><Quality batch={batch} /></>;
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
@@ -96,6 +96,8 @@ const NEEDS_BATCH = ['elements', 'patients', 'population', 'explore', 'quality',
 
 function Views({ batches, admin, reload }) {
   const route = useRoute();
+  // The element picked in Explore, kept while other tabs are open. Held in memory only.
+  const [selected, setSelected] = useState('');
   const view = TITLES[route.view] ? route.view : 'home';
   const batch = batches.find((b) => String(b.id) === route.batch) ?? batches[0];
   const id = batch?.id ?? 0;
@@ -112,7 +114,9 @@ function Views({ batches, admin, reload }) {
       <section className="card"><h2>No data yet</h2><p>Load data to use this tab.</p>
         <a className="button" href="#/0/data">Load data</a></section>
     );
-  } else page = <Page key={batch.id} batch={batch.id} route={route} />;
+  } else {
+    page = <Page key={batch.id} batch={batch.id} route={route} selected={selected} onSelect={setSelected} />;
+  }
 
   return (
     <>

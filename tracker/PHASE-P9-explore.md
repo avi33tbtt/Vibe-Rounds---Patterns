@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.6 | Selection kept across views; save a finding as a draft pattern | M | P9.5 | §11, ND-35 | SPLIT |
-| P9.6a | Selected element kept across views; 1 markup test | S | P9.5 | §11, ND-35 | TODO |
 | P9.6b | A pattern remembers the batch it was found in: migration and pattern route; 1 db test | S | P9.6a | §11, ND-35 | TODO |
 | P9.6c | Runs on the found-in batch are marked discovery and cannot be verified; 1 db test | S | P9.6b | §11, ND-35 | TODO |
 | P9.6d | Explore: save a link as a draft pattern; 1 markup test | S | P9.6c | §11, ND-35 | TODO |

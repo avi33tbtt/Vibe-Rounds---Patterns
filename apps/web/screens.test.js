@@ -237,3 +237,10 @@ test('follow-up and lab trend availability are shown, with hidden counts', async
   assert.match(html, /recorded.*Hidden/);
   assert.match(html, /Lab.*mg.*&lt;5/);
 });
+
+test('Explore opens on the element already selected', async () => {
+  const elements = [{ system: 's', code: 'A', meaning: 'Alpha', identified: true },
+    { system: 's', code: 'B', meaning: 'Beta', identified: true }];
+  const html = await render('Explore.jsx', 'Picker', { batch: 1, elements, selected: 's|B' });
+  assert.match(html, /value="s\|B" selected=""/);
+});

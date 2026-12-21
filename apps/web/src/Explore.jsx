@@ -150,8 +150,8 @@ function Count({ batch, element, kind, label, Result }) {
   );
 }
 
-function Picker({ batch, elements }) {
-  const [chosen, setChosen] = useState('');
+export function Picker({ batch, elements, selected = '', onSelect }) {
+  const [chosen, setChosen] = useState(selected);
   const named = elements.filter((e) => e.identified).sort((a, b) => name(a).localeCompare(name(b)));
   if (!named.length) return <p>No named elements in this batch, so there is nothing to compare.</p>;
   const element = named.find((e) => key(e) === chosen) ?? named[0];
@@ -159,7 +159,7 @@ function Picker({ batch, elements }) {
     <>
       <p className="quiet">Recorded in the same patients, at any time. Not order and not cause. Fewer than 5 is shown as &lt;5.</p>
       <p><label>Element{' '}
-        <select value={key(element)} onChange={(e) => setChosen(e.target.value)}>
+        <select value={key(element)} onChange={(e) => { setChosen(e.target.value); onSelect?.(e.target.value); }}>
           {named.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
@@ -172,10 +172,10 @@ function Picker({ batch, elements }) {
   );
 }
 
-export default function Explore({ batch }) {
+export default function Explore({ batch, selected, onSelect }) {
   return (
     <Load path={`/api/batches/${batch}/elements`}>
-      {({ elements }) => <Picker batch={batch} elements={elements} />}
+      {({ elements }) => <Picker batch={batch} elements={elements} selected={selected} onSelect={onSelect} />}
     </Load>
   );
 }
