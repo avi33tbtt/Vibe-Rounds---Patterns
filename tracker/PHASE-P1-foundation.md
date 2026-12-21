@@ -4,6 +4,5 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.8 | Fixture design `docs/fixture-design.md`: one synthetic patient and what each part must trigger (R1 to R8) | S | P1.7 | §4 | TODO |
 | P1.9 | Build the fixture as FHIR resources plus a loader | M | P1.8, P1.3 | §4 | TODO |
 | P1.10 | `tools/tracker.js`: `next`, `status`, `done <id> "note"`, and `check-sizes` against the size budget in `TRACKER.md` | S | P1.1 | §8 | TODO |

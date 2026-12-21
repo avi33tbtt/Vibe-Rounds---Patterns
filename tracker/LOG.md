@@ -32,3 +32,4 @@
 2026-12-21 P1.6c Job start, status and cancel routes, owner only, audited; 1 test. Pushed direct. Next: P1.12 (approved).
 2026-12-21 P1.12 Owner approved: TypeScript, ESLint and type packages; typecheck and lint in CI, both clean. Pushed direct. Next: P1.7.
 2026-12-21 P1.7 Glossary from ND-13 to 16, ND-2, ND-5 and R1 to R15; two points marked undecided. Pushed direct. Next: P1.8.
+2026-12-21 P1.8 Fixture design: one synthetic patient, R1 to R8 and R14, expected counts. Pushed direct. Next: P1.9 (split).
