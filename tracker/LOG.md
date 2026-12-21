@@ -43,3 +43,4 @@
 2026-12-21 P2.1b Bundle validator in packages/core; 1 test. Next: P2.1c.
 2026-12-21 P2.1c Import job: validate, then store in chunks of 100; 1 test. Next: P2.1d.
 2026-12-21 P2.1d POST /api/batches with attestation, owner job, audited; 1 test. Next: P2.2.
+2026-12-21 P2.2 split into P2.2a and P2.2b (tracker only). Next: P2.2a.
