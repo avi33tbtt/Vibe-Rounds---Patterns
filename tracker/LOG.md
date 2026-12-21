@@ -92,3 +92,4 @@
 2026-12-21 P4.7b pattern-evidence job: chunks of 50, cancel, masked result stored once in evidence_run; runner store hook; undated times give unknown; 1 db test. Next: P4.7c.
 2026-12-21 P4.7c Evidence run routes: start on a version and batch, list and read stored runs, owner only, 404 otherwise; 1 db test, owner check mutation-checked. Next: P4.8.
 2026-12-21 Roadmap P5 to P9 drafted as a proposal in docs/roadmap-next.md (docs only; no rows added). Next: P4.8.
+2026-12-21 Tracker phase files drafted for P5, P6, P7 (LOCKED) and P4.11 added: serve the web app, as the Render URL showed only a sign-in error. Next: P4.8.

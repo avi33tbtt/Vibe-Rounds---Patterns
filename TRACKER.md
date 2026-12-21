@@ -37,14 +37,14 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P1 | Foundation | `docs/archive/PHASE-P1-foundation.md` | DONE | 0 | 0 |
 | P2 | Data in | `docs/archive/PHASE-P2-data-in.md` | DONE | 0 | 0 |
 | P3 | Population and patient views | `docs/archive/PHASE-P3-views.md` | DONE | 0 | 0 |
-| P4 | Patterns | `tracker/PHASE-P4-patterns.md` | OPEN | 3 | 0 |
-| P5 | Registry and review | none yet | LOCKED | | |
-| P6 | AI assist | none yet | LOCKED | | |
-| P7 | Sensitive data and sharing | none yet | LOCKED | | |
+| P4 | Patterns | `tracker/PHASE-P4-patterns.md` | OPEN | 4 | 0 |
+| P5 | Registry and review | `tracker/PHASE-P5-registry.md` | LOCKED | 7 | 0 |
+| P6 | AI assist | `tracker/PHASE-P6-ai.md` | LOCKED | 7 | 0 |
+| P7 | Sensitive data and sharing | `tracker/PHASE-P7-sharing.md` | LOCKED | 5 | 0 |
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later | none yet | LOCKED | | |
 
-Phase files for P4 to P9 are written when the phase before them is `DONE`. A parallel track, **wider audit**, runs inside P0.
+Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.
 
 ## Logs
 
