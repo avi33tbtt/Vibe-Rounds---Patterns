@@ -236,3 +236,4 @@
 2026-12-21 Owner: start phase P10. P10 OPEN; P10.5 split into P10.5a to P10.5c (tracker only). Next: P10.5a.
 2026-12-21 P10.5a Record density strata and unusual flag added to core strata; demo cuts; unit test. Next: P10.5b.
 2026-12-21 P10.5b Strata job counts records per patient; route already masked, audited, owner-only; db test run on Postgres 16. Next: P10.5c.
+2026-12-21 P10.5c Panel shows record density and unusual marks; 171 tests, lint and web build pass. Next: P10.6.

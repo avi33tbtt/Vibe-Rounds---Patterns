@@ -6,8 +6,6 @@ most useful. Started by the owner on 2026-12-21. BLOCKED: P10.3 waits on the own
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P10.3 | Code groups: related codes roll up into an owner-approved concept, members visible | M | P10.1 | §12, ND-14 | BLOCKED |
-| P10.5 | Stratify by age band, sex and record density; show unusual subgroups | M | P9.3 | §12, ND-2 | SPLIT |
-| P10.5c | Explore: strata panel | S | P10.5b | §12 | TODO |
 | P10.6 | Replication across batches: found, confirmed or failed side by side | M | P9.6 | §12, ND-35 | TODO |
 | P10.7 | From any count, open its patients and timelines, audited | M | P10.1 | §12, ND-36 | TODO |
 | P10.8 | Investigation trail: saved selections, views and dead ends, repeatable | M | P9.6 | §12, ND-4 | BLOCKED |

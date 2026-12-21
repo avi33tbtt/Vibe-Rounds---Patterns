@@ -318,7 +318,7 @@ function TimeTo({ batch, element, other }) {
     <>
       <Count key={key(other)} batch={batch} element={element} kind="survival" label="Show survival curve"
         Result={SurvivalView} extra={{ other: { system: other.system, code: other.code } }} />
-      <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex and age"
+      <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex, age and records"
         Result={ForestView} extra={{ other: { system: other.system, code: other.code } }} />
       <Count key={`checks|${key(other)}`} batch={batch} element={element} kind="link-checks" label="Check for artifacts"
         Result={ChecksView} extra={{ other: { system: other.system, code: other.code } }} />
@@ -402,7 +402,7 @@ export function Evidence({ batch, element, other }) {
   const checks = [
     ['Base rate', 'co-occurrence', 'Count the base rate', BaseRate],
     ['Timing', 'timing', 'Check timing', Timing],
-    ['Sex and age', 'strata', 'Compare by sex and age', ForestView, side],
+    ['Sex, age and record density', 'strata', 'Compare by sex, age and records', ForestView, side],
     ['Stability', 'stability', 'Check stability', StabilityView, side],
     ['Recording artifacts', 'link-checks', 'Check for artifacts', ChecksView, side],
   ];
