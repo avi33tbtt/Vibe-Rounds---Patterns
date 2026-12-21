@@ -5,7 +5,6 @@ a draft without leaving the page; changing lens does not count again; the plante
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P11.2 | Test: Signal view lists the planted link and not the null one (P9 exit check) | S | — | §13, ND-34 | TODO |
 | P11.3 | Investigation state (element, linked element, lens, mode) in the URL hash; Back works | S | P11.1 | §13, ND-40 | TODO |
 | P11.4 | Header and lens bar; move co-occurrence, groups and time views into Links and Time | S | P11.3 | §13, ND-40 | TODO |
 | P11.5 | Move comparison, sequence and lab views into Cohorts and Labs lenses | S | P11.4 | §13, ND-40 | TODO |

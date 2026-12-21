@@ -503,3 +503,20 @@ test('delete list shows each batch with a delete button, and nothing is deleted 
   assert.match(html, /Delete…/);
   assert.doesNotMatch(html, /Delete for good/);
 });
+
+test('P9 exit: the Signal view lists the planted link and not the null one', async () => {
+  const { generateCohort } = require('../../packages/core/patterns/cohort.js');
+  const { startCounts, addPatients, finishCounts } = require('../../packages/core/elements/co-occurrence.js');
+  const { signalLinks } = await vite.ssrLoadModule('/src/Explore.jsx');
+  const A = { system: 's', code: 'A' };
+  for (const [scenario, listed] of [['planted', ['B']], ['null', []]]) {
+    for (const seed of [1, 2, 3, 4, 5]) {
+      const { patients } = generateCohort({ scenario, patients: 1200, seed });
+      const rows = new Map(patients.map((p) => [p.id,
+        [p.a.length && A, p.b.length && { system: 's', code: 'B' }].filter(Boolean)]));
+      const found = finishCounts(addPatients(startCounts(), rows, A), rows.size);
+      const links = signalLinks(found.elements.map((e) => ({ ...e, meaning: e.code })));
+      assert.deepEqual(links.map((e) => e.code), listed, `${scenario}, seed ${seed}`);
+    }
+  }
+});
