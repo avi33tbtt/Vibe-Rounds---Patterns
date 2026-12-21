@@ -5,7 +5,7 @@ Product build. Synthetic data only until the real-use policy is accepted (plan s
 ## READ THIS FIRST (rules for Claude)
 
 1. Trigger: the owner says **"do next"**. Do exactly one row, then stop.
-2. Read only: this file, then the one phase file holding the next row, then only the `plan.md` section that row's Ref names. Never read other phase files.
+2. Read only: this file, then the one phase file holding the next row, then only the one plan file `plan.md` maps that Ref to (for R-rows and ND-rows use `grep`, not the whole file). Never read other phase files, `docs/`, or a source file whole (`grep -n`, `sed -n`).
 3. **Split rule.** Every row has a Size: `S`, `M` or `L`. `S` is built. **`M` and `L` are never built directly:** split first, in a tracker-only session. Mark the parent `SPLIT`, add children (`P1.4a`, `P1.4b`) each sized `S`, set the first child as next, stop. A `Needs` id is met when no live row has that id or a child of it.
 4. **Chunk guard for an `S` row:** about 250 changed source lines and 120 of test; at most 2 source files and 1 test file; one UI section and one new endpoint family; reads at most about 400 lines of other files. A row bigger than expected is split at once, before any code. Never half-build.
 5. **Pick** the first `TODO` row in phase-table order, then row order, whose Needs are `DONE` and whose phase is `OPEN`. `LOCKED` phases wait for "start phase X". Rows marked (YOU) are the owner's; never mark them `DONE`.
@@ -15,6 +15,10 @@ Product build. Synthetic data only until the real-use policy is accepted (plan s
 9. Replies short. One row at a time.
 10. **Heavy work** (scans a whole batch, imports, mines, revalidates, or calls a model) runs as a job with chunks, progress, cancel and an owner-only result, never inside one request.
 11. Decisions are `ND-n` rows in `DECISIONS.md`. An accepted row is never edited; a new row supersedes it.
+
+## Size budget (keeps context small)
+
+This file about 5 KB; `plan.md` index 2.5 KB; each `plan/` file 5 KB; each phase file 4 KB; `DECISIONS.md` rows are read by `grep` only. A finished phase file is moved to `docs/archive/` and its row count set to 0. Done rows are removed from phase files (the log keeps one line). `npm test` will check these sizes once row P1.10 exists.
 
 Other commands: `status`, `redo|skip|split <id>`, `start phase <X>`, `unlock all`. Until row P1.10 exists the tracker is edited by hand.
 Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
