@@ -49,6 +49,12 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const diagnoses = await json(`/api/batches/${batch}/elements?class=clinical%20condition,pregnancy`);
     assert.equal(diagnoses.elements.length, 3);
 
+    // Patient list and summary agree with the batch totals (R4).
+    const counts = { patientId: 'SYN-001', records: 245, dataPoints: 244, elements: 21 };
+    assert.deepEqual(await json(`/api/batches/${batch}/patients`), { total: 1, offset: 0, patients: [counts] });
+    assert.deepEqual(await json(`/api/batches/${batch}/patients/SYN-001`), counts);
+    assert.equal((await get(`/api/batches/${batch}/patients/nobody`)).status, 404);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

@@ -46,19 +46,30 @@ async function buildElements(db, batch) {
 // A record with no code, time or content is never merged, so its own id is part of its key.
 const POINTS = `WITH point AS (
   SELECT patient_id, resource_type, system, code, time_kind, time_start, time_end, count(*) AS copies
-  FROM element_record WHERE batch_id = $1
+  FROM element_record WHERE batch_id = $1 AND ($2::text IS NULL OR patient_id = $2)
   GROUP BY patient_id, resource_type, system, code, time_kind, time_start, time_end, content,
     CASE WHEN code IS NULL OR time_start IS NULL OR content IS NULL THEN resource_id END)`;
 const COUNTS = `coalesce(sum(copies), 0)::int AS records, count(*)::int AS "dataPoints",
   count(DISTINCT patient_id)::int AS patients`;
 
-// Totals for a whole batch.
-async function countBatch(db, batchId) {
+// Totals for a whole batch, or for one patient in it.
+async function countBatch(db, batchId, { patient = null } = {}) {
   const { rows } = await db.query(
     `${POINTS} SELECT ${COUNTS},
        count(DISTINCT (system, code)) FILTER (WHERE code IS NOT NULL)::int AS elements FROM point`,
-    [batchId]);
+    [batchId, patient]);
   return rows[0];
+}
+
+// One page of patients with their counts; total covers the whole batch (R13, R14).
+async function listPatients(db, batchId, { offset = 0, limit = 200 } = {}) {
+  const { rows } = await db.query(
+    `${POINTS} SELECT patient_id AS "patientId", coalesce(sum(copies), 0)::int AS records,
+       count(*)::int AS "dataPoints",
+       count(DISTINCT (system, code)) FILTER (WHERE code IS NOT NULL)::int AS elements
+     FROM point GROUP BY patient_id ORDER BY patient_id LIMIT $3 OFFSET $4`,
+    [batchId, null, limit, offset]);
+  return { total: (await countBatch(db, batchId)).patients, offset, patients: rows };
 }
 
 // The other apps' SNOMED names are used when that table is there. Needs e and c in the query.
@@ -79,7 +90,7 @@ async function readElements(db, batchId, { classes } = {}) {
      SELECT e.*, ${meaning} AS meaning
      FROM element e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
      ORDER BY e.system, e.code`,
-    [batchId]);
+    [batchId, null]);
   // identified is false for a code with no name: such an element is never paired (R5).
   const elements = rows.map((row) => ({ ...row, identified: row.meaning !== null, ...classify(row.system, row.code) }));
   return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
@@ -111,8 +122,8 @@ async function readUnidentified(db, batchId) {
         FROM dates d WHERE (d.resource_type, d.reason) = (t.resource_type, t.reason)
           AND d.system IS NOT DISTINCT FROM t.system AND d.code IS NOT DISTINCT FROM t.code) AS dates
      FROM total t ORDER BY t.reason, t.resource_type, t.system, t.code`,
-    [batchId]);
+    [batchId, null]);
   return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
 }
 
-module.exports = { buildElements, countBatch, readElements, readUnidentified };
+module.exports = { buildElements, countBatch, listPatients, readElements, readUnidentified };
