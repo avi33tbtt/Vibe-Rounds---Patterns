@@ -9,6 +9,7 @@ Needs Node 22.18 or newer (`.nvmrc`).
     npm ci
     cp .env.example .env
     npm start        # GET http://127.0.0.1:3057/api/health
+    npm run migrate   # needs PostgreSQL and DATABASE_URL
     npm test
 
 Node runs the TypeScript files directly by removing the types. Types are **not checked**, and there is no lint step yet (row P1.12).
