@@ -106,3 +106,35 @@ export function Histogram({ result: { units } }) {
     </>
   );
 }
+
+export function ScatterGrid({ result: { labs: [x, y], grids } }) {
+  if (!grids.length) return <p>No unit pair has 20 patients or more with both labs, so nothing is shown.</p>;
+  return (
+    <>
+      <p className="warn">One median per patient. Darker cells hold more patients. A pattern here is not cause.</p>
+      {grids.map((g) => {
+        const most = Math.max(1, ...g.grid.flat().map((n) => n ?? 0));
+        return (
+          <div className="scroll" key={`${g.xUnit}|${g.yUnit}`}>
+            <table>
+              <caption>{name(y)} ({g.yUnit ?? 'no unit'}, down) by {name(x)} ({g.xUnit ?? 'no unit'}, across),
+                {' '}{g.patients} patients</caption>
+              <thead><tr><th />{g.grid[0].map((_, i) => <th key={binText(g.xEdges, i)}>{binText(g.xEdges, i)}</th>)}</tr></thead>
+              <tbody>{g.grid.map((row, r) => [row, r]).reverse().map(([row, r]) => (
+                <tr key={binText(g.yEdges, r)}>
+                  <th>{binText(g.yEdges, r)}</th>
+                  {row.map((n, c) => (
+                    <td key={binText(g.xEdges, c)} className="num"
+                      style={n ? { background: `rgba(100, 130, 200, ${0.1 + (0.5 * n) / most})` } : undefined}>
+                      {n ?? 'Hidden'}
+                    </td>
+                  ))}
+                </tr>
+              ))}</tbody>
+            </table>
+          </div>
+        );
+      })}
+    </>
+  );
+}

@@ -193,3 +193,4 @@
 2026-12-21 P9.15a Lab histogram core and job, open-ended bins, needs 20 patients (demo); unit test, db test extended. Next: P9.15b.
 2026-12-21 P9.15b Explore: lab histogram; 1 markup test. Next: P9.15c.
 2026-12-21 P9.15c Binned scatter core, job and route; grid cells and lines masked (demo); unit test, db test extended. Next: P9.15d.
+2026-12-21 P9.15d Explore: binned scatter; 1 markup test. Next: P9.15e.

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
-import { BoxPlots, Histogram, LabDetailView } from './LabDetail.jsx';
+import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
 import { Communities, Heatmap, Network } from './Pictures.jsx';
@@ -222,6 +222,25 @@ function CompareWith({ batch, element, others }) {
   );
 }
 
+// The selected lab against one other lab.
+function LabPair({ batch, lab, labs }) {
+  const [chosen, setChosen] = useState('');
+  if (!labs.length) return null;
+  const other = labs.find((e) => key(e) === chosen) ?? labs[0];
+  const side = ({ system, code }) => ({ system, code });
+  return (
+    <>
+      <p><label>Against{' '}
+        <select value={key(other)} onChange={(e) => setChosen(e.target.value)}>
+          {labs.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={key(other)} batch={batch} element={{}} kind="lab-scatter" label="Show binned scatter"
+        Result={ScatterGrid} extra={{ first: side(lab), second: side(other) }} />
+    </>
+  );
+}
+
 // Box plots of one lab in the two groups chosen above.
 function LabBoxes({ batch, first, second, labs }) {
   const [chosen, setChosen] = useState('');
@@ -299,6 +318,8 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
           <h2>Lab values across patients</h2>
           <Count key={`spread|${key(element)}`} batch={batch} element={element} kind="lab-spread" label="Show histogram"
             Result={Histogram} />
+          <LabPair key={`pair|${key(element)}`} batch={batch} lab={element}
+            labs={named.filter((e) => e.kind === 'investigation' && key(e) !== key(element))} />
         </>
       )}
       <h2>Before and after</h2>

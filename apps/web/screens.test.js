@@ -420,3 +420,11 @@ test('histogram labels open ends and draws no bar for a hidden bin', async () =>
   assert.match(html, /20 and above: hidden/);
   assert.equal(html.match(/<rect /g).length, 1);
 });
+
+test('binned scatter shows hidden cells and says it is not cause', async () => {
+  const result = { labs: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], grids: [
+    { xUnit: 'mg', yUnit: null, patients: 30, xEdges: [5], yEdges: [7], grid: [[20, null], [null, 6]] }] };
+  const html = await render('LabDetail.jsx', 'ScatterGrid', { result });
+  assert.equal(html.match(/>Hidden</g).length, 2);
+  assert.match(html, /not cause/);
+});
