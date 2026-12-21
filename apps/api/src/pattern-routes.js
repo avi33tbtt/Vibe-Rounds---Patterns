@@ -1,5 +1,11 @@
 const express = require('express');
 const { definePattern } = require('../../../packages/core/patterns/definition.js');
+const { getBatch } = require('./batches.js');
+const { countBatch } = require('./elements.js');
+const { addJob } = require('./jobs.js');
+
+const asId = (value) => (/^[1-9]\d{0,17}$/.test(value) ? value : null);
+const asVersion = (value) => (/^[1-9]\d{0,8}$/.test(value) ? value : null);
 
 // Patterns belong to the person who made them; anyone else gets "not found".
 function patternRouter(db) {
@@ -56,6 +62,46 @@ function patternRouter(db) {
       if (error.code !== '23505') throw error;
       res.status(409).json({ error: 'This definition is already a version, or another save got there first' });
     }
+  });
+
+  // Starts an evidence run of one pattern version on one batch. Progress and cancel are on the job routes.
+  router.post('/api/patterns/:id/versions/:version/runs', body, async (req, res) => {
+    const id = asId(req.params.id);
+    const version = asVersion(req.params.version);
+    const { rows: found } = id && version ? await db.query(
+      `SELECT 1 FROM pattern p JOIN pattern_version v ON v.pattern_id = p.id
+       WHERE p.id = $1 AND v.version = $2 AND p.owner = $3`, [id, version, res.locals.user]) : { rows: [] };
+    if (!found.length) return void res.status(404).json({ error: 'No such pattern version' });
+    const batchId = asId(String(req.body?.batch ?? ''));
+    const batch = batchId ? await getBatch(db, batchId) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such batch' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-evidence',
+      { pattern: id, version: Number(version), batch: batch.id, patients });
+    res.locals.auditDetail = { pattern: id, version: Number(version), batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
+  // Stored runs are never replaced: every run of a pattern is listed, newest first (ND-18).
+  const RUN = `SELECT id, version, batch_id AS batch, created_at AS "createdAt", result FROM evidence_run
+    WHERE pattern_id = $1 AND owner = $2`;
+
+  router.get('/api/patterns/:id/runs', async (req, res) => {
+    const id = asId(req.params.id);
+    const { rows } = id ? await db.query(`${RUN} ORDER BY id DESC LIMIT 100`, [id, res.locals.user]) : { rows: [] };
+    res.locals.auditDetail = { pattern: id };
+    res.json({ runs: rows });
+  });
+
+  router.get('/api/patterns/:id/runs/:run', async (req, res) => {
+    const id = asId(req.params.id);
+    const run = asId(req.params.run);
+    const { rows } = id && run ? await db.query(`${RUN} AND id = $3`, [id, res.locals.user, run]) : { rows: [] };
+    if (!rows.length) return void res.status(404).json({ error: 'No such run' });
+    res.locals.auditDetail = { pattern: id, run };
+    res.json(rows[0]);
   });
 
   return router;

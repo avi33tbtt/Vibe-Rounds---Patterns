@@ -90,3 +90,4 @@
 2026-12-21 P4.7 Split into P4.7a table and evidenceOf, P4.7b job, P4.7c routes (tracker only). Next: P4.7a.
 2026-12-21 P4.7a evidence_run table (append-only, FKs, migration 0011) and evidenceOf with masking under 5 and no single cell derivable; 7+1 tests. Next: P4.7b.
 2026-12-21 P4.7b pattern-evidence job: chunks of 50, cancel, masked result stored once in evidence_run; runner store hook; undated times give unknown; 1 db test. Next: P4.7c.
+2026-12-21 P4.7c Evidence run routes: start on a version and batch, list and read stored runs, owner only, 404 otherwise; 1 db test, owner check mutation-checked. Next: P4.8.
