@@ -6,11 +6,11 @@ const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
-const { MODES, comorbiditiesOf, matchPatients, remainingIds } = require('../../../packages/core/insights/select.js');
+const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
 const { getBatch } = require('./batches.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
-const { readInsightRows } = require('./insights.js');
+const { readInsightPoints, readInsightRows } = require('./insights.js');
 const { readQuality } = require('./quality.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
@@ -294,6 +294,22 @@ function viewRouter(db) {
     });
     res.locals.auditDetail = { batch: req.params.batch, patients: found.ids.length };
     res.json({ matched: found.ids.length, comorbidities });
+  });
+
+  // Data points of the ticked elements for the remaining ids, a page of patients at a time.
+  router.post('/api/batches/:batch/insights/data', insightBody, async (req, res) => {
+    const found = await insightMatch(req, res);
+    if (!found) return;
+    const ids = remainingIds(found.byPatient, found.ids, found.excluded);
+    const offset = Number.isSafeInteger(req.body.offset) && req.body.offset > 0 ? req.body.offset : 0;
+    const patientIds = ids.slice(offset, offset + PAGE);
+    const rows = await readInsightPoints(db, req.params.batch, found.selected, patientIds);
+    const series = seriesOf(rows).map((s) => {
+      const { meaning } = found.names.get(`${s.system}|${s.code}`);
+      return { ...s, meaning };
+    });
+    res.locals.auditDetail = { batch: req.params.batch, patients: ids.length, offset };
+    res.json({ total: ids.length, offset, patientIds, series });
   });
 
   // Gaps in the imported records, by resource type.

@@ -20,4 +20,19 @@ async function readInsightRows(db, batchId, selected) {
   return Map.groupBy(rows, (r) => r.patient_id);
 }
 
-module.exports = { readInsightRows };
+// The data points of the ticked elements for these patients. A repeated record is one data point, by the
+// same rule as every other count (ND-15).
+async function readInsightPoints(db, batchId, selected, patientIds) {
+  const { rows } = await db.query(
+    `SELECT patient_id AS "patientId", system, code, time_kind AS "timeKind", time_start AS time, content
+     FROM element_record
+     WHERE batch_id = $1 AND patient_id = ANY($4::text[])
+       AND (system, code) IN (SELECT * FROM unnest($2::text[], $3::text[]))
+     GROUP BY patient_id, resource_type, system, code, time_kind, time_start, time_end, content,
+       CASE WHEN time_start IS NULL OR content IS NULL THEN resource_id END
+     ORDER BY system, code, patient_id, time_start NULLS LAST, content::text`,
+    [batchId, selected.map((e) => e.system), selected.map((e) => e.code), patientIds]);
+  return rows;
+}
+
+module.exports = { readInsightPoints, readInsightRows };

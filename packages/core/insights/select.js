@@ -43,4 +43,20 @@ function remainingIds(byPatient, ids, excluded) {
   return ids.filter((id) => !(byPatient.get(id) ?? []).some((r) => out.has(keyOf(r))));
 }
 
-module.exports = { MODES, comorbiditiesOf, matchPatients, remainingIds };
+// One series per element, unit and time kind (ND-5): units and time kinds are never merged or converted.
+// A series is numeric when any of its points has a number; other points are dots on a time line.
+function seriesOf(rows) {
+  const found = new Map();
+  for (const { patientId, system, code, timeKind, time, content } of rows) {
+    const value = content?.valueQuantity?.value ?? content?.valueInteger ?? null;
+    const unit = content?.valueQuantity?.unit ?? null;
+    const key = JSON.stringify([system, code, unit, timeKind]);
+    const series = found.get(key) ?? { system, code, unit, timeKind, numeric: false, points: [] };
+    series.numeric ||= typeof value === 'number';
+    series.points.push({ patientId, time, value });
+    found.set(key, series);
+  }
+  return [...found.values()];
+}
+
+module.exports = { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf };

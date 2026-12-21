@@ -8,8 +8,20 @@ const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { createApp } = require('../src/app.js');
 const { upload } = require('./upload.js');
+const { seriesOf } = require('../../../packages/core/insights/select.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
+
+test('series keep units and time kinds apart', () => {
+  const point = (timeKind, content) => ({ patientId: 'A', system: 's', code: 'c', timeKind, time: null, content });
+  const series = seriesOf([
+    point('effective', { valueQuantity: { value: 1, unit: 'mg' } }),
+    point('effective', { valueQuantity: { value: 2, unit: 'g' } }),
+    point('recorded', null),
+  ]);
+  assert.deepEqual(series.map((s) => [s.unit, s.timeKind, s.numeric]),
+    [['mg', 'effective', true], ['g', 'effective', true], [null, 'recorded', false]]);
+});
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -56,8 +68,17 @@ test('insight routes: matching ids, comorbidities, owner only, audited', { skip 
     const left = await (await post(batch, 'patients', { ...body, excluded: [found] })).json();
     assert.deepEqual([left.matched, left.total, left.patientIds], [1, 0, []]);
 
+    const lab = { system: 'http://loinc.org', code: '4548-4' };
+    const data = await (await post(batch, 'data', { selected: [lab], mode: 'both' })).json();
+    assert.deepEqual([data.total, data.patientIds], [1, ['SYN-001']]);
+    assert.ok(data.series.every((s) => s.code === lab.code && s.numeric && s.timeKind === 'effective'));
+    assert.ok(data.series.some((s) => s.unit === '%' && s.points.some((p) => p.value === 6.4)));
+    const none = await (await post(batch, 'data', { ...body, excluded: [found] })).json();
+    assert.deepEqual([none.total, none.series], [0, []]);
+    assert.equal((await post(other, 'data', body)).status, 404);
+
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE route LIKE '%insights%'");
-    assert.equal(rows[0].n, 7); // the refusal before sign-in has no route name
+    assert.equal(rows[0].n, 10); // the refusal before sign-in has no route name
   } finally {
     server.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

@@ -259,3 +259,4 @@
 2026-12-22 Owner: accept ND-42 to ND-45. Tracker only. Next: P12.3.
 2026-12-21 P12.3 Elements tab: ticks, Both or Any, Patient ids (paged); 67 web tests, lint, build pass; not browser-checked. Next: P12.4.
 2026-12-21 P12.4 Comorbidities filter, Select all, Unselect all; 68 web tests, lint, build pass; not browser-checked. Next: P12.5.
+2026-12-21 P12.5 Data route: points of ticked elements, series per unit and time kind, 200 ids a page; 189 tests (DB too), lint pass. Next: P12.6.
