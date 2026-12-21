@@ -254,8 +254,8 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
-  // Starts time-to-event from the first element to the other.
-  router.post('/api/batches/:batch/survival', express.json({ limit: '2kb' }), async (req, res) => {
+  // Starts time-to-event, or the age and sex strata, from the first element to the other.
+  for (const kind of ['survival', 'strata']) router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '2kb' }), async (req, res) => {
     const { batch } = req.params;
     const elements = (await readElements(db, batch)).filter((e) => e.identified);
     const [from, to] = [req.body, req.body?.other]
@@ -264,7 +264,7 @@ function viewRouter(db) {
       return void res.status(404).json({ error: 'Two different named elements are needed' });
     }
     const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'survival',
+    const job = await addJob(db, res.locals.user, kind,
       { batch, patients, system: from.system, code: from.code, other: { system: to.system, code: to.code } });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });

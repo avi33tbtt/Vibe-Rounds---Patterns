@@ -6,6 +6,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { createApp } = require('../src/app.js');
 const { runOne } = require('../src/runner.js');
+const { readPeople } = require('../src/co-occurrence.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -126,6 +127,17 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     // 8 patients have A, under 20, so no curve.
     assert.deepEqual((await (await call(`/api/jobs/${followed.job}`)).json()).result.curves,
       [{ timeKind: 'onset', patients: null, excluded: null, points: [] }]);
+
+    const strata = await (await call(`/api/batches/${batch}/strata`,
+      { system: 's', code: 'A', other: { system: 's', code: 'B' } })).json();
+    await runOne(db);
+    // 12 patients, under 20 per side, so every row is hidden. No sex or birth date was given.
+    assert.deepEqual((await (await call(`/api/jobs/${strata.job}`)).json()).result.rows,
+      [['all', 'Everyone'], ['sex', 'other or unknown'], ['age', 'unknown']]
+        .map(([dimension, name]) => ({ dimension, name, result: null })));
+
+    const people = await readPeople(db, batch, ['p0']);
+    assert.deepEqual(people.get('p0'), { patient_id: 'p0', sex: 'unknown', birth: null });
 
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);

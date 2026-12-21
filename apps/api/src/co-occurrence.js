@@ -7,6 +7,7 @@ const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../p
 const { startEncounters, addEncounters, finishEncounters } = require('../../../packages/core/elements/encounters.js');
 const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packages/core/elements/communities.js');
 const { startSurvival, addSurvival, finishSurvival } = require('../../../packages/core/elements/survival.js');
+const { startStrata, addStrata, finishStrata } = require('../../../packages/core/elements/strata.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -101,6 +102,27 @@ const survivalJob = {
   chunk: async (index, p, soFar, db) => addSurvival(soFar ?? startSurvival(),
     await readFirstKindTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK), p, p.other),
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishSurvival(state) }),
+};
+
+// Sex and birth date of the given patients. The table suffix is made by the server.
+async function readPeople(db, batchId, patients) {
+  const { rows: [batch] } = await db.query('SELECT name, suffix FROM batch WHERE id = $1', [batchId]);
+  const { rows } = await db.query(
+    `SELECT patient_id, gender AS sex, to_char(birth_date, 'YYYY-MM-DD') AS birth
+     FROM fhir_patient_${batch.suffix} WHERE ingestion_batch_id = $1 AND patient_id = ANY($2)`,
+    [batch.name, patients]);
+  return new Map(rows.map((r) => [r.patient_id, r]));
+}
+
+// Crude, sex and age strata for two elements. Same params as the survival job.
+const strataJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    const people = await readPeople(db, p.batch, [...byPatient.keys()]);
+    return addStrata(soFar ?? startStrata(), byPatient, people, p, p.other);
+  },
+  result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStrata(state) }),
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
@@ -277,4 +299,4 @@ const communityJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob };
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, readPeople };
