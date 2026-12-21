@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | SPLIT |
-| P9.8a | Core: distribution and source flags per unit for one lab, small groups hidden; 1 test | S | P9.4 | §11, ND-6 | TODO |
 | P9.8b | Lab detail job and route, with other codes of the same name; 1 db test | S | P9.8a | §11, ND-6 | TODO |
 | P9.8c | Explore: lab detail for the selected element; 1 markup test | S | P9.8b | §11, ND-6 | TODO |
 | P9.9 | Heatmap, then neighbour network, over P9.2 results | L | P9.6 | §11 | TODO |
