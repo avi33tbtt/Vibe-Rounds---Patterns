@@ -25,15 +25,15 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.5 (`docs/real-use-policy-draft.md`, questions only). ND-9 and ND-10 ACCEPTED (row P0.9 done).
-- **Next row: P0.7** (wider-audit protocol). Then P0.8 (YOU).
+- Last delivered: P0.7 (`docs/audit-protocol.md`).
+- **Next row: P0.8** (YOU: capture the wider audit). P1 stays LOCKED until "start phase P1".
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 2 | 0 |
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 1 | 0 |
 | P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 11 | 5 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |

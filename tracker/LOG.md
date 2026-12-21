@@ -12,3 +12,4 @@
 2026-12-21 P0.4 Hosting, tenancy and sign-in options; proposed ND-9, ND-10. ND-8 ACCEPTED by owner. Next: P0.5.
 2026-12-21 P0.9 Owner accepted ND-9 and ND-10; all ND-1 to ND-26 now ACCEPTED.
 2026-12-21 P0.5 Real-use policy skeleton, 12 sections of questions, no answers; new row P1.11 (YOU) for advisers. Next: P0.7.
+2026-12-21 P0.7 Audit capture protocol in docs/audit-protocol.md, with P0.8 plan; .gitignore backstop. Pushed direct. Next: P0.8 (YOU).

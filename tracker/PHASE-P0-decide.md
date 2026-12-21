@@ -4,5 +4,4 @@ Goal and exit: `plan/05-roadmap.md`, P0. Done when ND rows are accepted and stac
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P0.7 | Wider-audit capture protocol `docs/audit-protocol.md`: which tabs and modes, what to copy, how to keep patient rows out of git | S | | §7 note | TODO |
-| P0.8 | (YOU) Capture the wider audit on 2 or 3 more patients and send the text in chat; Claude turns new findings into R-rows in `plan.md` | S | P0.7 | §9 Q6 | TODO |
+| P0.8 | (YOU) Capture the wider audit on 2 or 3 more patients and send the text in chat (follow `docs/audit-protocol.md`); Claude turns new findings into R-rows in `plan.md` | S | P0.7 | §9 Q6 | TODO |
