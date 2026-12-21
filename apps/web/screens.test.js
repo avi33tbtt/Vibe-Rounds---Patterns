@@ -64,3 +64,10 @@ test('lab rows name where each flag comes from', async () => {
   const html = await render('Labs.jsx', 'LabRows', { rows });
   assert.match(html, /no flag or range/);
 });
+
+test('population table shows a small group as hidden', async () => {
+  const groups = [{ class: 'pregnancy', elements: [{ ...element, patients: '<5', dataPoints: null }] }];
+  const html = await render('Population.jsx', 'PopulationGroups', { groups, empty: 'none' });
+  assert.match(html, /&lt;5/);
+  assert.match(html, /Hidden/);
+});

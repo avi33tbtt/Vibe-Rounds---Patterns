@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import Population from './Population.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
@@ -55,6 +56,7 @@ const TABS = {
 };
 
 function Page({ batch, route }) {
+  if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
   if (!route.patient) return <><h1>Patients</h1><PatientList batch={batch} /></>;
   const [, View] = TABS[route.tab] ?? TABS.summary;
@@ -86,7 +88,8 @@ function Views({ batches }) {
       </label></p>
       <nav>
         <a href={`#/${batch.id}/elements`} aria-current={route.view === 'elements' ? 'page' : undefined}>Elements</a>{' '}
-        <a href={`#/${batch.id}/patients`} aria-current={route.view === 'patients' ? 'page' : undefined}>Patients</a>
+        <a href={`#/${batch.id}/patients`} aria-current={route.view === 'patients' ? 'page' : undefined}>Patients</a>{' '}
+        <a href={`#/${batch.id}/population`} aria-current={route.view === 'population' ? 'page' : undefined}>Population</a>
       </nav>
       <Page key={batch.id} batch={batch.id} route={route} />
     </>
