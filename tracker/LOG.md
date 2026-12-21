@@ -132,3 +132,4 @@
 2026-12-21 P9.4b Data quality tab: counts by record type, small groups hidden; 1 markup test. Next: P9.4c.
 2026-12-21 P9.4c Data quality: lab units, date precision, exact repeats; small groups hidden; db test extended. Next: P9.4d.
 2026-12-21 P9.4d Data quality: follow-up, record density, coverage by year, by time kind; small groups hidden; db test extended. Next: P9.5.
+2026-12-21 P9.5 split into P9.5a to P9.5d (tracker only). Next: P9.5a.
