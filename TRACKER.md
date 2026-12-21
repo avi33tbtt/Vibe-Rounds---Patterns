@@ -44,6 +44,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P7 | Sensitive data and sharing | `tracker/PHASE-P7-sharing.md` | LOCKED | 5 | 0 |
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later: exploration | `tracker/PHASE-P9-explore.md` | LOCKED | 18 | 16 |
+| P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | LOCKED | 12 | 11 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.
 

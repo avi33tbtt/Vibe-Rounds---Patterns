@@ -83,3 +83,4 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ND-33 | Exploration purpose | The app lets a person inspect how patterns behave and form their own questions. It does not promise a finding. Every shown link has its denominator, base rate and limits. | PROPOSED |
 | ND-34 | Signal and Explore views | Signal (default) shows links with enough patients, ranked by difference from the base rate. Explore shows all, with a warning. Cut-offs are demo values. Small-cell rules (ND-2) apply to both. | PROPOSED |
 | ND-35 | From exploring to evidence | Something found by exploring is only a draft pattern. It counts as tested only after a run on a batch other than the one it was found in. | PROPOSED |
+| ND-36 | Patient drill-down | In the owner's own session, a count in an exploration view may open the patients behind it, each view audited (ND-7). Would supersede ND-19 only on "population views are aggregate only". Never in exports. | PROPOSED |
