@@ -26,22 +26,22 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 ## SNAPSHOT
 
 - Last delivered: P1.5 (append-only audit log).
-- **Next row: P1.6** (job runner, size M: split first). Sign-in is env user name and password (ND-27). Owner rows: P1.12 (type check and lint), P1.13 (before real data).
-- ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
+- **Next row: P1.6a** (job queue). Owner row: P1.12 (type check and lint). P1.11 and P1.13 moved to P8; real data stays blocked until both are done.
+- ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
 | P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
-| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 8 | 4 |
+| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | OPEN | 8 | 1 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |
 | P5 | Registry and review | none yet | LOCKED | | |
 | P6 | AI assist | none yet | LOCKED | | |
 | P7 | Sensitive data and sharing | none yet | LOCKED | | |
-| P8 | Hardening | none yet | LOCKED | | |
+| P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later | none yet | LOCKED | | |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`. A parallel track, **wider audit**, runs inside P0.
