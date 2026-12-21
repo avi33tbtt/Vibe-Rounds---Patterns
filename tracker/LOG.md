@@ -63,3 +63,4 @@
 2026-12-21 P3.3a Conditions and treatments route grouped by class; 1 test extended. Next: P3.6.
 2026-12-21 P3.4 to P3.6 split into API and screen rows (tracker only); API rows need only P3.3a. Next: P3.4a.
 2026-12-21 P3.6a Labs route: flag source, rounding, change, paging; no default ranges; migration 0009. Next: P3.4a.
+2026-12-21 P3.5a Treatment pairs route: followed by, background, why missing; 1 test extended. Next: P3.4a.

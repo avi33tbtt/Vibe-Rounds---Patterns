@@ -14,7 +14,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 | P3.4a | Timeline API: episodes and ticks | S | P3.3a | R3 | TODO |
 | P3.4b | Timeline screen | S | P3.4a | R3 | BLOCKED |
 | P3.5 | Background versus linked treatments; missing-pair explanation (R2) | M | P3.3 | R2 | SPLIT |
-| P3.5a | Linked and background treatments API | S | P3.3a | R2 | TODO |
 | P3.5b | Treatment pairs screen | S | P3.5a | R2 | BLOCKED |
 | P3.6 | Labs panel: flag source column, display rounding (R6, R7), paging (R13) | S | P2.6 | R6, R7, R13 | SPLIT |
 | P3.6b | Labs panel screen | S | P3.6a | R6, R7, R13 | BLOCKED |

@@ -77,6 +77,19 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual([first.total, first.rows.length, first.rows[0].time], [210, 200, '2024-07-28']);
     assert.equal((await json(`${labs('2339-0')}&offset=200`)).rows.length, 10);
 
+    // Linked and background treatments (R2). Names are placeholders; unnamed elements are never paired.
+    const pairsRoute = `/api/batches/${batch}/patients/SYN-001/treatment-pairs`;
+    assert.deepEqual((await json(pairsRoute)).linked, []);
+    for (const [system, code] of [['http://snomed.info/sct', '59621000'],
+      ['http://www.nlm.nih.gov/research/umls/rxnorm', '310798'],
+      ['http://www.nlm.nih.gov/research/umls/rxnorm', '314076']]) {
+      await db.query('INSERT INTO concept VALUES ($1, $2, $3)', [system, code, `Placeholder ${code}`]);
+    }
+    const pairs = await json(pairsRoute);
+    assert.deepEqual(pairs.linked.map((p) => [p.treatment.code, p.days]), [['314076', 7]]);
+    assert.deepEqual(pairs.background.map((t) => t.code), ['310798']);
+    assert.match(pairs.notLinked[0].reason, /already started/);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

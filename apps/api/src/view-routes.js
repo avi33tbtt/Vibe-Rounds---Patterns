@@ -1,5 +1,6 @@
 const express = require('express');
 const { formatNumber } = require('../../../packages/core/format/number.js');
+const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { getBatch } = require('./batches.js');
@@ -24,6 +25,16 @@ function labRows(points) {
       status: p.content?.status ?? null, ...flagOf(value, unit, p.flag ?? {}),
     };
   }).reverse();
+}
+
+// Each element once, at its earliest time.
+function firstTimes(elements, points) {
+  return elements.map(({ system, code, meaning, resourceType }) => {
+    const [first] = points.filter((p) => p.system === system && p.code === code
+      && (!resourceType || p.resource_type === resourceType) && p.time_start)
+      .sort((a, b) => a.time_start.localeCompare(b.time_start));
+    return { system, code, meaning, start: first?.time_start ?? null, timeKind: first?.time_kind ?? null };
+  });
 }
 
 // Read-only views of one batch. Only its owner sees it; anyone else gets "not found".
@@ -95,6 +106,24 @@ function viewRouter(db) {
     const points = (await readPoints(db, batch, patient, 'Observation'))
       .filter((p) => p.code === code && p.system === system);
     res.json({ element, total: points.length, offset, rows: labRows(points).slice(offset, offset + PAGE) });
+  });
+
+  // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).
+  router.get('/api/batches/:batch/patients/:patient/treatment-pairs', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    // Elements with no name are never paired (R5).
+    const named = async (options) => (await readElements(db, batch, { patient, ...options }))
+      .filter((e) => e.identified);
+    const diagnoses = await named({ classes: DEFAULT_DIAGNOSIS_CLASSES, resourceType: 'Condition' });
+    const treatments = (await named()).filter((e) => e.kind === 'treatment');
+    const points = await readPoints(db, batch, patient);
+    res.json(pairTreatments(
+      firstTimes(diagnoses.map((e) => ({ ...e, resourceType: 'Condition' })), points),
+      firstTimes(treatments, points)));
   });
 
   return router;
