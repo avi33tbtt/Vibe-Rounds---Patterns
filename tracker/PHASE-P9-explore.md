@@ -8,7 +8,6 @@ it does not wait for P7 (synthetic data only).
 |----|-----|------|-------|-----|--------|
 | P9.12 | Journeys: treatment start and switching, recurrence, repeat encounters, alluvial view | L | P9.10 | §11, ND-17 | SPLIT |
 | P9.13 | Network communities and bridge elements | M | P9.9 | §11, ND-33 | SPLIT |
-| P9.13a | Core: connected groups and bridges among linked elements; 1 test | S | P9.9 | §11, ND-33 | TODO |
 | P9.13b | Communities job and route; 1 db test | S | P9.13a | §11, ND-33 | TODO |
 | P9.13c | Explore: show groups and bridges; 1 markup test | S | P9.13b | §11, ND-33 | TODO |
 | P9.14 | Cohort views: grouped bars, box plots, network comparison, cohort-specific links | L | P9.7 | §11 | TODO |

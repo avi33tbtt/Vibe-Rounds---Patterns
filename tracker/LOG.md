@@ -180,3 +180,4 @@
 2026-12-21 P9.12g Encounters per patient in bands, job and route, small groups hidden; unit test, journey db test extended. Next: P9.12h.
 2026-12-21 P9.12h Explore: repeat encounters table; 1 markup test. Next: P9.13.
 2026-12-21 P9.13 split into P9.13a to P9.13c; owner chose connected groups. Next: P9.13a.
+2026-12-21 P9.13a Core connected groups and bridges among linked elements, demo cut-offs; 1 unit test. Next: P9.13b.
