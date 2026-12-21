@@ -1,5 +1,6 @@
 const { setImmediate: yieldTurn } = require('node:timers/promises');
 const { importJob } = require('./import.js');
+const { patternEvidenceJob } = require('./pattern-evidence.js');
 const { populationPairsJob } = require('./population-pairs.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
@@ -19,7 +20,9 @@ const testJob = {
   result: (soFar) => ({ counted: soFar }),
 };
 
-const handlers = { test: testJob, import: importJob, 'population-pairs': populationPairsJob };
+const handlers = {
+  test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
+};
 
 // Runs one queued job to its end. False if there was none.
 async function runOne(db, kinds = handlers) {
@@ -42,7 +45,9 @@ async function runOne(db, kinds = handlers) {
       soFar = await handler.chunk(done, job.params, soFar, db);
       await yieldTurn(); // let requests through between chunks
     }
-    await finishJob(db, job, handler.result(soFar, job.params));
+    const result = handler.result(soFar, job.params);
+    if (handler.store) await handler.store(db, job, result); // a job that keeps its result somewhere lasting
+    await finishJob(db, job, result);
   } catch (error) {
     // The detail goes to the server log only; it could quote data.
     console.error(`Job ${job.id} failed: ${error.message}`);

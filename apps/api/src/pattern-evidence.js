@@ -1,0 +1,60 @@
+const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
+const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
+
+const PER_CHUNK = 50;
+
+// Every start time of A and of B, and the latest record time, for one slice of patients (ND-17).
+// A time that is not written down comes back as null and is never skipped. COLLATE "C" makes dates sort as dates.
+async function readTimes(db, batch, { a, b }, offset, limit) {
+  const { rows } = await db.query(
+    `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+     SELECT r.patient_id,
+       coalesce(array_agg(r.time_start) FILTER (WHERE r.system = $4 AND r.code = $5), '{}') AS a,
+       coalesce(array_agg(r.time_start) FILTER (WHERE r.system = $6 AND r.code = $7), '{}') AS b,
+       GREATEST(max(r.time_start COLLATE "C"), max(r.time_end COLLATE "C")) AS "lastSeen"
+     FROM element_record r JOIN slice USING (patient_id) WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
+    [batch, limit, offset, a.system, a.code, b.system, b.code]);
+  return rows;
+}
+
+// Tests one pattern version on one batch (ND-11, ND-18). params: { pattern, version, batch, patients }.
+// Only outcome states are kept between chunks, never a patient's times. The result is already masked (ND-2).
+const patternEvidenceJob = {
+  total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
+  chunk: async (index, p, soFar, db) => {
+    let state = soFar;
+    if (index === 0) {
+      const { rows } = await db.query('SELECT definition, hash FROM pattern_version WHERE pattern_id = $1 AND version = $2',
+        [p.pattern, p.version]);
+      if (!rows[0]) throw new Error('No such pattern version');
+      state = { ...rows[0], states: [] };
+    }
+    const { definition } = state;
+    const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
+    for (const patient of await readTimes(db, p.batch, definition, index * PER_CHUNK, PER_CHUNK)) {
+      const found = outcomeOf(patient, rule);
+      if (found) state.states.push(found); // no A, not in this pattern
+    }
+    return state;
+  },
+  result: (state, p) => ({
+    pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
+    ...evidenceFromStates(state.states),
+  }),
+  // Called just before the job ends. Adds the run to the append-only table once, and only while this worker still
+  // holds the job and the pattern is the job owner's. A restarted job finds its run already stored.
+  store: async (db, job, result) => {
+    const { rowCount } = await db.query(
+      `INSERT INTO evidence_run (owner, pattern_id, version, batch_id, result)
+       SELECT j.owner, $3, $4, $5, $6::jsonb || jsonb_build_object('job', j.id::text)
+       FROM job j JOIN pattern p ON p.id = $3 AND p.owner = j.owner
+       WHERE j.id = $1 AND j.attempt = $2 AND j.state = 'running'
+         AND NOT EXISTS (SELECT 1 FROM evidence_run e WHERE e.result->>'job' = j.id::text)`,
+      [job.id, job.attempt, result.pattern.id, result.pattern.version, result.batch, JSON.stringify(result)]);
+    if (rowCount === 1) return;
+    const { rows } = await db.query("SELECT 1 FROM evidence_run WHERE result->>'job' = $1::text", [job.id]);
+    if (!rows.length) throw new Error('The run could not be stored');
+  },
+};
+
+module.exports = { patternEvidenceJob };

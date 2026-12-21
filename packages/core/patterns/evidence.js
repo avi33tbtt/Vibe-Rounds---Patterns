@@ -6,10 +6,9 @@ const { crudeStatistics, STATES } = require('./statistics.js');
 
 const shown = (n) => maskSmall({ patients: n }).patients; // n, or '<5'
 
-// patients: [{ a, b, lastSeen }] as outcomeOf wants them. definition: from definePattern.
-function evidenceOf(patients, definition) {
-  const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
-  const crude = crudeStatistics(patients.map((p) => outcomeOf(p, rule)));
+// states: one outcome state per patient (null for no A), so a job can add them up chunk by chunk.
+function evidenceFromStates(states) {
+  const crude = crudeStatistics(states);
   const { counts, patientsWithA } = crude;
   const hidden = new Set(patientsWithA < 5 ? STATES : STATES.filter((s) => counts[s] < 5));
   // One hidden cell could be worked out from the total, so a second one goes too. "B after A" stays if it can.
@@ -28,4 +27,10 @@ function evidenceOf(patients, definition) {
   };
 }
 
-module.exports = { evidenceOf };
+// patients: [{ a, b, lastSeen }] as outcomeOf wants them. definition: from definePattern.
+function evidenceOf(patients, definition) {
+  const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
+  return evidenceFromStates(patients.map((p) => outcomeOf(p, rule)));
+}
+
+module.exports = { evidenceOf, evidenceFromStates };

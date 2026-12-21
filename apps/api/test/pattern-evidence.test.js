@@ -1,0 +1,105 @@
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { addJob, cancelJob, getJob } = require('../src/jobs.js');
+const { runOne } = require('../src/runner.js');
+const { patternEvidenceJob } = require('../src/pattern-evidence.js');
+const { definePattern } = require('../../../packages/core/patterns/definition.js');
+const { evidenceOf } = require('../../../packages/core/patterns/evidence.js');
+const { generateCohort } = require('../../../packages/core/patterns/cohort.js');
+
+const url = process.env.TEST_DATABASE_URL;
+const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
+
+test('evidence job: chunks add up, cancel and other owners store nothing, a rerun adds nothing (ND-2, ND-11, ND-18)', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `evidence_job_${process.pid}_${Date.now()}`;
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
+    const newBatch = async (suffix) => (await db.query(
+      `INSERT INTO batch (name, suffix, owner, data_kind, resource_count) VALUES ($1, $1, 'ann', 'synthetic', 1) RETURNING id`, [suffix])).rows[0].id;
+    const put = (batch, records) => db.query(
+      `INSERT INTO element_record (batch_id, resource_type, resource_id, patient_id, system, code, time_kind, time_start, time_end)
+       SELECT $1, x.resource_type, x.resource_id, x.patient_id, x.system, x.code, 'onset', x.time_start, x.time_end
+       FROM jsonb_to_recordset($2::jsonb) AS x(resource_type text, resource_id text, patient_id text, system text, code text,
+         time_start text, time_end text)`, [batch, JSON.stringify(records)]);
+    const { definition, hash } = definePattern({ a: { system: 's', code: '1' }, b: { system: 's', code: '2' } });
+    const newPattern = async (owner) => {
+      const { rows: [{ id }] } = await db.query('INSERT INTO pattern (owner, name) VALUES ($1, $2) RETURNING id', [owner, 'p']);
+      await db.query('INSERT INTO pattern_version (pattern_id, version, definition, hash) VALUES ($1, 1, $2, $3)', [id, definition, hash]);
+      return id;
+    };
+    const runs = async () => (await db.query('SELECT * FROM evidence_run ORDER BY id')).rows;
+    const states = async (batch, pattern, patients) => (await patternEvidenceJob.chunk(0, { pattern, version: 1, batch, patients }, undefined, db)).states;
+
+    // 300 patients is 6 chunks. The stored result must equal working it out in one go.
+    const cohort = generateCohort({ scenario: 'planted', patients: 300, seed: 3 });
+    const big = await newBatch('big');
+    await put(big, cohort.patients.flatMap((p) => [
+      ...p.a.map((t) => ({ resource_type: 'Condition', resource_id: `${p.id}a`, patient_id: p.id, system: 's', code: '1', time_start: t })),
+      ...p.b.map((t) => ({ resource_type: 'MedicationRequest', resource_id: `${p.id}b`, patient_id: p.id, system: 's', code: '2', time_start: t })),
+      { resource_type: 'Encounter', resource_id: `${p.id}e`, patient_id: p.id, time_start: p.lastSeen },
+    ]));
+    const mine = await newPattern('ann');
+    const run = await addJob(db, 'ann', 'pattern-evidence', { pattern: mine, version: 1, batch: big, patients: 300 });
+    await runOne(db);
+    const job = await getJob(db, run, 'ann');
+    assert.deepEqual([job.state, job.progress, job.total], ['done', 6, 6]);
+    const expected = evidenceOf(cohort.patients, definition);
+    assert.deepEqual(job.result, { pattern: { id: mine, version: 1, hash }, batch: big, definition, ...expected });
+    const [stored] = await runs();
+    assert.deepEqual([stored.owner, stored.pattern_id, stored.version, stored.batch_id], ['ann', mine, 1, big]);
+    assert.deepEqual(stored.result, { ...job.result, job: run });
+
+    // Storing again for the same job adds nothing and is not an error.
+    await patternEvidenceJob.store(db, job, job.result);
+    assert.equal((await runs()).length, 1);
+
+    // A cancel stops the job and stores nothing.
+    const stop = await addJob(db, 'ann', 'pattern-evidence', { pattern: mine, version: 1, batch: big, patients: 300 });
+    const cancelling = { ...patternEvidenceJob, chunk: async (...args) => {
+      const state = await patternEvidenceJob.chunk(...args);
+      await cancelJob(db, stop, 'ann');
+      return state;
+    } };
+    await runOne(db, { 'pattern-evidence': cancelling });
+    assert.equal((await getJob(db, stop, 'ann')).state, 'cancelled');
+    assert.equal((await runs()).length, 1);
+
+    // Someone else's pattern, or a version that is not there, fails and stores nothing.
+    for (const params of [{ pattern: await newPattern('bob'), version: 1 }, { pattern: mine, version: 9 }]) {
+      const bad = await addJob(db, 'ann', 'pattern-evidence', { ...params, batch: big, patients: 50 });
+      await runOne(db);
+      const failed = await getJob(db, bad, 'ann');
+      assert.deepEqual([failed.state, failed.error], ['failed', 'The job failed']);
+    }
+    assert.equal((await runs()).length, 1);
+
+    // A time that is not written down is never skipped: it makes the outcome "unknown" (ND-17).
+    const small = await newBatch('small');
+    const rec = (patient, code, start, end = null) => ({
+      resource_type: 'Condition', resource_id: `${patient}-${code}-${start}`, patient_id: patient, system: 's', code, time_start: start, time_end: end,
+    });
+    const seen = (patient, date) => ({ resource_type: 'Encounter', resource_id: `${patient}-seen`, patient_id: patient, time_start: date });
+    await put(small, [
+      rec('h1', '1', '2020-01-01'), rec('h1', '2', null), seen('h1', '2021-01-01'), // B has no date
+      rec('h2', '1', null), seen('h2', '2021-01-01'), // A has no date
+      rec('h3', '1', '2020-01-01'), rec('h3', '2', '2020-02-01'),
+      rec('h4', '1', '2020-01-01'), seen('h4', '2020-06-01'),
+      rec('h5', '1', '2020-01-01'), seen('h5', '2020-01-15'),
+      rec('h6', '2', '2020-01-01'), // B only, no A, so not in this pattern
+      rec('h7', '1', '2020-01-01'), rec('h7', '9', '2020-01-02', '2020-08-01'), // the latest end time counts as last seen
+    ]);
+    assert.deepEqual(await states(small, mine, 7),
+      ['unknown', 'unknown', 'B after A', 'no B recorded', 'insufficient follow-up', 'no B recorded']);
+  } finally {
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});
