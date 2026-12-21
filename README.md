@@ -18,7 +18,9 @@ Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. The web
 
 ## Screens
 
-With `npm start` running and `NODE_ENV=development` in `.env`, run `npm run web` in a second terminal and open http://127.0.0.1:5173. `npm run web:build` checks that it builds; the API does not serve the built files yet.
+With `npm start` running and `NODE_ENV=development` in `.env`, run `npm run web` in a second terminal and open http://127.0.0.1:5173. `npm run web:build` builds it into `apps/web/dist`, which the API then serves at its own address.
+
+To deploy (for example on Render): build command `npm ci --include=dev && npm run web:build`, start command `npm start`, and leave `NODE_ENV` unset so the session cookie needs HTTPS.
 
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 

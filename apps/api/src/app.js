@@ -1,4 +1,5 @@
 const express = require('express');
+const { join } = require('node:path');
 const { audit } = require('./audit.js');
 const { authRouter } = require('./auth.js');
 const { batchRouter } = require('./batch-routes.js');
@@ -8,12 +9,16 @@ const { viewRouter } = require('./view-routes.js');
 
 const noDb = { db: { query: async () => { throw new Error('No database'); } } };
 
-function createApp(auth = noDb) {
+// Made by `npm run web:build`. The files hold no data, so they are served without sign-in.
+const WEB = join(__dirname, '../../web/dist');
+
+function createApp(auth = noDb, webDir = WEB) {
   const app = express();
   app.disable('x-powered-by');
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
   });
+  app.use(express.static(webDir));
   app.use(audit(auth.db)); // every request below is recorded; health holds no data
   app.use(authRouter(auth)); // routes below this line need a session
   app.use(jobRouter(auth.db));

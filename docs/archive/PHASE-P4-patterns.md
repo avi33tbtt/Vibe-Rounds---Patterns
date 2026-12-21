@@ -4,4 +4,3 @@ Goal and exit: `plan/05-roadmap.md`, P4 (a pattern runs end to end on the fixtur
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P4.11 | Serve the built web app from the API, so the deployed address shows the sign-in page instead of a bare error | S | | ND-8 | TODO |

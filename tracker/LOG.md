@@ -96,3 +96,5 @@
 2026-12-21 P4.8 Patterns screen: define from the batch's elements, list by pattern with versions and fingerprint; 2 markup tests; not clicked through in a browser. Next: P4.9.
 2026-12-21 P4.9 Run screen: start, progress, cancel, all stored runs with limits; 1 markup test; not clicked through. Next: P4.10.
 2026-12-21 P4.10 End to end: import, define, run, read on planted, null, confounded; adds short follow-up and undated cases. Non-replicating waits for P9. Next: P4.11.
+2026-12-21 P4.11 API serves apps/web/dist without sign-in; Render build must run web:build; 1 test. Phase P4 done and archived. Next: none.
+2026-12-21 P5.0 Owner chose option A (named accounts, ND-31) and started phase P5; account row P5.0a added. Next: P5.1.
