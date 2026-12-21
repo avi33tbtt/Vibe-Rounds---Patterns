@@ -121,3 +121,4 @@
 2026-12-21 Owner accepted ND-33 to ND-36 (P9.1), started P9; P9.2 split into P9.2a, P9.2b (tracker only). Next: P9.2a.
 2026-12-21 Owner: start phase P10. P10 OPEN (tracker only). Next: P9.2a.
 2026-12-21 P9.2a Co-occurrence counts in packages/core with small cells hidden; 1 test. Next: P9.2b.
+2026-12-21 Owner: add model help against noise; P10.13 to P10.19, ND-37 PROPOSED. Next: P9.2b.

@@ -15,3 +15,10 @@ limits, and many views use it.
 ## Data quality detail (row P9.4)
 Also: missing terminology mappings, unknown code systems, missing lab units, date precision, resource types,
 and coverage by time period.
+
+## Model help against noise (ND-37)
+The app computes every number; the model reads names, codes and masked aggregates and helps a person decide
+what to look at first. It reuses the existing AI settings, payload builder, reply check and audit (off by
+default). One call covers a batch of links, results are kept, and cost is shown before sending (R10).
+A model tends to favour well-known links and can bury new ones, so its labels never delete anything and are
+scored on planted and null links (P10.19).
