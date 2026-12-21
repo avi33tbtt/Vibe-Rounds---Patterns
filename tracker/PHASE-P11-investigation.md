@@ -5,6 +5,5 @@ a draft without leaving the page; changing lens does not count again; the plante
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P11.13 | Sankey: pick a pathway to see its counts and denominator | S | P11.5 | §13 | TODO |
 | P11.14 | Saved investigations: table and owner-only audited routes (state only, no results) | S | P11.3 | §13, ND-4 | TODO |
 | P11.15 | Saved investigations: save, list and reopen on screen | S | P11.14 | §13, ND-4 | TODO |

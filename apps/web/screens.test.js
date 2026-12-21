@@ -629,3 +629,13 @@ test('network adds a picked node’s neighbours under caps and keeps a trail', a
     initial: ['x', 'y', 'z'].map((from) => ({ from, name: from, links: [] })) });
   assert.match(full, /stops at/);
 });
+
+test('a picked pathway shows its count and denominator', async () => {
+  const of = [[{ element: 0, kind: 'onset' }], [{ element: 1, kind: 'onset' }]];
+  const result = { elements: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], any: 40, unordered: 0,
+    sets: { shown: [], hidden: 0 }, paths: { shown: [{ of, patients: 10 }], hidden: 0 }, moves: [] };
+  const html = (await render('Sequences.jsx', 'SequenceView', { result, initial: JSON.stringify(of) }))
+    .replaceAll('<!-- -->', '');
+  assert.match(html, /10 of the 40 patients with at least one of these \(25%\)/);
+  assert.match(html, /stroke-opacity="0.8"/);
+});

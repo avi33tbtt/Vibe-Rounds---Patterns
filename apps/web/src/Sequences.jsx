@@ -1,10 +1,12 @@
+import { useState } from 'react';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
 const stepText = (step, elements) => step.map((s) => `${name(elements[s.element])} (${s.kind})`).join(' + ');
 
 // Flows between one step and the next, added up from the shown paths only, so nothing hidden comes back.
-export function Sankey({ elements, paths }) {
+export function Sankey({ elements, paths, picked }) {
+  const chosen = new Set(picked?.of.map((step, at) => `${at}|${stepText(step, elements)}`));
   const links = new Map();
   const nodes = new Map();
   for (const { of, patients } of paths) {
@@ -34,8 +36,10 @@ export function Sankey({ elements, paths }) {
         {[...links].map(([link, patients]) => {
           const [a, b] = JSON.parse(link).map((id) => place.get(id));
           const [from, to] = [a.y + a.height / 2, b.y + b.height / 2];
+          const [first, second] = JSON.parse(link);
           return (
-            <path key={link} fill="none" stroke="currentColor" strokeOpacity="0.3" strokeWidth={patients * scale}
+            <path key={link} fill="none" stroke="currentColor"
+              strokeOpacity={chosen.has(first) && chosen.has(second) ? 0.8 : 0.3} strokeWidth={patients * scale}
               d={`M${a.x + 10} ${from} C${a.x + 120} ${from} ${b.x - 110} ${to} ${b.x} ${to}`} />
           );
         })}
@@ -88,7 +92,9 @@ export function Transitions({ elements, moves = [] }) {
   );
 }
 
-export function SequenceView({ result: { elements, any, unordered, sets, paths, moves } }) {
+export function SequenceView({ result: { elements, any, unordered, sets, paths, moves }, initial }) {
+  const [chosen, setChosen] = useState(initial);
+  const picked = paths?.shown.find((p) => JSON.stringify(p.of) === chosen);
   if (any === '<5') return <p>Fewer than 5 patients have any of these, so nothing is shown.</p>;
   const most = Math.max(1, ...sets.shown.map((s) => s.patients));
   return (
@@ -106,12 +112,20 @@ export function SequenceView({ result: { elements, any, unordered, sets, paths, 
       <h3>Order of first records</h3>
       <p className="warn">Order in the records is not cause. A step names the date kind used; different kinds may not
         compare well. "+" means the same day.</p>
-      <Sankey elements={elements} paths={paths.shown} />
+      <Sankey elements={elements} paths={paths.shown} picked={picked} />
+      <p className="quiet">Pick a path in the table to see its count and denominator.</p>
+      {picked && (
+        <p role="status">{picked.of.map((step) => stepText(step, elements)).join(' → ')}: {picked.patients} of the
+          {' '}{any} patients with at least one of these ({Math.round((100 * picked.patients) / any)}%). The {any}
+          {' '}include patients on other paths, in hidden small groups and with an unknown order.</p>
+      )}
       <div className="scroll"><table>
         <thead><tr><th>Path</th><th className="num">Patients</th></tr></thead>
         <tbody>{paths.shown.map((p) => (
           <tr key={JSON.stringify(p.of)}>
-            <td>{p.of.map((step) => stepText(step, elements)).join(' → ')}</td><td className="num">{p.patients}</td>
+            <td><button type="button" aria-pressed={chosen === JSON.stringify(p.of)}
+              onClick={() => setChosen(JSON.stringify(p.of))}>
+              {p.of.map((step) => stepText(step, elements)).join(' → ')}</button></td><td className="num">{p.patients}</td>
           </tr>
         ))}</tbody>
       </table></div>
