@@ -10,11 +10,13 @@ export function AiForm({ settings, onSave, onTest, message, error, testing }) {
   const submit = (event) => {
     event.preventDefault();
     const form = event.target;
-    const { apiKey, model } = Object.fromEntries(new window.FormData(form));
-    onSave({ provider, apiKey: apiKey.trim(), model: model.trim() }, () => { form.elements.apiKey.value = ''; });
+    const { apiKey, model, enabled } = Object.fromEntries(new window.FormData(form));
+    onSave({ enabled: enabled === 'on', provider, apiKey: apiKey.trim(), model: model.trim() }, () => { form.elements.apiKey.value = ''; });
   };
   return (
     <form className="sign-in" onSubmit={submit}>
+      <p className={settings.enabled ? undefined : 'quiet'}>AI is {settings.enabled ? 'on' : 'off'}. Everything else works either way.</p>
+      <span><input id="ai-on" name="enabled" type="checkbox" defaultChecked={settings.enabled} /> <label htmlFor="ai-on">Turn AI on</label></span>
       <label>Provider<select name="provider" value={provider} onChange={(e) => setProvider(e.target.value)}>
         {settings.providers.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
       </select></label>
@@ -26,7 +28,7 @@ export function AiForm({ settings, onSave, onTest, message, error, testing }) {
         <input name="model" defaultValue={changed ? '' : settings.model} placeholder={chosen.hint} required={changed && settings.hasKey} />
       </label>
       <button>Save</button>
-      <button type="button" onClick={onTest} disabled={testing || changed || !settings.hasKey || !settings.model}>Test connection</button>
+      <button type="button" onClick={onTest} disabled={testing || changed || !settings.enabled || !settings.hasKey || !settings.model}>Test connection</button>
       {message && <p role="status">{message}</p>}
       {error && <p className="warn" role="alert">{error}</p>}
     </form>

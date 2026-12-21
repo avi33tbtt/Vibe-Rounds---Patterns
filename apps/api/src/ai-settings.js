@@ -9,7 +9,9 @@ const MODEL = /^[A-Za-z0-9._:/-]{3,100}$/;
 async function readSettings(db) {
   const { rows } = await db.query("SELECT key, value FROM app_setting WHERE key LIKE 'ai.%'");
   const saved = Object.fromEntries(rows.map((r) => [r.key.slice(3), r.value]));
-  return { provider: saved.provider ?? 'openrouter', apiKey: saved.apiKey ?? '', model: saved.model ?? '' };
+  // Off unless an admin has turned it on (ND-21).
+  return { enabled: saved.enabled === 'true', provider: saved.provider ?? 'openrouter',
+    apiKey: saved.apiKey ?? '', model: saved.model ?? '' };
 }
 
 function publicSettings({ apiKey, ...rest }) {
@@ -19,18 +21,19 @@ function publicSettings({ apiKey, ...rest }) {
 
 // An empty key or model keeps the saved one. A new provider needs both again, so a key never moves host.
 async function saveSettings(db, body, now) {
-  const { provider = now.provider, apiKey = '', model = '' } = body ?? {};
+  const { enabled = now.enabled, provider = now.provider, apiKey = '', model = '' } = body ?? {};
   const refuse = (message) => { throw Object.assign(new Error(message), { status: 400 }); };
+  if (typeof enabled !== 'boolean') refuse('enabled must be true or false');
   if (!Object.hasOwn(PROVIDERS, provider)) refuse('Unknown provider');
   if (apiKey !== '' && !(typeof apiKey === 'string' && KEY.test(apiKey))) refuse('The key needs 8 to 500 characters with no spaces');
   if (model !== '' && !(typeof model === 'string' && MODEL.test(model))) refuse('The model name has characters a model name cannot have');
   if (provider !== now.provider && now.apiKey && (!apiKey || !model)) refuse("A new provider needs that provider's key and model");
-  const next = { provider, apiKey: apiKey || now.apiKey, model: model || now.model };
+  const next = { enabled, provider, apiKey: apiKey || now.apiKey, model: model || now.model };
   // One statement, so a key is never saved against the wrong provider.
   await db.query(
     `INSERT INTO app_setting (key, value) SELECT * FROM unnest($1::text[], $2::text[])
      ON CONFLICT (key) DO UPDATE SET value = EXCLUDED.value, updated_at = now()`,
-    [Object.keys(next).map((k) => `ai.${k}`), Object.values(next)]);
+    [Object.keys(next).map((k) => `ai.${k}`), Object.values(next).map(String)]);
   return next;
 }
 
@@ -39,6 +42,7 @@ const aiTestJob = (fetchImpl) => ({
   total: () => 1,
   chunk: async (_i, _p, _soFar, db) => {
     const settings = await readSettings(db);
+    if (!settings.enabled) return { ok: false, model: settings.model, error: 'AI is off' }; // turned off while queued
     try {
       await askModel(settings, { system: 'This is a connection test.', user: 'Reply OK', maxTokens: 50 }, fetchImpl);
       return { ok: true, model: settings.model };
@@ -68,12 +72,13 @@ function aiRouter(db) {
       if (error.status !== 400) throw error;
       return void res.status(400).json({ error: error.message });
     }
-    res.locals.auditDetail = { provider: next.provider, model: next.model, newKey: !!req.body?.apiKey };
+    res.locals.auditDetail = { enabled: next.enabled, provider: next.provider, model: next.model, newKey: !!req.body?.apiKey };
     res.json(publicSettings(next));
   });
 
   router.post('/api/ai/test', admin, async (_req, res) => {
-    const { apiKey, model, provider } = await readSettings(db);
+    const { enabled, apiKey, model, provider } = await readSettings(db);
+    if (!enabled) return void res.status(409).json({ error: 'AI is off' });
     if (!apiKey || !model) return void res.status(409).json({ error: 'Save a key and a model first' });
     const job = await addJob(db, res.locals.user, 'ai-test');
     res.locals.auditDetail = { job, provider, model };

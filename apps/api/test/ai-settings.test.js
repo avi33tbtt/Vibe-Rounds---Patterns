@@ -37,8 +37,31 @@ test('AI settings: admin only, the key never comes back, a new provider needs a 
     assert.equal((await call(cy, '/api/ai/settings')).status, 403);
     assert.equal((await call(cy, '/api/ai/settings', { apiKey: key })).status, 403);
     assert.equal((await call(boss, '/api/ai/test', {})).status, 409);
+    assert.equal((await (await call(boss, '/api/ai/settings')).json()).enabled, false); // off by default
+
+    // Every screen's requests work with AI off, and again with AI on but broken (ND-21).
+    const subject = { reference: 'Patient/P1' };
+    const bundle = { resourceType: 'Bundle', entry: [{ resource: { resourceType: 'Patient', id: 'P1' } },
+      { resource: { resourceType: 'Condition', id: 'c1', subject, code: { coding: [{ system: 's', code: '1' }] }, onsetDateTime: '2020-01-01' } }] };
+    const { batch } = await (await call(boss, '/api/batches', { dataKind: 'synthetic', batchName: 'ai_off', bundle })).json();
+    await runOne(db);
+    const definition = { a: { system: 's', code: '1' }, b: { system: 's', code: '2' } };
+    const { id } = await (await call(boss, '/api/patterns', { name: 'demo', definition })).json();
+    const patient = ['', '/conditions-treatments', '/labs', '/treatment-pairs', '/timeline', '/events']
+      .map((view) => `/api/batches/${batch}/patients/P1${view}`);
+    const screens = ['/api/me', '/api/batches', `/api/batches/${batch}/elements`, `/api/batches/${batch}/patients`, ...patient,
+      `/api/batches/${batch}/population/conditions-treatments`, '/api/patterns', `/api/patterns/${id}/runs`,
+      '/api/registry', `/api/patterns/${id}/reviews`];
+    const allWork = async () => {
+      for (const route of screens) assert.equal((await call(boss, route)).status, 200, route);
+    };
+    await allWork();
+    await call(boss, '/api/ai/settings', { enabled: true, apiKey: 'broken-key-000', model: 'no/model' });
+    await allWork();
+    await call(boss, '/api/ai/settings', { enabled: false });
+    assert.equal((await call(boss, '/api/ai/test', {})).status, 409);
     assert.equal((await call(boss, '/api/ai/settings', { provider: 'evil' })).status, 400);
-    const saved = await (await call(boss, '/api/ai/settings', { apiKey: key, model: 'a/b-model' })).text();
+    const saved = await (await call(boss, '/api/ai/settings', { enabled: true, apiKey: key, model: 'a/b-model' })).text();
     assert.ok(!saved.includes(key) && saved.includes('"keyLast4":"abcd"'));
     assert.ok(!(await (await call(boss, '/api/ai/settings')).text()).includes(key));
     assert.equal((await call(boss, '/api/ai/settings', { provider: 'openai' })).status, 400);
