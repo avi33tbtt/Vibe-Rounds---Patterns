@@ -9,7 +9,7 @@ Needs Node 22.18 or newer (`.nvmrc`).
     npm ci
     cp .env.example .env
     npm start        # GET http://127.0.0.1:3057/api/health
-    npm run migrate   # needs PostgreSQL and DATABASE_URL
+    npm run migrate   # optional: npm start does this itself
     npm test
 
 ## Sign in

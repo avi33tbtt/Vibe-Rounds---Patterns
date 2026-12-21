@@ -1,7 +1,9 @@
 require('dotenv/config');
 const pg = require('pg');
+const { pathToFileURL } = require('node:url');
 const { createApp } = require('./app.js');
 const { MIN_PASSWORD } = require('./auth.js');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { startRunner } = require('./runner.js');
 
 const port = Number(process.env.PORT || 3057);
@@ -17,9 +19,28 @@ if (!username || !password || password.length < MIN_PASSWORD) {
   console.warn(`Sign-in is locked: set APP_USERNAME and APP_PASSWORD (at least ${MIN_PASSWORD} characters)`);
 }
 
-startRunner(db);
+// Creates any missing tables before serving. Applied migrations are skipped.
+async function createTables() {
+  const client = await db.connect(); // one connection, for the lock and the transactions
+  try {
+    const done = await migrate(client, await loadMigrations(pathToFileURL(`${__dirname}/../../../db/migrations/`)));
+    if (done.length) console.log(`Applied: ${done.join(', ')}`);
+  } finally {
+    client.release();
+  }
+}
 
-createApp({ db, username, password, secureCookie: process.env.NODE_ENV !== 'development' }).listen(port, host, (error) => {
-  if (error) throw error;
-  console.log(`API on http://${host}:${port}`);
+async function start() {
+  await createTables();
+  startRunner(db);
+
+  createApp({ db, username, password, secureCookie: process.env.NODE_ENV !== 'development' }).listen(port, host, (error) => {
+    if (error) throw error;
+    console.log(`API on http://${host}:${port}`);
+  });
+}
+
+start().catch((error) => {
+  console.error(error.message);
+  process.exit(1);
 });

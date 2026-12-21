@@ -50,3 +50,4 @@
 2026-12-21 ND-28: converted TypeScript to JavaScript, removed type check. Next: P2.3.
 2026-12-21 Owner: switched module loading to require (CommonJS). Next: match shared tables.
 2026-12-21 ND-29: import writes the shared fhir_* batch tables; raw_resource dropped; audit table renamed. Next: P2.3.
+2026-12-21 Owner: npm start now creates missing tables itself. Next: P2.3.
