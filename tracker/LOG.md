@@ -23,3 +23,4 @@
 2026-12-21 P1.3c CI PostgreSQL 16 service and migration test. Pushed direct. Next: P1.4 (split).
 2026-12-21 P1.4 split into P1.4a (YOU) to P1.4e (tracker only). Pushed direct. Next: P1.4b.
 2026-12-21 ND-27: sign-in is one env user name and password for now; P1.4 rows redone, P1.13 (YOU) added. Pushed direct. Next: P1.4b.
+2026-12-21 P1.4b Sessions migration and store, 1 test (PostgreSQL 16). Pushed direct. Next: P1.4c.
