@@ -152,3 +152,4 @@
 2026-12-21 P9.7d and P9.7e reworded: links are of a third element (the selected one defines a group). Next: P9.7d.
 2026-12-21 P9.7d Links of a third element within each group, beside the group share; unit and db tests. Next: P9.7e.
 2026-12-21 P9.7e Explore: choose a third element, its links shown per group; 1 markup test. Next: P9.8.
+2026-12-21 P9.8 split into P9.8a to P9.8c (tracker only). Next: P9.8a.
