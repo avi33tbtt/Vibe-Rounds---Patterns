@@ -75,3 +75,4 @@
 2026-12-21 P3.7 Events route and screen: same-day start and end is one event, same time folds; 1 test extended. Next: P3.8.
 2026-12-21 P3.8 Pair rows sorted by diagnosis date then code, treatments likewise; 1 test. Next: P3.9.
 2026-12-21 P3.9 split into P3.9a to P3.9d (tracker only). Next: P3.9a.
+2026-12-21 P3.9a Population conditions and treatments route; groups under 5 patients masked; 1 test extended. Next: P3.9b.

@@ -104,6 +104,21 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.equal(nodes.find((n) => n.time === '2023-03-20T09:00:00Z').count, 5);
     assert.deepEqual(nodes.find((n) => n.time === '2021-03-17').events.map((e) => e.what), ['recorded']);
 
+    // Population tables: a group of 5 is shown, a group of 1 is masked, no dates (ND-2).
+    const subject = (n) => ({ reference: `Patient/P${n}` });
+    const condition = (id, n, code) => ({
+      resourceType: 'Condition', id, subject: subject(n), onsetDateTime: '2020-01-01',
+      code: { coding: [{ system: 'http://snomed.info/sct', code }] },
+    });
+    const people = [1, 2, 3, 4, 5].flatMap((n) => [{ resourceType: 'Patient', id: `P${n}` }, condition(`c${n}`, n, '59621000')]);
+    const entry = [...people, condition('rare', 1, '271737000')].map((resource) => ({ resource }));
+    const crowd = await addBatch(db, 'tester', 'synthetic', 'crowd', entry.length, { resourceType: 'Bundle', type: 'collection', entry });
+    await addJob(db, 'tester', 'import', { batch: crowd, count: entry.length });
+    await runOne(db);
+    const population = await json(`/api/batches/${crowd}/population/conditions-treatments`);
+    assert.deepEqual(population.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.dates]),
+      [['271737000', '<5', null, undefined], ['59621000', 5, 5, undefined]]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
