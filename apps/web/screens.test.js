@@ -36,3 +36,11 @@ test('patient list links to the patient and shows counts under their words', asy
   assert.match(html, /href="#\/1\/patients\/SYN-001"/);
   assert.match(html, /Data points/);
 });
+
+test('conditions table groups by class and labels the kind of date', async () => {
+  const dates = [{ timeKind: 'onset', first: '2017-02-01', last: '2023-03-01' }];
+  const groups = [{ class: 'pregnancy', elements: [{ ...element, meaning: 'Placeholder', dates }] }];
+  const html = await render('ConditionsTreatments.jsx', 'Groups', { groups, empty: 'none' });
+  assert.match(html, /<h3>pregnancy<\/h3>/);
+  assert.match(html, /onset 2017-02-01 to 2023-03-01/);
+});

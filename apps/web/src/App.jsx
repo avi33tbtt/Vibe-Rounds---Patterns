@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
+import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
 
 function SignIn({ onDone }) {
@@ -48,6 +49,7 @@ function Page({ batch, route }) {
     <div key={route.patient}>
       <h1>Patient {route.patient}</h1>
       <PatientSummary batch={batch} patient={route.patient} />
+      <ConditionsTreatments batch={batch} patient={route.patient} />
     </div>
   );
 }

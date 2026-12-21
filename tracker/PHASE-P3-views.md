@@ -4,8 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P3.3 | Patient conditions and treatments tables, grouped by class | S | P2.3 | R1 | SPLIT |
-| P3.3b | Patient conditions and treatments screen | S | P3.3a | R1 | TODO |
 | P3.4 | Timeline with episodes and ticks (R3) | M | P3.3 | R3 | SPLIT |
 | P3.4b | Timeline screen | S | P3.4a | R3 | TODO |
 | P3.5 | Background versus linked treatments; missing-pair explanation (R2) | M | P3.3 | R2 | SPLIT |
