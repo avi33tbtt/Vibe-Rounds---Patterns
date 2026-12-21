@@ -25,7 +25,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P10.14a.
+- Last delivered: P10.14b.
 - **Next row: P10.7**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
 - ACCEPTED 2026-12-21: ND-33 to ND-39. ND-40, ND-41 accepted by the owner. P11 OPEN; P10 OPEN.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
@@ -45,7 +45,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later: exploration | `docs/archive/PHASE-P9-explore.md` | DONE | 0 | 0 |
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
-| P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 17 | 14 |
+| P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 16 | 14 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.
 

@@ -1,5 +1,6 @@
 const { setImmediate: yieldTurn } = require('node:timers/promises');
 const { aiAssessmentJob } = require('./ai-assess.js');
+const { aiTriageJob } = require('./ai-triage.js');
 const { aiTestJob } = require('./ai-settings.js');
 const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, linkChecksJob, stabilityJob } = require('./co-occurrence.js');
 const { importJob } = require('./import.js');
@@ -30,6 +31,7 @@ const handlers = {
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),
+  'ai-triage': aiTriageJob(),
 };
 
 // Runs one queued job to its end. False if there was none.
