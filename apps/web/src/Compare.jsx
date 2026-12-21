@@ -29,6 +29,7 @@ export function CompareTable({ result: { groups, sizes, both, compared, elements
           ))}</tbody>
         </table></div>
       )}
+      {elements.length > 0 && <GroupLinks titles={titles} elements={elements} />}
       {elements.length > 0 && <GroupBars titles={titles} elements={elements} />}
     </>
   );
@@ -55,5 +56,26 @@ export function GroupBars({ titles, elements }) {
         </div>
       ))}
     </details>
+  );
+}
+
+// Demo cut-off (ND-6): 10 percentage points between the two groups. Hidden shares are never compared.
+const GAP = 0.1;
+const apart = ({ groups: [a, b] }) => a.share - b.share;
+
+export function GroupLinks({ titles, elements }) {
+  const comparable = elements.filter((e) => e.groups.every((g) => g.share !== null));
+  const differ = comparable.filter((e) => Math.abs(apart(e)) >= GAP - 1e-9)
+    .sort((a, b) => Math.abs(apart(b)) - Math.abs(apart(a)));
+  return (
+    <>
+      <h3>Links that differ between the groups</h3>
+      <p className="quiet">{differ.length} of {comparable.length} comparable elements differ by 10 points or more (demo
+        cut-off). {elements.length - comparable.length} with a hidden share are not compared. Chance can do this.</p>
+      <ul>{differ.map((e) => (
+        <li key={`${e.system}|${e.code}`}>{name(e)}: higher in {titles[apart(e) > 0 ? 0 : 1]},
+          {' '}{percent(e.groups[0].share)} and {percent(e.groups[1].share)}</li>
+      ))}</ul>
+    </>
   );
 }

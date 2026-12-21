@@ -185,3 +185,4 @@
 2026-12-21 P9.13c Explore: groups and bridges list; 1 markup test. Next: P9.14.
 2026-12-21 P9.14 split into P9.14a to P9.14e (tracker only). Next: P9.14a.
 2026-12-21 P9.14a Explore: grouped bars of the compared groups; 1 markup test. Next: P9.14b.
+2026-12-21 P9.14b Explore: links that differ between the groups, 10 points (demo); 1 markup test. Next: P9.14c.

@@ -384,3 +384,13 @@ test('grouped bars draw no bar for a hidden share', async () => {
   assert.equal(html.match(/<rect /g).length, 3);
   assert.match(html, /One: hidden/);
 });
+
+test('group links list only comparable differences and count the hidden ones', async () => {
+  const elements = [{ system: 's', code: 'B', meaning: 'Beta', groups: [{ share: 0.8 }, { share: 0.3 }] },
+    { system: 's', code: 'C', meaning: 'Gamma', groups: [{ share: null }, { share: 0.5 }] }];
+  const html = (await render('Compare.jsx', 'GroupLinks', { titles: ['One', 'Two'], elements })).replaceAll('<!-- -->', '');
+  assert.match(html, /1 of 1 comparable/);
+  assert.match(html, /1 with a hidden share/);
+  assert.match(html, /Beta: higher in One, *80% and 30%/);
+  assert.doesNotMatch(html, /Gamma/);
+});
