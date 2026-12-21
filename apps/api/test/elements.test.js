@@ -5,7 +5,9 @@ const { pathToFileURL } = require('node:url');
 const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
+const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { addBatch } = require('../src/batches.js');
+const { readElements } = require('../src/elements.js');
 const { addJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 
@@ -32,6 +34,13 @@ test('import builds one element record per record, time kinds apart', { skip }, 
       'SELECT DISTINCT resource_type, time_kind FROM element_record ORDER BY 1');
     assert.deepEqual(kinds.rows.map((r) => `${r.resource_type}:${r.time_kind}`),
       ['Condition:onset', 'Immunization:effective', 'MedicationRequest:recorded', 'Observation:effective', 'Procedure:effective']);
+    // 21 elements; the default diagnosis view is 3 of them (R1).
+    assert.equal((await readElements(db, batch)).length, 21);
+    await db.query('CREATE TABLE snomed_concept (code text, display text, source text)');
+    await db.query("INSERT INTO snomed_concept VALUES ('59621000', 'Placeholder shared', 't')");
+    const view = await readElements(db, batch, { classes: DEFAULT_DIAGNOSIS_CLASSES });
+    assert.deepEqual(view.map((e) => [e.code, e.meaning]),
+      [['271737000', null], ['59621000', 'Placeholder shared'], ['72892002', null]]);
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

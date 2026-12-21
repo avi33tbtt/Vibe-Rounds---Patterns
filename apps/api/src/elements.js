@@ -1,3 +1,5 @@
+const { classify } = require('../../../packages/core/elements/classify.js');
+
 // Resource type -> its table, where the code is, and [time kind, start, end] choices in order of preference.
 const SOURCES = {
   Condition: ['diagnosis', 'code', (r) => [['onset', r.onsetDateTime, r.abatementDateTime], ['recorded', r.recordedDate]]],
@@ -31,4 +33,22 @@ async function buildElements(db, batch) {
     [batch.id, JSON.stringify(rows.map((row) => toRecord(row.json_content, row.patient_id)))]);
 }
 
-module.exports = { buildElements };
+// The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
+// meaning is null when no name is loaded; class and kind come from the rules at read time.
+async function readElements(db, batchId, { classes } = {}) {
+  // The other apps' SNOMED names are used when that table is there.
+  const shared = (await db.query("SELECT to_regclass('snomed_concept') IS NOT NULL AS found")).rows[0].found;
+  const { rows } = await db.query(
+    `SELECT e.system, e.code, count(*)::int AS records, count(DISTINCT e.patient_id)::int AS patients,
+       coalesce(max(c.display), ${shared ? 'max(s.display)' : 'NULL'}) AS meaning
+     FROM element_record e
+     LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
+     ${shared ? "LEFT JOIN snomed_concept s ON e.system = 'http://snomed.info/sct' AND s.code = e.code" : ''}
+     WHERE e.batch_id = $1 AND e.code IS NOT NULL
+     GROUP BY e.system, e.code ORDER BY e.system, e.code`,
+    [batchId]);
+  const elements = rows.map((row) => ({ ...row, ...classify(row.system, row.code) }));
+  return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
+}
+
+module.exports = { buildElements, readElements };
