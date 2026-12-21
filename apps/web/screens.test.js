@@ -366,3 +366,13 @@ test('repeat encounters shows hidden bands and does not read none recorded as no
   assert.match(html, /Hidden/);
   assert.match(html, /is not proof of none/);
 });
+
+test('communities name the bridge, say how many pairs were looked at and that it is not cause', async () => {
+  const m = (meaning, bridge = false) => ({ system: 's', code: meaning, meaning, bridge });
+  const result = { element: { meaning: 'Alpha' }, available: 4, pairs: 6, groups: [[m('Beta'), m('Gamma', true), m('Delta')], [m('Zeta')]] };
+  const html = (await render('Pictures.jsx', 'Communities', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /Group of 3: Beta, Gamma \(bridge\), Delta/);
+  assert.match(html, /No join shown: Zeta/);
+  assert.match(html, /6 pairs looked at/);
+  assert.match(html, /Not cause/);
+});

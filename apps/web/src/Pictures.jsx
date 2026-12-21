@@ -60,3 +60,22 @@ export function Network({ element, links }) {
     </details>
   );
 }
+
+export function Communities({ result: { element, groups, pairs, available } }) {
+  const count = groups.reduce((n, g) => n + g.length, 0);
+  if (!count) return <p>No element has a shown, raised link with {name(element)}, so there is nothing to group.</p>;
+  return (
+    <>
+      <p className="quiet">{count} of {available} raised links grouped; {pairs} pairs looked at. Among patients with
+        {' '}{name(element)}, a join needs 5 or more with both and a raised share. Demo cut-offs.</p>
+      <p className="warn">A group can be held together by a chain, so two members may not be directly joined. Many
+        pairs give chance joins. Not cause.</p>
+      <ul>{groups.map((g) => (
+        <li key={key(g[0])}>
+          {g.length === 1 ? 'No join shown: ' : `Group of ${g.length}: `}
+          {g.map((m) => `${name(m)}${m.bridge ? ' (bridge)' : ''}`).join(', ')}
+        </li>
+      ))}</ul>
+    </>
+  );
+}

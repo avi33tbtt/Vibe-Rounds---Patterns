@@ -5,7 +5,7 @@ import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
-import { Heatmap, Network } from './Pictures.jsx';
+import { Communities, Heatmap, Network } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -269,6 +269,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       </label></p>
       <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
         Result={CoOccurrenceTable} />
+      <h2>Groups and bridges</h2>
+      <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
+        label="Show groups among linked elements" Result={Communities} />
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />
