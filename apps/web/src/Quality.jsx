@@ -57,18 +57,57 @@ export function LabUnits({ labUnits: { missing, mixed } }) {
   );
 }
 
+const FOLLOW_UP = [['unknown', 'Unknown (no day-level date)'], ['oneDay', 'One day only'],
+  ['underYear', 'Under 1 year'], ['yearOrMore', '1 year or more']];
+const DENSITY = [['under10', '1 to 9 records'], ['under100', '10 to 99'], ['more', '100 or more']];
+
+// One row of patient counts per group; a group with a small band has no numbers at all.
+function Bands({ first, columns, rows }) {
+  return (
+    <div className="scroll"><table>
+      <thead><tr>
+        <th>{first}</th>{columns.map(([id, label]) => <th key={id} className="num">{label}</th>)}
+      </tr></thead>
+      <tbody>{rows.map(({ group, bands }) => (
+        <tr key={group}>
+          <td>{group}</td>{columns.map(([id]) => <td key={id} className="num">{bands ? bands[id] : 'Hidden'}</td>)}
+        </tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
+export function Reach({ followUp, density, coverage }) {
+  if (!followUp.length && !coverage.length) return <p>No records to measure in this batch.</p>;
+  return (
+    <>
+      <h2>Follow-up available (patients)</h2>
+      <Bands first="Time kind" columns={FOLLOW_UP} rows={followUp} />
+      <h2>Records per patient (patients)</h2>
+      <Bands first="Records" columns={DENSITY} rows={[{ group: 'All checked types', bands: density }]} />
+      <h2>Coverage by year</h2>
+      {coverage.map(({ timeKind, years }) => (
+        <p key={timeKind}>{timeKind}: {years
+          ? years.map((y) => `${y.year}: ${y.records} records, ${y.patients} patients`).join('; ')
+          : 'Hidden (a year has <5 patients)'}</p>
+      ))}
+    </>
+  );
+}
+
 export default function Quality({ batch }) {
   return (
     <>
       <p className="quiet">Numbers are records. A gap in the data is not a finding about a patient, and it can look like
         a pattern. Encounters and allergies are not checked yet. The list of known code systems is a demo list.</p>
-      <Load path={`/api/batches/${batch}/quality`}>{({ types, labUnits }) => (
+      <Load path={`/api/batches/${batch}/quality`}>{({ types, labUnits, ...reach }) => (
         <>
           <QualityTable types={types} />
           <h2>How exact the dates are</h2>
           <PrecisionTable types={types} />
           <h2>Lab units</h2>
           <LabUnits labUnits={labUnits} />
+          <Reach {...reach} />
         </>
       )}</Load>
     </>

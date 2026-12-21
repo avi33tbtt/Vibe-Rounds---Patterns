@@ -50,7 +50,7 @@ test('quality route: gaps by resource type, small groups hidden, none shown as 0
     const { batch } = await (await call('/api/batches',
       { dataKind: 'synthetic', batchName: 'q', bundle: { resourceType: 'Bundle', entry } })).json();
     await runOne(db);
-    const { types: [conditions, observations], labUnits } = await (await call(`/api/batches/${batch}/quality`)).json();
+    const { types: [conditions, observations], labUnits, followUp, density, coverage } = await (await call(`/api/batches/${batch}/quality`)).json();
     const [six, none] = [{ records: 6, patients: 6 }, { records: 0, patients: 0 }];
     assert.deepEqual(conditions, {
       resourceType: 'Condition', all: { records: 24, patients: 10 }, missingDate: six,
@@ -63,6 +63,12 @@ test('quality route: gaps by resource type, small groups hidden, none shown as 0
       missing: { records: 5, patients: 5 },
       mixed: [{ system: 'http://loinc.org', code: 'L', meaning: null, units: ['g', 'mg'], patients: 6 }],
     });
+    // One day-dated condition day per patient; month-dated results have unknown follow-up.
+    const bands = (unknown, oneDay) => ({ unknown, oneDay, underYear: 0, yearOrMore: 0 });
+    assert.deepEqual(followUp.map((f) => f.bands).sort((a, b) => a.unknown - b.unknown), [bands(0, 10), bands(6, 0)]);
+    assert.deepEqual(density, { under10: 10, under100: 0, more: 0 });
+    assert.equal(coverage.length, 2);
+    assert.ok(coverage.every((c) => c.years === null || c.years.every((y) => y.patients >= 5)));
     assert.equal((await call('/api/batches/999/quality')).status, 404);
   } finally {
     server.close();
