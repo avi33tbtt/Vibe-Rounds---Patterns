@@ -9,3 +9,4 @@
 2026-12-21 P0.2d Wrote ND-11 to ND-26 into DECISIONS.md as PROPOSED, one row each. Next: P0.3.
 2026-12-21 P0.10 Owner accepted ND-11 to ND-26.
 2026-12-21 P0.3 Stack and UI options; proposed ND-8 (Node TypeScript, PostgreSQL, React and Vite, shared tables, DB job queue). Next: P0.4.
+2026-12-21 P0.4 Hosting, tenancy and sign-in options; proposed ND-9, ND-10. ND-8 ACCEPTED by owner. Next: P0.5.

@@ -25,15 +25,15 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.3 (`docs/stack-options.md`, proposed ND-8). ND-11 to ND-26 ACCEPTED (replaces row P0.10).
-- **Next row: P0.4** (hosting, tenancy, auth options; proposed ND-9, ND-10). Then P0.5, P0.7.
-- ND-1 to ND-7 and ND-11 to ND-26 ACCEPTED 2026-12-21. ND-8 PROPOSED; ND-9, ND-10 not yet written.
+- Last delivered: P0.4 (`docs/hosting-auth-options.md`, proposed ND-9 and ND-10). ND-8 ACCEPTED.
+- **Next row: P0.5** (real-use policy skeleton). Then P0.7.
+- ACCEPTED 2026-12-21: ND-1 to ND-8 and ND-11 to ND-26. PROPOSED: ND-9, ND-10 (accepted in P0.9).
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 5 | 0 |
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 4 | 0 |
 | P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 10 | 4 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
