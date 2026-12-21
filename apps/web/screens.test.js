@@ -446,3 +446,14 @@ test('chord view draws one chord per join and nothing without joins', async () =
   assert.equal(html.match(/<path /g).length, 1);
   assert.equal(await render('Pictures.jsx', 'Chord', { groups, joins: [] }), '');
 });
+
+test('survival table shows points and counts, and no curve for a small group', async () => {
+  const point = { day: 30, survival: 0.75, low: 0.5, high: 0.887, events: 5, censored: 0, atRisk: 15 };
+  const curves = [{ timeKind: 'onset', patients: 20, excluded: null, points: [point] },
+    { timeKind: 'recorded', patients: null, excluded: null, points: [] }];
+  const html = (await render('Survival.jsx', 'SurvivalView', { result: { curves } })).replaceAll('<!-- -->', '');
+  assert.match(html, /75%/);
+  assert.match(html, /50% to 89%/);
+  assert.match(html, /Fewer than 20 patients/);
+  assert.match(html, /Not cause/);
+});

@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
+import { SurvivalView } from './Survival.jsx';
 import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
 import { EncounterView, JourneyView, RecurrenceView } from './Journeys.jsx';
@@ -242,6 +243,23 @@ function LabPair({ batch, lab, labs }) {
   );
 }
 
+function TimeTo({ batch, element, others }) {
+  const [chosen, setChosen] = useState('');
+  if (!others.length) return <p>There is no second element to follow to.</p>;
+  const other = others.find((e) => key(e) === chosen) ?? others[0];
+  return (
+    <>
+      <p><label>Until first{' '}
+        <select value={key(other)} onChange={(e) => setChosen(e.target.value)}>
+          {others.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={key(other)} batch={batch} element={element} kind="survival" label="Show survival curve"
+        Result={SurvivalView} extra={{ other: { system: other.system, code: other.code } }} />
+    </>
+  );
+}
+
 // Box plots of one lab in the two groups chosen above.
 function LabBoxes({ batch, first, second, labs }) {
   const [chosen, setChosen] = useState('');
@@ -327,6 +345,9 @@ export function Picker({ batch, elements, selected = '', onSelect }) {
       <h2>Before and after</h2>
       <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
         label="Show before and after" Result={BeforeAfter} />
+      <h2>Time to another element</h2>
+      <TimeTo key={`survival|${key(element)}`} batch={batch} element={element}
+        others={named.filter((e) => key(e) !== key(element))} />
       <h2>Recorded again</h2>
       <Count key={`again|${key(element)}`} batch={batch} element={element} kind="recurrence" label="Show recurrence"
         Result={RecurrenceView} />
