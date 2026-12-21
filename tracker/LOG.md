@@ -31,3 +31,4 @@
 2026-12-21 P1.6b Job runner, stale recovery, test job, 1 test; tried with the server. Pushed direct. Next: P1.6c.
 2026-12-21 P1.6c Job start, status and cancel routes, owner only, audited; 1 test. Pushed direct. Next: P1.12 (approved).
 2026-12-21 P1.12 Owner approved: TypeScript, ESLint and type packages; typecheck and lint in CI, both clean. Pushed direct. Next: P1.7.
+2026-12-21 P1.7 Glossary from ND-13 to 16, ND-2, ND-5 and R1 to R15; two points marked undecided. Pushed direct. Next: P1.8.
