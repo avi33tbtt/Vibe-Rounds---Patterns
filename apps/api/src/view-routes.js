@@ -9,6 +9,7 @@ const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/c
 const { getBatch } = require('./batches.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
+const { readQuality } = require('./quality.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
   .map((name) => ({ class: name, elements: elements.filter((e) => e.class === name) }));
@@ -191,6 +192,11 @@ function viewRouter(db) {
     const job = await addJob(db, res.locals.user, 'population-pairs', { batch, patients });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
+  });
+
+  // Gaps in the imported records, by resource type.
+  router.get('/api/batches/:batch/quality', async (req, res) => {
+    res.json({ types: await readQuality(db, req.params.batch) });
   });
 
   // Starts the co-occurrence count for one named element. Progress and result are on the job routes.

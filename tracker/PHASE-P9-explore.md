@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.4 | Data quality screen: missing dates, codes, names and units, duplicates, follow-up, record density | M | P9.1 | §11, ND-17 | SPLIT |
-| P9.4a | Quality counts by resource type: missing date, code or name; unknown code system; route; 1 test | S | P9.1 | §11, ND-17 | TODO |
 | P9.4b | Data quality tab showing those counts, small cells hidden; 1 test | S | P9.4a | §11, ND-2 | TODO |
 | P9.4c | Add lab units (missing, mixed), date precision and duplicate records; 1 test | S | P9.4b | §12 | TODO |
 | P9.4d | Add follow-up available, record density and coverage by year; 1 test | S | P9.4c | §12, ND-2 | TODO |

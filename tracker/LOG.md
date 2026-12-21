@@ -128,3 +128,4 @@
 2026-12-21 P9.3a Explore tab: element picker, co-occurrence count and table with base rate; 1 markup test. Next: P9.3b.
 2026-12-21 P9.3b Signal view (default) ranked by gap from base rate, Explore shows all; 1 markup test. Next: P9.4.
 2026-12-21 P9.4 split into P9.4a to P9.4d (tracker only). Next: P9.4a.
+2026-12-21 P9.4a Quality counts by type (date, code, name, system) and route, small groups hidden; 1 db test. Next: P9.4b.
