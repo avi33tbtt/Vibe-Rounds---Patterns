@@ -27,6 +27,8 @@ An admin opens **AI settings** in the app, picks a provider (OpenRouter, ChatGPT
 
 ## Screens
 
+Everything can be done in the browser: **Data** loads a demo cohort or a FHIR Bundle file, and **Users** (admin) adds named users and reviewers. Batches and patterns belong to the account that made them.
+
 With `npm start` running and `NODE_ENV=development` in `.env`, run `npm run web` in a second terminal and open http://127.0.0.1:5173. `npm run web:build` builds it into `apps/web/dist`, which the API then serves at its own address.
 
 To deploy (for example on Render): build command `npm ci`, start command `npm start`, and leave `NODE_ENV` unset so the session cookie needs HTTPS. Installing also builds the web app (`postinstall`). Set `HOST=0.0.0.0`, `DATABASE_URL`, `APP_USERNAME` and `APP_PASSWORD`.

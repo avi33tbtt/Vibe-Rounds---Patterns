@@ -8,6 +8,7 @@ const { batchRouter } = require('./batch-routes.js');
 const { jobRouter } = require('./job-routes.js');
 const { patternRouter } = require('./pattern-routes.js');
 const { reviewRouter } = require('./review-routes.js');
+const { setupRouter } = require('./setup-routes.js');
 const { viewRouter } = require('./view-routes.js');
 
 const noDb = { db: { query: async () => { throw new Error('No database'); } } };
@@ -30,6 +31,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(patternRouter(auth.db));
   app.use(reviewRouter(auth.db));
   app.use(aiRouter(auth.db));
+  app.use(setupRouter(auth.db, auth.username));
   app.use(assessRouter(auth.db));
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });

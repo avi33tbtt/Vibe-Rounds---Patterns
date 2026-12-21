@@ -2,6 +2,9 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import AiSettings from './AiSettings.jsx';
+import Data from './Data.jsx';
+import Home from './Home.jsx';
+import Users from './Users.jsx';
 import Population from './Population.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
@@ -26,8 +29,9 @@ function SignIn({ onDone }) {
     }
   };
   return (
-    <main>
-      <h1>Sign in</h1>
+    <main className="login card">
+      <h1>VibeRounds Patterns</h1>
+      <p className="quiet">Find, test and review clinical event patterns. Synthetic data only.</p>
       <form className="sign-in" onSubmit={submit}>
         <label>User name<input name="username" autoComplete="username" required /></label>
         <label>Password<input name="password" type="password" autoComplete="current-password" required /></label>
@@ -46,7 +50,7 @@ function useRoute() {
     window.addEventListener('hashchange', changed);
     return () => window.removeEventListener('hashchange', changed);
   }, []);
-  const [, batch, view = 'elements', patient, tab = 'summary'] = hash.split('/');
+  const [, batch, view = 'home', patient, tab = 'summary'] = hash.split('/');
   return { batch, view, tab, patient: patient && decodeURIComponent(patient) };
 }
 
@@ -79,50 +83,73 @@ function Page({ batch, route }) {
   );
 }
 
-function Views({ batches }) {
+const TITLES = {
+  home: 'Home', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
+  patterns: 'Patterns', registry: 'Registry', ai: 'AI settings', users: 'Users',
+};
+const ADMIN = ['ai', 'users'];
+const NEEDS_BATCH = ['elements', 'patients', 'population', 'patterns'];
+
+function Views({ batches, admin, reload }) {
   const route = useRoute();
-  // The registry is not tied to a batch: a reviewer may have imported none.
-  if (route.view === 'registry') return <><h1>Registry</h1><Registry /></>;
-  if (route.view === 'ai') return <><h1>AI settings</h1><AiSettings /></>;
-  if (!batches.length) return <p>No batches yet. Import one with POST /api/batches, then reload this page.</p>;
+  const view = TITLES[route.view] ? route.view : 'home';
   const batch = batches.find((b) => String(b.id) === route.batch) ?? batches[0];
+  const id = batch?.id ?? 0;
+  const imported = (next) => { location.hash = `/${next}/elements`; reload(); };
+
+  let page;
+  if (view === 'home') page = <Home batch={batch?.id} batches={batches.length} admin={admin} />;
+  else if (view === 'data') page = <><h1>Data</h1><Data onDone={imported} /></>;
+  else if (view === 'registry') page = <><h1>Registry</h1><Registry /></>;
+  else if (view === 'ai') page = <><h1>AI settings</h1><AiSettings /></>;
+  else if (view === 'users') page = <><h1>Users</h1><Users /></>;
+  else if (!batch) {
+    page = (
+      <section className="card"><h2>No data yet</h2><p>Load data to use this tab.</p>
+        <a className="button" href="#/0/data">Load data</a></section>
+    );
+  } else page = <Page key={batch.id} batch={batch.id} route={route} />;
+
   return (
     <>
-      <p><label>Batch{' '}
-        <select value={batch.id} onChange={(e) => { location.hash = `/${e.target.value}/${route.view}`; }}>
-          {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
-        </select>
-      </label></p>
-      <nav>
-        <a href={`#/${batch.id}/elements`} aria-current={route.view === 'elements' ? 'page' : undefined}>Elements</a>{' '}
-        <a href={`#/${batch.id}/patients`} aria-current={route.view === 'patients' ? 'page' : undefined}>Patients</a>{' '}
-        <a href={`#/${batch.id}/population`} aria-current={route.view === 'population' ? 'page' : undefined}>Population</a>{' '}
-        <a href={`#/${batch.id}/patterns`} aria-current={route.view === 'patterns' ? 'page' : undefined}>Patterns</a>
+      <nav className="tabs" aria-label="Sections">
+        {Object.entries(TITLES).filter(([key]) => admin || !ADMIN.includes(key)).map(([key, title]) => (
+          <a key={key} href={`#/${id}/${key}`} aria-current={view === key ? 'page' : undefined}>{title}</a>
+        ))}
       </nav>
-      <Page key={batch.id} batch={batch.id} route={route} />
+      <main>
+        {batch && NEEDS_BATCH.includes(view) && (
+          <p><label>Batch{' '}
+            <select value={batch.id} onChange={(e) => { location.hash = `/${e.target.value}/${view}`; }}>
+              {batches.map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}
+            </select>
+          </label></p>
+        )}
+        {page}
+      </main>
     </>
   );
 }
 
 export default function App() {
-  const [user, setUser] = useState();
-  const [role, setRole] = useState();
-  const check = () => call('/api/me').then((me) => { setRole(me.role); setUser(me.user); }, () => setUser(null));
+  const [me, setMe] = useState();
+  const [loads, setLoads] = useState(0);
+  const check = () => call('/api/me').then(setMe, () => setMe(null));
   useEffect(() => { check(); }, []);
-  if (user === undefined) return null;
-  if (!user) return <SignIn onDone={check} />;
-  const signOut = () => call('/api/sign-out', {}).then(() => setUser(null));
+  if (me === undefined) return null;
+  if (!me) return <SignIn onDone={check} />;
+  const signOut = () => call('/api/sign-out', {}).then(() => setMe(null));
   return (
     <>
-      <header>
-        <strong>VibeRounds Patterns</strong>
-        <a href="#/0/registry">Registry</a>
-        <a href="#/">Batches</a>
-        {role === 'admin' && <a href="#/0/ai">AI settings</a>}
-        <span className="quiet">Synthetic data only. Not for clinical use.</span>
+      <header className="brand">
+        <h1><a href="#/">VibeRounds Patterns</a></h1>
+        <span>Synthetic data only. Not for clinical use.</span>
+        <span className="who">{me.user} ({me.role})</span>
         <button type="button" onClick={signOut}>Sign out</button>
       </header>
-      <main><Load path="/api/batches">{({ batches }) => <Views batches={batches} />}</Load></main>
+      <Load path={`/api/batches?loads=${loads}`}>{({ batches }) => (
+        <Views batches={batches} admin={me.role === 'admin'} reload={() => setLoads((n) => n + 1)} />
+      )}</Load>
     </>
   );
 }

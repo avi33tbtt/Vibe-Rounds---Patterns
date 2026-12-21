@@ -1,19 +1,36 @@
+/* Look follows the VibeRounds Clinical Analytics App: green brand bar, tabs, white cards. */
 :root {
-  color-scheme: light dark;
-  --paper: #fbfcfc; --ink: #17242d; --quiet: #54666f; --line: #d5dde1; --accent: #0b6e69; --warn: #8a5a00;
+  --paper: #f4f6f5; --card: #fff; --ink: #1f2a24; --quiet: #5d6b63; --line: #dfe5e1; --accent: #2e7d32; --warn: #9a5b00;
 }
-@media (prefers-color-scheme: dark) {
-  :root { --paper: #121a1f; --ink: #e3eaed; --quiet: #9db0b9; --line: #2e3d45; --accent: #5cc4bd; --warn: #e0b35c; }
-}
-body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.5 system-ui, sans-serif; }
-header, main { max-width: 62rem; margin: 0 auto; padding: 1rem; }
-header { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; border-bottom: 3px solid var(--ink); }
-header strong { margin-right: auto; }
-h1, h2, h3, .totals { font-family: Charter, 'Iowan Old Style', Georgia, serif; line-height: 1.25; }
-.totals { font-size: 1.5rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 system-ui, Arial, sans-serif; }
+.brand { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; padding: .9rem max(1rem, calc(50% - 36rem));
+  background: linear-gradient(135deg, #4caf50, #2e7d32); color: #fff; box-shadow: 0 2px 5px #0002; }
+.brand h1 { margin: 0; font-size: 1.4rem; } .brand h1 a { color: #fff; text-decoration: none; }
+.brand .who { margin-left: auto; }
+.brand button { background: #fff3; color: #fff; border: 0; border-radius: 20px; }
+.tabs { display: flex; gap: .15rem; overflow-x: auto; padding: 0 max(1rem, calc(50% - 36rem)); background: #e9eeeb; border-bottom: 1px solid var(--line); }
+.tabs a { padding: .8rem 1rem; color: var(--ink); text-decoration: none; white-space: nowrap; border-top: 3px solid transparent; margin: 0; }
+.tabs a[aria-current] { background: var(--card); border-top-color: var(--accent); }
+main { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
+h1, h2, h3, .totals { line-height: 1.25; }
+h2 { font-size: 1.2rem; margin-top: 1.5rem; }
+.totals { font-size: 1.4rem; }
 a { color: var(--accent); }
-a[aria-current] { font-weight: 700; text-decoration-thickness: 3px; }
-input, button, select { font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--quiet); padding: .35rem .6rem; }
+a[aria-current] { font-weight: 700; }
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); align-items: start; }
+.card, main section { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; box-shadow: 0 1px 3px #0000000d; }
+.card h2 { margin-top: 0; }
+.cards .card { margin: 0; }
+.login { max-width: 22rem; margin: 10vh auto; }
+.stats { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.stat { background: #e8f5e9; border-radius: 10px; padding: .75rem 1.5rem; } .stat strong { display: block; font-size: 1.8rem; color: var(--accent); }
+.step { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 700; margin-bottom: .5rem; }
+.notice { background: #e8f5e9; border-radius: 8px; padding: .6rem 1rem; }
+.sign-in .check { display: block; }
+a.button, button { display: inline-block; font: inherit; border: 1px solid var(--accent); color: var(--accent); background: var(--card); border-radius: 6px; padding: .45rem 1rem; text-decoration: none; }
+button.primary, a.button, .sign-in button:not([type]) { background: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: default; }
+input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .45rem .6rem; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .sign-in { display: grid; gap: .75rem; max-width: 20rem; }
