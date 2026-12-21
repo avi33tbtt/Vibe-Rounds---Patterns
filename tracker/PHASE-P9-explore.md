@@ -7,7 +7,9 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.5 | Before and after a selected element: time gaps, follow-up available, lab trend availability | M | P9.3 | §11, ND-5 | SPLIT |
-| P9.5d | Follow-up available after the selected element and lab trend availability; 1 test | S | P9.5c | §11, ND-17 | TODO |
+| P9.5d | Follow-up available after the selected element, in the timing job; 1 test | S | P9.5c | §11, ND-17 | TODO |
+| P9.5e | Lab trend availability after the selected element, in the timing job; 1 db test | S | P9.5d | §11, ND-17 | TODO |
+| P9.5f | Explore: show follow-up and lab trend availability; 1 markup test | S | P9.5e | §11, ND-17 | TODO |
 | P9.6 | Selection kept across views; save a finding as a draft pattern | M | P9.5 | §11, ND-35 | TODO |
 | P9.7 | Compare two cohorts built from elements: prevalence with intervals, differences in links | L | P9.6 | §11 | TODO |
 | P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | TODO |
