@@ -9,6 +9,7 @@
   },
   "scripts": {
     "start": "node apps/api/src/server.js",
+    "account": "node apps/api/src/accounts.js",
     "migrate": "node db/migrate.js",
     "fixture": "node packages/core/fixture/load.js",
     "terminology": "node apps/api/src/load-terminology.js",

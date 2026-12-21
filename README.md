@@ -14,7 +14,12 @@ Needs Node 22.18 or newer (`.nvmrc`).
 
 ## Sign in
 
-Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. The web app has a sign-in page; the API routes are `POST /api/sign-in` (JSON `username`, `password`), `GET /api/me` and `POST /api/sign-out`. One shared account, synthetic data only (ND-27).
+Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. The web app has a sign-in page; the API routes are `POST /api/sign-in` (JSON `username`, `password`), `GET /api/me` and `POST /api/sign-out`. The shared account is admin (ND-27). Named accounts (ND-31) are added from a terminal; synthetic data only:
+
+    read -rs ACCOUNT_PASSWORD && export ACCOUNT_PASSWORD   # 12 characters or more
+    npm run account -- ben reviewer                         # admin, reviewer or user
+
+Approving a pattern needs a named `reviewer` or `admin`, and a pattern made by a different named account (ND-24). Run `npm start` once first, so the tables exist.
 
 ## Screens
 

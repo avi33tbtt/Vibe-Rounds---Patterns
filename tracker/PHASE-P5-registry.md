@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P5 (a pattern is reviewed and pinned to a r
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P5.0a | Named accounts with roles beside the shared sign-in; command to add one | S | P4.10 | ND-31, ND-24 | TODO |
 | P5.3 | Review routes: submit a review, read the history; second-reviewer rule per ND-31 | S | P5.0a, P5.1 | ND-3, ND-24 | TODO |
 | P5.4 | Screen: registry with versions, derived label and runs | S | P5.2 | ND-11, ND-12 | TODO |
 | P5.5 | Screen: review a run, with its limits and the decision | S | P5.3, P5.4 | ND-18 | TODO |

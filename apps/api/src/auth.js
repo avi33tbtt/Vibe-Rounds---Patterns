@@ -1,5 +1,6 @@
 const { createHash, timingSafeEqual } = require('node:crypto');
 const express = require('express');
+const { checkPassword, rolesOf } = require('./accounts.js');
 const { createSession, readSession, revokeSession } = require('./sessions.js');
 
 const COOKIE = 'vr_session';
@@ -20,6 +21,7 @@ function tokenFrom(req) {
 }
 
 // Sign-in routes, then a gate: every route added after this router needs a session (ND-27).
+// Two kinds of account: the shared one from the env file (admin) and named ones in the database (ND-31).
 function authRouter({ db, username, password, secureCookie = true }) {
   const router = express.Router();
   const open = !!username && !!password && password.length >= MIN_PASSWORD;
@@ -37,29 +39,37 @@ function authRouter({ db, username, password, secureCookie = true }) {
     tries.set(address, t);
 
     const { username: u, password: p } = req.body ?? {};
-    const userOk = same(typeof u === 'string' ? u : '', username);
-    const passwordOk = same(typeof p === 'string' ? p : '', password);
-    if (!userOk || !passwordOk) return void res.status(401).json({ error: 'Wrong user name or password' });
+    const name = typeof u === 'string' ? u : '';
+    const given = typeof p === 'string' ? p : '';
+    const shared = same(name, username);
+    const sharedOk = same(given, password);
+    const namedOk = await checkPassword(db, name, given); // always run, so both kinds take as long
+    const roles = shared ? (sharedOk ? ['admin'] : []) : (namedOk ? await rolesOf(db, name) : []);
+    if (!roles.length) return void res.status(401).json({ error: 'Wrong user name or password' });
 
     tries.delete(address);
-    const token = await createSession(db, username, TTL);
-    res.locals.user = username;
+    const token = await createSession(db, name, TTL);
+    res.locals.user = name;
     res.cookie(COOKIE, token, { ...cookie, maxAge: TTL * 1000 });
-    res.json({ user: username, role: 'admin' });
+    res.json({ user: name, role: roles[0] });
   });
 
   router.use(async (req, res, next) => {
     const token = tokenFrom(req);
     const user = open && token ? await readSession(db, token) : null;
-    // A session made before APP_USERNAME changed no longer counts.
-    if (!user || user !== username) return void res.status(401).json({ error: 'Sign in first' });
+    // A session of a switched-off account, or of an earlier APP_USERNAME, no longer counts.
+    const shared = user === username;
+    const roles = shared ? ['admin'] : user ? await rolesOf(db, user) : [];
+    if (!roles.length) return void res.status(401).json({ error: 'Sign in first' });
     res.locals.user = user;
+    res.locals.roles = roles;
+    res.locals.shared = shared;
     res.locals.token = token;
     next();
   });
 
   router.get('/api/me', (_req, res) => {
-    res.json({ user: res.locals.user, role: 'admin' });
+    res.json({ user: res.locals.user, role: res.locals.roles[0] });
   });
 
   router.post('/api/sign-out', async (_req, res) => {
