@@ -27,7 +27,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 - Last delivered: P12.1.
 - **Next row: P12.2**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
-- **Intake first:** the owner's next 1 "do next" adds tracker rows only (`plan/12-analytics.md`, Intake). Delete this line after it.
+- Build order: P12, then P13, P14, P15 (table order).
 - ACCEPTED 2026-12-21: ND-33 to ND-39. ND-40, ND-41 accepted by the owner. P11 OPEN; P10 OPEN.
 - ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
 
@@ -46,9 +46,10 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later: exploration | `docs/archive/PHASE-P9-explore.md` | DONE | 0 | 0 |
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
-| P12 | Insights on the Elements tab | `tracker/PHASE-P12-insights.md` | OPEN | 26 | 2 |
+| P12 | Insights on the Elements tab | `tracker/PHASE-P12-insights.md` | OPEN | 32 | 0 |
 | P13 | Exploring similar patients | `tracker/PHASE-P13-explore.md` | OPEN | 19 | 0 |
 | P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 11 | 0 |
+| P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 10 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 16 | 14 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.

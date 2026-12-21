@@ -1,6 +1,6 @@
 # Plan: pattern analytics and population analytics (section 16)
 
-Source: owner requests, 2026-12-21 and 2026-12-22. Rows: `tracker/PHASE-P12-insights.md`, P12.10 on.
+Source: owner requests, 2026-12-21 and 2026-12-22. Rows: P12.10 on, P14, P15.
 
 ## Done already (2026-12-21)
 Chains of any length up to 50 steps, edit (new version), rename, delete (hidden, history kept), and
@@ -38,13 +38,7 @@ classification of imported codes (ND-43). 2026-12-22: Population lists labs and 
 - Aggregates only, groups under 5 hidden (ND-2). Counts show their word (ND-15). No causal wording (ND-1).
 - Heavy counts run as jobs. No new dependency without the owner's OK.
 - ND-41 holds new chart types and methods until P11 exits. The owner has asked for these; record that ND-41
-  is lifted for them at intake, as a new DECISIONS row.
+  is lifted for them by ND-45.
 
-## Intake (the next three "do next" chats: tracker only, no code)
-New rows go in a new file `tracker/PHASE-P13-explore.md` (4 KB limit; a second phase if needed), added to the
-phase table. Every row is size S, or is split.
-1. Similar patients: rows for section 15, Order 1 to 9. Add the ND-41 row.
-2. Patterns: rows for the new items above (lab steps, branches, discover, duplicate, restore). Recheck
-   P12.10 to P12.14, and split the M rows.
-3. Population: rows for the new items above. Recheck P12.15 to P12.19, split the M rows, set the build order
-   across P12 and P13.
+## Rows
+Intake finished 2026-12-22: P12.10 to P12.19 and phases P14 (patterns) and P15 (population).

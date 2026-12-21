@@ -29,6 +29,12 @@ Opened by the owner on 2026-12-21.
 | P12.14c | API and screen: owner lists patients who completed or stopped at a step | S | P12.10 | §16, ND-7 | TODO |
 | P12.15 | Meaning layer: age and sex from Patient resources | S | — | §16, ND-13 | TODO |
 | P12.16 | Population: overview with age and sex | S | P12.15 | §16, ND-2 | TODO |
-| P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | TODO |
-| P12.18 | Population: element detail view | M | P12.15 | §16, ND-2 | TODO |
+| P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | SPLIT |
+| P12.17a | Core and API: condition and finding by age band and by sex | S | P12.15 | §16, ND-2 | TODO |
+| P12.17b | Core and API: condition by condition and condition by year | S | P12.15 | §16, ND-2 | TODO |
+| P12.17c | Screen: heatmaps | S | P12.17a, P12.17b | §16, ND-2 | TODO |
+| P12.18 | Population: element detail view | M | P12.15 | §16, ND-2 | SPLIT |
+| P12.18a | Core and API: element detail, patients, age, sex, goes with, per year | S | P12.15 | §16, ND-2 | TODO |
+| P12.18b | Core and API: element detail, values, range shares, treatments | S | P12.18a | §16, ND-6 | TODO |
+| P12.18c | Screen: element detail view | S | P12.18b | §16, ND-2 | TODO |
 | P12.19 | Exit check: patterns and population counts agree | S | P12.11, P12.12, P12.13, P12.14, P12.16, P12.17, P12.18 | §16, ND-2 | TODO |

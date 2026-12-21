@@ -1,6 +1,6 @@
 # Plan: exploring similar patients (section 15)
 
-Source: owner requests, 2026-12-21 and 2026-12-22. Rows: not yet in the tracker (see section 16, intake).
+Source: owner requests, 2026-12-21 and 2026-12-22. Rows: `tracker/PHASE-P13-explore.md`.
 
 ## Idea
 Today "Find similar patients" ranks 10 patients by shared codes. Instead: **choose what "similar" means, get
