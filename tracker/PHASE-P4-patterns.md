@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P4 (a pattern runs end to end on the fixtur
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P4.2 | Pattern definition: A then B, window; canonical JSON, SHA-256, id and version | S | P4.1 | ND-11 | TODO |
 | P4.3 | Pattern and version tables, never edited; create and list API | S | P4.2 | ND-11 | TODO |
 | P4.4 | One patient's outcome state, all states kept apart | S | P4.1, P4.2 | ND-17 | TODO |
 | P4.5 | Synthetic cohort: planted, null and confounded effects | S | P4.4 | ND-26 | TODO |

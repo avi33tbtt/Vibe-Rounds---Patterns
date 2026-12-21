@@ -82,3 +82,4 @@
 2026-12-21 Phase P3 done and archived. P4 has no rows yet. Next: none.
 2026-12-21 P4 rows drafted (tracker only), LOCKED for owner review. Next: none.
 2026-12-21 P4.1 Owner accepted the demo defaults (ND-30) and started phase P4. Next: P4.2.
+2026-12-21 P4.2 definePattern: canonical A-then-B definition and SHA-256; 1 test. Next: P4.3.
