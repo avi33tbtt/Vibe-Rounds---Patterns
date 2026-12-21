@@ -14,7 +14,11 @@ Needs Node 22.18 or newer (`.nvmrc`).
 
 ## Sign in
 
-Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. There is no sign-in page yet; the API routes are `POST /api/sign-in` (JSON `username`, `password`), `GET /api/me` and `POST /api/sign-out`. One shared account, synthetic data only (ND-27).
+Set `APP_USERNAME` and `APP_PASSWORD` (12 characters or more) in `.env`. The web app has a sign-in page; the API routes are `POST /api/sign-in` (JSON `username`, `password`), `GET /api/me` and `POST /api/sign-out`. One shared account, synthetic data only (ND-27).
+
+## Screens
+
+With `npm start` running and `NODE_ENV=development` in `.env`, run `npm run web` in a second terminal and open http://127.0.0.1:5173. `npm run web:build` checks that it builds; the API does not serve the built files yet.
 
 The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
 

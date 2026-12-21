@@ -1,1 +1,1 @@
-Web app (React and Vite, ND-8). Added with the first screen; its dependencies need the owner’s OK.
+Web app (React and Vite, ND-8). See the root README to run it.
