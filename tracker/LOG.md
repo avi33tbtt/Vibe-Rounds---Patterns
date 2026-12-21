@@ -183,3 +183,4 @@
 2026-12-21 P9.13a Core connected groups and bridges among linked elements, demo cut-offs; 1 unit test. Next: P9.13b.
 2026-12-21 P9.13b Communities job (two passes) and route; db test extended. Next: P9.13c.
 2026-12-21 P9.13c Explore: groups and bridges list; 1 markup test. Next: P9.14.
+2026-12-21 P9.14 split into P9.14a to P9.14e (tracker only). Next: P9.14a.
