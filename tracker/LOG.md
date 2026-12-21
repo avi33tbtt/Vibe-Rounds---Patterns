@@ -211,3 +211,4 @@
 2026-12-21 P10.2 split into P10.2a to P10.2c (tracker only). Next: P10.2a.
 2026-12-21 P10.2a Link checks core; heavy = records above 75th percentile (demo); 2 unit tests. Next: P10.2b.
 2026-12-21 P10.2b Link checks job and route; db test extended. Next: P10.2c.
+2026-12-21 P10.2c Explore: artifact panel; 1 markup test. Next: P10.4.

@@ -477,3 +477,14 @@ test('similar patients are listed with links and the limit of the comparison', a
   assert.match(html, /50%/);
   assert.match(html, /not timing, values or outcomes/);
 });
+
+test('artifact panel shows counts, hides small groups and gives no verdict', async () => {
+  const c = { n: 5, of: 20 };
+  const result = { both: c, undated: null, together: { n: 0, of: 0 }, followUp: { withSecond: c, without: c },
+    heavy: { all: c, both: c, shareAll: c, shareWithout: null } };
+  const html = (await render('LinkChecks.jsx', 'ChecksView', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /5 of 20 \(25%\)/);
+  assert.match(html, /hidden \(small group\)/);
+  assert.match(html, /no patients/);
+  assert.match(html, /not a verdict/);
+});
