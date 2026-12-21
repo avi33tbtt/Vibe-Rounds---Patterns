@@ -253,3 +253,4 @@
 2026-12-22 Intake 1 of 3: P13 opened, similar patient rows P13.1 to P13.19, ND-44. Tracker only. Next: intake 2 (patterns).
 2026-12-22 Intake 2 of 3: P12.12 to P12.14 split, P14 pattern rows P14.1 to P14.11, ND-45. Tracker only. Next: intake 3 (population).
 2026-12-22 Intake 3 of 3: P12.17, P12.18 split, P15 rows P15.1 to P15.10. Build order P12 to P15. Tracker only. Next: P12.2.
+2026-12-22 P12.2 API: matching ids (paged 200) and comorbidity routes, owner only, audited; 186 tests, lint pass. Next: P12.3.

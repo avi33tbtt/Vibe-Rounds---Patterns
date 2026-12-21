@@ -6,9 +6,11 @@ const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
+const { MODES, comorbiditiesOf, matchPatients, remainingIds } = require('../../../packages/core/insights/select.js');
 const { getBatch } = require('./batches.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
+const { readInsightRows } = require('./insights.js');
 const { readQuality } = require('./quality.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
@@ -250,6 +252,48 @@ function viewRouter(db) {
     const job = await addJob(db, res.locals.user, 'population-pairs', { batch, patients });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
+  });
+
+  // Insights (plan section 14). POST, so ticked codes and unticked comorbidities stay out of the address.
+  // Body: selected and excluded as [{system, code}], mode "both" or "any". Replies 400 or 404 itself.
+  async function insightMatch(req, res) {
+    const { batch } = req.params;
+    const { selected, mode, excluded = [] } = req.body ?? {};
+    const isList = (list) => Array.isArray(list)
+      && list.every((e) => typeof e?.system === 'string' && typeof e.code === 'string');
+    if (!MODES.includes(mode) || !isList(selected) || !isList(excluded) || !selected.length || selected.length > 50) {
+      return void res.status(400).json({ error: 'mode both or any, and 1 to 50 selected elements, are needed' });
+    }
+    const elements = await readElements(db, batch);
+    const names = new Map(elements.map((e) => [`${e.system}|${e.code}`, e]));
+    if (!selected.every((e) => names.has(`${e.system}|${e.code}`))) {
+      return void res.status(404).json({ error: 'No element with that code in this batch' });
+    }
+    const byPatient = await readInsightRows(db, batch, selected);
+    return { byPatient, ids: matchPatients(byPatient, selected, mode), selected, excluded, names };
+  }
+  const insightBody = express.json({ limit: '256kb' });
+
+  // The ids left after the unticked comorbidities, a page at a time. matched counts them before that.
+  router.post('/api/batches/:batch/insights/patients', insightBody, async (req, res) => {
+    const found = await insightMatch(req, res);
+    if (!found) return;
+    const ids = remainingIds(found.byPatient, found.ids, found.excluded);
+    const offset = Number.isSafeInteger(req.body.offset) && req.body.offset > 0 ? req.body.offset : 0;
+    res.locals.auditDetail = { batch: req.params.batch, patients: ids.length, offset };
+    res.json({ matched: found.ids.length, total: ids.length, offset, patientIds: ids.slice(offset, offset + PAGE) });
+  });
+
+  // Counted over every matched patient, so an unticked item stays listed and can be ticked again.
+  router.post('/api/batches/:batch/insights/comorbidities', insightBody, async (req, res) => {
+    const found = await insightMatch(req, res);
+    if (!found) return;
+    const comorbidities = comorbiditiesOf(found.byPatient, found.ids, found.selected).map((c) => {
+      const { meaning, class: name } = found.names.get(`${c.system}|${c.code}`);
+      return { ...c, meaning, class: name };
+    });
+    res.locals.auditDetail = { batch: req.params.batch, patients: found.ids.length };
+    res.json({ matched: found.ids.length, comorbidities });
   });
 
   // Gaps in the imported records, by resource type.
