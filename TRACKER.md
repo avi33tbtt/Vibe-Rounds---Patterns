@@ -9,7 +9,7 @@ Product build. Synthetic data only until the real-use policy is accepted (plan s
 3. **Split rule.** Every row has a Size: `S`, `M` or `L`. `S` is built. **`M` and `L` are never built directly:** split first, in a tracker-only session. Mark the parent `SPLIT`, add children (`P1.4a`, `P1.4b`) each sized `S`, set the first child as next, stop. A `Needs` id is met when no live row has that id or a child of it.
 4. **Chunk guard for an `S` row:** about 250 changed source lines and 120 of test; at most 2 source files and 1 test file; one UI section and one new endpoint family; reads at most about 400 lines of other files. A row bigger than expected is split at once, before any code. Never half-build.
 5. **Pick** the first `TODO` row in phase-table order, then row order, whose Needs are `DONE` and whose phase is `OPEN`. `LOCKED` phases wait for "start phase X". Rows marked (YOU) are the owner's; never mark them `DONE`.
-6. **Conventions:** plan section 5 principles (ND-1 to ND-7); parameterised SQL only; read-only views for analysis; every route audited and permission-checked; no new dependency without the owner's OK; no `localStorage` for patient data; no invented clinical content; never weaken a safeguard to pass a test.
+6. **Conventions:** the accepted principles ND-1 to ND-7 in `DECISIONS.md`; parameterised SQL only; read-only views for analysis; every route audited and permission-checked; no new dependency without the owner's OK; no `localStorage` for patient data; no invented clinical content; never weaken a safeguard to pass a test.
 7. **Verify lightly:** run only the new or edited tests plus safety tests the row names. No model calls in tests. Never claim an unseen pass.
 8. **Deliver** by commit to `main` with the row id in the message. Finished row: set `DONE`, add a note, add one log line (200 characters max) to `tracker/LOG.md`, update SNAPSHOT here.
 9. Replies short. One row at a time.
@@ -25,9 +25,9 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.2b (`docs/old-decisions-review.md`, part 2). P0.1 confirmed by the owner.
-- **Next row: P0.2c** (PD-31 to PD-46, then list proposed ND rows).
-- ND-1 to ND-7 proposed, not yet accepted.
+- Last delivered: P0.2c (review of all 46 old decisions). P0.6 recorded: content owner is Vibe Rounds.
+- **Next row: P0.2d** (write ND-11 to ND-26 as proposed rows).
+- ND-1 to ND-7 ACCEPTED 2026-12-21. ND-8 to ND-26 not yet written or accepted.
 
 ## PHASES (release order)
 

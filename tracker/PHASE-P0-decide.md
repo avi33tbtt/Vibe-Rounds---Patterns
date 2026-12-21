@@ -4,11 +4,11 @@ Goal and exit: `plan/05-roadmap.md`, P0. Done when ND rows are accepted and stac
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P0.2c | Review PD-31 to PD-46 of the old repo (keep, change or drop), append part 3 to `docs/old-decisions-review.md`; then list all proposed new ND rows from the three parts | S | | §1, §3 | TODO |
+| P0.2d | Write ND-11 to ND-26 into `DECISIONS.md` as PROPOSED rows, one line each, from the last section of `docs/old-decisions-review.md` (read it with `sed -n`, never whole) | S | | DECISIONS.md | TODO |
 | P0.3 | Stack and UI approach: options, trade-offs, recommendation as proposed ND-8 | S | P0.1 | §9 Q2 | TODO |
 | P0.4 | Hosting, tenancy and auth options as proposed ND-9 and ND-10 | S | P0.1 | §9 Q3, Q5 | TODO |
 | P0.5 | Draft real-use policy skeleton `docs/real-use-policy-draft.md` (topics from plan §6, questions for legal and clinical governance; no answers invented) | S | P0.1 | §6 | TODO |
-| P0.6 | (YOU) Name the clinical content owner and the named reviewer | S | | §9 Q4 | TODO |
 | P0.7 | Wider-audit capture protocol `docs/audit-protocol.md`: which tabs and modes, what to copy, how to keep patient rows out of git | S | | §7 note | TODO |
 | P0.8 | (YOU) Capture the wider audit on 2 or 3 more patients and send the text in chat; Claude turns new findings into R-rows in `plan.md` | S | P0.7 | §9 Q6 | TODO |
-| P0.9 | (YOU) Accept or change ND-1 to ND-10; Claude then marks them ACCEPTED in `DECISIONS.md` | S | P0.2c, P0.3, P0.4 | §5 | TODO |
+| P0.9 | (YOU) Accept or change ND-8 to ND-10; Claude then marks them ACCEPTED in `DECISIONS.md` | S | P0.3, P0.4 | §5 | TODO |
+| P0.10 | (YOU) Accept or change ND-11 to ND-26; Claude then marks them ACCEPTED | S | P0.2d | §5 | TODO |

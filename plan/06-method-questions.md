@@ -9,7 +9,7 @@ Kept from the experiment: one task row per session ("do next"), sizes S, M, L, M
 1. Confirm the product definition, users and MVP scope in section 2.
 2. Stack and UI approach: stay with Node, Express and PostgreSQL? Add a front-end build and a UI framework? (Proposed: keep Node and PostgreSQL; add a build.)
 3. Hosting and where real data may live (section 6).
-4. Who is the clinical content owner and the named reviewer in the product?
+4. ~~Who is the clinical content owner and the named reviewer?~~ Answered 2026-12-21: Vibe Rounds. Individual reviewer accounts come in P1.4.
 5. Is the product single-organisation or multi-tenant?
 6. Which two or three other patients or batches should the wider audit capture?
 

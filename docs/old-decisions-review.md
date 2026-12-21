@@ -59,3 +59,55 @@ KEEP 10 (PD-19, 20, 21, 24, 25, 26, 28, 30, and 23, 29 as "later"), CHANGE 2 (PD
 Candidates for P0.2c to number: single app and single pipeline; one meaning layer as the only read source; outcome categories never merged; one episode definition; population versus patient separation; evidence dimensions with no combined score; product non-goals.
 
 Open point for the owner: PD-22, which event types the first pattern test must support (P4).
+
+## Part 3: PD-31 to PD-46 (row P0.2c)
+
+| Old | Topic | Verdict | Reason (one line) | Goes to |
+|-----|-------|---------|-------------------|---------|
+| PD-31 | One complete path for one question before discovery | KEEP | Same as the roadmap order (P4, then P9). | plan §7 |
+| PD-32 | Answer states; no record is never a negative finding | KEEP | Backs R2 and R5. Merged with PD-24 into one candidate. | candidate |
+| PD-33 | Crude figures beside strata; no adjusted model | KEEP, later | Follows ND-1. Strata arrive with pattern tests and comparisons (P4, P9). | P4, P9 |
+| PD-34 | Proof of correctness on synthetic data with planted, null, confounded and non-replicating effects | KEEP | Becomes the test-data strategy; shows the machinery works, not clinical value. | candidate, P4 |
+| PD-35 | Deleting a population: admin only, typed confirmation, tombstone, masked evidence stays | CHANGE | Keep the mechanism. Retention and deletion rules come from the real-use policy. | candidate, P0.5 |
+| PD-36 | Interestingness Score (triage rank of eight components) | DROP | Serves discovery, which is later. Revisit at P9 with discovery. | P9 |
+| PD-37 | Patient story in Patient mode; Population mode gets aggregate counterparts only; data timing link and AI label never merged | KEEP | Core of P3. R2 adds "background is not a link". | candidate, P3 |
+| PD-38 | Model pathways: name and code only; draft marked unverified, class A to E; reviewer marks reviewed | KEEP, later | Principles hold. Pathways are AI content (P6) and need the content owner process. | P6 |
+| PD-39 | Key decision node definition; first diseases snake bite, sepsis, stroke | CHANGE | Keep the definition. Drop the three demo diseases until the content owner chooses targets. R8 cleans the event noise. | P3.7, P6 |
+| PD-40 | Evidence conjectures: model note, ladder 0 to 6, wording rules | KEEP, later | Rules stay. R10 adds a warning for non-specific codes (P6). | P6 |
+| PD-41 | Population view is aggregate only; groups under 5 masked | KEEP | Same as ND-2. | candidate, P3.9 |
+| PD-42 | Element heatmap | DROP | Not in the first release (plan §2). Revisit later. | P9 |
+| PD-43 | Element class and intervention kind by reviewed rules, never a model; unmatched is Other | KEEP | The basis of R1; the audit shows the class was known but not applied everywhere. Lists stay demo content. | candidate, P2.3 |
+| PD-44 | Element identity is system plus code; resource type is provenance | KEEP | One key for every view. | candidate, P2.3 |
+| PD-45 | Count words: records, data points, elements, patients, one meaning each | KEEP | The fix for R4. | candidate, P1.7 |
+| PD-46 | Build order ES, EH, EX | DROP | Replaced by the roadmap; its idea of finishing the meaning layer before new panels is in P2 before P3. | plan §7 |
+
+### Part 3 summary
+
+KEEP 11 (PD-31, 32, 34, 37, 41, 43, 44, 45, and 33, 38, 40 as "later"), CHANGE 2 (PD-35, 39), DROP 3 (PD-36, 42, 46).
+
+### All 46 decisions
+
+KEEP 31, CHANGE 11, DROP 4. Six keeps already live as ND-1 to ND-7 (accepted 2026-12-21).
+
+## Proposed new ND rows (ND-8 to ND-10 are written by P0.3 and P0.4)
+
+| Proposed | Subject | From |
+|----------|---------|------|
+| ND-11 | Pattern identity and versioning: permanent id, integer version, canonical JSON, hash | PD-4 |
+| ND-12 | Lifecycle label derived, not stored | PD-6 |
+| ND-13 | One app, one pipeline; one meaning layer is the only read source; element identity is system plus code | PD-19, 20, 44 |
+| ND-14 | Element class and intervention kind from reviewed rules, never a model; unmatched is Other | PD-43 |
+| ND-15 | Count words: one meaning each, glossary under every count | PD-45 |
+| ND-16 | One episode definition for timeline and patterns; gaps are demo values | PD-25 |
+| ND-17 | Outcome and answer states never merged; no record is never a negative finding | PD-24, 32 |
+| ND-18 | Evidence shown by dimension, no combined confidence score; conflicts surfaced | PD-28 |
+| ND-19 | Population is aggregate only and masked; one patient is never a population finding | PD-26, 37, 41 |
+| ND-20 | Data timing link and AI label shown as two signals, never merged; a treatment already running is background, not a link | PD-37, R2 |
+| ND-21 | AI off by default; payload is names, codes or aggregates only; schema check; audit; where the call runs decided in P6 | PD-13, 38, 40 |
+| ND-22 | Sharing by package file; pattern-only default; manifest and checksums; case export needs governance approval (P7) | PD-14, 15 |
+| ND-23 | Population deletion: admin only, typed confirmation, tombstone; rules from the policy | PD-35 |
+| ND-24 | Second reviewer required by default | PD-18 |
+| ND-25 | Product non-goals: no diagnosis or treatment advice, no unvalidated risk prediction, no real-time alerts, no general chatbot, no second FHIR pipeline, no live multi-site exchange | PD-30 |
+| ND-26 | Proof of correctness on synthetic data with planted, null, confounded and non-replicating effects | PD-34 |
+
+Written when their phase starts (not now): multiple testing record (PD-11), external validation (PD-16), crude comparisons (PD-29), sensitivity variation (PD-27), strata with bias checks (PD-33).
