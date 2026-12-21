@@ -35,7 +35,7 @@ function pairTreatments(diagnoses, treatments) {
           ? (Date.parse(treatment.start.slice(0, 10)) - Date.parse(diagnosis.start.slice(0, 10))) / DAY : null;
         linked.push({ diagnosis, treatment, days });
       } else {
-        notLinked.push({ diagnosis, treatment, reason: WHY[found] });
+        notLinked.push({ diagnosis, treatment, relation: found, reason: WHY[found] });
         if (found === 'before') background.set(`${treatment.system}|${treatment.code}`, treatment);
       }
     }

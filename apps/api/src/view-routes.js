@@ -7,6 +7,7 @@ const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { getBatch } = require('./batches.js');
+const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
@@ -181,6 +182,15 @@ function viewRouter(db) {
     const treatments = (await readElements(db, batch)).filter((e) => e.kind === 'treatment');
     const safe = (elements) => byClass(elements.map(({ dates: _dates, ...e }) => maskSmall(e)));
     res.json({ conditions: safe(conditions), treatments: safe(treatments) });
+  });
+
+  // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.
+  router.post('/api/batches/:batch/population/treatment-pairs', async (req, res) => {
+    const { batch } = req.params;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-pairs', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
   });
 
   return router;

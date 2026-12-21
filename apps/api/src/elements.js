@@ -84,6 +84,18 @@ async function readPoints(db, batchId, patient, resourceType = null) {
   return rows;
 }
 
+// First time of each element per patient, for one slice of patients, as Map(patient -> rows).
+async function readFirstTimes(db, batchId, offset, limit) {
+  const { rows } = await db.query(
+    `SELECT patient_id, resource_type AS "resourceType", system, code, min(time_start) AS start
+     FROM element_record
+     WHERE batch_id = $1 AND code IS NOT NULL AND patient_id IN (
+       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+     GROUP BY patient_id, resource_type, system, code`,
+    [batchId, limit, offset]);
+  return Map.groupBy(rows, (r) => r.patient_id);
+}
+
 // The other apps' SNOMED names are used when that table is there. Needs e and c in the query.
 async function meaningSql(db) {
   const shared = (await db.query("SELECT to_regclass('snomed_concept') IS NOT NULL AS found")).rows[0].found;
@@ -144,4 +156,4 @@ async function readUnidentified(db, batchId, { patient = null } = {}) {
   return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
 }
 
-module.exports = { buildElements, countBatch, listPatients, readElements, readPoints, readUnidentified };
+module.exports = { buildElements, countBatch, listPatients, readElements, readFirstTimes, readPoints, readUnidentified };

@@ -119,6 +119,17 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(population.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.dates]),
       [['271737000', '<5', null, undefined], ['59621000', 5, 5, undefined]]);
 
+    // Population pairs run as a job; a pair seen in 1 patient is masked (ND-2, R2).
+    const started = await fetch(`${base}/api/batches/${batch}/population/treatment-pairs`, { method: 'POST', headers: { cookie } });
+    assert.equal(started.status, 202);
+    const { job } = await started.json();
+    await runOne(db);
+    const { state, result } = await json(`/api/jobs/${job}`);
+    assert.equal(state, 'done');
+    // Only hypertension has a name here, with one drug after it and one before.
+    assert.deepEqual(result.pairs.map((p) => p.treatment.code), ['310798', '314076']);
+    assert.ok(result.pairs.every((p) => p.followedBy === '<5' && p.startedBefore === '<5'));
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

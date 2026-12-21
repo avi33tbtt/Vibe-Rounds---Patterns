@@ -1,5 +1,6 @@
 const { setImmediate: yieldTurn } = require('node:timers/promises');
 const { importJob } = require('./import.js');
+const { populationPairsJob } = require('./population-pairs.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
 // A job kind is a number of chunks. Each chunk must finish well within STALE_SECONDS.
@@ -18,7 +19,7 @@ const testJob = {
   result: (soFar) => ({ counted: soFar }),
 };
 
-const handlers = { test: testJob, import: importJob };
+const handlers = { test: testJob, import: importJob, 'population-pairs': populationPairsJob };
 
 // Runs one queued job to its end. False if there was none.
 async function runOne(db, kinds = handlers) {

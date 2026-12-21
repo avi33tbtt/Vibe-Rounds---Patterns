@@ -10,3 +10,8 @@ test('pair rows keep one diagnosis together, in the same order whatever the inpu
   assert.deepEqual(rows(diagnoses, treatments), ['d2 t2', 'd2 t1', 'd1 t2', 'd1 t1']);
   assert.deepEqual(rows([...diagnoses].reverse(), [...treatments].reverse()), rows(diagnoses, treatments));
 });
+
+test('a year alone is not "before" a day in that year', () => {
+  const item = (code, start) => ({ system: 's', code, start });
+  assert.equal(pairTreatments([item('d', '2020-03-10')], [item('t', '2020')]).notLinked[0].relation, 'unknown');
+});
