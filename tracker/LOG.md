@@ -110,3 +110,4 @@
 2026-12-21 P6.2 AI off by default with a switch; off or broken, every screen request still answers; calls refused when off. Next: P6.3.
 2026-12-21 P6.3 buildPayload: codes, terminology names and masked counts only; refuses small counts and free text; 2 tests. Next: P6.4.
 2026-12-21 P6.4 Assessment job: checked reply labelled unverified, each call audited, no status changed; 2 tests, faked model. Next: P6.5.
+2026-12-21 P6.5 Failures say why; a refused reply gets one stricter retry; raw reply only to the person who asked. Next: P6.6.

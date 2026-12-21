@@ -1,6 +1,6 @@
 const express = require('express');
 const { buildPayload } = require('../../../packages/core/ai/payload.js');
-const { checkReply } = require('../../../packages/core/ai/reply.js');
+const { checkReply, whyRefused } = require('../../../packages/core/ai/reply.js');
 const { askModel } = require('./ai-provider.js');
 const { readSettings } = require('./ai-settings.js');
 const { writeAudit } = require('./audit.js');
@@ -14,6 +14,9 @@ const SYSTEM_PROMPT = `You comment on a crude "A then B" timing pattern. You get
 Timing is not cause, and you never confirm a clinical claim.
 Reply with one JSON object and nothing else:
 {"verdict": "plausible" | "doubtful" | "cannot tell", "summary": "up to 600 characters", "caveats": ["up to 5 short strings"]}`;
+
+const STRICTER = `${SYSTEM_PROMPT}
+Your last reply was refused. Send only the JSON object: no other words, no code fence, no extra fields.`;
 
 // params: { pattern, run }. The result is seen by whoever asked, and no one else.
 const aiAssessmentJob = (fetchImpl) => ({
@@ -33,19 +36,22 @@ const aiAssessmentJob = (fetchImpl) => ({
     // The call is written down before it is made: no line, no call.
     const record = (outcome, status) => writeAudit(db, { user: p.user, method: 'CALL', route: 'ai-assessment',
       status, address: null, detail: { pattern: p.pattern, run: p.run, provider, model, outcome } });
-    await record('sending', 102);
     let text;
-    try {
-      text = await askModel(settings, { system: SYSTEM_PROMPT, user: JSON.stringify(payload), maxTokens: 1500 }, fetchImpl);
-    } catch (error) {
-      await record('call failed', 502);
-      return { ok: false, error: error.message };
+    // A refused reply gets one more try with stricter instructions; a failed call does not (R9).
+    for (const [attempt, system] of [SYSTEM_PROMPT, STRICTER].entries()) {
+      await record(attempt ? 'sending again' : 'sending', 102);
+      try {
+        text = await askModel(settings, { system, user: JSON.stringify(payload), maxTokens: 1500 }, fetchImpl);
+      } catch (error) {
+        await record('call failed', 502);
+        return { ok: false, error: `${error.message}. Nothing was kept.` };
+      }
+      const assessment = checkReply(text);
+      await record(assessment ? 'reply accepted' : 'reply refused', assessment ? 200 : 502);
+      if (assessment) return { ok: true, label: 'unverified', provider, model, run: p.run, assessment };
     }
-    const assessment = checkReply(text);
-    await record(assessment ? 'reply accepted' : 'reply refused', assessment ? 200 : 502);
-    return assessment
-      ? { ok: true, label: 'unverified', provider, model, run: p.run, assessment }
-      : { ok: false, error: 'The reply did not have the expected shape. Nothing was kept.' };
+    // The raw reply is in the job result, which only the person who asked can read.
+    return { ok: false, error: `${whyRefused(text)}, twice. Nothing was kept as an assessment.`, raw: text.slice(0, 4000) };
   },
   result: (soFar) => soFar,
 });

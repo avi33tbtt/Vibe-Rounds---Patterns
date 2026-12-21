@@ -74,7 +74,7 @@ test('AI settings: admin only, the key never comes back, a new provider needs a 
     const { job } = await (await call(boss, '/api/ai/test', {})).json();
     await runOne(db, { 'ai-test': aiTestJob(fake) });
     const { result } = await (await call(boss, `/api/jobs/${job}`)).json();
-    assert.deepEqual(result, { ok: false, model: 'a/b-model', error: 'OpenRouter answered with HTTP 401' });
+    assert.deepEqual(result, { ok: false, model: 'a/b-model', error: 'OpenRouter answered with HTTP 401: the key was rejected' });
     assert.equal(seen[0][0], 'https://openrouter.ai/api/v1/chat/completions');
     assert.equal(seen[0][1].redirect, 'error');
   } finally {

@@ -6,6 +6,11 @@ const PROVIDERS = {
   gemini: { label: 'Gemini (Google)', url: 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions', hint: 'gemini-2.5-flash' },
 };
 
+const REASONS = {
+  401: 'the key was rejected', 402: 'the account has no credit for this model', 403: 'the key may not use this model',
+  404: 'no model with that name', 429: 'too many requests, try again in a minute',
+};
+
 // Returns the model's text. Errors carry fixed words and a status number, never the key or the reply body.
 async function askModel({ provider, apiKey, model }, { system, user, maxTokens }, fetchImpl = globalThis.fetch) {
   const { label, url } = PROVIDERS[provider];
@@ -24,7 +29,10 @@ async function askModel({ provider, apiKey, model }, { system, user, maxTokens }
   } catch {
     throw new Error(`Could not reach ${label}`);
   }
-  if (!reply.ok) throw new Error(`${label} answered with HTTP ${reply.status}`);
+  if (!reply.ok) {
+    const why = REASONS[reply.status];
+    throw new Error(`${label} answered with HTTP ${reply.status}${why ? `: ${why}` : ''}`);
+  }
   const data = await reply.json().catch(() => null);
   const text = anthropic
     ? data?.content?.filter((c) => c.type === 'text').map((c) => c.text).join('')

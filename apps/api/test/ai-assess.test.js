@@ -65,12 +65,15 @@ test('assessment: aggregates sent, reply labelled unverified, every call audited
     };
     const accepted = await ask(JSON.stringify(good));
     assert.deepEqual([accepted.label, accepted.assessment], ['unverified', good]);
-    assert.equal((await ask('It is confirmed.')).ok, false);
+    const refused = await ask('It is confirmed.');
+    assert.deepEqual([refused.ok, refused.raw], [false, 'It is confirmed.']);
+    assert.match(refused.error, /did not reply with a JSON object, twice/);
+    assert.match(sent.at(-1), /Your last reply was refused/);
     assert.ok(!sent.join().includes('SYN-SECRET'));
     assert.match(sent[0], /patientsWithA/);
 
     const { rows } = await db.query("SELECT detail->>'outcome' AS outcome FROM vrp_audit_log WHERE method = 'CALL' ORDER BY id");
-    assert.deepEqual(rows.map((r) => r.outcome), ['sending', 'reply accepted', 'sending', 'reply refused']);
+    assert.deepEqual(rows.map((r) => r.outcome), ['sending', 'reply accepted', 'sending', 'reply refused', 'sending again', 'reply refused']);
     const { labels } = await (await call(`/api/patterns/${id}/reviews`)).json();
     assert.equal(labels[0].label, 'draft');
   } finally {

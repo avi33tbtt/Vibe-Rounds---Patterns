@@ -19,4 +19,14 @@ function checkReply(reply) {
   return { verdict, summary, caveats };
 }
 
-module.exports = { checkReply };
+// Why checkReply refused a reply, in words a person can act on (R9).
+function whyRefused(reply) {
+  try {
+    JSON.parse(String(reply).trim().replace(/^```(?:json)?\s*|\s*```$/g, ''));
+  } catch {
+    return String(reply).trim() ? 'The model did not reply with a JSON object' : 'The model sent an empty reply';
+  }
+  return 'The reply did not have the three fields asked for, within their limits';
+}
+
+module.exports = { checkReply, whyRefused };
