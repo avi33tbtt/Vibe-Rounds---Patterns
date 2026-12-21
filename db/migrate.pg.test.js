@@ -49,7 +49,7 @@ test('evidence_run keeps one pattern version and batch, and is append only (ND-1
     await assert.rejects(add(1, batch.id, ' '), /check constraint/);
     await assert.rejects(client.query('UPDATE evidence_run SET result = result'), /append only/);
     await assert.rejects(client.query('DELETE FROM evidence_run'), /append only/);
-    await assert.rejects(client.query('TRUNCATE evidence_run'), /append only/);
+    await assert.rejects(client.query('TRUNCATE evidence_run CASCADE'), /append only/);
     assert.equal((await client.query('SELECT count(*)::int AS n FROM evidence_run')).rows[0].n, 1);
   } finally {
     await client.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
