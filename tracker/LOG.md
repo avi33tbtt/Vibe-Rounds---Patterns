@@ -109,3 +109,4 @@
 2026-12-21 P6.0b AI settings screen for admins: provider, key, model, test connection; 1 markup test. Next: P6.2.
 2026-12-21 P6.2 AI off by default with a switch; off or broken, every screen request still answers; calls refused when off. Next: P6.3.
 2026-12-21 P6.3 buildPayload: codes, terminology names and masked counts only; refuses small counts and free text; 2 tests. Next: P6.4.
+2026-12-21 P6.4 Assessment job: checked reply labelled unverified, each call audited, no status changed; 2 tests, faked model. Next: P6.5.

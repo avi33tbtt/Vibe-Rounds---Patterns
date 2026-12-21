@@ -1,4 +1,5 @@
 const { setImmediate: yieldTurn } = require('node:timers/promises');
+const { aiAssessmentJob } = require('./ai-assess.js');
 const { aiTestJob } = require('./ai-settings.js');
 const { importJob } = require('./import.js');
 const { patternEvidenceJob } = require('./pattern-evidence.js');
@@ -24,6 +25,7 @@ const testJob = {
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
   'ai-test': aiTestJob(),
+  'ai-assessment': aiAssessmentJob(),
 };
 
 // Runs one queued job to its end. False if there was none.
