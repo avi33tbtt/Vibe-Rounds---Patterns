@@ -28,6 +28,7 @@ test('quality route: gaps by resource type, small groups hidden, none shown as 0
     });
     cookie = (await call('/api/sign-in', account)).headers.get('set-cookie').split(';')[0];
     await db.query("INSERT INTO concept (system, code, display) VALUES ('http://snomed.info/sct', 'A', 'Alpha')");
+    // Also: a repeat of the named record and a month-dated result (in mg or g) for 6, some with no unit for 5.
     // 10 patients: all have a named, dated code; the first 6 also an unnamed local code with no date; 2 have no code.
     const entry = Array.from({ length: 10 }, (_, i) => {
       const condition = (id, extra) => ({ resource: {
@@ -38,17 +39,30 @@ test('quality route: gaps by resource type, small groups hidden, none shown as 0
         { resource: { resourceType: 'Patient', id: `p${i}` } },
         condition('a', { ...coded('http://snomed.info/sct', 'A'), onsetDateTime: '2020-01-01' }),
         ...(i < 6 ? [condition('b', coded('local', 'B'))] : []),
-        ...(i < 2 ? [condition('c', { onsetDateTime: '2020-01-01' })] : []),
+        ...(i < 2 ? [condition('c', { onsetDateTime: '2020' })] : []),
+        ...(i < 6 ? [condition('d', { ...coded('http://snomed.info/sct', 'A'), onsetDateTime: '2020-01-01' })] : []),
+        ...[['u', i < 3 ? 'mg' : 'g', i < 6], ['n', undefined, i < 5]].filter((o) => o[2]).map(([id, unit]) => ({ resource: {
+          resourceType: 'Observation', id: `${id}${i}`, subject: { reference: `Patient/p${i}` }, ...coded('http://loinc.org', 'L'),
+          effectiveDateTime: '2020-01', valueQuantity: { value: 1, unit },
+        } })),
       ];
     }).flat();
     const { batch } = await (await call('/api/batches',
       { dataKind: 'synthetic', batchName: 'q', bundle: { resourceType: 'Bundle', entry } })).json();
     await runOne(db);
-    const six = { records: 6, patients: 6 };
-    assert.deepEqual((await (await call(`/api/batches/${batch}/quality`)).json()).types, [{
-      resourceType: 'Condition', all: { records: 18, patients: 10 }, missingDate: six,
-      missingCode: { records: null, patients: '<5' }, missingName: six, unknownSystem: six,
-    }]);
+    const { types: [conditions, observations], labUnits } = await (await call(`/api/batches/${batch}/quality`)).json();
+    const [six, none] = [{ records: 6, patients: 6 }, { records: 0, patients: 0 }];
+    assert.deepEqual(conditions, {
+      resourceType: 'Condition', all: { records: 24, patients: 10 }, missingDate: six,
+      missingCode: { records: null, patients: '<5' }, missingName: six, unknownSystem: six, duplicates: six,
+      precision: null, // the year-only group is small
+    });
+    assert.deepEqual([observations.duplicates, observations.precision], [none,
+      { year: none, month: { records: 11, patients: 6 }, day: none, time: none }]);
+    assert.deepEqual(labUnits, {
+      missing: { records: 5, patients: 5 },
+      mixed: [{ system: 'http://loinc.org', code: 'L', meaning: null, units: ['g', 'mg'], patients: 6 }],
+    });
     assert.equal((await call('/api/batches/999/quality')).status, 404);
   } finally {
     server.close();

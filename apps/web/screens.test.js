@@ -205,9 +205,11 @@ test('data quality table shows record counts and hides small groups', async () =
   const six = { records: 6, patients: 6 };
   const types = [{
     resourceType: 'Condition', all: { records: 18, patients: 10 }, missingDate: six,
-    missingCode: { records: null, patients: '<5' }, missingName: { records: 0, patients: 0 }, unknownSystem: six,
+    missingCode: { records: null, patients: '<5' }, missingName: { records: 0, patients: 0 }, unknownSystem: six, duplicates: six,
   }];
   const html = await render('Quality.jsx', 'QualityTable', { types });
   assert.match(html, /Unknown code system/);
   assert.match(html, />18<.*>6<.*Hidden \(&lt;5 patients\).*>0<.*>6</);
+  const dates = await render('Quality.jsx', 'PrecisionTable', { types: [{ ...types[0], precision: null }] });
+  assert.match(dates, /Hidden/);
 });

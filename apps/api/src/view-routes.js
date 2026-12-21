@@ -196,7 +196,7 @@ function viewRouter(db) {
 
   // Gaps in the imported records, by resource type.
   router.get('/api/batches/:batch/quality', async (req, res) => {
-    res.json({ types: await readQuality(db, req.params.batch) });
+    res.json(await readQuality(db, req.params.batch));
   });
 
   // Starts the co-occurrence count for one named element. Progress and result are on the job routes.
