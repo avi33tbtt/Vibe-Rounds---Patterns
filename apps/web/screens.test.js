@@ -111,3 +111,18 @@ test('a run shows each outcome state, hidden cells as they are, the interval and
   const hidden = await render('PatternRuns.jsx', 'RunResult', { run: { ...run, result: { ...result, share: null, interval: null } } });
   assert.match(hidden, /Share with B after A is hidden/);
 });
+
+const version = {
+  version: 1, hash: 'abcdef0123456789', definition: {
+    a: { system: 'http://snomed.info/sct', code: '59621000' }, b: { system: 'http://loinc.org', code: '4548-4' },
+    windowDays: 90, minFollowUpDays: 90,
+  },
+};
+const entry = { id: '1', name: 'Demo', owner: 'ann', versions: [version] };
+
+test('registry shows each version with its label and its runs', async () => {
+  const history = { labels: [{ version: 1, label: 'revalidation required' }], reviews: [],
+    runs: [{ id: '7', version: 1, batch: '1', createdAt: '2026-12-21T10:00:00Z' }] };
+  const html = await render('Registry.jsx', 'RegistryEntry', { pattern: entry, history });
+  for (const text of [/revalidation required/, /Run 7/, /made by ann/, /abcdef012345</]) assert.match(html, text);
+});

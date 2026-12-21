@@ -9,6 +9,7 @@ import Events from './Events.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
 import Patterns from './Patterns.jsx';
+import Registry from './Registry.jsx';
 import Timeline from './Timeline.jsx';
 
 function SignIn({ onDone }) {
@@ -79,6 +80,8 @@ function Page({ batch, route }) {
 
 function Views({ batches }) {
   const route = useRoute();
+  // The registry is not tied to a batch: a reviewer may have imported none.
+  if (route.view === 'registry') return <><h1>Registry</h1><Registry /></>;
   if (!batches.length) return <p>No batches yet. Import one with POST /api/batches, then reload this page.</p>;
   const batch = batches.find((b) => String(b.id) === route.batch) ?? batches[0];
   return (
@@ -110,6 +113,8 @@ export default function App() {
     <>
       <header>
         <strong>VibeRounds Patterns</strong>
+        <a href="#/0/registry">Registry</a>
+        <a href="#/">Batches</a>
         <span className="quiet">Synthetic data only. Not for clinical use.</span>
         <button type="button" onClick={signOut}>Sign out</button>
       </header>

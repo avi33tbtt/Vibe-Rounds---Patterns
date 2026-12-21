@@ -4,6 +4,5 @@ Goal and exit: `plan/05-roadmap.md`, P5 (a pattern is reviewed and pinned to a r
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P5.4 | Screen: registry with versions, derived label and runs | S | P5.2 | ND-11, ND-12 | TODO |
 | P5.5 | Screen: review a run, with its limits and the decision | S | P5.3, P5.4 | ND-18 | TODO |
 | P5.6 | End-to-end test (phase exit): review a version, pin it to a run, run again, see the label change | S | P5.5 | ND-4 | TODO |

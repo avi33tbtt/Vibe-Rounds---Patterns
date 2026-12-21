@@ -37,6 +37,21 @@ function reviewRouter(db) {
     return { labels, runs: runs.rows, reviews: reviews.rows };
   }
 
+  // Every pattern this person may see, with its versions. Labels and runs come from the history route below.
+  router.get('/api/registry', async (_req, res) => {
+    const canReview = mayReview(res.locals.roles);
+    const { rows } = await db.query(
+      `SELECT p.id, p.name, p.owner, v.version, v.definition, v.hash FROM pattern p
+       JOIN pattern_version v ON v.pattern_id = p.id WHERE $2 OR p.owner = $1 ORDER BY p.id, v.version`,
+      [res.locals.user, canReview]);
+    const patterns = [...Map.groupBy(rows, (r) => r.id).values()].map((list) => ({
+      id: list[0].id, name: list[0].name, owner: list[0].owner,
+      versions: list.map(({ version, definition, hash }) => ({ version, definition, hash })),
+    }));
+    res.locals.auditDetail = { patterns: patterns.length };
+    res.json({ canReview, patterns });
+  });
+
   router.get('/api/patterns/:id/reviews', async (req, res) => {
     const pattern = await patternOf(req, res);
     if (!pattern) return;
