@@ -3,6 +3,7 @@ const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLa
 const { startComparison, addComparison, finishComparison, finishWithin } = require('../../../packages/core/elements/compare.js');
 const { startSequences, addSequences, finishSequences } = require('../../../packages/core/elements/sequences.js');
 const { startJourneys, addJourneys, finishJourneys } = require('../../../packages/core/elements/medications.js');
+const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../packages/core/elements/recurrence.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -190,4 +191,34 @@ const journeyJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob };
+// The days one element is recorded, for one slice of all patients, as Map(patient -> rows).
+async function readDays(db, p, offset, limit) {
+  const { rows } = await db.query(
+    `SELECT DISTINCT patient_id, time_kind AS "timeKind",
+       CASE WHEN length(time_start) >= 10 THEN left(time_start, 10) END AS day
+     FROM element_record
+     WHERE batch_id = $1 AND system = $4 AND code = $5 AND patient_id IN (
+       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)`,
+    [p.batch, limit, offset, p.system, p.code]);
+  return Map.groupBy(rows, (r) => r.patient_id);
+}
+
+// The selected element recorded again after a gap. params: { batch, patients, system, code }.
+const recurrenceJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? {
+      meaning: (await readElements(db, p.batch)).find((e) => key(e) === key(p))?.meaning,
+      counts: startRecurrence(),
+    };
+    addRecurrence(state.counts, await readDays(db, p, index * PER_CHUNK, PER_CHUNK));
+    return state;
+  },
+  result: (state, p) => ({
+    batch: p.batch,
+    element: { system: p.system, code: p.code, meaning: state.meaning },
+    ...finishRecurrence(state.counts),
+  }),
+};
+
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob };
