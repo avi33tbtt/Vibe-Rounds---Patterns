@@ -751,3 +751,49 @@ test('insights tab: ids and a row per data point, in time order with units', asy
   assert.match(html, /href="#\/1\/patients\/SYN-001"/);
   assert.match(html, /2020-03-10.*effective.*6\.4.*%.*No date/);
 });
+
+test('insight charts: one chosen patient, small charts 24 at a time, units apart, no date not drawn', async () => {
+  const patientIds = Array.from({ length: 25 }, (_, i) => `SYN-${101 + i}`);
+  const one = { system: 'http://loinc.org', code: '4548-4', meaning: 'Placeholder', timeKind: 'effective', numeric: true };
+  const series = [
+    { ...one, unit: '%', points: [{ patientId: 'SYN-101', time: '2020-03-10', value: 6 },
+      { patientId: 'SYN-101', time: '2021-03-10', value: 8 }, { patientId: 'SYN-101', time: null, value: 7 }] },
+    { ...one, unit: 'mmol/mol', points: [{ patientId: 'SYN-102', time: '2020-05-01', value: 48 }] },
+  ];
+  const html = await render('InsightCharts.jsx', 'InsightCharts', { patientIds, series });
+  assert.match(html, /<option[^>]*>SYN-101<\/option>/);
+  assert.match(html, /Placeholder, %, effective time/);
+  assert.match(html, /Placeholder, mmol\/mol, effective time/);
+  assert.match(html, /2020-03-10 to 2021-03-10\..*6 to 8 %/);
+  assert.match(html, /<polyline/);
+  assert.match(html, /1 data point with no date, not drawn/);
+  assert.match(html, /Showing.*24.*of.*25 patients/);
+  assert.doesNotMatch(html, /<small>SYN-125</);
+});
+
+test('combined chart: each patient thin, median per year thick, patients behind each point', async () => {
+  const { joinPages, yearly } = await vite.ssrLoadModule('/src/InsightCharts.jsx');
+  const base = { system: 'http://loinc.org', code: '4548-4', meaning: 'Placeholder', unit: '%',
+    timeKind: 'effective', numeric: true };
+  const at = (patientId, time, value) => ({ patientId, time, value });
+  const series = joinPages([
+    { series: [{ ...base, points: [at('A', '2020-01-10', 2), at('A', '2020-02-10', 4), at('A', '2021-02-10', 5)] }] },
+    { series: [{ ...base, points: [at('B', '2020-03-10', 9), at('B', null, 1)] }] },
+  ]);
+  assert.equal(series.length, 1);
+  // A's two records in 2020 count once, as 3; the median of 3 and 9 is 6.
+  assert.deepEqual(yearly(series[0]),
+    [{ year: 2020, patients: 2, median: 6 }, { year: 2021, patients: 1, median: 5 }]);
+  const html = await render('InsightCharts.jsx', 'CombinedCharts', { total: 201, series });
+  assert.match(html, /All 201 patients/);
+  assert.match(html, /class="one"/);
+  assert.match(html, /class="median"/);
+  assert.match(html, /Patients behind the point/);
+  assert.match(html, /1 data point with no date or no number, not drawn/);
+
+  const events = await render('InsightCharts.jsx', 'CombinedCharts',
+    { total: 1, series: [{ ...base, unit: null, numeric: false, points: [at('A', '2020-01-10', null)] }] });
+  assert.match(events, /Patients with a record/);
+  assert.match(events, /<rect/);
+  assert.doesNotMatch(events, /class="median"/);
+});

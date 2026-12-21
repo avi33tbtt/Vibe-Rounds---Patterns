@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
+import { CombinedCharts, InsightCharts, joinPages } from './InsightCharts.jsx';
 import { codeText, count } from './words.js';
 
 // Insights on the Elements tab (plan section 14). The address keeps the match and the ticked codes only,
@@ -90,13 +91,48 @@ export function Comorbidities({ items, excluded, onChange }) {
   );
 }
 
-const TABS = [['patients', 'Patient ids', PatientIds], ['data', 'Insights', DataTable]];
+function DataView(props) {
+  return (
+    <>
+      <DataTable {...props} />
+      <InsightCharts patientIds={props.result.patientIds} series={props.result.series} />
+    </>
+  );
+}
+
+const TABS = [['patients', 'Patient ids', PatientIds], ['data', 'Insights', DataView]];
+
+// The data route answers 200 patients at a time, so the combined chart reads every page, one after another.
+function AllPatients({ batch, body }) {
+  const [state, setState] = useState({});
+  const text = JSON.stringify(body);
+  useEffect(() => {
+    let current = true;
+    (async () => {
+      const pages = [];
+      for (let offset = 0; current; offset += 200) {
+        const page = await call(`/api/batches/${batch}/insights/data`, { ...JSON.parse(text), offset });
+        pages.push(page);
+        if (offset + 200 >= page.total) break;
+      }
+      if (current) setState({ data: { total: pages[0].total, series: joinPages(pages) } });
+    })().catch((error) => current && setState({ error }));
+    return () => { current = false; };
+  }, [batch, text]);
+  return <Answer state={state}>{(data) => <CombinedCharts {...data} />}</Answer>;
+}
 
 function Remaining({ batch, body, tab }) {
   const [offset, setOffset] = useState(0);
   const state = usePost(`/api/batches/${batch}/insights/${tab}`, { ...body, offset });
   const View = TABS.find(([key]) => key === tab)[2];
-  return <Answer state={state}>{(data) => <View batch={batch} result={data} onPage={setOffset} />}</Answer>;
+  return (
+    <>
+      <Answer state={state}>{(data) => <View batch={batch} result={data} onPage={setOffset} />}</Answer>
+      {/* Outside the paged answer, so turning a page does not read everything again. */}
+      {tab === 'data' && <AllPatients batch={batch} body={body} />}
+    </>
+  );
 }
 
 // The ids and one row per data point, by patient, then element, then time. Undated points come last.

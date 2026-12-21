@@ -52,3 +52,6 @@ nav a { margin-right: .75rem; }
 .axis { display: flex; justify-content: space-between; margin: 0; }
 .nodes { list-style: none; padding: 0; } .nodes > li { padding: .4rem 0; border-bottom: 1px solid var(--line); } .nodes details { display: inline-block; vertical-align: top; }
 button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
+.small-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem; }
+.small-charts figure { margin: 0; }
+.one-chart { max-width: 36rem; }
