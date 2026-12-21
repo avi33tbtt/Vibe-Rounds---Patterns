@@ -7,4 +7,3 @@ Goal and exit: `plan/05-roadmap.md`, P2. Starts after P1 is DONE.
 | P2.3 | Contextual elements: code, meaning, class, time kind (one element-meaning layer, R1) | M | P2.1, P2.2 | R1 | TODO |
 | P2.4 | One count source: raw rows, distinct data points, elements, patients, tested for agreement (R4) | S | P2.3, P1.7 | R4 | TODO |
 | P2.5 | Unidentified data grouped with quality note; never paired (R5) | S | P2.3 | R5 | TODO |
-| P2.6 | Number formatting helper: exact stored, rounded shown (R6) | S | P1.1 | R6 | TODO |

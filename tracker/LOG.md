@@ -46,3 +46,4 @@
 2026-12-21 P2.2 split into P2.2a and P2.2b (tracker only). Next: P2.2a.
 2026-12-21 P2.2a Code table, load and lookup; 1 test. Next: P2.2b.
 2026-12-21 P2.2b npm run terminology loader; 1 test; tried end to end. Next: P2.3.
+2026-12-21 P2.6 Number display helper (R6); 1 test. Next: P2.3.
