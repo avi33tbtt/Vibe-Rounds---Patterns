@@ -8,6 +8,7 @@ import Dictionary from './Dictionary.jsx';
 import Events from './Events.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
+import Patterns from './Patterns.jsx';
 import Timeline from './Timeline.jsx';
 
 function SignIn({ onDone }) {
@@ -56,6 +57,7 @@ const TABS = {
 };
 
 function Page({ batch, route }) {
+  if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
   if (!route.patient) return <><h1>Patients</h1><PatientList batch={batch} /></>;
@@ -89,7 +91,8 @@ function Views({ batches }) {
       <nav>
         <a href={`#/${batch.id}/elements`} aria-current={route.view === 'elements' ? 'page' : undefined}>Elements</a>{' '}
         <a href={`#/${batch.id}/patients`} aria-current={route.view === 'patients' ? 'page' : undefined}>Patients</a>{' '}
-        <a href={`#/${batch.id}/population`} aria-current={route.view === 'population' ? 'page' : undefined}>Population</a>
+        <a href={`#/${batch.id}/population`} aria-current={route.view === 'population' ? 'page' : undefined}>Population</a>{' '}
+        <a href={`#/${batch.id}/patterns`} aria-current={route.view === 'patterns' ? 'page' : undefined}>Patterns</a>
       </nav>
       <Page key={batch.id} batch={batch.id} route={route} />
     </>

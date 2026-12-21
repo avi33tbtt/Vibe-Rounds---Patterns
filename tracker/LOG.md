@@ -93,3 +93,4 @@
 2026-12-21 P4.7c Evidence run routes: start on a version and batch, list and read stored runs, owner only, 404 otherwise; 1 db test, owner check mutation-checked. Next: P4.8.
 2026-12-21 Roadmap P5 to P9 drafted as a proposal in docs/roadmap-next.md (docs only; no rows added). Next: P4.8.
 2026-12-21 Tracker phase files drafted for P5, P6, P7 (LOCKED) and P4.11 added: serve the web app, as the Render URL showed only a sign-in error. Next: P4.8.
+2026-12-21 P4.8 Patterns screen: define from the batch's elements, list by pattern with versions and fingerprint; 2 markup tests; not clicked through in a browser. Next: P4.9.

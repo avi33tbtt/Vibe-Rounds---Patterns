@@ -78,3 +78,26 @@ test('population pair counts say what each number is', async () => {
   const html = await render('PopulationPairs.jsx', 'PairCounts', { pairs });
   assert.match(html, /Patients: followed by/);
 });
+
+test('pattern list shows each pattern once with its versions and a short fingerprint', async () => {
+  const definition = (windowDays) => ({
+    a: { system: 'http://snomed.info/sct', code: '59621000' }, b: { system: 'http://www.nlm.nih.gov/research/umls/rxnorm', code: '310798' },
+    windowDays, minFollowUpDays: 90,
+  });
+  const row = (version, windowDays) => ({ id: '1', name: 'Demo', version, definition: definition(windowDays), hash: 'abcdef0123456789'.repeat(4) });
+  const html = await render('Patterns.jsx', 'PatternList', { patterns: [row(1, 90), row(2, 30)] });
+  assert.equal(html.match(/<h3>Demo<\/h3>/g).length, 1);
+  assert.equal(html.match(/<tr>/g).length, 3); // header row plus two versions
+  assert.match(html, /SNOMED CT 59621000/);
+  assert.match(html, /abcdef012345</);
+  assert.match(await render('Patterns.jsx', 'PatternList', { patterns: [] }), /No patterns yet/);
+});
+
+test('pattern form offers only elements with a code, and says when a name is missing', async () => {
+  const elements = [element, { ...element, code: null, system: null }];
+  const html = await render('Patterns.jsx', 'PatternForm', { elements, onSave() {}, error: 'a and b must be different elements' });
+  assert.equal(html.match(/<option/g).length, 2); // the one coded element, in A and in B
+  assert.match(html, /No name loaded \(LOINC 4548-4\)/);
+  assert.match(html, /value="90"/);
+  assert.match(html, /role="alert"/);
+});
