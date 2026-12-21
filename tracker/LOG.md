@@ -122,3 +122,5 @@
 2026-12-21 Owner: start phase P10. P10 OPEN (tracker only). Next: P9.2a.
 2026-12-21 P9.2a Co-occurrence counts in packages/core with small cells hidden; 1 test. Next: P9.2b.
 2026-12-21 Owner: add model help against noise; P10.13 to P10.19, ND-37 PROPOSED. Next: P9.2b.
+2026-12-21 Owner accepted ND-37 (P10.13). Next: P9.2b.
+2026-12-21 P9.2b Co-occurrence job and route: named elements, masked, comparisons counted, audited; 1 db test. Next: P9.3.

@@ -6,8 +6,6 @@ it does not wait for P7 (synthetic data only).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P9.2 | Co-occurrence for one element: patients, share, base rate, small cells; job and route | M | P9.1 | §11, ND-33 | SPLIT |
-| P9.2b | Co-occurrence job and route, owner only, audited, comparisons counted; 1 test | S | P9.2a | §11, ND-34 | TODO |
 | P9.3 | Element page: ranked related elements, Signal and Explore views, comparisons counted | M | P9.2 | §11, ND-34 | TODO |
 | P9.4 | Data quality screen: missing dates, codes, names and units, duplicates, follow-up, record density | M | P9.1 | §11, ND-17 | TODO |
 | P9.5 | Before and after a selected element: time gaps, follow-up available, lab trend availability | M | P9.3 | §11, ND-5 | TODO |
