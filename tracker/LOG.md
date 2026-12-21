@@ -61,3 +61,4 @@
 2026-12-21 P3.1a GET elements route with class filter, owner only; 1 test. Next: P3.2a.
 2026-12-21 P3.2a Patient list (paged) and summary routes from the one count source; 1 test extended. Next: P3.3a.
 2026-12-21 P3.3a Conditions and treatments route grouped by class; 1 test extended. Next: P3.6.
+2026-12-21 P3.4 to P3.6 split into API and screen rows (tracker only); API rows need only P3.3a. Next: P3.4a.
