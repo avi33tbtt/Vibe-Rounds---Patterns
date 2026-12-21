@@ -27,9 +27,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 - Last delivered: P12.8.
 - **Next row: P12.9**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
-- Build order: P12 to P16 (table order). ND-42 to ND-46 accepted 2026-12-22.
-- ACCEPTED 2026-12-21: ND-33 to ND-39. ND-40, ND-41 accepted by the owner. P11 OPEN; P10 OPEN.
-- ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11 (now in P8).
+- Build order: P12 to P17 (table order). P17 waits on ND-47 (PROPOSED).
+- ACCEPTED: ND-1 to ND-26, ND-33 to ND-46. P11, P10 OPEN.
 
 ## PHASES (release order)
 
@@ -51,6 +50,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 11 | 0 |
 | P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 10 | 0 |
 | P16 | Research templates | `tracker/PHASE-P16-templates.md` | OPEN | 15 | 0 |
+| P17 | Agentic research | `tracker/PHASE-P17-agentic.md` | LOCKED | 15 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 16 | 14 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.

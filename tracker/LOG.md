@@ -263,3 +263,4 @@
 2026-12-21 P12.6 Insights tab: ids and data table, paged by 200 patients; 69 web tests, lint, build pass; not browser-checked. Next: P12.7.
 2026-12-21 P12.7 Insights charts: one patient and small charts (24, show more); web and tracker tests, lint, build pass; layout checked on sample data, not in the live app. Next: P12.8.
 2026-12-21 P12.8 Combined chart over all pages: each patient, median by year, patients per point; web and tracker tests, lint, build pass; not checked in the live app. Next: P12.9.
+2026-12-22 P17 added: Agentic research (plan section 18, ND-47 PROPOSED, 15 rows, LOCKED). Tracker only.
