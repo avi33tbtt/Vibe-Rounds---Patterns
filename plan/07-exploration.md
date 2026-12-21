@@ -1,6 +1,6 @@
-# Plan: exploration workspace (section 11, proposed)
+# Plan: exploration workspace (section 11)
 
-Source: the owner's idea discussion, 2026-12-21. Needs ND-33 to ND-35 (PROPOSED) before any build.
+Source: the owner's idea discussion, 2026-12-21. ND-33 to ND-35 accepted 2026-12-21.
 
 ## Aim
 A place to inspect how patterns behave. Not every look gives a finding; every look shows its evidence.
