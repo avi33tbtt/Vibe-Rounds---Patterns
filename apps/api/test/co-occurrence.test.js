@@ -147,6 +147,14 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     assert.deepEqual([like.elements, like.compared, like.similar[0].patient, like.similar[0].overlap, like.similar[0].shared],
       [3, 11, 'p1', 1, ['Alpha', 'Beta', 'Lab']]);
 
+    const checked = await (await call(`/api/batches/${batch}/link-checks`,
+      { system: 's', code: 'A', other: { system: 's', code: 'B' } })).json();
+    await runOne(db);
+    const { result: checks } = await (await call(`/api/jobs/${checked.job}`)).json();
+    // 12 patients, 6 with A and B, none undated; their days differ and there are no encounters.
+    assert.deepEqual([checks.both, checks.undated, checks.together],
+      [{ n: 6, of: 12 }, { n: 0, of: 6 }, { n: 0, of: 6 }]);
+
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);
     const asked = await (await call(order, { system: 's', code: 'A', others: [{ system: 's', code: 'B' }] })).json();

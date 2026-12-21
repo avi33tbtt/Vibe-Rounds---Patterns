@@ -9,6 +9,7 @@ const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packa
 const { startSurvival, addSurvival, finishSurvival } = require('../../../packages/core/elements/survival.js');
 const { startStrata, addStrata, finishStrata } = require('../../../packages/core/elements/strata.js');
 const { startSimilar, addSimilar } = require('../../../packages/core/elements/similar.js');
+const { startChecks, addChecks, finishChecks } = require('../../../packages/core/elements/link-checks.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -145,6 +146,31 @@ const similarJob = {
     batch: p.batch, patient: p.patient, elements: new Set(state.mine).size, compared: state.found.compared,
     similar: state.found.best.map((s) => ({ ...s, shared: s.shared.map((k) => state.names.get(k)) })),
   }),
+};
+
+// Records and encounter days of one slice of patients, as two Maps by patient.
+async function readRecordDays(db, batchId, offset) {
+  const slice = `SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3`;
+  const { rows } = await db.query(
+    `SELECT patient_id, system, code, time_kind AS "timeKind", count(*)::int AS records,
+       coalesce(array_agg(DISTINCT left(time_start, 10)) FILTER (WHERE length(time_start) >= 10), '{}') AS days
+     FROM element_record WHERE batch_id = $1 AND patient_id IN (${slice})
+     GROUP BY patient_id, system, code, time_kind`,
+    [batchId, PER_CHUNK, offset]);
+  const { rows: stays } = await db.query(
+    `SELECT patient_id, left(time_start, 10) AS start,
+       CASE WHEN length(time_end) >= 10 THEN left(time_end, 10) END AS "end"
+     FROM encounter_record WHERE batch_id = $1 AND length(time_start) >= 10 AND patient_id IN (${slice})`,
+    [batchId, PER_CHUNK, offset]);
+  return [Map.groupBy(rows, (r) => r.patient_id), Map.groupBy(stays, (r) => r.patient_id)];
+}
+
+// Recording checks for one link. Same params as the survival job.
+const linkChecksJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) =>
+    addChecks(soFar ?? startChecks(), ...await readRecordDays(db, p.batch, index * PER_CHUNK), p, p.other),
+  result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishChecks(state) }),
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
@@ -321,4 +347,4 @@ const communityJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, readPeople };
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, linkChecksJob, readPeople };

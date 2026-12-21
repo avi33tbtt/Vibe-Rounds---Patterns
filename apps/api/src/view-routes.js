@@ -267,8 +267,8 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
-  // Starts time-to-event, or the age and sex strata, from the first element to the other.
-  for (const kind of ['survival', 'strata']) router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '2kb' }), async (req, res) => {
+  // Starts time-to-event, the age and sex strata, or the recording checks, from the first element to the other.
+  for (const kind of ['survival', 'strata', 'link-checks']) router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '2kb' }), async (req, res) => {
     const { batch } = req.params;
     const elements = (await readElements(db, batch)).filter((e) => e.identified);
     const [from, to] = [req.body, req.body?.other]

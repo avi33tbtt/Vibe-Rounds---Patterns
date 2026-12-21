@@ -7,7 +7,6 @@ most useful and can follow P9.3 (P10.2, P10.3, P10.5 first).
 |----|-----|------|-------|-----|--------|
 | P10.1 | (YOU) Accept ND-36 (patient drill-down) and approve any code groups | S | P9.1 | §12, ND-6 | TODO |
 | P10.2 | Artifact panel per link: missing data, follow-up, same-encounter recording, heavy users | M | P9.3 | §12, ND-17 | SPLIT |
-| P10.2b | Link checks job and route | S | P10.2a | §12, ND-17 | TODO |
 | P10.2c | Explore: artifact panel | S | P10.2b | §12, ND-17 | TODO |
 | P10.3 | Code groups: related codes roll up into an owner-approved concept, members visible | M | P10.1 | §12, ND-14 | TODO |
 | P10.4 | Stability over repeated patient splits; is a link driven by a few patients | M | P9.3 | §12, ND-18 | TODO |
