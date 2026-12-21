@@ -468,3 +468,12 @@ test('forest plot lists each stratum, hides small ones and gives no pooled score
   assert.equal(html.match(/<circle /g).length, 1);
   assert.doesNotMatch(html, /pooled/i);
 });
+
+test('similar patients are listed with links and the limit of the comparison', async () => {
+  const similar = [{ patient: 'p 1', overlap: 0.5, shared: ['Alpha'], onlyTheirs: 1, onlyMine: 0 }];
+  const result = { batch: 3, elements: 1, compared: 4, similar };
+  const html = (await render('Similar.jsx', 'SimilarList', { result })).replaceAll('<!-- -->', '');
+  assert.match(html, /href="#\/3\/patients\/p%201"/);
+  assert.match(html, /50%/);
+  assert.match(html, /not timing, values or outcomes/);
+});

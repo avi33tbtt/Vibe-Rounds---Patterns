@@ -6,6 +6,7 @@ import Data from './Data.jsx';
 import Home from './Home.jsx';
 import Users from './Users.jsx';
 import Population from './Population.jsx';
+import { Similar } from './Similar.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
@@ -62,6 +63,7 @@ const TABS = {
   labs: ['Labs', Labs],
   pairs: ['Treatment pairs', Pairs],
   timeline: ['Timeline', Timeline],
+  similar: ['Similar', Similar],
 };
 
 function Page({ batch, route, selected, onSelect }) {

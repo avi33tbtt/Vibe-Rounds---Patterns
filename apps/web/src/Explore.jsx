@@ -157,7 +157,7 @@ export function SaveDraft({ batch, result: { element, elements } }) {
 }
 
 // Starts the count for one element and asks about the job once a second until it ends.
-function Count({ batch, element, kind, label, Result, extra }) {
+export function Count({ batch, element, kind, label, Result, extra }) {
   const [id, setId] = useState();
   const [job, setJob] = useState();
   const [error, setError] = useState('');
