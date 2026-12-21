@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { LabDetailView } from './LabDetail.jsx';
+import { Heatmap } from './Pictures.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -179,6 +180,7 @@ function Count({ batch, element, kind, label, Result, extra }) {
       ) : <p><button type="button" className="primary" onClick={start}>{label}</button></p>}
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
       {job?.state === 'done' && <Result result={job.result} />}
+      {job?.state === 'done' && kind === 'co-occurrence' && <Heatmap result={job.result} />}
       {job?.state === 'done' && kind === 'co-occurrence' && <SaveDraft batch={batch} result={job.result} />}
       {job?.state === 'failed' && <p className="warn" role="alert">The count failed. Try again.</p>}
       {job?.state === 'cancelled' && <p>The count was cancelled.</p>}

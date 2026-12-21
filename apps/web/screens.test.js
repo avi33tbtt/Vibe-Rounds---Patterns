@@ -284,3 +284,12 @@ test('lab detail keeps units apart, names the flag source and lists codes with t
   assert.match(html, /Hidden/);
   assert.match(html, /same name.*s M/);
 });
+
+test('heatmap writes every number and gives a hidden cell no colour', async () => {
+  const result = { element: { meaning: 'Alpha' }, elements: [
+    { system: 's', code: 'B', meaning: 'Beta', share: 0.8, baseRate: 0.5 },
+    { system: 's', code: 'C', meaning: 'Gamma', share: null, baseRate: null }] };
+  const html = await render('Pictures.jsx', 'Heatmap', { result });
+  assert.match(html, /rgba\(59, 130, 246, 0\.36\)">80%/);
+  assert.match(html, /<td class="num">Hidden/);
+});

@@ -7,7 +7,6 @@ it does not wait for P7 (synthetic data only).
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P9.9 | Heatmap, then neighbour network, over P9.2 results | L | P9.6 | §11 | SPLIT |
-| P9.9a | Explore: heatmap of share beside base rate for the links; 1 markup test | S | P9.6 | §11, ND-33 | TODO |
 | P9.9b | Explore: neighbour network of the Signal links; 1 markup test | S | P9.9a | §11, ND-33 | TODO |
 | P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | TODO |
 | P9.11 | Transition matrix, time-to-next and time heatmap, pathway comparison | L | P9.10 | §11, ND-5 | TODO |

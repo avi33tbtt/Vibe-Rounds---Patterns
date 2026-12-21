@@ -157,3 +157,4 @@
 2026-12-21 P9.8b Lab detail job and route, same-name codes listed (3 source files: runner line); db test extended. Next: P9.8c.
 2026-12-21 P9.8c Explore: lab detail per unit with source flags; 1 markup test. Next: P9.9.
 2026-12-21 P9.9 split into P9.9a and P9.9b (tracker only). Next: P9.9a.
+2026-12-21 P9.9a Explore: heatmap of share and base rate, numbers written, hidden uncoloured; 1 markup test. Next: P9.9b.
