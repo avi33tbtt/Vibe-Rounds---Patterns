@@ -43,7 +43,7 @@ test('job routes: sign-in needed, start, status, cancel, owner only, audited', {
     for (const path of [`/api/jobs/${theirs}`, '/api/jobs/abc']) assert.equal((await call(path)).status, 404);
     assert.equal((await call(`/api/jobs/${theirs}/cancel`, {})).status, 404);
 
-    const { rows } = await db.query("SELECT count(*)::int AS n FROM audit_log WHERE detail->>'job' = $1", [id]);
+    const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [id]);
     assert.equal(rows[0].n, 3);
   } finally {
     server.close();

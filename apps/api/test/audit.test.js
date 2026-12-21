@@ -23,7 +23,7 @@ async function signIn(db, body, path = '/api/sign-in') {
 
 test('sign-ins, failures and refusals each write one line, without the typed text or address path', async () => {
   const lines = [];
-  const db = { async query(text, values = []) { if (text.includes('audit_log')) lines.push(values); return { rows: [] }; } };
+  const db = { async query(text, values = []) { if (text.includes('vrp_audit_log')) lines.push(values); return { rows: [] }; } };
   await signIn(db, account);
   await signIn(db, { ...account, password: 'wrong-secret' });
   await signIn(db, {}, '/api/patient/CASE-1');
@@ -36,7 +36,7 @@ test('sign-ins, failures and refusals each write one line, without the typed tex
 });
 
 test('if the line cannot be saved, nothing is given out', async () => {
-  const db = { async query(text) { if (text.includes('audit_log')) throw new Error('full disk'); return { rows: [] }; } };
+  const db = { async query(text) { if (text.includes('vrp_audit_log')) throw new Error('full disk'); return { rows: [] }; } };
   const res = await signIn(db, account);
   assert.equal(res.status, 500);
   assert.equal(res.headers.get('set-cookie'), null);
@@ -55,7 +55,7 @@ test('audit lines cannot be changed or removed', { skip }, async () => {
     await db.query(`SET search_path TO ${schema}`);
     await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     await writeAudit(db, { user: 'tester', method: 'GET', route: '/api/me', status: 200, address: null, detail: { n: 1 } });
-    for (const sql of ['UPDATE audit_log SET status = 0', 'DELETE FROM audit_log', 'TRUNCATE audit_log']) {
+    for (const sql of ['UPDATE vrp_audit_log SET status = 0', 'DELETE FROM vrp_audit_log', 'TRUNCATE vrp_audit_log']) {
       await assert.rejects(db.query(sql), /append only/);
     }
   } finally {

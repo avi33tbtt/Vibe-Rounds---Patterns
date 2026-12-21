@@ -1,6 +1,6 @@
 async function writeAudit(db, line) {
   await db.query(
-    'INSERT INTO audit_log (user_name, method, route, status, address, detail) VALUES ($1, $2, $3, $4, $5, $6)',
+    'INSERT INTO vrp_audit_log (user_name, method, route, status, address, detail) VALUES ($1, $2, $3, $4, $5, $6)',
     [line.user, line.method, line.route, line.status, line.address, line.detail ? JSON.stringify(line.detail) : null],
   );
 }

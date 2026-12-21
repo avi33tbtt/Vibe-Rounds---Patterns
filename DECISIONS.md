@@ -61,3 +61,9 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ID | Topic | Decision | Status |
 |----|-------|----------|--------|
 | ND-28 | Language | Plain JavaScript in the API, shared code, database scripts and web app; no TypeScript and no type-check step. The rest of ND-8 stands. | ACCEPTED 2026-12-21 |
+
+## ND-29 (owner, 2026-12-21; supersedes the table layout in ND-8)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-29 | Shared tables | Patient data goes into the same per-batch `fhir_*_<batch>` tables as the other VibeRounds apps (reference: CIO Lite), so they can read it. This app's own tables are extra; its audit log is `vrp_audit_log` to avoid the other apps' `audit_log`. A batch name that already has tables is refused. | ACCEPTED 2026-12-21 |

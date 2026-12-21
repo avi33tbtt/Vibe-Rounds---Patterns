@@ -28,17 +28,18 @@ test('batch route: sign-in and attestation needed, imports, audited', { skip }, 
       method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body),
     });
     const bundle = buildFixture();
-    assert.equal((await call('/api/batches', { dataKind: 'synthetic', bundle })).status, 401);
+    assert.equal((await call('/api/batches', { dataKind: 'synthetic', batchName: 'demo', bundle })).status, 401);
     cookie = (await call('/api/sign-in', account)).headers.get('set-cookie').split(';')[0];
     assert.equal((await call('/api/batches', { bundle })).status, 400);
-    assert.equal((await call('/api/batches', { dataKind: 'synthetic', bundle: {} })).status, 400);
-    const sent = await call('/api/batches', { dataKind: 'synthetic', bundle });
+    assert.equal((await call('/api/batches', { dataKind: 'synthetic', batchName: 'demo', bundle: {} })).status, 400);
+    const sent = await call('/api/batches', { dataKind: 'synthetic', batchName: 'demo', bundle });
     assert.equal(sent.status, 202);
     const { batch, job } = await sent.json();
     await runOne(db);
     const status = await (await call(`/api/jobs/${job}`)).json();
     assert.deepEqual([status.state, status.result], ['done', { batch, stored: 246, problems: [] }]);
-    const { rows } = await db.query("SELECT count(*)::int AS n FROM audit_log WHERE detail->>'batch' = $1", [batch]);
+    assert.equal((await call('/api/batches', { dataKind: 'synthetic', batchName: 'DEMO', bundle })).status, 409);
+    const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.equal(rows[0].n, 1);
   } finally {
     server.close();
