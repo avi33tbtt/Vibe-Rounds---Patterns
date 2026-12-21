@@ -394,3 +394,12 @@ test('group links list only comparable differences and count the hidden ones', a
   assert.match(html, /Beta: higher in One, *80% and 30%/);
   assert.doesNotMatch(html, /Gamma/);
 });
+
+test('network comparison draws one network per group and leaves hidden shares out', async () => {
+  const elements = [{ system: 's', code: 'B', meaning: 'Beta', groups: [{ share: 0.8 }, { share: 0.3 }] },
+    { system: 's', code: 'C', meaning: 'Gamma', groups: [{ share: null }, { share: 0.5 }] }];
+  const html = await render('Compare.jsx', 'GroupNetworks', { titles: ['One', 'Two'], elements });
+  assert.equal(html.match(/<figure /g).length, 2);
+  assert.equal(html.match(/<line /g).length, 2);
+  assert.doesNotMatch(html, /Gamma/);
+});

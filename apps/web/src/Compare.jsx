@@ -31,6 +31,7 @@ export function CompareTable({ result: { groups, sizes, both, compared, elements
       )}
       {elements.length > 0 && <GroupLinks titles={titles} elements={elements} />}
       {elements.length > 0 && <GroupBars titles={titles} elements={elements} />}
+      {elements.length > 0 && <GroupNetworks titles={titles} elements={elements} />}
     </>
   );
 }
@@ -77,5 +78,43 @@ export function GroupLinks({ titles, elements }) {
           {' '}{percent(e.groups[0].share)} and {percent(e.groups[1].share)}</li>
       ))}</ul>
     </>
+  );
+}
+
+const MOST = 8;
+
+// The same elements in the same places for both groups, so only the lines differ.
+export function GroupNetworks({ titles, elements }) {
+  const picked = elements.filter((e) => e.groups.every((g) => g.share !== null))
+    .sort((a, b) => Math.abs(apart(b)) - Math.abs(apart(a))).slice(0, MOST);
+  if (!picked.length) return null;
+  const spot = (i) => {
+    const angle = (2 * Math.PI * i) / picked.length - Math.PI / 2;
+    return { x: 320 + 190 * Math.cos(angle), y: 200 + 140 * Math.sin(angle) };
+  };
+  return (
+    <details>
+      <summary>Network comparison</summary>
+      <p className="quiet">The {picked.length} elements that differ most. A thicker line is a larger share of that
+        group. Position and length mean nothing. Not cause.</p>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem' }}>{titles.map((title, group) => (
+        <figure key={title} style={{ flex: '1 1 20rem', minWidth: 0, margin: 0 }}>
+          <figcaption>{title}</figcaption>
+          <svg viewBox="0 0 640 400" width="100%" role="img" aria-label={`Links of ${title}`} fill="currentColor">
+            {picked.map((e, i) => e.groups[group].share > 0 && (
+              <line key={`${e.system}|${e.code}`} x1="320" y1="200" x2={spot(i).x} y2={spot(i).y} stroke="currentColor"
+                strokeOpacity="0.5" strokeWidth={1 + e.groups[group].share * 8} />
+            ))}
+            {picked.map((e, i) => (
+              <g key={`${e.system}|${e.code}`} transform={`translate(${spot(i).x} ${spot(i).y})`}>
+                <circle r="7" />
+                <text y="24" textAnchor="middle" fontSize="16">{name(e).slice(0, 22)} {percent(e.groups[group].share)}</text>
+              </g>
+            ))}
+            <circle cx="320" cy="200" r="11" />
+          </svg>
+        </figure>
+      ))}</div>
+    </details>
   );
 }
