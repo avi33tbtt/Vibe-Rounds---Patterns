@@ -1,0 +1,60 @@
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const path = require('node:path');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
+const { createApp } = require('../src/app.js');
+const { addBatch } = require('../src/batches.js');
+const { addJob } = require('../src/jobs.js');
+const { runOne } = require('../src/runner.js');
+
+const url = process.env.TEST_DATABASE_URL;
+const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
+
+test('view routes: owner only, counts agree, audited', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `view_route_test_${process.pid}_${Date.now()}`;
+  const account = { username: 'tester', password: 'long-test-password' };
+  const server = createApp({ db, ...account }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(path.join(__dirname, '../../../db/migrations/'))));
+    const batch = await addBatch(db, 'tester', 'synthetic', 'demo', 246, buildFixture());
+    await addJob(db, 'tester', 'import', { batch, count: 246 });
+    await runOne(db);
+    const other = await addBatch(db, 'someone', 'synthetic', 'theirs', 246, buildFixture());
+    let cookie = '';
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const get = (route) => fetch(base + route, { headers: { cookie } });
+    const json = async (route) => (await get(route)).json();
+    assert.equal((await get(`/api/batches/${batch}/elements`)).status, 401);
+    const signIn = await fetch(`${base}/api/sign-in`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(account),
+    });
+    cookie = signIn.headers.get('set-cookie').split(';')[0];
+    assert.equal((await get(`/api/batches/${other}/elements`)).status, 404);
+    assert.equal((await get('/api/batches/abc/elements')).status, 404);
+
+    // Element dictionary (R1, R4).
+    const all = await json(`/api/batches/${batch}/elements`);
+    assert.deepEqual(all.totals, { records: 245, dataPoints: 244, patients: 1, elements: 21 });
+    assert.equal(all.elements.length, 21);
+    const diagnoses = await json(`/api/batches/${batch}/elements?class=clinical%20condition,pregnancy`);
+    assert.equal(diagnoses.elements.length, 3);
+
+    const { rows } = await db.query(
+      "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
+    assert.ok(rows[0].n >= 2);
+  } finally {
+    server.close();
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});

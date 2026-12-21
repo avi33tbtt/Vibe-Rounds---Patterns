@@ -3,6 +3,7 @@ const { audit } = require('./audit.js');
 const { authRouter } = require('./auth.js');
 const { batchRouter } = require('./batch-routes.js');
 const { jobRouter } = require('./job-routes.js');
+const { viewRouter } = require('./view-routes.js');
 
 const noDb = { db: { query: async () => { throw new Error('No database'); } } };
 
@@ -16,6 +17,7 @@ function createApp(auth = noDb) {
   app.use(authRouter(auth)); // routes below this line need a session
   app.use(jobRouter(auth.db));
   app.use(batchRouter(auth.db));
+  app.use(viewRouter(auth.db));
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });

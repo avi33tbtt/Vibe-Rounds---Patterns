@@ -58,3 +58,4 @@
 2026-12-21 P2.4 countBatch and readElements share one count source; 1 test extended; migration 0008. Next: P2.5.
 2026-12-21 P2.5 readUnidentified groups no-code and no-name data with note; 1 test. P2 done; next: start phase P3. Next: none.
 2026-12-21 Start phase P3. P3.1 to P3.3 split into API and screen rows; screens BLOCKED on React/Vite OK. Next: P3.1a.
+2026-12-21 P3.1a GET elements route with class filter, owner only; 1 test. Next: P3.2a.

@@ -5,7 +5,6 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P3.1 | Element dictionary view for a batch, class filter, glossary words | M | P2.4 | R1, R4 | SPLIT |
-| P3.1a | Element dictionary API: class filter, glossary words | S | P2.4 | R1, R4 | TODO |
 | P3.1b | Element dictionary screen (needs React and Vite OK) | S | P3.1a | R1, R4 | BLOCKED |
 | P3.2 | Patient list and patient summary using the one count source | S | P2.4 | R4 | SPLIT |
 | P3.2a | Patient list and summary API, one count source | S | P2.4 | R4 | TODO |
