@@ -7,7 +7,6 @@ most useful. Started by the owner on 2026-12-21. BLOCKED: P10.3 and P10.6b wait 
 |----|-----|------|-------|-----|--------|
 | P10.3 | Code groups: related codes roll up into an owner-approved concept, members visible | M | P10.1 | §12, ND-14 | BLOCKED |
 | P10.6 | Replication across batches: found, confirmed or failed side by side | M | P9.6 | §12, ND-35 | SPLIT |
-| P10.6a | Registry: one version's runs side by side by batch, discovery run marked, no verdict | S | P9.6 | §12, ND-35 | TODO |
 | P10.6b | Confirmed or failed mark on each run of another batch, by an accepted rule (ND-42) | S | P10.6a | §12, ND-42 | BLOCKED |
 | P10.7 | From any count, open its patients and timelines, audited | M | P10.1 | §12, ND-36 | TODO |
 | P10.8 | Investigation trail: saved selections, views and dead ends, repeatable | M | P9.6 | §12, ND-4 | BLOCKED |

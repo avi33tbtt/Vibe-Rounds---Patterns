@@ -122,9 +122,19 @@ const entry = { id: '1', name: 'Demo', owner: 'ann', versions: [version] };
 
 test('registry shows each version with its label and its runs', async () => {
   const history = { labels: [{ version: 1, label: 'revalidation required' }], reviews: [],
-    runs: [{ id: '7', version: 1, batch: '1', createdAt: '2026-12-21T10:00:00Z' }] };
+    runs: [{ id: '7', version: 1, batch: '1', createdAt: '2026-12-21T10:00:00Z', result: { patientsWithA: 20, counts: {}, share: null } }] };
   const html = await render('Registry.jsx', 'RegistryEntry', { pattern: entry, history });
   for (const text of [/revalidation required/, /Run 7/, /made by ann/, /abcdef012345</]) assert.match(html, text);
+});
+
+test('runs of different batches sit side by side; hidden stays hidden and nothing is judged', async () => {
+  const run = (id, batch, discovery, share) => ({ id, batch, discovery, createdAt: '2026-12-21T10:00:00Z',
+    result: { patientsWithA: 20, counts: { 'B after A': share === null ? '<5' : 10 }, share, interval: share && { low: 0.3, high: 0.7 } } });
+  const html = await render('Registry.jsx', 'Replication', { runs: [run('8', '2', false, null), run('7', '1', true, 0.5)] });
+  for (const text of [/Found here: not a test/, /Not the discovery batch/, /50\.0% \(30\.0% to 70\.0%\)/, />hidden</, /&lt;5/]) assert.match(html, text);
+  assert.ok(html.indexOf('50.0%') < html.indexOf('>hidden<'));
+  assert.ok(!/confirmed|failed/i.test(html));
+  assert.match(await render('Registry.jsx', 'Replication', { runs: [run('7', '1', true, 0.5)] }), /another batch/);
 });
 
 test('review shows the run with its limits before the decision, and keeps statuses apart', async () => {

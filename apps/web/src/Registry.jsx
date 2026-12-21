@@ -5,6 +5,39 @@ import Review, { ReviewList } from './Review.jsx';
 import { codeText } from './words.js';
 
 const day = (at) => String(at).slice(0, 10);
+const percent = (x) => `${(x * 100).toFixed(1)}%`;
+
+// Every run of one version, one row each, so results from different batches can be read together.
+// No run replaces another and nothing is combined or judged (ND-18, ND-35).
+export function Replication({ runs }) {
+  if (new Set(runs.map((run) => run.batch)).size < 2) {
+    return <p className="quiet">Run this version on another batch to compare results.</p>;
+  }
+  return (
+    <>
+      <h4>Across batches</h4>
+      <div className="scroll"><table>
+        <thead><tr>
+          <th>Batch</th><th>Run</th><th>Role</th><th className="num">Patients with A</th>
+          <th className="num">B after A</th><th className="num">Share (95% interval)</th>
+        </tr></thead>
+        <tbody>{runs.toSorted((x, y) => Number(x.batch) - Number(y.batch) || Number(x.id) - Number(y.id)).map((run) => {
+          const { patientsWithA, counts, share, interval } = run.result;
+          return (
+            <tr key={run.id}>
+              <td>{run.batch}</td><td>{run.id}, {day(run.createdAt)}</td>
+              <td>{run.discovery ? 'Found here: not a test' : 'Not the discovery batch'}</td>
+              <td className="num">{patientsWithA}</td><td className="num">{counts['B after A']}</td>
+              <td className="num">{share === null ? 'hidden'
+                : `${percent(share)} (${percent(interval.low)} to ${percent(interval.high)})`}</td>
+            </tr>
+          );
+        })}</tbody>
+      </table></div>
+      <p className="quiet">Crude shares, not adjusted. Batches may hold the same patients; the app does not check.</p>
+    </>
+  );
+}
 
 // One pattern: each version with its derived label (ND-12) and every stored run, newest first.
 export function RegistryEntry({ pattern, history, canReview, onSaved }) {
@@ -24,6 +57,7 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
               A: {codeText(v.definition.a)}. Then B: {codeText(v.definition.b)}, within {v.definition.windowDays} days.
               Follow-up needed: {v.definition.minFollowUpDays} days. <small>Fingerprint {v.hash.slice(0, 12)}</small>
             </p>
+            {runs.length > 0 && <Replication runs={runs} />}
             {runs.length ? (
               <ul>{runs.map((run) => (
                 <li key={run.id}>
