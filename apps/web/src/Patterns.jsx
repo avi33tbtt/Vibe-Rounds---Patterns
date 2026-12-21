@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import PatternRuns from './PatternRuns.jsx';
 import { codeText } from './words.js';
 
 const label = (e) => `${e.meaning ?? 'No name loaded'} (${codeText(e)})`;
 const side = (s) => `${s.system}|${s.code}`;
 
 // The patterns come as one row per version; show each pattern once with its versions.
-export function PatternList({ patterns }) {
+export function PatternList({ patterns, batch }) {
   if (!patterns.length) return <p>No patterns yet. Define one above.</p>;
   const groups = Map.groupBy(patterns, (p) => p.id);
   return [...groups].map(([id, versions]) => (
@@ -26,6 +27,7 @@ export function PatternList({ patterns }) {
           </tr>
         ))}</tbody>
       </table></div>
+      {batch && <PatternRuns batch={batch} pattern={id} versions={versions.map((v) => v.version)} />}
     </section>
   ));
 }
@@ -77,7 +79,7 @@ export default function Patterns({ batch }) {
         <PatternForm elements={elements} onSave={save} error={error} />
       )}</Load>
       <h2>Your patterns</h2>
-      <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => <PatternList patterns={patterns} />}</Load>
+      <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => <PatternList patterns={patterns} batch={batch} />}</Load>
     </>
   );
 }

@@ -101,3 +101,13 @@ test('pattern form offers only elements with a code, and says when a name is mis
   assert.match(html, /value="90"/);
   assert.match(html, /role="alert"/);
 });
+
+test('a run shows each outcome state, hidden cells as they are, the interval and the limits', async () => {
+  const counts = { 'B after A': 30, 'no B recorded': 20, 'B before A': '<5', 'same time': '<5' };
+  const result = { patientsWithA: 53, counts, share: 0.566, interval: { low: 0.433, high: 0.69 }, someHidden: true, limits: ['Crude only.'] };
+  const run = { id: '7', version: 2, batch: '1', createdAt: '2026-12-21T10:00:00Z', result };
+  const html = await render('PatternRuns.jsx', 'RunResult', { run });
+  for (const text of [/no B recorded/, /&lt;5/, /56\.6% \(95% interval 43\.3% to 69\.0%\)/, /Crude only\./]) assert.match(html, text);
+  const hidden = await render('PatternRuns.jsx', 'RunResult', { run: { ...run, result: { ...result, share: null, interval: null } } });
+  assert.match(hidden, /Share with B after A is hidden/);
+});
