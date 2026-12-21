@@ -12,6 +12,8 @@ Needs Node 22.18 or newer (`.nvmrc`).
     npm run migrate   # needs PostgreSQL and DATABASE_URL
     npm test
 
+The database test is skipped unless `TEST_DATABASE_URL` points at a throwaway database. CI always runs it.
+
 Node runs the TypeScript files directly by removing the types. Types are **not checked**, and there is no lint step yet (row P1.12).
 
 ## Layout
