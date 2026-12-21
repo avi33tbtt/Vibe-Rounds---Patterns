@@ -23,7 +23,7 @@ Approving a pattern needs a named `reviewer` or `admin`, and a pattern made by a
 
 ## AI (optional, off by default)
 
-An admin opens **AI settings** in the app, picks a provider (OpenRouter, ChatGPT, Claude or Gemini), enters a key and model, and turns AI on. The key is stored unencrypted in the database and is never sent back to the browser. The model gets codes, names and masked counts only (ND-21, ND-32). The assessment route exists; its screen is row P6.7.
+An admin opens **AI settings** in the app, picks a provider (OpenRouter, ChatGPT, Claude or Gemini), enters a key and model, and turns AI on. The key is stored unencrypted in the database and is never sent back to the browser. The model gets codes, names and masked counts only (ND-21, ND-32). Ask for an assessment from a run in **Registry**. It is labelled unverified and is not stored as a review.
 
 ## Screens
 

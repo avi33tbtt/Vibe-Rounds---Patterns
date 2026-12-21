@@ -145,3 +145,15 @@ test('AI settings show only the end of a saved key and never fill the key box', 
   for (const text of [/type="password"/, /saved, ends abcd/, /value="a\/b"/, /Test connection/]) assert.match(html, text);
   assert.ok(!/name="apiKey"[^>]*value=/.test(html));
 });
+
+test('AI screen: off says so, warnings come before sending, replies say unverified', async () => {
+  const off = await render('Assessment.jsx', 'AskPanel', { check: { ready: false, warnings: [] } });
+  assert.ok(off.includes('AI is off') && !off.includes('<button'));
+  const on = await render('Assessment.jsx', 'AskPanel', { check: { ready: true, warnings: ['A has no name loaded.'] } });
+  assert.ok(on.indexOf('A has no name loaded.') < on.indexOf('Send to the model'));
+  const assessment = { verdict: 'cannot tell', summary: 'Crude timing only.', caveats: ['No comparison group.'] };
+  const good = await render('Assessment.jsx', 'AssessmentResult', { result: { ok: true, model: 'a/b', assessment } });
+  assert.match(good, /AI assessment, unverified: cannot tell/);
+  const bad = await render('Assessment.jsx', 'AssessmentResult', { result: { ok: false, error: 'Refused.', raw: '<b>confirmed</b>' } });
+  assert.match(bad, /&lt;b&gt;confirmed/);
+});

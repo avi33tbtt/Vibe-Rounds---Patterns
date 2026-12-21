@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Load } from './Load.jsx';
+import Assessment from './Assessment.jsx';
 import Review, { ReviewList } from './Review.jsx';
 import { codeText } from './words.js';
 
@@ -8,6 +9,7 @@ const day = (at) => String(at).slice(0, 10);
 // One pattern: each version with its derived label (ND-12) and every stored run, newest first.
 export function RegistryEntry({ pattern, history, canReview, onSaved }) {
   const [open, setOpen] = useState();
+  const [asking, setAsking] = useState();
   return (
     <section>
       <h2>{pattern.name}</h2>
@@ -31,6 +33,11 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
                       {open === run.id ? 'Close' : 'Review'}
                     </button>
                   )}
+                  {' '}
+                  <button type="button" aria-expanded={asking === run.id} onClick={() => setAsking(asking === run.id ? undefined : run.id)}>
+                    {asking === run.id ? 'Close AI' : 'AI assessment'}
+                  </button>
+                  {asking === run.id && <Assessment pattern={pattern.id} run={run.id} />}
                   {open === run.id && <Review pattern={pattern.id} run={run} onSaved={() => { setOpen(undefined); onSaved(); }} />}
                 </li>
               ))}</ul>
