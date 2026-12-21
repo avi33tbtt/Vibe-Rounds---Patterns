@@ -262,3 +262,13 @@ test('comparison names both groups, shows intervals and hidden cells, and warns 
   assert.match(html, /5 \(50%, 24% to 76%\).*&lt;5/);
   assert.match(html, /by chance/);
 });
+
+test('links of a third element show beside the whole group share', async () => {
+  const g = (patients, share) => ({ patients, share, interval: { low: 0.3, high: 0.7 } });
+  const result = { groups: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], sizes: [10, 10], both: 5, compared: 1,
+    within: { meaning: 'Zeta' }, elements: [{ system: 's', code: 'C', meaning: 'Gamma',
+      groups: [g(5, 0.5), g(5, 0.5)], base: [g(12, 0.6), g(12, 0.6)] }] };
+  const html = await render('Compare.jsx', 'CompareTable', { result });
+  assert.match(html, /Links of Zeta/);
+  assert.match(html, /Whole group: 12 \(60%/);
+});

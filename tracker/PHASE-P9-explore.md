@@ -6,8 +6,6 @@ it does not wait for P7 (synthetic data only).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P9.7 | Compare two cohorts built from elements: prevalence with intervals, differences in links | L | P9.6 | §11 | SPLIT |
-| P9.7e | Explore: choose the third element and show its links in each group; 1 markup test | S | P9.7d | §11, ND-2 | TODO |
 | P9.8 | Lab element detail: distribution per unit, source flags only, unit and code mismatches | M | P9.4 | §11, ND-6 | TODO |
 | P9.9 | Heatmap, then neighbour network, over P9.2 results | L | P9.6 | §11 | TODO |
 | P9.10 | Event sequences (Sankey) and patient overlap (UpSet) for selected elements | L | P9.6 | §11 | TODO |

@@ -187,8 +187,12 @@ function Count({ batch, element, kind, label, Result, extra }) {
 
 function CompareWith({ batch, element, others }) {
   const [chosen, setChosen] = useState('');
+  const [third, setThird] = useState('');
   if (!others.length) return <p>There is no second element to compare with.</p>;
   const other = others.find((e) => key(e) === chosen) ?? others[0];
+  const rest = others.filter((e) => e !== other);
+  const within = rest.find((e) => key(e) === third);
+  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <p><label>Compare with{' '}
@@ -196,8 +200,14 @@ function CompareWith({ batch, element, others }) {
           {others.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
-      <Count key={`${key(element)}|${key(other)}`} batch={batch} element={element} kind="compare" label="Compare groups"
-        Result={CompareTable} extra={{ other: { system: other.system, code: other.code } }} />
+      <p><label>Show links of{' '}
+        <select value={within ? key(within) : ''} onChange={(e) => setThird(e.target.value)}>
+          <option value="">None: everything in each group</option>
+          {rest.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
+        </select>
+      </label></p>
+      <Count key={`${key(element)}|${key(other)}|${within ? key(within) : ''}`} batch={batch} element={element} kind="compare" label="Compare groups"
+        Result={CompareTable} extra={{ other: side(other), ...(within && { within: side(within) }) }} />
     </>
   );
 }

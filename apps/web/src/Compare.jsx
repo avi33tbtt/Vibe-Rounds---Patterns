@@ -5,10 +5,12 @@ const percent = (x) => `${Math.round(x * 100)}%`;
 const cell = ({ patients, share, interval }) => (share === null ? patients
   : `${patients} (${percent(share)}, ${percent(interval.low)} to ${percent(interval.high)})`);
 
-export function CompareTable({ result: { groups, sizes, both, compared, elements } }) {
+export function CompareTable({ result: { groups, sizes, both, compared, elements, within } }) {
   const titles = groups.map((g, i) => `${name(g)} without ${name(groups[1 - i])}`);
   return (
     <>
+      {within && <p>Links of {name(within)}: only patients who also have it. "Whole group" is the share in the group
+        without that limit.</p>}
       <p>{titles[0]}: {sizes[0]} patients. {titles[1]}: {sizes[1]} patients. Both, left out: {both}.</p>
       <p className="warn">Crude figures, not adjusted. {count(compared, 'elements')} compared, so some differences
         appear by chance. A difference is not cause.</p>
@@ -20,7 +22,9 @@ export function CompareTable({ result: { groups, sizes, both, compared, elements
           <tbody>{elements.map((e) => (
             <tr key={`${e.system}|${e.code}`}>
               <td>{name(e)}<br /><small>{codeText(e)}</small></td>
-              {e.groups.map((g, i) => <td key={titles[i]} className="num">{cell(g)}</td>)}
+              {e.groups.map((g, i) => (
+                <td key={titles[i]} className="num">{cell(g)}{e.base && <><br /><small>Whole group: {cell(e.base[i])}</small></>}</td>
+              ))}
             </tr>
           ))}</tbody>
         </table></div>
