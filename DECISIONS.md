@@ -67,3 +67,9 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ID | Topic | Decision | Status |
 |----|-------|----------|--------|
 | ND-29 | Shared tables | Patient data goes into the same per-batch `fhir_*_<batch>` tables as the other VibeRounds apps (reference: CIO Lite), so they can read it. This app's own tables are extra; its audit log is `vrp_audit_log` to avoid the other apps' `audit_log`. A batch name that already has tables is refused. | ACCEPTED 2026-12-21 |
+
+## ND-30 (owner, 2026-12-21; demo values for P4)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-30 | Pattern demo rules | "A then B" counts B within 90 days after A. With no B and under 90 days of data after A, the patient is "insufficient follow-up". Statistics: patients with A, the share who then had B, and a 95% Wilson interval; no p-values or causal claims. Demo values, not clinically reviewed. | ACCEPTED 2026-12-21 |

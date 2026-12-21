@@ -1,10 +1,9 @@
 # Phase P4: Patterns
 
-Goal and exit: `plan/05-roadmap.md`, P4 (a pattern runs end to end on the fixture). DRAFT: the owner reviews these rows before "start phase P4".
+Goal and exit: `plan/05-roadmap.md`, P4 (a pattern runs end to end on the fixture). Demo rules: ND-30.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P4.1 | (YOU) Decide: time window for "followed by", minimum follow-up, which statistics | S | | ND-17 | TODO |
 | P4.2 | Pattern definition: A then B, window; canonical JSON, SHA-256, id and version | S | P4.1 | ND-11 | TODO |
 | P4.3 | Pattern and version tables, never edited; create and list API | S | P4.2 | ND-11 | TODO |
 | P4.4 | One patient's outcome state, all states kept apart | S | P4.1, P4.2 | ND-17 | TODO |
