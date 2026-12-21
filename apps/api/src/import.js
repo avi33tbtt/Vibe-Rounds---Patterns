@@ -10,11 +10,13 @@ const importJob = {
     if (!batch) throw new Error('No such batch');
     if (batch.state !== 'pending') return { problems: batch.state === 'rejected' ? ['The batch was rejected'] : [] };
     if (index === 0) {
-      // Another app may have made these tables since the upload. Rows of our own mean this is a restart.
-      const { rows } = await db.query('SELECT 1 FROM element_record WHERE batch_id = $1 LIMIT 1', [batch.id]);
-      if (!rows.length && await tablesExist(db, batch.suffix)) {
-        await rejectBatch(db, batch.id);
-        return { problems: ['A batch with this name already exists'] };
+      // Another app may have made these tables since the upload. tables_made means they are ours: a restart.
+      if (!batch.tables_made) {
+        if (await tablesExist(db, batch.suffix)) {
+          await rejectBatch(db, batch.id);
+          return { problems: ['A batch with this name already exists'] };
+        }
+        await db.query('UPDATE batch SET tables_made = true WHERE id = $1', [batch.id]);
       }
     }
     if (index === p.parts) await completeBatch(db, batch.id);

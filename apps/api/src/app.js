@@ -36,9 +36,9 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });
-  app.use((error, _req, res, _next) => {
+  app.use((error, req, res, _next) => {
     const status = error.status && error.status < 500 ? error.status : 500;
-    if (status === 500) console.error(error.message);
+    if (status === 500) console.error(`${req.method} ${req.route?.path ?? '(no route)'}: ${error.message}`);
     res.status(status).json({ error: status === 500 ? 'Something went wrong' : 'Bad request' });
   });
   return app;

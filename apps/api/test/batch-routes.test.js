@@ -7,6 +7,7 @@ const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { buildFixture } = require('../../../packages/core/fixture/syn001.js');
 const { createApp } = require('../src/app.js');
 const { runOne } = require('../src/runner.js');
+const { importJob } = require('../src/import.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -39,6 +40,20 @@ test('batch route: sign-in and attestation needed, imports, audited', { skip }, 
     const status = await (await call(`/api/jobs/${job}`)).json();
     assert.deepEqual([status.state, status.result], ['done', { batch, stored: 246, problems: [] }]);
     assert.equal((await call('/api/batches', { dataKind: 'synthetic', batchName: 'DEMO', bundle })).status, 409);
+    // A failed import frees its name: the same name works again, with no half-made tables left in the way.
+    const retry = () => call('/api/batches', { dataKind: 'synthetic', batchName: 'broken', bundle });
+    assert.equal((await retry()).status, 202);
+    assert.equal((await retry()).status, 409); // still queued, so the name is held
+    await runOne(db, { import: { ...importJob, chunk: async (i, ...rest) => {
+      if (i === 1) throw new Error('planted failure');
+      await importJob.chunk(i, ...rest);
+      return importJob.chunk(i, ...rest); // a restart is not mistaken for another app's tables
+    } } });
+    const again = await retry();
+    assert.equal(again.status, 202);
+    const { job: redone } = await again.json();
+    await runOne(db);
+    assert.deepEqual((await (await call(`/api/jobs/${redone}`)).json()).result.problems, []);
     // Several files into one batch: the job starts with the request that does not say "more".
     const file = (id) => ({ resourceType: 'Bundle', entry: [
       { fullUrl: `urn:uuid:${id}`, resource: { resourceType: 'Patient', id } },

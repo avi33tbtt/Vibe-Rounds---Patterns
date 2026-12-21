@@ -144,4 +144,6 @@ ${["patient","encounter","observation","diagnosis","procedure","immunization","m
   .map((t) => `CREATE INDEX IF NOT EXISTS idx_${t}_${s}_pid ON fhir_${t}_${s}(patient_id);`).join('\n')}
 `;
 
-module.exports = { batchTablesSql };
+const batchTableNames = (s) => [...batchTablesSql(s).matchAll(/CREATE TABLE IF NOT EXISTS (\w+)/g)].map((m) => m[1]);
+
+module.exports = { batchTablesSql, batchTableNames };

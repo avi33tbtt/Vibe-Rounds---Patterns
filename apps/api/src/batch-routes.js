@@ -49,8 +49,8 @@ function batchRouter(db) {
     const found = read(req, res);
     if (!found) return;
     const taken = () => void res.status(409).json({ error: 'A batch with this name already exists' });
-    if (await tablesExist(db, suffix)) return taken(); // never write over another app's batch
     await clearUnused(db, res.locals.user, suffix);
+    if (await tablesExist(db, suffix)) return taken(); // never write over another app's batch
     let batch;
     try {
       batch = await addBatch(db, res.locals.user, dataKind, batchName, found.resources.length);

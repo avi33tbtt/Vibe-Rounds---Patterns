@@ -33,10 +33,20 @@ export async function importFiles(files, batchName, report, send = call, pause =
   }
   if (!batch) return { sent, problems, skipped };
   const { job } = await send(`/api/batches/${batch}/parts`, { more: false });
-  for (;;) {
-    const state = await send(`/api/jobs/${job}`);
+  for (let missed = 0; ;) {
+    let state;
+    try {
+      state = await send(`/api/jobs/${job}`);
+      missed = 0;
+    } catch (error) {
+      // The import runs on the server, so one missed answer must not end the wait.
+      if (error.status === 401) throw error;
+      if (++missed === 5) throw new Error('Lost contact with the server. Reload the page: the batch is listed if the import finished.', { cause: error });
+      await pause();
+      continue;
+    }
     if (state.state === 'done') return { batch, sent, skipped, problems: [...problems, ...state.result.problems], stored: state.result.stored };
-    if (state.state === 'failed' || state.state === 'cancelled') throw new Error(`The import ${state.state}. Try another batch name.`);
+    if (state.state === 'failed' || state.state === 'cancelled') throw new Error(`The import ${state.state}. You can try again with the same name.`);
     report(`Importing: part ${state.progress ?? 0} of ${state.total ?? '?'}`);
     await pause();
   }

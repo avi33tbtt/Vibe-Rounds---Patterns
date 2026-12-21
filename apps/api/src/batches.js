@@ -1,4 +1,4 @@
-const { batchTablesSql } = require('./shared-tables.js');
+const { batchTablesSql, batchTableNames } = require('./shared-tables.js');
 
 // Same naming rule as the other apps; lower case because PostgreSQL folds table names.
 function suffixFor(name) {
@@ -21,12 +21,18 @@ async function addBatch(db, owner, dataKind, name, count) {
   return rows[0].id;
 }
 
-// Frees a name held by this person's own rejected or abandoned upload, which stored nothing.
+// Frees a name held by this person's own upload that will never finish: rejected, abandoned, failed or cancelled.
+// Tables are dropped only when this batch's import made them. Safe to run again if it stops part way.
 async function clearUnused(db, owner, suffix) {
-  await db.query(
-    `DELETE FROM batch b WHERE b.owner = $1 AND b.suffix = $2 AND (b.state = 'rejected' OR b.state = 'pending'
-       AND NOT EXISTS (SELECT 1 FROM job j WHERE j.kind = 'import' AND j.params->>'batch' = b.id::text))`,
+  const { rows: [batch] } = await db.query(
+    `SELECT b.id, b.tables_made FROM batch b WHERE b.owner = $1 AND b.suffix = $2 AND (b.state = 'rejected' OR b.state = 'pending'
+       AND NOT EXISTS (SELECT 1 FROM job j WHERE j.kind = 'import' AND j.params->>'batch' = b.id::text
+         AND j.state IN ('queued', 'running')))`,
     [owner, suffix]);
+  if (!batch) return;
+  if (batch.tables_made) await db.query(`DROP TABLE IF EXISTS ${batchTableNames(suffix).join(', ')}`);
+  await db.query('DELETE FROM element_record WHERE batch_id = $1', [batch.id]);
+  await db.query('DELETE FROM batch WHERE id = $1', [batch.id]);
 }
 
 // Saves one file's records. False, saving nothing, if a patient id belongs to different data in an earlier file.

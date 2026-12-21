@@ -162,7 +162,9 @@ test('import sends one file per request into one batch and leaves out a bad file
   const { importFiles } = await vite.ssrLoadModule('/src/Import.jsx');
   const file = (name, text) => ({ name, text: async () => text });
   const sent = [];
+  let drops = 1; // one failed status check must not end the wait
   const send = async (path, body) => {
+    if (path === '/api/jobs/9' && drops--) throw Object.assign(new Error('Something went wrong'), { status: 500 });
     sent.push(path);
     if (path === '/api/jobs/9') return { state: 'done', result: { stored: 2, problems: [] } };
     return body.more ? { batch: '4', skipped: { Claim: 1 } } : { job: '9' };
