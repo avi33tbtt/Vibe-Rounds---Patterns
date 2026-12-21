@@ -80,3 +80,4 @@
 2026-12-21 P3.9c Population pairs run as a job by patient chunks, masked under 5; 3 tests. Next: P3.9d.
 2026-12-21 P3.9d Population pairs screen: start, progress, cancel, result; 1 test. Next: none.
 2026-12-21 Phase P3 done and archived. P4 has no rows yet. Next: none.
+2026-12-21 P4 rows drafted (tracker only), LOCKED for owner review. Next: none.
