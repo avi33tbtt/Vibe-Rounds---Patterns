@@ -15,6 +15,7 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §8 method, §9 open questions, §10 next steps | `plan/06-method-questions.md` |
 | §11 exploration workspace | `plan/07-exploration.md` |
 | §12 trust and discovery (proposed) | `plan/08-trust.md` |
+| §13 connected investigation | `plan/09-investigation.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.
