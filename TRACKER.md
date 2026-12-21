@@ -45,7 +45,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
 | P9 | Later: exploration | `docs/archive/PHASE-P9-explore.md` | DONE | 0 | 0 |
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
-| P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 15 | 14 |
+| P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 18 | 14 |
 
 Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.
 

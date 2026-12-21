@@ -239,3 +239,4 @@
 2026-12-21 P10.5c Panel shows record density and unusual marks; 171 tests, lint and web build pass. Next: P10.6.
 2026-12-21 P10.6 split into P10.6a (side by side) and P10.6b (verdict, needs ND-42, PROPOSED). Tracker only. Next: P10.6a.
 2026-12-21 P10.6a Registry shows a version's runs side by side by batch, no verdict; screen tests, lint, web build pass. Next: P10.7.
+2026-12-21 Owner: do P10.14. Split into P10.14a to P10.14c. Next: P10.14a.
