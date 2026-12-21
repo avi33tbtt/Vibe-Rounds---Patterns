@@ -3,6 +3,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
+import { ForestView } from './Forest.jsx';
 import { SurvivalView } from './Survival.jsx';
 import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
@@ -256,6 +257,8 @@ function TimeTo({ batch, element, others }) {
       </label></p>
       <Count key={key(other)} batch={batch} element={element} kind="survival" label="Show survival curve"
         Result={SurvivalView} extra={{ other: { system: other.system, code: other.code } }} />
+      <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex and age"
+        Result={ForestView} extra={{ other: { system: other.system, code: other.code } }} />
     </>
   );
 }

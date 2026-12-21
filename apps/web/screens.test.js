@@ -457,3 +457,14 @@ test('survival table shows points and counts, and no curve for a small group', a
   assert.match(html, /Fewer than 20 patients/);
   assert.match(html, /Not cause/);
 });
+
+test('forest plot lists each stratum, hides small ones and gives no pooled score', async () => {
+  const result = { withFirst: { patients: 40, both: 20 }, without: { patients: 40, both: 10 },
+    difference: 0.25, low: 0.04, high: 0.434 };
+  const rows = [{ dimension: 'all', name: 'Everyone', result }, { dimension: 'sex', name: 'female', result: null }];
+  const html = (await render('Forest.jsx', 'ForestView', { result: { rows } })).replaceAll('<!-- -->', '');
+  assert.match(html, /25 \(4 to 43\)/);
+  assert.match(html, /Hidden: a group is too small/);
+  assert.equal(html.match(/<circle /g).length, 1);
+  assert.doesNotMatch(html, /pooled/i);
+});
