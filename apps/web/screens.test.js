@@ -520,3 +520,19 @@ test('P9 exit: the Signal view lists the planted link and not the null one', asy
     }
   }
 });
+
+test('investigation state round-trips through the address and drops what it does not know', async () => {
+  const { parseState, toHash } = await vite.ssrLoadModule('/src/investigation.js');
+  const state = { element: 'http://snomed.info/sct|44/5', linked: 's|B', lens: 'time', mode: 'explore' };
+  assert.deepEqual(parseState(toHash(3, state).split('/').slice(3)), state);
+  assert.deepEqual(parseState(['%', '', 'nope', 'x']), { element: '', linked: '', lens: 'links', mode: 'signal' });
+});
+
+test('investigation shows one lens, the linked element and no Labs lens for a condition', async () => {
+  const e = (code) => ({ system: 's', code, meaning: code, identified: true, kind: 'not set', patients: 7 });
+  const html = await render('Explore.jsx', 'Picker', { batch: 1, elements: [e('A'), e('B')], selected: 's|A', lens: 'time' });
+  assert.match(html, /Linked element/);
+  assert.match(html, /aria-pressed="true">Time</);
+  assert.doesNotMatch(html, />Labs</);
+  assert.equal(html.match(/<section hidden=""/g).length, 2);
+});

@@ -220,3 +220,6 @@
 2026-12-21 Audit plan: P11 added, P10 locked, ND-40/41 proposed; repaired merged P10 rows. Next: P11.2.
 2026-12-21 P11.1 owner accepted ND-40 and ND-41 in chat. Next: P11.2.
 2026-12-21 P11.2 P9 exit test: planted listed, null not, 5 seeds, co-occurrence counts and Signal filter. Next: P11.3.
+2026-12-21 P11.3 Investigation state in the URL hash; Back works; 1 test. Next: P11.4.
+2026-12-21 P11.4 Header with linked element, lens bar, Links and Time lenses; 1 markup test. Next: P11.5.
+2026-12-21 P11.5 Cohorts and Labs lenses; lenses stay mounted when hidden. Next: P11.6.

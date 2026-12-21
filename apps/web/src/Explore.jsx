@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
@@ -6,6 +6,7 @@ import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx
 import { ForestView } from './Forest.jsx';
 import { ChecksView } from './LinkChecks.jsx';
 import { StabilityView } from './Stability.jsx';
+import { LENSES, Mode, parseState, toHash } from './investigation.js';
 import { SurvivalView } from './Survival.jsx';
 import { Treemap } from './Treemap.jsx';
 import { Pathways } from './Sequences.jsx';
@@ -28,7 +29,10 @@ export function signalLinks(elements) {
 }
 
 export function CoOccurrenceTable({ result, initialView = 'signal' }) {
-  const [view, setView] = useState(initialView);
+  const shared = useContext(Mode);
+  const [local, setLocal] = useState(initialView);
+  const view = shared?.mode ?? local;
+  const setView = shared?.setMode ?? setLocal;
   const { element, selected, total, compared } = result;
   const elements = view === 'signal' ? signalLinks(result.elements) : result.elements;
   return (
@@ -246,17 +250,9 @@ function LabPair({ batch, lab, labs }) {
   );
 }
 
-function TimeTo({ batch, element, others }) {
-  const [chosen, setChosen] = useState('');
-  if (!others.length) return <p>There is no second element to follow to.</p>;
-  const other = others.find((e) => key(e) === chosen) ?? others[0];
+function TimeTo({ batch, element, other }) {
   return (
     <>
-      <p><label>Until first{' '}
-        <select value={key(other)} onChange={(e) => setChosen(e.target.value)}>
-          {others.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
-        </select>
-      </label></p>
       <Count key={key(other)} batch={batch} element={element} kind="survival" label="Show survival curve"
         Result={SurvivalView} extra={{ other: { system: other.system, code: other.code } }} />
       <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex and age"
@@ -323,66 +319,106 @@ function SequencePick({ batch, element, others }) {
   );
 }
 
-export function Picker({ batch, elements, selected = '', onSelect }) {
-  const [chosen, setChosen] = useState(selected);
+export function Picker({ batch, elements, selected = '', linked = '', lens = 'links', mode, onChange }) {
+  const [local, setLocal] = useState(selected);
+  const chosen = onChange ? selected : local;
   const named = elements.filter((e) => e.identified).sort((a, b) => name(a).localeCompare(name(b)));
   if (!named.length) return <p>No named elements in this batch, so there is nothing to compare.</p>;
   const element = named.find((e) => key(e) === chosen) ?? named[0];
+  const others = named.filter((e) => e !== element);
+  const other = others.find((e) => key(e) === linked) ?? others[0];
+  const lab = element.kind === 'investigation';
+  const shown = lens === 'labs' && !lab ? 'links' : lens;
+  // The whole state goes out, so the address always says what is on screen.
+  const change = (patch) => {
+    const now = { element: key(element), linked: other ? key(other) : '', lens: shown, mode: mode ?? 'signal' };
+    if (patch.element) setLocal(patch.element);
+    onChange?.(now, { ...now, ...patch });
+  };
+  const option = (e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>;
   return (
-    <>
-      <p className="quiet">Recorded in the same patients, at any time. Not order and not cause. Fewer than 5 is shown as &lt;5.</p>
+    <Mode.Provider value={onChange ? { mode, setMode: (next) => change({ mode: next }) } : null}>
       <p><label>Element{' '}
-        <select value={key(element)} onChange={(e) => { setChosen(e.target.value); onSelect?.(e.target.value); }}>
-          {named.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
-        </select>
-      </label></p>
-      <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
-        Result={CoOccurrenceTable} />
-      <Treemap elements={named} />
-      <h2>Groups and bridges</h2>
-      <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
-        label="Show groups among linked elements" Result={Communities} />
-      {element.kind === 'investigation' && (
-        <>
+        <select value={key(element)} onChange={(e) => change({ element: e.target.value })}>{named.map(option)}</select>
+      </label>{' '}
+      {other && <label>Linked element{' '}
+        <select value={key(other)} onChange={(e) => change({ linked: e.target.value })}>{others.map(option)}</select>
+      </label>}</p>
+      <p>{name(element)}: {count(element.patients, 'patients')}.</p>
+      <p>
+        {Object.entries(LENSES).filter(([id]) => id !== 'labs' || lab).map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={shown === id} onClick={() => change({ lens: id })}>{label}</button>
+        ))}
+      </p>
+
+      {/* Lenses are hidden, not removed, so a finished count survives a change of lens. */}
+      <section hidden={shown !== 'links'}>
+        <p className="quiet">Recorded in the same patients, at any time. Not order and not cause. Fewer than 5 is shown as &lt;5.</p>
+        <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
+          Result={CoOccurrenceTable} />
+        <h2>Groups and bridges</h2>
+        <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
+          label="Show groups among linked elements" Result={Communities} />
+      </section>
+      <section hidden={shown !== 'time'}>
+        <h2>Before and after</h2>
+        <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
+          label="Show before and after" Result={BeforeAfter} />
+        <h2>Time to the linked element, and checks on the link</h2>
+        {other ? <TimeTo key={`${key(element)}|${key(other)}`} batch={batch} element={element} other={other} />
+          : <p>There is no second element to follow to.</p>}
+        <h2>Recorded again</h2>
+        <Count key={`again|${key(element)}`} batch={batch} element={element} kind="recurrence" label="Show recurrence"
+          Result={RecurrenceView} />
+      </section>
+      <section hidden={shown !== 'cohorts'}>
+        <h2>Overlap and order</h2>
+        <SequencePick key={`order|${key(element)}`} batch={batch} element={element} others={others} />
+        <h2>Compare two groups</h2>
+        <CompareWith key={`compare|${key(element)}`} batch={batch} element={element} others={others} />
+      </section>
+      {lab && (
+        <section hidden={shown !== 'labs'}>
           <h2>Lab values across patients</h2>
           <Count key={`spread|${key(element)}`} batch={batch} element={element} kind="lab-spread" label="Show histogram"
             Result={Histogram} />
           <LabPair key={`pair|${key(element)}`} batch={batch} lab={element}
-            labs={named.filter((e) => e.kind === 'investigation' && key(e) !== key(element))} />
-        </>
+            labs={others.filter((e) => e.kind === 'investigation')} />
+          <h2>Lab detail</h2>
+          <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
+            Result={LabDetailView} />
+        </section>
       )}
-      <h2>Before and after</h2>
-      <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
-        label="Show before and after" Result={BeforeAfter} />
-      <h2>Time to another element</h2>
-      <TimeTo key={`survival|${key(element)}`} batch={batch} element={element}
-        others={named.filter((e) => key(e) !== key(element))} />
-      <h2>Recorded again</h2>
-      <Count key={`again|${key(element)}`} batch={batch} element={element} kind="recurrence" label="Show recurrence"
-        Result={RecurrenceView} />
-      <h2>Lab detail</h2>
-      <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
-        Result={LabDetailView} />
-      <h2>Overlap and order</h2>
-      <SequencePick key={`order|${key(element)}`} batch={batch} element={element}
-        others={named.filter((e) => key(e) !== key(element))} />
-      <h2>Compare two groups</h2>
-      <CompareWith key={`compare|${key(element)}`} batch={batch} element={element}
-        others={named.filter((e) => key(e) !== key(element))} />
-      <h2>Medication journey</h2>
+
+      <hr />
+      <h2>Whole batch</h2>
       <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
+      <Treemap elements={named} />
+      <h3>Medication journey</h3>
       <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
-      <h2>Repeat encounters</h2>
-      <p className="quiet">All patients in this batch, whatever element is chosen above.</p>
+      <h3>Repeat encounters</h3>
       <Count batch={batch} element={{}} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
-    </>
+    </Mode.Provider>
   );
 }
 
-export default function Explore({ batch, selected, onSelect }) {
+// The last investigation of each batch, in memory only, so the Explore tab comes back to it.
+const remembered = new Map();
+
+export default function Explore({ batch, parts = [] }) {
+  const state = parts[0] ? parseState(parts) : remembered.get(batch) ?? parseState();
+  if (parts[0]) remembered.set(batch, state);
+  const change = (now, next) => {
+    // Write the current view into this history entry first, so Back returns to it.
+    window.history.replaceState(null, '', toHash(batch, now));
+    window.location.hash = toHash(batch, next);
+  };
   return (
     <Load path={`/api/batches/${batch}/elements`}>
-      {({ elements }) => <Picker batch={batch} elements={elements} selected={selected} onSelect={onSelect} />}
+      {({ elements }) => (
+        <Picker batch={batch} elements={elements} selected={state.element} linked={state.linked} lens={state.lens}
+          mode={state.mode} onChange={change} />
+      )}
     </Load>
   );
 }
