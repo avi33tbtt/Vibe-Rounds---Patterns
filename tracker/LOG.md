@@ -237,3 +237,4 @@
 2026-12-21 P10.5a Record density strata and unusual flag added to core strata; demo cuts; unit test. Next: P10.5b.
 2026-12-21 P10.5b Strata job counts records per patient; route already masked, audited, owner-only; db test run on Postgres 16. Next: P10.5c.
 2026-12-21 P10.5c Panel shows record density and unusual marks; 171 tests, lint and web build pass. Next: P10.6.
+2026-12-21 P10.6 split into P10.6a (side by side) and P10.6b (verdict, needs ND-42, PROPOSED). Tracker only. Next: P10.6a.
