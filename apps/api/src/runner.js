@@ -3,6 +3,7 @@ const { aiAssessmentJob } = require('./ai-assess.js');
 const { aiTestJob } = require('./ai-settings.js');
 const { coOccurrenceJob, timingJob, compareJob } = require('./co-occurrence.js');
 const { importJob } = require('./import.js');
+const { labDetailJob } = require('./lab-detail.js');
 const { patternEvidenceJob } = require('./pattern-evidence.js');
 const { populationPairsJob } = require('./population-pairs.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
@@ -25,7 +26,7 @@ const testJob = {
 
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
-  'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob,
+  'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, 'lab-detail': labDetailJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),
 };
