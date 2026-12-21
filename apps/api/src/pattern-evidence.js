@@ -1,20 +1,26 @@
+const { stepsOf } = require('../../../packages/core/patterns/definition.js');
 const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
 const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
 
 const PER_CHUNK = 50;
 
-// Every start time of A and of B, and the latest record time, for one slice of patients (ND-17).
+// Every start time of each step, and the latest record time, for one slice of patients (ND-17).
 // A time that is not written down comes back as null and is never skipped. COLLATE "C" makes dates sort as dates.
-async function readTimes(db, batch, { a, b }, offset, limit) {
+async function readTimes(db, batch, definition, offset, limit) {
+  const steps = stepsOf(definition);
   const { rows } = await db.query(
-    `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+    `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3),
+     step AS (SELECT * FROM jsonb_to_recordset($4) AS s(i int, system text, code text))
      SELECT r.patient_id,
-       coalesce(array_agg(r.time_start) FILTER (WHERE r.system = $4 AND r.code = $5), '{}') AS a,
-       coalesce(array_agg(r.time_start) FILTER (WHERE r.system = $6 AND r.code = $7), '{}') AS b,
+       coalesce(jsonb_agg(jsonb_build_array(s.i, r.time_start)) FILTER (WHERE s.i IS NOT NULL), '[]') AS hits,
        GREATEST(max(r.time_start COLLATE "C"), max(r.time_end COLLATE "C")) AS "lastSeen"
-     FROM element_record r JOIN slice USING (patient_id) WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
-    [batch, limit, offset, a.system, a.code, b.system, b.code]);
-  return rows;
+     FROM element_record r JOIN slice USING (patient_id) LEFT JOIN step s ON s.system = r.system AND s.code = r.code
+     WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
+    [batch, limit, offset, JSON.stringify(steps.map((step, i) => ({ i, ...step })))]);
+  return rows.map(({ hits, lastSeen }) => {
+    const [a, b, ...rest] = steps.map((_, i) => hits.filter(([at]) => at === i).map(([, time]) => time));
+    return { a, b, rest, lastSeen };
+  });
 }
 
 // Tests one pattern version on one batch (ND-11, ND-18). params: { pattern, version, batch, patients }.

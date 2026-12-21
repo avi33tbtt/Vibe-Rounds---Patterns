@@ -90,6 +90,9 @@ function assessRouter(db) {
     const found = await runFor(req, res);
     if (!found) return;
     if (!isReady(await readSettings(db))) return void res.status(409).json({ error: 'AI is off or not set up' });
+    if (found.definition.type === 'chain') {
+      return void res.status(409).json({ error: 'AI assessment does not cover chains of 3 or more steps yet' });
+    }
     const { id, run } = found;
     const job = await addJob(db, res.locals.user, 'ai-assessment', { pattern: id, run, user: res.locals.user });
     res.locals.auditDetail = { pattern: id, run, job };

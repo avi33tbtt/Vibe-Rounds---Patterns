@@ -2,21 +2,27 @@ import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 
+// A chain stores the same six states as "A then B"; only the words differ.
+const CHAIN_WORDS = {
+  'B after A': 'whole chain completed', 'no B recorded': 'chain not completed', 'B before A': 'step 2 before step 1',
+};
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
 
 // The six outcome states stay apart, hidden cells stay "<5", and the limits go with every result (ND-18, ND-2).
 export function RunResult({ run }) {
   const { result } = run;
+  const chain = result.definition?.type === 'chain';
+  const found = chain ? 'whole chain completed' : 'B after A';
   return (
     <section>
       <h4>Run {run.id}: version {run.version}, batch {run.batch}, {String(run.createdAt).slice(0, 10)}</h4>
-      <p>Patients with A: {result.patientsWithA}.{' '}
-        {result.share === null ? 'Share with B after A is hidden.'
-          : `B after A: ${percent(result.share)} (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
+      <p>Patients with {chain ? 'step 1' : 'A'}: {result.patientsWithA}.{' '}
+        {result.share === null ? `Share with ${found} is hidden.`
+          : `${found}: ${percent(result.share)} (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
       <div className="scroll"><table>
         <thead><tr><th>Outcome</th><th className="num">Patients</th></tr></thead>
         <tbody>{Object.entries(result.counts).map(([state, n]) => (
-          <tr key={state}><td>{state}</td><td className="num">{n}</td></tr>
+          <tr key={state}><td>{(chain && CHAIN_WORDS[state]) || state}</td><td className="num">{n}</td></tr>
         ))}</tbody>
       </table></div>
       {result.someHidden && <p className="quiet">Some counts are hidden so that no group under 5 can be worked out.</p>}

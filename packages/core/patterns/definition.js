@@ -1,22 +1,34 @@
-// A pattern definition, "A then B" (ND-11). The same meaning always gives the same text and hash.
+// A pattern definition, "A then B" (ND-11) or a longer chain "A then B then C ..." (ND-43). The same meaning always gives the same text and hash.
 const { createHash } = require('node:crypto');
 
 const text = (v) => typeof v === 'string' && v.trim() !== '' && v.length <= 255;
 const days = (v) => Number.isInteger(v) && v >= 1 && v <= 36500;
 
-// Returns { definition, hash }, or throws with what is wrong. Defaults are the demo values of ND-30.
-function definePattern({ a, b, windowDays = 90, minFollowUpDays = 90 } = {}) {
-  for (const [name, side] of [['a', a], ['b', b]]) {
-    if (!text(side?.system) || !text(side?.code)) throw new Error(`${name} needs a system and a code`);
+const MOST_STEPS = 50; // a guard on query size, not a clinical rule
+
+// Every step of a stored definition, in order.
+const stepsOf = ({ a, b, via = [] }) => [a, ...via, b];
+
+// Takes { a, b } or { steps: [...] }. Returns { definition, hash }, or throws with what is wrong.
+// Defaults are the demo values of ND-30. Two steps keep the old form, so their fingerprints do not change.
+function definePattern({ a, b, steps = [a, b], windowDays = 90, minFollowUpDays = 90 } = {}) {
+  if (!Array.isArray(steps) || steps.length < 2 || steps.length > MOST_STEPS) {
+    throw new Error(`A pattern needs 2 to ${MOST_STEPS} steps`);
   }
-  if (a.system === b.system && a.code === b.code) throw new Error('a and b must be different elements');
+  const clean = steps.map((side, i) => {
+    if (!text(side?.system) || !text(side?.code)) throw new Error(`Step ${i + 1} needs a system and a code`);
+    return { code: side.code, system: side.system };
+  });
+  if (clean.some((s, i) => i && s.system === clean[i - 1].system && s.code === clean[i - 1].code)) {
+    throw new Error('Steps next to each other must be different elements');
+  }
   if (!days(windowDays) || !days(minFollowUpDays)) throw new Error('Days must be a whole number from 1 to 36500');
-  // Keys in a fixed order: this is the canonical form.
+  // Keys in a fixed order: this is the canonical form. In a chain, b is the last step.
   const definition = {
-    a: { code: a.code, system: a.system }, b: { code: b.code, system: b.system },
-    minFollowUpDays, type: 'a-then-b', windowDays,
+    a: clean[0], b: clean.at(-1), minFollowUpDays, type: clean.length > 2 ? 'chain' : 'a-then-b',
+    ...(clean.length > 2 && { via: clean.slice(1, -1) }), windowDays,
   };
   return { definition, hash: createHash('sha256').update(JSON.stringify(definition)).digest('hex') };
 }
 
-module.exports = { definePattern };
+module.exports = { definePattern, stepsOf };

@@ -12,3 +12,11 @@ test('the same meaning has one hash; any change has another (ND-11)', () => {
   assert.throws(() => definePattern({ a, b: a }));
   assert.throws(() => definePattern({ a, b, windowDays: 0 }));
 });
+
+test('two steps keep the old form; three or more make a chain', () => {
+  const [a, b, c] = ['1', '2', '3'].map((code) => ({ system: 's', code }));
+  assert.equal(definePattern({ steps: [a, b] }).hash, definePattern({ a, b }).hash);
+  const { definition } = definePattern({ steps: [a, b, c] });
+  assert.deepEqual([definition.type, definition.b.code, definition.via.length], ['chain', '3', 1]);
+  assert.throws(() => definePattern({ steps: [a, a, b] }), /different/);
+});

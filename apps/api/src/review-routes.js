@@ -12,7 +12,7 @@ function reviewRouter(db) {
 
   async function patternOf(req, res) {
     const id = asId(req.params.id);
-    const { rows } = id ? await db.query('SELECT id, owner FROM pattern WHERE id = $1', [id]) : { rows: [] };
+    const { rows } = id ? await db.query('SELECT id, owner FROM pattern WHERE id = $1 AND deleted_at IS NULL', [id]) : { rows: [] };
     const seen = rows[0] && (rows[0].owner === res.locals.user || mayReview(res.locals.roles));
     if (!seen) res.status(404).json({ error: 'No such pattern' });
     return seen ? rows[0] : null;
@@ -43,7 +43,7 @@ function reviewRouter(db) {
     const canReview = mayReview(res.locals.roles);
     const { rows } = await db.query(
       `SELECT p.id, p.name, p.owner, v.version, v.definition, v.hash FROM pattern p
-       JOIN pattern_version v ON v.pattern_id = p.id WHERE $2 OR p.owner = $1 ORDER BY p.id, v.version`,
+       JOIN pattern_version v ON v.pattern_id = p.id WHERE ($2 OR p.owner = $1) AND p.deleted_at IS NULL ORDER BY p.id, v.version`,
       [res.locals.user, canReview]);
     const patterns = [...Map.groupBy(rows, (r) => r.id).values()].map((list) => ({
       id: list[0].id, name: list[0].name, owner: list[0].owner,

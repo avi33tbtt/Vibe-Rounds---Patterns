@@ -65,7 +65,8 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(codes(view.conditions),
       [['clinical condition', ['271737000', '59621000']], ['pregnancy', ['72892002']]]);
     assert.deepEqual(view.treatments.flatMap((g) => g.elements.map((e) => e.code)).sort(),
-      ['310798', '314076', '76601001']);
+      // Immunizations and procedures on no list are included too (ND-43).
+      ['104326007', '117010004', '140', '310798', '314076', '314098000', '44608003', '47758006', '76601001']);
     assert.deepEqual(view.conditions[1].elements[0].dates,
       [{ timeKind: 'onset', first: '2017-02-01', last: '2023-03-01' }]);
     assert.ok(view.unidentified.some((g) => g.reason === 'no code'));

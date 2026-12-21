@@ -47,9 +47,9 @@ export default function Population({ batch }) {
         <>
           <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
           <h2>Conditions</h2>
-          <PopulationGroups groups={conditions} empty="No clinical conditions or pregnancies recorded." />
+          <PopulationGroups groups={conditions} empty="No conditions recorded." />
           <h2>Treatments</h2>
-          <PopulationGroups groups={treatments} empty="No treatments recorded under the demo rules." />
+          <PopulationGroups groups={treatments} empty="No medications or procedures recorded." />
           <PopulationPairs batch={batch} />
         </>
       )}</Load>

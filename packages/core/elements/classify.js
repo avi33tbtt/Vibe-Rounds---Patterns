@@ -1,5 +1,5 @@
 // DEMO CONTENT, NOT APPROVED (ND-14): the content owner (Vibe Rounds) has not reviewed these lists.
-// Covers only codes of the test patient. Anything not listed is "other finding" / "not set".
+// Covers only codes of the test patient, as overrides. Any other code is classed from what its records are (ND-43).
 const SNOMED = 'http://snomed.info/sct';
 const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
 const LOINC = 'http://loinc.org';
@@ -19,9 +19,22 @@ const DEFAULT_DIAGNOSIS_CLASSES = ['clinical condition', 'pregnancy'];
 
 const find = (lists, system, code) => Object.keys(lists).find((name) => lists[name][system]?.includes(code));
 
-// An element is system plus code (ND-13).
-function classify(system, code) {
-  return { class: find(CLASSES, system, code) ?? 'other finding', kind: find(KINDS, system, code) ?? 'not set' };
+// Name tags that mark a Condition record as something other than an illness (SNOMED CT style).
+const NOT_ILLNESS = /\((finding|situation|person)\)\s*$/i;
+
+// An element is system plus code (ND-13). types: the resource types of its records; name: its display name;
+// numeric: it has a number value. With none of these, an unlisted code stays "other finding" / "not set".
+function classify(system, code, { types = [], name = null, numeric = false } = {}) {
+  const has = (...wanted) => wanted.some((t) => types.includes(t));
+  const fallbackClass = has('Condition') && !NOT_ILLNESS.test(name ?? '') ? 'clinical condition' : 'other finding';
+  let fallbackKind = 'not set';
+  if (has('MedicationRequest', 'MedicationStatement', 'Immunization')) fallbackKind = 'treatment';
+  else if (has('Procedure')) fallbackKind = 'procedure';
+  else if (numeric && has('Observation')) fallbackKind = 'investigation';
+  return { class: find(CLASSES, system, code) ?? fallbackClass, kind: find(KINDS, system, code) ?? fallbackKind };
 }
 
-module.exports = { classify, DEFAULT_DIAGNOSIS_CLASSES };
+// What was done for a patient: shown with treatments. Only "treatment" is paired with a diagnosis.
+const isIntervention = ({ kind }) => kind === 'treatment' || kind === 'procedure';
+
+module.exports = { classify, isIntervention, DEFAULT_DIAGNOSIS_CLASSES };

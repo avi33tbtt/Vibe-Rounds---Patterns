@@ -143,7 +143,9 @@ async function readElements(db, batchId, { classes, patient = null, resourceType
   const { rows } = await db.query(
     `${POINTS}, chosen AS (
        SELECT * FROM point WHERE code IS NOT NULL AND ($3::text IS NULL OR resource_type = $3)),
-     element AS (SELECT system, code, ${COUNTS} FROM chosen GROUP BY system, code),
+     element AS (SELECT system, code, ${COUNTS}, array_agg(DISTINCT resource_type) AS types,
+       coalesce(bool_or(content ? 'valueQuantity' OR content ? 'valueInteger'), false) AS numeric
+       FROM chosen GROUP BY system, code),
      dates AS (
        SELECT system, code, time_kind, min(time_start) AS first, max(time_start) AS last
        FROM chosen WHERE time_start IS NOT NULL GROUP BY system, code, time_kind)
@@ -154,7 +156,10 @@ async function readElements(db, batchId, { classes, patient = null, resourceType
      ORDER BY e.system, e.code`,
     [batchId, patient, resourceType]);
   // identified is false for a code with no name: such an element is never paired (R5).
-  const elements = rows.map((row) => ({ ...row, identified: row.meaning !== null, ...classify(row.system, row.code) }));
+  const elements = rows.map(({ types, numeric, ...row }) => ({
+    ...row, identified: row.meaning !== null,
+    ...classify(row.system, row.code, { types, numeric, name: row.meaning }),
+  }));
   return classes ? elements.filter((e) => classes.includes(e.class)) : elements;
 }
 

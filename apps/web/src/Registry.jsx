@@ -54,7 +54,8 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
           <div key={v.version}>
             <h3>Version {v.version}: <span className={label === 'revalidation required' ? 'warn' : undefined}>{label}</span></h3>
             <p>
-              A: {codeText(v.definition.a)}. Then B: {codeText(v.definition.b)}, within {v.definition.windowDays} days.
+              {[v.definition.a, ...(v.definition.via ?? []), v.definition.b].map(codeText).join(' then ')}, each step within{' '}
+              {v.definition.windowDays} days.
               Follow-up needed: {v.definition.minFollowUpDays} days. <small>Fingerprint {v.hash.slice(0, 12)}</small>
             </p>
             {runs.length > 0 && <Replication runs={runs} />}

@@ -5,7 +5,7 @@ const { nodesOf } = require('../../../packages/core/elements/events.js');
 const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
-const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
+const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { getBatch } = require('./batches.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
@@ -13,6 +13,11 @@ const { readQuality } = require('./quality.js');
 
 const byClass = (elements) => [...new Set(elements.map((e) => e.class))].sort()
   .map((name) => ({ class: name, elements: elements.filter((e) => e.class === name) }));
+
+// Treatments are grouped by what was done, not by the finding classes.
+const byKind = (elements) => [['treatment', 'Medications and treatments'], ['procedure', 'Procedures']]
+  .map(([kind, title]) => ({ class: title, elements: elements.filter((e) => e.kind === kind) }))
+  .filter((group) => group.elements.length);
 
 const PAGE = 200;
 
@@ -140,9 +145,9 @@ function viewRouter(db) {
     const asked = typeof req.query.class === 'string' ? req.query.class : undefined;
     const classes = asked === 'all' ? undefined : asked?.split(',') ?? DEFAULT_DIAGNOSIS_CLASSES;
     const conditions = await readElements(db, batch, { patient, classes, resourceType: 'Condition' });
-    const treatments = (await readElements(db, batch, { patient })).filter((e) => e.kind === 'treatment');
+    const treatments = (await readElements(db, batch, { patient })).filter(isIntervention);
     res.json({
-      conditions: byClass(conditions), treatments: byClass(treatments),
+      conditions: byClass(conditions), treatments: byKind(treatments),
       unidentified: await readUnidentified(db, batch, { patient }),
     });
   });
@@ -193,7 +198,7 @@ function viewRouter(db) {
     const conditions = await readElements(db, batch, {
       patient, classes: DEFAULT_DIAGNOSIS_CLASSES, resourceType: 'Condition',
     });
-    const treatments = (await readElements(db, batch, { patient })).filter((e) => e.kind === 'treatment');
+    const treatments = (await readElements(db, batch, { patient })).filter(isIntervention);
     const points = await readPoints(db, batch, patient);
     const lane = (e) => ({
       system: e.system, code: e.code, meaning: e.meaning, class: e.class, kind: e.kind,
@@ -222,10 +227,11 @@ function viewRouter(db) {
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).
   router.get('/api/batches/:batch/population/conditions-treatments', async (req, res) => {
     const { batch } = req.params;
-    const conditions = await readElements(db, batch, { classes: DEFAULT_DIAGNOSIS_CLASSES, resourceType: 'Condition' });
-    const treatments = (await readElements(db, batch)).filter((e) => e.kind === 'treatment');
-    const safe = (elements) => byClass(elements.map(({ dates: _dates, ...e }) => maskSmall(e)));
-    res.json({ conditions: safe(conditions), treatments: safe(treatments) });
+    // Every recorded condition, grouped by class, so nothing imported is left out.
+    const conditions = await readElements(db, batch, { resourceType: 'Condition' });
+    const treatments = (await readElements(db, batch)).filter(isIntervention);
+    const safe = (elements) => elements.map(({ dates: _dates, ...e }) => maskSmall(e));
+    res.json({ conditions: byClass(safe(conditions)), treatments: byKind(safe(treatments)) });
   });
 
   // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.

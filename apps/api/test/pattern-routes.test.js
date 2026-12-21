@@ -48,6 +48,14 @@ test('patterns: versioned, never edited, sign-in needed', { skip }, async () => 
     assert.equal((await call('/api/patterns', { name: 'x', definition, foundIn: 999 })).status, 404);
     assert.equal((await call('/api/patterns', { name: 'found', definition, foundIn: found })).status, 201);
     assert.deepEqual((await db.query('SELECT found_in_batch AS f FROM pattern ORDER BY id')).rows.map((r) => r.f), [null, found]);
+    // A chain saves; rename and delete work, and delete keeps the stored versions.
+    const steps = ['1', '2', '3'].map((code) => ({ system: 's', code }));
+    assert.equal((await call(versions, { definition: { steps } })).status, 201);
+    assert.equal((await call(`/api/patterns/${id}/name`, { name: 'renamed' })).status, 200);
+    assert.equal((await call(`/api/patterns/${id}/delete`, {})).status, 200);
+    assert.ok((await (await call('/api/patterns')).json()).patterns.every((p) => p.id !== id));
+    assert.equal((await call(versions, { definition })).status, 404);
+    assert.equal((await db.query('SELECT count(*)::int AS n FROM pattern_version WHERE pattern_id = $1', [id])).rows[0].n, 3);
     await assert.rejects(db.query('UPDATE pattern_version SET hash = hash'), /append only/);
     await assert.rejects(db.query('DELETE FROM pattern_version'), /append only/);
   } finally {

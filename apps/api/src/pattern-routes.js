@@ -10,7 +10,7 @@ const asVersion = (value) => (/^[1-9]\d{0,8}$/.test(value) ? value : null);
 // Patterns belong to the person who made them; anyone else gets "not found".
 function patternRouter(db) {
   const router = express.Router();
-  const body = express.json({ limit: '4kb' });
+  const body = express.json({ limit: '32kb' });
   const read = (req, res) => {
     try {
       return definePattern(req.body?.definition);
@@ -23,7 +23,7 @@ function patternRouter(db) {
   router.get('/api/patterns', async (_req, res) => {
     const { rows } = await db.query(
       `SELECT p.id, p.name, v.version, v.definition, v.hash FROM pattern p
-       JOIN pattern_version v ON v.pattern_id = p.id WHERE p.owner = $1 ORDER BY p.id, v.version`,
+       JOIN pattern_version v ON v.pattern_id = p.id WHERE p.owner = $1 AND p.deleted_at IS NULL ORDER BY p.id, v.version`,
       [res.locals.user]);
     res.json({ patterns: rows });
   });
@@ -52,10 +52,33 @@ function patternRouter(db) {
     res.status(201).json(rows[0]);
   });
 
+  // Renames a pattern. A changed definition is a new version (the route below).
+  router.post('/api/patterns/:id/name', body, async (req, res) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!name || name.length > 120) return void res.status(400).json({ error: 'name needs 1 to 120 characters' });
+    const id = asId(req.params.id);
+    const { rowCount } = id ? await db.query(
+      'UPDATE pattern SET name = $1 WHERE id = $2 AND owner = $3 AND deleted_at IS NULL',
+      [name, id, res.locals.user]) : { rowCount: 0 };
+    if (!rowCount) return void res.status(404).json({ error: 'No such pattern' });
+    res.locals.auditDetail = { pattern: id };
+    res.json({ id });
+  });
+
+  router.post('/api/patterns/:id/delete', async (req, res) => {
+    const id = asId(req.params.id);
+    const { rowCount } = id ? await db.query(
+      'UPDATE pattern SET deleted_at = now() WHERE id = $1 AND owner = $2 AND deleted_at IS NULL',
+      [id, res.locals.user]) : { rowCount: 0 };
+    if (!rowCount) return void res.status(404).json({ error: 'No such pattern' });
+    res.locals.auditDetail = { pattern: id };
+    res.json({ id });
+  });
+
   router.post('/api/patterns/:id/versions', body, async (req, res) => {
     const id = /^[1-9]\d{0,17}$/.test(req.params.id) ? req.params.id : null;
     const { rows: found } = id
-      ? await db.query('SELECT 1 FROM pattern WHERE id = $1 AND owner = $2', [id, res.locals.user]) : { rows: [] };
+      ? await db.query('SELECT 1 FROM pattern WHERE id = $1 AND owner = $2 AND deleted_at IS NULL', [id, res.locals.user]) : { rows: [] };
     if (!found.length) return void res.status(404).json({ error: 'No such pattern' });
     const made = read(req, res);
     if (!made) return;
@@ -79,7 +102,7 @@ function patternRouter(db) {
     const version = asVersion(req.params.version);
     const { rows: found } = id && version ? await db.query(
       `SELECT 1 FROM pattern p JOIN pattern_version v ON v.pattern_id = p.id
-       WHERE p.id = $1 AND v.version = $2 AND p.owner = $3`, [id, version, res.locals.user]) : { rows: [] };
+       WHERE p.id = $1 AND v.version = $2 AND p.owner = $3 AND p.deleted_at IS NULL`, [id, version, res.locals.user]) : { rows: [] };
     if (!found.length) return void res.status(404).json({ error: 'No such pattern version' });
     const batchId = asId(String(req.body?.batch ?? ''));
     const batch = batchId ? await getBatch(db, batchId) : null;
