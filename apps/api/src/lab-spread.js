@@ -1,5 +1,7 @@
 const { startSpread, addSpread, finishSpread } = require('../../../packages/core/labs/spread.js');
 
+const { startScatter, addScatter, finishScatter } = require('../../../packages/core/labs/scatter.js');
+
 const PER_CHUNK = 50;
 const total = (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK));
 
@@ -25,4 +27,12 @@ const labSpreadJob = {
   result: (state, p) => ({ batch: p.batch, element: { system: p.system, code: p.code }, ...finishSpread(state) }),
 };
 
-module.exports = { PER_CHUNK, total, readValues, labSpreadJob };
+// params: { batch, patients, first, second }: two labs.
+const labScatterJob = {
+  total,
+  chunk: async (index, p, soFar, db) => addScatter(soFar ?? startScatter(),
+    await readValues(db, p.batch, [p.first, p.second], index * PER_CHUNK), p.first, p.second),
+  result: (state, p) => ({ batch: p.batch, labs: [p.first, p.second], ...finishScatter(state) }),
+};
+
+module.exports = { labSpreadJob, labScatterJob };

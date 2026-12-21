@@ -237,6 +237,23 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts a grid of two labs against each other.
+  router.post('/api/batches/:batch/lab-scatter', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const [first, second] = [req.body?.first, req.body?.second]
+      .map((x) => elements.find((e) => e.system === x?.system && e.code === x?.code));
+    if (!first || !second || first === second) {
+      return void res.status(404).json({ error: 'Two different named labs are needed' });
+    }
+    const side = ({ system, code, meaning }) => ({ system, code, meaning });
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'lab-scatter',
+      { batch, patients, first: side(first), second: side(second) });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts overlap and order for 2 to 4 named elements.
   router.post('/api/batches/:batch/sequences', express.json({ limit: '4kb' }), async (req, res) => {
     const { batch } = req.params;
