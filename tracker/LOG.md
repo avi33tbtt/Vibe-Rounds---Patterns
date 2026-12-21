@@ -228,3 +228,4 @@
 2026-12-21 P11.8 A link in the table, heatmap or network sets the linked element; 1 test. Next: P11.9.
 2026-12-21 P11.9 One Signal / Explore switch above the lenses; heatmap follows it; unranked lenses say so; 1 test. Next: P11.10.
 2026-12-21 P11.10 Evidence lens for one link; each check apart, not run until run; shared counts; 1 test. Next: P11.11.
+2026-12-21 P11.11 Draft pattern can be saved from the Evidence lens; 1 test. Next: P11.12.

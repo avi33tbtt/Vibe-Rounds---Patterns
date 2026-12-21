@@ -376,6 +376,7 @@ export function Evidence({ batch, element, other }) {
             idle="Not run." />
         </div>
       ))}
+      <SaveDraft batch={batch} result={{ element, elements: [other] }} />
     </>
   );
 }

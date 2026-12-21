@@ -605,6 +605,15 @@ test('evidence shows each check apart, says not run, and reads a finished count 
   const html = (await render('Explore.jsx', 'Evidence', { batch: 1, element, other })).replaceAll('<!-- -->', '');
   assert.match(html, /Patients with both: 9\. Share of the 10 with A: 90%/);
   assert.equal(html.match(/Not run\./g).length, 4);
-  assert.doesNotMatch(html, /Save as a draft|Heatmap/);
+  assert.doesNotMatch(html, /Heatmap/);
   api.finished.clear();
+});
+
+test('evidence saves a draft of exactly the link on screen', async () => {
+  const element = { system: 's', code: 'A', meaning: 'A' };
+  const other = { system: 's', code: 'B', meaning: 'B' };
+  const html = await render('Explore.jsx', 'Evidence', { batch: 1, element, other });
+  assert.match(html, /Save as a draft pattern/);
+  assert.equal(html.match(/<option /g).length, 1);
+  assert.match(html, /is not a test/);
 });
