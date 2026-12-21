@@ -4,7 +4,6 @@ Goal and exit: `plan/05-roadmap.md`, P1. Starts after P0.9. Sizes are first esti
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P1.3b | First migration: users and roles (admin, reviewer, user); no passwords (ND-10 uses OpenID Connect) | S | P1.3a | ND-10 | TODO |
 | P1.3c | CI PostgreSQL service; database test applies all migrations to an empty database, then again with no change | S | P1.3b | §7 | TODO |
 | P1.4 | Sign-in, sessions, roles (admin, reviewer, user) | M | P1.3 | §7 | TODO |
 | P1.5 | Audit log table and write helper; every route writes one line | S | P1.4 | §5 ND-7 | TODO |

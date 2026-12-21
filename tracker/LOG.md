@@ -19,3 +19,4 @@
 2026-12-21 P1.2 CI workflow: npm ci and npm test on push and pull request. Pushed direct. Next: P1.3 (split).
 2026-12-21 P1.3 split into P1.3a to P1.3c (tracker only); own migration script, no new dependency. Pushed direct. Next: P1.3a.
 2026-12-21 P1.3a Migration runner and 3 tests; also tried on PostgreSQL 16 (apply, rerun, rollback). Pushed direct. Next: P1.3b.
+2026-12-21 P1.3b Users and roles migration, 1 test; constraints tried on PostgreSQL 16. Pushed direct. Next: P1.3c.

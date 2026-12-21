@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { migrate, type Db, type Migration } from './migrate.ts';
+import { loadMigrations, migrate, type Db, type Migration } from './migrate.ts';
 
 const m = (name: string, sql = name): Migration => ({ name, sql, checksum: `sum:${sql}` });
 
@@ -39,4 +39,10 @@ test('refuses edited, missing or late-numbered migrations', async () => {
   await assert.rejects(migrate(fakeDb(applied).db, [m('0002_b.sql', 'changed')]), /was edited/);
   await assert.rejects(migrate(fakeDb(applied).db, []), /missing/);
   await assert.rejects(migrate(fakeDb(applied).db, [m('0001_a.sql'), m('0002_b.sql')]), /numbered before/);
+});
+
+test('the real migration files load and leave transactions to the runner', async () => {
+  const files = await loadMigrations(new URL('./migrations/', import.meta.url));
+  assert.ok(files.length > 0);
+  for (const f of files) assert.doesNotMatch(f.sql, /^\s*(BEGIN|COMMIT|ROLLBACK)\b/im, f.name);
 });
