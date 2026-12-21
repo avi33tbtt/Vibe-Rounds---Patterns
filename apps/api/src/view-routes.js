@@ -254,6 +254,22 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts time-to-event from the first element to the other.
+  router.post('/api/batches/:batch/survival', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const elements = (await readElements(db, batch)).filter((e) => e.identified);
+    const [from, to] = [req.body, req.body?.other]
+      .map((x) => elements.find((e) => e.system === x?.system && e.code === x?.code));
+    if (!from || !to || from === to) {
+      return void res.status(404).json({ error: 'Two different named elements are needed' });
+    }
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'survival',
+      { batch, patients, system: from.system, code: from.code, other: { system: to.system, code: to.code } });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts overlap and order for 2 to 4 named elements.
   router.post('/api/batches/:batch/sequences', express.json({ limit: '4kb' }), async (req, res) => {
     const { batch } = req.params;

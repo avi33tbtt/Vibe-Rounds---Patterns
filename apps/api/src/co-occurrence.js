@@ -6,6 +6,7 @@ const { startJourneys, addJourneys, finishJourneys } = require('../../../package
 const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../packages/core/elements/recurrence.js');
 const { startEncounters, addEncounters, finishEncounters } = require('../../../packages/core/elements/encounters.js');
 const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packages/core/elements/communities.js');
+const { startSurvival, addSurvival, finishSurvival } = require('../../../packages/core/elements/survival.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
@@ -92,6 +93,14 @@ const timingJob = {
       labs: finishLabTrend(state.timing).map(withName),
     };
   },
+};
+
+// Time from one element to another. params: { batch, patients, system, code, other }.
+const survivalJob = {
+  total: coOccurrenceJob.total,
+  chunk: async (index, p, soFar, db) => addSurvival(soFar ?? startSurvival(),
+    await readFirstKindTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK), p, p.other),
+  result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishSurvival(state) }),
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the
@@ -268,4 +277,4 @@ const communityJob = {
   },
 };
 
-module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob };
+module.exports = { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob };
