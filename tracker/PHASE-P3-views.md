@@ -4,5 +4,4 @@ Goal and exit: `plan/05-roadmap.md`, P3. Every requirement row ends with a passi
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P3.8 | Stable ordering of paired rows (R11) | S | P3.5 | R11 | TODO |
 | P3.9 | Population counterparts of P3.3 and P3.5, small cells under 5 hidden | L | P3.5 | ND-2 | TODO |

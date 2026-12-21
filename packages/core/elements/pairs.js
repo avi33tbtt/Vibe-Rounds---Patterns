@@ -17,13 +17,17 @@ const WHY = {
   unknown: 'The dates are too imprecise to order.',
 };
 
+// Earliest first, then by code, so the same data always gives the same order and one diagnosis stays together.
+const rank = (e) => `${e.start ?? '9999'}|${e.system}|${e.code}`;
+const sorted = (list) => [...list].sort((a, b) => (rank(a) < rank(b) ? -1 : 1));
+
 // Each input is { system, code, meaning, start, timeKind }: one element with its first time.
 function pairTreatments(diagnoses, treatments) {
   const linked = [];
   const notLinked = [];
   const background = new Map();
-  for (const diagnosis of diagnoses) {
-    for (const treatment of treatments) {
+  for (const diagnosis of sorted(diagnoses)) {
+    for (const treatment of sorted(treatments)) {
       const found = order(diagnosis.start, treatment.start);
       if (found === 'after') {
         const full = diagnosis.start.length >= 10 && treatment.start.length >= 10;
@@ -36,7 +40,7 @@ function pairTreatments(diagnoses, treatments) {
       }
     }
   }
-  return { linked, background: [...background.values()], notLinked };
+  return { linked, background: sorted(background.values()), notLinked };
 }
 
 module.exports = { pairTreatments };
