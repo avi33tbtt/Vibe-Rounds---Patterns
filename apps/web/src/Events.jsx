@@ -1,7 +1,7 @@
 import { Load } from './Load.jsx';
 import { codeText, count } from './words.js';
 
-const line = (e) => `${e.meaning ?? codeText(e)}, ${e.what} (${e.timeKind})`;
+const line = (e) => `${e.meaning ?? codeText(e)}${e.what === 'recorded' ? '' : `, ${e.what}`} (${e.timeKind} date)`;
 
 export function Nodes({ nodes }) {
   if (!nodes.length) return <p>No dated conditions, medicines or procedures.</p>;
