@@ -10,3 +10,5 @@
 2026-12-21 P0.10 Owner accepted ND-11 to ND-26.
 2026-12-21 P0.3 Stack and UI options; proposed ND-8 (Node TypeScript, PostgreSQL, React and Vite, shared tables, DB job queue). Next: P0.4.
 2026-12-21 P0.4 Hosting, tenancy and sign-in options; proposed ND-9, ND-10. ND-8 ACCEPTED by owner. Next: P0.5.
+2026-12-21 P0.9 Owner accepted ND-9 and ND-10; all ND-1 to ND-26 now ACCEPTED.
+2026-12-21 P0.5 Real-use policy skeleton, 12 sections of questions, no answers; new row P1.11 (YOU) for advisers. Next: P0.7.

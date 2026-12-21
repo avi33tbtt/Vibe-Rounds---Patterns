@@ -25,16 +25,16 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P0.4 (`docs/hosting-auth-options.md`, proposed ND-9 and ND-10). ND-8 ACCEPTED.
-- **Next row: P0.5** (real-use policy skeleton). Then P0.7.
-- ACCEPTED 2026-12-21: ND-1 to ND-8 and ND-11 to ND-26. PROPOSED: ND-9, ND-10 (accepted in P0.9).
+- Last delivered: P0.5 (`docs/real-use-policy-draft.md`, questions only). ND-9 and ND-10 ACCEPTED (row P0.9 done).
+- **Next row: P0.7** (wider-audit protocol). Then P0.8 (YOU).
+- ACCEPTED 2026-12-21: ND-1 to ND-26 (all). Real data stays blocked until policy row P1.11.
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 4 | 0 |
-| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 10 | 4 |
+| P0 | Decide | `tracker/PHASE-P0-decide.md` | OPEN | 2 | 0 |
+| P1 | Foundation | `tracker/PHASE-P1-foundation.md` | LOCKED | 11 | 5 |
 | P2 | Data in | `tracker/PHASE-P2-data-in.md` | LOCKED | 6 | 3 |
 | P3 | Population and patient views | `tracker/PHASE-P3-views.md` | LOCKED | 9 | 3 |
 | P4 | Patterns | none yet | LOCKED | | |
