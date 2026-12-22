@@ -33,3 +33,16 @@ test('a request that says nothing usable is refused', () => {
     { mode: 'atLeast', features: abc }, { mode: 'all', features: [{ lens: 'toString' }] },
   ]) assert.throws(() => matchGroup(people, request));
 });
+
+test('comorbidity profile: overlap of the whole set, with a cut-off', () => {
+  const set = ['a', 'b', 'c'].map((code) => ({ system: 's', code }));
+  const profile = (overlap) => ({ mode: 'all', features: [{ lens: 'profile', elements: set, overlap }] });
+  // p1 has all three (1), p2 one of them and one other (1 of 4), p3 one of three.
+  assert.deepEqual(ids(profile(1)), ['p1']);
+  assert.deepEqual(ids(profile(0.3)), ['p1', 'p3']);
+  assert.deepEqual(ids(profile(0.25)), ['p1', 'p2', 'p3']);
+  assert.deepEqual(ids(profile(undefined)), ['p1']); // the demo default, 0.5
+  assert.deepEqual(ids({ mode: 'all', features: [{ lens: 'profile', elements: set, overlap: 0.3, exclude: true }] }), ['p2', 'p4']);
+  for (const overlap of [0, 1.5, 'x']) assert.throws(() => ids(profile(overlap)), /overlap/);
+  assert.throws(() => ids({ mode: 'all', features: [{ lens: 'profile', elements: [] }] }), /elements/);
+});

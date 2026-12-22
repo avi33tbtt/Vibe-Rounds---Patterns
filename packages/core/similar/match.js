@@ -3,16 +3,37 @@
 // insight rows give it. A missing record is never a negative (ND-17): exclude drops only who has a record.
 const MODES = ['all', 'any', 'atLeast'];
 const MOST = 50; // a guard on request size, not a clinical rule
+const MOST_PROFILE = 200; // the same, for the elements of one profile
+const OVERLAP = 0.5; // default cut-off, a demo value (ND-6)
 
 const keyOf = ({ system, code }) => `${system}|${code}`;
 const isElement = (e) => typeof e?.system === 'string' && e.system !== '' && typeof e.code === 'string' && e.code !== '';
 const codesOf = (patient) => new Set(patient.found.filter((r) => r.group).map(keyOf));
+
+// Jaccard overlap (ND-38): shared codes over all codes of the two.
+function overlapOf(codes, elements) {
+  const wanted = new Set(elements.map(keyOf));
+  const shared = [...wanted].filter((key) => codes.has(key)).length;
+  const all = wanted.size + codes.size - shared;
+  return all ? shared / all : 0;
+}
 
 // Each lens says what is wrong with a feature, or null, and whether a patient has it.
 const LENSES = {
   diagnosis: {
     wrong: (f) => (isElement(f) ? null : 'needs a system and a code'),
     test: (codes, f) => codes.has(keyOf(f)),
+  },
+  // Shares most of a whole set of diagnoses and findings (row P13.2).
+  profile: {
+    wrong: ({ elements, overlap = OVERLAP }) => {
+      if (!Array.isArray(elements) || !elements.length || elements.length > MOST_PROFILE || !elements.every(isElement)) {
+        return `needs 1 to ${MOST_PROFILE} elements`;
+      }
+      // 0 would match patients who share nothing.
+      return Number.isFinite(overlap) && overlap > 0 && overlap <= 1 ? null : 'needs an overlap above 0 and up to 1';
+    },
+    test: (codes, { elements, overlap = OVERLAP }) => overlapOf(codes, elements) >= overlap,
   },
 };
 
@@ -51,4 +72,4 @@ function matchGroup(patients, request) {
   return group.sort((a, b) => a.id.localeCompare(b.id));
 }
 
-module.exports = { matchGroup, codesOf, keyOf, LENSES, MODES };
+module.exports = { matchGroup, codesOf, keyOf, overlapOf, LENSES, MODES, OVERLAP };
