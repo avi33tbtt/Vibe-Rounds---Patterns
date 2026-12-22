@@ -5,7 +5,6 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.13 | Core: treatment, sequence and age-at-first lenses | S | P13.4 | §15, ND-5 | TODO |
 | P13.14 | API and screen: treatment, sequence and timing chips; Treatments tab | S | P13.6, P13.13 | §15, ND-2 | TODO |
 | P13.15 | Screen: click a row to require or exclude; trail with undo; restart from a patient | S | P13.6 | §15 | TODO |
 | P13.16 | Split the group by element, age, sex or lab flag; sides beside each other | S | P13.9, P13.12 | §15, ND-2 | TODO |

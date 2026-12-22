@@ -2,6 +2,7 @@
 // A patient is { id, found: [{ system, code, group }], labs? }, where group is "diagnosis", "finding" or null, as
 // the insight rows give it, and labs are as labs.js takes them. A missing record is never a negative (ND-17): exclude drops only who has a record.
 const { LAB_LENSES } = require('./labs.js');
+const { EVENT_LENSES } = require('./events.js');
 
 const MODES = ['all', 'any', 'atLeast'];
 const MOST = 50; // a guard on request size, not a clinical rule
@@ -51,6 +52,7 @@ const LENSES = {
       (sex === undefined || person?.sex === sex) && (band === undefined || person?.ageBand === band),
   },
   ...LAB_LENSES,
+  ...EVENT_LENSES,
 };
 
 function check({ mode, k, features }) {
