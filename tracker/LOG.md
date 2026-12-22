@@ -296,3 +296,4 @@
 2026-12-22 P13.1 Core matchGroup: All, Any, at least k, exclude; diagnosis lens with why matched; tests, lint pass. Next: P13.2.
 2026-12-22 P13.2 Profile lens: Jaccard overlap of diagnosis and finding codes, cut-off default 0.5 (demo); tests, lint pass. Next: P13.3.
 2026-12-22 P13.3 Core variationOf: group beside batch, per-patient counts, diagnosis sets; small and subtractable counts hidden; tests pass. Next: P13.4.
+2026-12-22 P13.4 POST /api/batches/:batch/similar-group job: size, 200 listed with why matched, variation; under 5 hidden; test, lint pass. Next: P13.5.

@@ -8,6 +8,7 @@ const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
 const { getBatch } = require('./batches.js');
+const { cleanRequest } = require('./similar-group.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 const { readInsightPoints, readInsightRows } = require('./insights.js');
@@ -138,6 +139,21 @@ function viewRouter(db) {
     const { patients } = await countBatch(db, batch);
     const job = await addJob(db, res.locals.user, 'similar', { batch, patients, patient });
     res.locals.auditDetail = { batch, patient, job };
+    res.status(202).json({ job });
+  });
+
+  // Starts the similar-patient group (row P13.4). Body: { mode, k, features }, so codes stay out of the address.
+  router.post('/api/batches/:batch/similar-group', express.json({ limit: '32kb' }), async (req, res) => {
+    const { batch } = req.params;
+    let request;
+    try {
+      request = cleanRequest(req.body);
+    } catch (error) {
+      return void res.status(400).json({ error: error.message });
+    }
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'similar-group', { batch, patients, request });
+    res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
   });
 
