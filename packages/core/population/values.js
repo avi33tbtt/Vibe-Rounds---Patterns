@@ -46,4 +46,4 @@ function finishValues({ units, judged, above, below }, patients) {
   };
 }
 
-module.exports = { startValues, addValues, finishValues };
+module.exports = { startValues, addValues, finishValues, HIGH, LOW, NORMAL };

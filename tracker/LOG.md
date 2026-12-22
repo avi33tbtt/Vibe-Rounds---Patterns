@@ -299,3 +299,4 @@
 2026-12-22 P13.4 POST /api/batches/:batch/similar-group job: size, 200 listed with why matched, variation; under 5 hidden; test, lint pass. Next: P13.5.
 2026-12-22 P13.5 Similar patients on Patients: chips with exclude, All/Any/At least/Profile, group size, why matched; web tests, lint, build pass. Next: P13.6.
 2026-12-22 P13.6 Comorbidities tab: group beside batch, how many each has, diagnosis combinations; tests, lint, build pass; seen in Chromium. Next: P13.7.
+2026-12-22 P13.7 Lab lenses: value band, high/low/normal, same-day combination; reports results used; API refuses them until P13.8; 235 tests pass. Next: P13.8.

@@ -5,7 +5,6 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.7 | Core: above or below range, lab value band and lab combination lenses | S | P13.1 | §15, ND-6 | TODO |
 | P13.8 | Core and API: group labs, spread, range shares | S | P13.4, P13.7 | §15, ND-2 | TODO |
 | P13.9 | Screen: lab chips and Labs tab | S | P13.6, P13.8 | §15 | TODO |
 | P13.10 | Core: lab trend and crossing lenses, group trend mix | S | P13.8 | §15, ND-5 | TODO |

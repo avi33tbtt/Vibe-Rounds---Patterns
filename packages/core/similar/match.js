@@ -1,6 +1,8 @@
 // Which patients are "similar", by the features chosen (plan section 15, row P13.1). Pure.
-// A patient is { id, found: [{ system, code, group }] }, where group is "diagnosis", "finding" or null, as the
-// insight rows give it. A missing record is never a negative (ND-17): exclude drops only who has a record.
+// A patient is { id, found: [{ system, code, group }], labs? }, where group is "diagnosis", "finding" or null, as
+// the insight rows give it, and labs are as labs.js takes them. A missing record is never a negative (ND-17): exclude drops only who has a record.
+const { LAB_LENSES } = require('./labs.js');
+
 const MODES = ['all', 'any', 'atLeast'];
 const MOST = 50; // a guard on request size, not a clinical rule
 const MOST_PROFILE = 200; // the same, for the elements of one profile
@@ -18,7 +20,8 @@ function overlapOf(codes, elements) {
   return all ? shared / all : 0;
 }
 
-// Each lens says what is wrong with a feature, or null, and whether a patient has it.
+// Each lens says what is wrong with a feature, or null, and whether a patient has it. A lens that reads dated
+// results answers with the results it used instead of true.
 const LENSES = {
   diagnosis: {
     wrong: (f) => (isElement(f) ? null : 'needs a system and a code'),
@@ -35,6 +38,7 @@ const LENSES = {
     },
     test: (codes, { elements, overlap = OVERLAP }) => overlapOf(codes, elements) >= overlap,
   },
+  ...LAB_LENSES,
 };
 
 function check({ mode, k, features }) {
@@ -53,9 +57,10 @@ function check({ mode, k, features }) {
   }
 }
 
-// request: { mode, k, features: [{ lens, exclude?, ... }] }. Returns [{ id, matched }] sorted by id, so the order
-// says nothing. matched lists the positions of the features the patient has: why they are in the group.
-// With only excluded features, everyone without them is in.
+// request: { mode, k, features: [{ lens, exclude?, ... }] }. Returns [{ id, matched, used? }] sorted by id, so the
+// order says nothing. matched lists the positions of the features the patient has: why they are in the group.
+// used holds, by position, the dated results a lab feature went by. With only excluded features, everyone without
+// them is in.
 function matchGroup(patients, request) {
   check(request);
   const { mode, k, features } = request;
@@ -64,10 +69,12 @@ function matchGroup(patients, request) {
   const group = [];
   for (const patient of patients) {
     const codes = codesOf(patient);
-    const has = features.map((f) => LENSES[f.lens].test(codes, f));
+    const has = features.map((f) => LENSES[f.lens].test(codes, f, patient));
     if (has.some((yes, i) => yes && features[i].exclude)) continue;
     const matched = features.flatMap((f, i) => (has[i] && !f.exclude ? [i] : []));
-    if (matched.length >= needed) group.push({ id: patient.id, matched });
+    if (matched.length < needed) continue;
+    const used = Object.fromEntries(matched.filter((i) => Array.isArray(has[i])).map((i) => [i, has[i]]));
+    group.push({ id: patient.id, matched, ...(Object.keys(used).length && { used }) });
   }
   return group.sort((a, b) => a.id.localeCompare(b.id));
 }

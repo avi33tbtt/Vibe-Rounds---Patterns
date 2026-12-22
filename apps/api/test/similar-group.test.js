@@ -72,6 +72,8 @@ test('similar group over two chunks: who and why, group beside batch, small grou
 
     assert.equal((await post({ mode: 'all', features: [] })).status, 400);
     assert.equal((await post({ mode: 'all', features: [{ lens: 'diagnosis' }] })).status, 400);
+    const lab = { lens: 'labFlag', system: 's', code: 'n', pick: 'latest', is: 'high' };
+    assert.equal((await post({ mode: 'all', features: [lab] })).status, 400); // not served until P13.8
     user = 'bob';
     assert.equal((await post({ mode: 'all', features: [has('a')] })).status, 404);
   } finally {

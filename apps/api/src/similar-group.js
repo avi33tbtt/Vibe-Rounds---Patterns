@@ -9,11 +9,14 @@ const PER_CHUNK = 50;
 const LISTED = 200; // patients listed, a demo value (ND-6)
 
 const element = ({ system, code }) => ({ system, code });
+// The lenses this job reads data for. The lab lenses wait for row P13.8.
+const SERVED = ['diagnosis', 'profile'];
 
 // The request with only the fields a lens reads. Throws with what is wrong.
 function cleanRequest(body) {
   const { mode, k, features } = body ?? {};
   matchGroup([], { mode, k, features });
+  if (!features.every((f) => SERVED.includes(f.lens))) throw new Error('That lens cannot be used here yet');
   return {
     mode, ...(mode === 'atLeast' && { k }),
     features: features.map((f) => ({
