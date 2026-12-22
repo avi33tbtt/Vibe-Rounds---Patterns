@@ -29,8 +29,7 @@ function evidenceFromStates(states) {
 
 // patients: [{ a, b, lastSeen }] as outcomeOf wants them. definition: from definePattern.
 function evidenceOf(patients, definition) {
-  const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
-  return evidenceFromStates(patients.map((p) => outcomeOf(p, rule)));
+  return evidenceFromStates(patients.map((p) => outcomeOf(p, definition)));
 }
 
 module.exports = { evidenceOf, evidenceFromStates };

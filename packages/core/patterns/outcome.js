@@ -9,7 +9,8 @@ const between = (from, to) => (from.length >= 10 && to.length >= 10
 // Returns null when the patient has no A. The first A and the first B decide.
 // rest: times of each later step of a chain; b is then the second step, and "B after A" means every step was
 // reached, each within the window of the one before. Each later step takes its first time not before that one.
-function outcomeOf({ a, b, rest = [], lastSeen }, { windowDays, minFollowUpDays }) {
+// stepWindows, when given, holds the window of each step after the first and takes the place of windowDays.
+function outcomeOf({ a, b, rest = [], lastSeen }, { windowDays, stepWindows, minFollowUpDays }) {
   if (!a.length) return null;
   const [start] = a.filter(Boolean).sort();
   if (!start) return 'unknown';
@@ -21,7 +22,9 @@ function outcomeOf({ a, b, rest = [], lastSeen }, { windowDays, minFollowUpDays 
     if (found !== 'after') return found; // same time, or unknown
     const days = between(start, first);
     if (days === null) return 'unknown';
-    if (days <= windowDays) return chainFrom(first, rest, lastSeen, { windowDays, minFollowUpDays });
+    if (days <= (stepWindows?.[0] ?? windowDays)) {
+      return chainFrom(first, rest, lastSeen, { windowDays, stepWindows, minFollowUpDays });
+    }
   }
   return missing(start, lastSeen, minFollowUpDays);
 }
@@ -33,9 +36,9 @@ function missing(from, lastSeen, minFollowUpDays) {
   return followed < minFollowUpDays ? 'insufficient follow-up' : 'no B recorded';
 }
 
-function chainFrom(previous, rest, lastSeen, { windowDays, minFollowUpDays }) {
+function chainFrom(previous, rest, lastSeen, { windowDays, stepWindows, minFollowUpDays }) {
   let from = previous;
-  for (const times of rest) {
+  for (const [i, times] of rest.entries()) {
     if (times.some((t) => !t)) return 'unknown';
     const next = [...times].sort().find((t) => order(from, t) !== 'before');
     if (next) {
@@ -43,7 +46,7 @@ function chainFrom(previous, rest, lastSeen, { windowDays, minFollowUpDays }) {
       if (found !== 'after') return found;
       const days = between(from, next);
       if (days === null) return 'unknown';
-      if (days <= windowDays) { from = next; continue; }
+      if (days <= (stepWindows?.[i + 1] ?? windowDays)) { from = next; continue; }
     }
     return missing(from, lastSeen, minFollowUpDays);
   }

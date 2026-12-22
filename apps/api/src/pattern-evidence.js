@@ -88,13 +88,12 @@ const patternEvidenceJob = {
         gaps: stepsOf(rows[0].definition).slice(1).map(() => ({})) };
     }
     const { definition } = state;
-    const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
     for (const patient of await readTimes(db, p.batch, definition, index * PER_CHUNK, PER_CHUNK)) {
-      const found = outcomeOf(patient, rule);
+      const found = outcomeOf(patient, definition);
       if (!found) continue; // no A, not in this pattern
       state.states.push(found);
       // A job begun before the funnel has no tally, and gets none rather than a part one.
-      const reached = state.reached ? stepsReached(patient, rule) : 0;
+      const reached = state.reached ? stepsReached(patient, definition) : 0;
       for (let i = 0; i < reached; i += 1) state.reached[i] += 1;
       if (!state.gaps || reached < 2) continue;
       for (const [i, days] of daysBetweenSteps(patient, reached).entries()) {
