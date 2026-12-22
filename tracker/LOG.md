@@ -283,3 +283,4 @@
 2026-12-22 P12.13b Next list on the pattern form with count before saving and click to add; 75 web tests, lint, build pass; flow checked in jsdom, not a real browser. Next: P12.14c.
 2026-12-22 P12.14c Owner lists patients stopped at each step or completed, per stored run; API, job pattern-patients, screen; 85 tests run, lint, build pass; not browser-checked. Next: P12.15.
 2026-12-22 P12.15 Age and sex reader readDemographics; age at latest dated record; partial birth date from 1 Jan; 71 tests, lint pass. Next: P12.14a.
+2026-12-22 P12.14a API only: POST /api/pattern-groups {definition,batch,by,element}; small groups hidden; 77 tests, lint pass. Next: P12.14b.

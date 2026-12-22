@@ -3,6 +3,8 @@ const { definePattern, stepsOf, MOST_STEPS } = require('../../../packages/core/p
 const { getBatch } = require('./batches.js');
 const { countBatch } = require('./elements.js');
 const { addJob } = require('./jobs.js');
+const { elementsOf } = require('../../../packages/core/patterns/definition.js');
+const { GROUPS } = require('./pattern-groups.js');
 
 const asId = (value) => (/^[1-9]\d{0,17}$/.test(value) ? value : null);
 const asVersion = (value) => (/^[1-9]\d{0,8}$/.test(value) ? value : null);
@@ -130,6 +132,35 @@ function patternRouter(db) {
     }
     const { patients } = await countBatch(db, batch.id);
     const job = await addJob(db, res.locals.user, 'pattern-next', { definition: made.definition, batch: batch.id, patients });
+    res.locals.auditDetail = { batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
+  // The same chain split in groups (row P12.14a): with and without an element, by age band or by sex.
+  router.post('/api/pattern-groups', body, async (req, res) => {
+    const made = read(req, res);
+    if (!made) return;
+    const by = String(req.body?.by ?? '');
+    if (!Object.hasOwn(GROUPS, by)) return void res.status(400).json({ error: 'Compare by element, age or sex' });
+    let element;
+    if (by === 'element') {
+      const { system, code } = req.body.element ?? {};
+      if (typeof system !== 'string' || typeof code !== 'string' || !system || !code) {
+        return void res.status(400).json({ error: 'Choose an element with a system and a code' });
+      }
+      const inChain = [...stepsOf(made.definition), ...(made.definition.absent ?? [])].flatMap(elementsOf)
+        .some((e) => e.system === system && e.code === code);
+      if (inChain) return void res.status(400).json({ error: 'Choose an element that is not in the pattern' });
+      element = { system, code };
+    }
+    const batchId = asId(String(req.body?.batch ?? ''));
+    const batch = batchId ? await getBatch(db, batchId) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such batch' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-groups',
+      { definition: made.definition, batch: batch.id, patients, by, element });
     res.locals.auditDetail = { batch: batch.id, job };
     res.status(202).json({ job });
   });
