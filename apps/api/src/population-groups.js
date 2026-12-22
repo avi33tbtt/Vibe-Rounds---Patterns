@@ -71,4 +71,4 @@ const populationGroupsJob = {
   },
 };
 
-module.exports = { populationGroupsJob, tableOf };
+module.exports = { populationGroupsJob, readFound, tableOf };

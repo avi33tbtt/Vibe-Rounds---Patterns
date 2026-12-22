@@ -289,3 +289,5 @@
 2026-12-22 P12.17a API only: POST /api/batches/:batch/population/groups; diagnoses and findings by age band and sex, small cells hidden; 50 API tests, lint pass. Next: P12.17b.
 2026-12-22 P12.17b Population-groups job now also returns top-20 condition pairs and years, masked; 51 API tests, lint pass. Next: P12.17c.
 2026-12-22 P12.17c Heatmaps screen on Population: age, sex, condition pairs, years; web tests and lint pass. Next: P12.18a.
+2026-12-22 P12.18a POST /api/batches/:batch/population/element job: patients, age, sex, goes with, per year; masked; tests, lint pass. Next: P12.18b.
+2026-12-22 P12.18b Element job adds median spread per unit (20+ patients), source-flag range shares, treatments; tests, lint pass. Next: P12.18c.

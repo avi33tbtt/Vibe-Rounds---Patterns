@@ -263,6 +263,22 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts the detail of one element (rows P12.18a and b). Body: { system, code }. Owner only.
+  router.post('/api/batches/:batch/population/element', express.json({ limit: '1kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const { system, code } = req.body ?? {};
+    if (typeof system !== 'string' || typeof code !== 'string') {
+      return void res.status(400).json({ error: 'system and code are needed' });
+    }
+    if (!(await readElements(db, batch)).some((e) => e.system === system && e.code === code)) {
+      return void res.status(404).json({ error: 'No element with that code in this batch' });
+    }
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-element', { batch, patients, system, code });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.
   router.post('/api/batches/:batch/population/treatment-pairs', async (req, res) => {
     const { batch } = req.params;
