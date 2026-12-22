@@ -6,6 +6,9 @@ const SMALL = 5;
 const MOST_LISTED = 30; // a demo value, to keep a call small (ND-6)
 
 const count = (n) => (n === 0 || (Number.isInteger(n) && n >= SMALL) ? n : '<5');
+// The lab summary hides a count with no number when it, or what is left of the whole, is under 5. It stays
+// hidden: "<5" would be untrue when the hidden part is the rest.
+const orHidden = (n) => (n === null ? null : count(n));
 const number = (x) => (Number.isFinite(x) ? Math.round(x * 1000) / 1000 : null);
 const split = (list) => (list ?? []).map(({ name, patients }) => ({ name: String(name).slice(0, 100), patients: count(patients) }));
 const year = (d) => (/^\d{4}/.test(d ?? '') ? d.slice(0, 4) : null);
@@ -39,8 +42,8 @@ const VIEWS = {
       unit: typeof t.unit === 'string' ? t.unit.slice(0, 40) : null, patients: count(t.patients),
       range: t.range && {
         judged: count(t.range.judged),
-        above: { patients: count(t.range.above.patients), share: number(t.range.above.share) },
-        below: { patients: count(t.range.below.patients), share: number(t.range.below.share) },
+        above: { patients: orHidden(t.range.above.patients), share: number(t.range.above.share) },
+        below: { patients: orHidden(t.range.below.patients), share: number(t.range.below.share) },
       },
       trends: split(t.trends),
     })),

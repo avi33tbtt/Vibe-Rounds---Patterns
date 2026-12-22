@@ -26,7 +26,11 @@ function burdenOf({ sizes, sets }, splitOf) {
   for (const size of SIZES.slice(2)) {
     const left = () => (sizes[size] ?? 0) - listed.filter((c) => sizeOf(c.keys.length) === size)
       .reduce((sum, c) => sum + c.patients, 0);
-    while (left() > 0 && left() < SMALL) listed.splice(listed.findLastIndex((c) => sizeOf(c.keys.length) === size), 1);
+    while (left() > 0 && left() < SMALL) {
+      const at = listed.findLastIndex((c) => sizeOf(c.keys.length) === size);
+      if (at < 0) break; // none of this size is listed, so there is no listed count to subtract from
+      listed.splice(at, 1);
+    }
   }
   return { perPatient, combinations: listed };
 }

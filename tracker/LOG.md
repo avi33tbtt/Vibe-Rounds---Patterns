@@ -362,3 +362,4 @@
 2026-12-22 P17.11 Ledger screen: evidence, checks, limits, tab links, draft pattern from a chain, status by a person. Tests and lint pass. Next: P17.12.
 2026-12-22 P17.12 Follow up starts a confirmed run with the discovery; same limits; earlier group sizes still guard small differences. Tests and lint pass. Next: P17.13.
 2026-12-22 P17.13 Run report download: method, every step, dead ends, discoveries, limits; masked views only; checksum audited. Tests and lint pass. Next: P17.14.
+2026-12-22 P17.14 Safety tests pass (fake model). Fixed: burden looped for ever when 1-4 patients had N conditions; hidden lab count sent as <5. Lint pass. Next: P17.15.

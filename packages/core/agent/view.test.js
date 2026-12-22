@@ -40,3 +40,11 @@ test('agent view: a group that is small, or within 5 of an earlier one, is withh
   const elements = [{ system: 's', code: '1', kind: 'treatment', patients: 8 }, { system: 's', code: '2', kind: 'other', patients: 3 }];
   assert.deepEqual(viewElements(elements, names).elements.map((e) => e.code), ['1']);
 });
+
+test('a lab count the summary hides stays hidden, not called under 5', () => {
+  const hidden = { patients: null, share: null };
+  const view = require('./view.js').viewRun({ feasibility: { runnable: true, eligible: 40, of: 40 }, steps: [{ op: 'labs', result: {
+    tests: [{ system: 's', code: '1', unit: '%', patients: 40, range: { judged: 40, above: hidden, below: hidden }, trends: [] }],
+  } }] }, new Map(), []);
+  assert.deepEqual(view.steps[0].tests[0].range.above, { patients: null, share: null });
+});

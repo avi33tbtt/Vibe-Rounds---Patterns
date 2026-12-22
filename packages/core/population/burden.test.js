@@ -16,3 +16,11 @@ test('burden: sizes add up, combinations are whole sets, and no rest under 5 can
   assert.deepEqual(perPatient.map((s) => [s.name, s.patients]), [['0', 10], ['1', 8], ['2', 28], ['3', 5]]);
   assert.deepEqual(combinations.map((c) => [c.keys.join(''), c.patients]), [['ab', 20], ['abc', 5]]);
 });
+
+// Row P17.14: this looped for ever.
+test('a size that only 1 to 4 patients have, with nothing listed of it, ends and keeps other sizes', () => {
+  const state = startBurden();
+  for (let i = 0; i < 6; i += 1) addBurden(state, ['a', 'b', 'c']);
+  for (let i = 0; i < 3; i += 1) addBurden(state, ['a', 'b']);
+  assert.deepEqual(burdenOf(state, (t) => t).combinations, [{ keys: ['a', 'b', 'c'], patients: 6 }]);
+});
