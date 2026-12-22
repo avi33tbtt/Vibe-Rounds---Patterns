@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import Agentic from './Agentic.jsx';
 import AiSettings from './AiSettings.jsx';
 import Data from './Data.jsx';
 import { DeleteBatches } from './DeleteBatch.jsx';
@@ -71,6 +72,7 @@ const TABS = {
 
 function Page({ batch, route }) {
   if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} parts={route.parts} /></>;
+  if (route.view === 'agentic') return <><h1>Agentic</h1><Agentic batch={batch} /></>;
   if (route.view === 'research') return <><h1>Research</h1><Research batch={batch} /></>;
   if (route.view === 'quality') return <><h1>Data quality</h1><Quality batch={batch} /></>;
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
@@ -104,11 +106,11 @@ function Page({ batch, route }) {
 }
 
 const TITLES = {
-  home: 'Home', research: 'Research', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
+  home: 'Home', research: 'Research', agentic: 'Agentic', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
   explore: 'Explore', quality: 'Data quality', patterns: 'Patterns', registry: 'Registry', ai: 'AI settings', users: 'Users',
 };
 const ADMIN = ['ai', 'users'];
-const NEEDS_BATCH = ['research', 'elements', 'patients', 'population', 'explore', 'quality', 'patterns'];
+const NEEDS_BATCH = ['research', 'agentic', 'elements', 'patients', 'population', 'explore', 'quality', 'patterns'];
 
 function Views({ batches, admin, reload }) {
   const route = useRoute();

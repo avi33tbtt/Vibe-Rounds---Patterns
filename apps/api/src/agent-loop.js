@@ -104,7 +104,7 @@ function agentStartRouter(db) {
       ready: isReady(settings), provider: settings.provider, model: settings.model, limits: LIMITS,
       objective: DEFAULT_OBJECTIVE, promptCharacters: PROMPTS.step.length,
       sends: ['Your objective', 'Element codes and their names', 'Counts and shares, with groups under 5 hidden',
-        'The steps already taken and their results'],
+        'Counts of gaps in the data', 'The steps already taken and their results'],
       neverSends: ['Patient rows or ids', 'Record dates (only years)'],
     });
   });

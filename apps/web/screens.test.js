@@ -1172,3 +1172,16 @@ test('research run: criteria, denominator, steps and limits are shown (row P16.7
     assert.match(html, text);
   }
 });
+
+test('agentic start: says what is sent and the limits, and cannot start unconfirmed', async () => {
+  const plan = {
+    ready: true, provider: 'openrouter', model: 'demo/model', limits: { operations: 12, calls: 15 }, objective: 'Look',
+    sends: ['Your objective'], neverSends: ['Patient rows or ids'],
+  };
+  const html = await render('Agentic.jsx', 'AgenticStart', { plan, onStart() {} });
+  assert.match(html, /demo\/model/);
+  assert.match(html, /At most 15 model calls and 12 operations/);
+  assert.match(html, /patient rows or ids/);
+  assert.match(html, /<button class="primary" disabled="">Start run/);
+  assert.match(await render('Agentic.jsx', 'AgenticStart', { plan: { ...plan, ready: false } }), /AI is off/);
+});
