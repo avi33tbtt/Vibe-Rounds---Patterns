@@ -1,5 +1,7 @@
 import { useState } from 'react';
+import { call } from './api.js';
 import { Load } from './Load.jsx';
+import { Delete } from './Patterns.jsx';
 import Assessment from './Assessment.jsx';
 import Review, { ReviewList } from './Review.jsx';
 import { windowText, patternSteps } from './words.js';
@@ -40,13 +42,14 @@ export function Replication({ runs }) {
 }
 
 // One pattern: each version with its derived label (ND-12) and every stored run, newest first.
-export function RegistryEntry({ pattern, history, canReview, onSaved }) {
+export function RegistryEntry({ pattern, history, canReview, onSaved, onDelete }) {
   const [open, setOpen] = useState();
   const [asking, setAsking] = useState();
   return (
     <section>
       <h2>{pattern.name}</h2>
       <p className="quiet">Pattern {pattern.id}, made by {pattern.owner}.</p>
+      {pattern.mine && <Delete name={pattern.name} onDelete={onDelete} />}
       {pattern.versions.map((v) => {
         const label = history.labels.find((l) => l.version === v.version)?.label;
         const runs = history.runs.filter((r) => r.version === v.version);
@@ -87,21 +90,33 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
 }
 
 // The number in the address makes the history load again after a decision.
-function Entry({ pattern, canReview }) {
+function Entry({ pattern, canReview, onDelete }) {
   const [saved, setSaved] = useState(0);
   return (
     <Load path={`/api/patterns/${pattern.id}/reviews?saved=${saved}`}>{(history) => (
-      <RegistryEntry pattern={pattern} history={history} canReview={canReview} onSaved={() => setSaved((n) => n + 1)} />
+      <RegistryEntry pattern={pattern} history={history} canReview={canReview} onSaved={() => setSaved((n) => n + 1)} onDelete={onDelete} />
     )}</Load>
   );
 }
 
+// The number in the address makes the list load again after a delete.
 export default function Registry() {
+  const [deleted, setDeleted] = useState(0);
+  const [error, setError] = useState();
+  const remove = (id) => {
+    setError(undefined);
+    call(`/api/patterns/${id}/delete`, {}).then(() => setDeleted((n) => n + 1), (e) => setError(e.message));
+  };
   return (
-    <Load path="/api/registry">{({ canReview, patterns }) => (
-      patterns.length
-        ? patterns.map((pattern) => <Entry key={pattern.id} pattern={pattern} canReview={canReview} />)
-        : <p>No patterns yet.</p>
-    )}</Load>
+    <>
+      {error && <p className="warn" role="alert">{error}</p>}
+      <Load path={`/api/registry?deleted=${deleted}`}>{({ canReview, patterns }) => (
+        patterns.length
+          ? patterns.map((pattern) => (
+            <Entry key={pattern.id} pattern={pattern} canReview={canReview} onDelete={() => remove(pattern.id)} />
+          ))
+          : <p>No patterns yet.</p>
+      )}</Load>
+    </>
   );
 }

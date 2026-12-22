@@ -83,7 +83,7 @@ export function DeletedList({ patterns, onRestore }) {
 }
 
 // Asks once more before deleting.
-function Delete({ name, onDelete }) {
+export function Delete({ name, onDelete }) {
   const [asked, setAsked] = useState(false);
   if (!asked) return <button type="button" onClick={() => setAsked(true)}>Delete</button>;
   return (

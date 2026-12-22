@@ -52,7 +52,7 @@ function reviewRouter(db) {
        JOIN pattern_version v ON v.pattern_id = p.id WHERE ($2 OR p.owner = $1) AND p.deleted_at IS NULL ORDER BY p.id, v.version`,
       [res.locals.user, canReview]);
     const patterns = [...Map.groupBy(rows, (r) => r.id).values()].map((list) => ({
-      id: list[0].id, name: list[0].name, owner: list[0].owner,
+      id: list[0].id, name: list[0].name, owner: list[0].owner, mine: list[0].owner === res.locals.user,
       versions: list.map(({ version, definition, hash }) => ({ version, definition, hash })),
     }));
     res.locals.auditDetail = { patterns: patterns.length };

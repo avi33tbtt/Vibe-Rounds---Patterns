@@ -63,6 +63,7 @@ test('end to end: a version is reviewed, pinned to a run, and a new run asks for
     assert.equal(await label(), 'draft');
     const registry = await json(ben, '/api/registry');
     assert.deepEqual([registry.canReview, registry.patterns.map((p) => p.owner)], [true, ['ann']]);
+    assert.deepEqual([registry.patterns[0].mine, (await json(ann, '/api/registry')).patterns[0].mine], [false, true]);
     assert.deepEqual(await json(cy, '/api/registry'), { canReview: false, patterns: [] });
 
     const review = await call(ben, `/api/patterns/${id}/versions/1/reviews`, { run: first.id, decision: 'verified' });

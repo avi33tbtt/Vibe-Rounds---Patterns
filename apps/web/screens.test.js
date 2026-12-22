@@ -128,6 +128,13 @@ test('registry shows each version with its label and its runs', async () => {
   for (const text of [/revalidation required/, /Run 7/, /made by ann/, /abcdef012345</]) assert.match(html, text);
 });
 
+test('registry offers delete only on your own pattern', async () => {
+  const history = { labels: [], reviews: [], runs: [] };
+  const show = (mine) => render('Registry.jsx', 'RegistryEntry', { pattern: { ...entry, mine }, history });
+  assert.match(await show(true), />Delete</);
+  assert.doesNotMatch(await show(false), />Delete</);
+});
+
 test('a run with a funnel shows patients at each step, and hides a drop it cannot show', async () => {
   const definition = { type: 'chain', a: { system: 's', code: '1' }, via: [{ system: 's', code: '2' }], b: { system: 's', code: '3' } };
   const result = { definition, patientsWithA: 20, counts: {}, share: null, limits: [], funnel: [20, null, 6], gaps: [{ q1: 4, median: 9, q3: 30 }, null] };
