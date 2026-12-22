@@ -17,6 +17,9 @@ const PROMPTS = {
   step: `${BASE}
 Choose one step: {"action": "run", "operation": "...", "arguments": {...}, "reason": "up to 500 characters"}
 or end the run: {"action": "finish", "reason": "your conclusion: what was seen and its limits, up to 500 characters"}
+"action" is exactly "run" or "finish", never an operation name. The operation name goes in "operation".
+"reason" is required: one or two short sentences. Add no other fields.
+Example: {"action": "run", "operation": "population", "arguments": {}, "reason": "Start with the whole batch."}
 An element is {"system": "...", "code": "..."}, copied from the list you were given.
 Operations and their arguments:
 - population: {}

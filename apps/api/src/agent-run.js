@@ -61,7 +61,8 @@ function agentRunRouter(db) {
       ? await db.query(`${RUN} WHERE id = $1 AND owner = $2 AND deleted_at IS NULL`, [id, res.locals.user]) : { rows: [] };
     if (!run) return void res.status(404).json({ error: 'No such run' });
     res.locals.auditDetail = { batch: run.batch, agentRun: run.id };
-    return { ...run, state: stateOf(await getJob(db, run.job, res.locals.user), await readSteps(db, run.id)) };
+    const job = await getJob(db, run.job, res.locals.user);
+    return { ...run, state: stateOf(job, await readSteps(db, run.id)), error: job?.error ?? null };
   }
 
   router.get('/api/batches/:batch/agent-runs', async (req, res) => {

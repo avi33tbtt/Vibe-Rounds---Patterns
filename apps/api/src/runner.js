@@ -84,7 +84,7 @@ async function runOne(db, kinds = handlers) {
   } catch (error) {
     // The detail goes to the server log only; it could quote data.
     console.error(`Job ${job.id} failed: ${error.message}`);
-    await failJob(db, job, 'The job failed');
+    await failJob(db, job, error.safe ? error.message : 'The job failed');
   }
   return true;
 }

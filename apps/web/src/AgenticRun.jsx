@@ -75,7 +75,7 @@ export function RunSteps({ run, names, onCancel, onNext, onAuto }) {
       <p role="status"><strong>{STATES[run.state] ?? 'No longer kept'}</strong>, {count(run.steps.length, 'steps')}.{' '}
         {controls}
       </p>
-      {run.state === 'failed' && <p className="warn">Check that AI is on with {run.model}, then press Next step. Finished steps are kept.</p>}
+      {run.state === 'failed' && <p className="warn">{run.error ?? 'The job failed'}. Check that AI is on with {run.model}, then press Next step. Finished steps are kept.</p>}
 
       <h3>1. Plan</h3>
       <p><strong>Objective:</strong> {run.objective}</p>

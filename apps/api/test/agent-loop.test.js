@@ -5,6 +5,7 @@ const pg = require('pg');
 const express = require('express');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { storeResources } = require('../src/batches.js');
+const { askModel } = require('../src/ai-provider.js');
 const { runOne } = require('../src/runner.js');
 const { agentRunJob, readSteps } = require('../src/agent-run.js');
 const { agentStep, agentStartRouter } = require('../src/agent-loop.js');
@@ -86,6 +87,18 @@ test('agent loop: a confirmed run takes checked steps, sends no ids, and stops a
       { action: 'finish', reason: 'Enough' }]) });
     assert.match(sent[from], /followUp/);
     const followed = await readSteps(db, next.id);
+
+    // A passing failure is tried again, and both tries count.
+    const retried = await (await start({ confirm })).json();
+    let tried = 0;
+    await runOne(db, { 'agent-run': agentRunJob(agentStep(async (_url, options) => {
+      sent.push(options.body);
+      tried += 1;
+      if (tried === 1) return { ok: false, status: 429 };
+      const reply = tried === 2 ? { questions: ['q'] } : { action: 'finish', reason: 'Enough' };
+      return { ok: true, json: async () => ({ choices: [{ message: { content: JSON.stringify(reply) } }] }) };
+    }, async () => {})) });
+    assert.deepEqual((await readSteps(db, retried.id)).map((s) => s.calls), [0, 2, 1]);
     assert.deepEqual(followed.map((s) => s.outcome), ['done', 'done', 'done', 'finished']);
     const { rows: [{ n }] } = await db.query(`SELECT count(*)::int AS n FROM vrp_audit_log WHERE route = 'agent-step' AND status = 102`);
     assert.equal(n, sent.length);
@@ -93,5 +106,15 @@ test('agent loop: a confirmed run takes checked steps, sends no ids, and stops a
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();
+  }
+});
+
+test('model call errors: passing ones can be retried, a rejected key cannot', async () => {
+  const settings = { provider: 'openrouter', apiKey: 'k', model: 'm' };
+  const ask = (reply) => askModel(settings, { system: 's', user: 'u', maxTokens: 1 }, async () => reply);
+  const empty = { ok: true, json: async () => ({ choices: [{ message: { content: '' } }] }) };
+  for (const [reply, retry] of [[{ ok: false, status: 429 }, true], [{ ok: false, status: 503 }, true],
+    [empty, true], [{ ok: false, status: 401 }, false]]) {
+    await assert.rejects(ask(reply), (error) => error.safe === true && error.retry === retry);
   }
 });

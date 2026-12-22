@@ -11,6 +11,9 @@ const REASONS = {
   404: 'no model with that name', 429: 'too many requests, try again in a minute',
 };
 
+// An error whose fixed words may be shown to the owner. retry: the same call may well work a moment later.
+const failure = (message, retry) => Object.assign(new Error(message), { safe: true, retry });
+
 // Returns the model's text. Errors carry fixed words and a status number, never the key or the reply body.
 async function askModel({ provider, apiKey, model }, { system, user, maxTokens }, fetchImpl = globalThis.fetch) {
   const { label, url } = PROVIDERS[provider];
@@ -27,17 +30,18 @@ async function askModel({ provider, apiKey, model }, { system, user, maxTokens }
     // A redirect is an error, so the key never follows one to another host.
     reply = await fetchImpl(url, { method: 'POST', headers, body: JSON.stringify(body), redirect: 'error', signal: globalThis.AbortSignal.timeout(60_000) });
   } catch {
-    throw new Error(`Could not reach ${label}`);
+    throw failure(`Could not reach ${label}`, true);
   }
   if (!reply.ok) {
     const why = REASONS[reply.status];
-    throw new Error(`${label} answered with HTTP ${reply.status}${why ? `: ${why}` : ''}`);
+    throw failure(`${label} answered with HTTP ${reply.status}${why ? `: ${why}` : ''}`,
+      reply.status === 408 || reply.status === 429 || reply.status >= 500);
   }
   const data = await reply.json().catch(() => null);
   const text = anthropic
     ? data?.content?.filter((c) => c.type === 'text').map((c) => c.text).join('')
     : data?.choices?.[0]?.message?.content;
-  if (typeof text !== 'string') throw new Error(`${label} sent no reply text`);
+  if (typeof text !== 'string' || !text.trim()) throw failure(`${label} sent no reply text`, true);
   return text;
 }
 

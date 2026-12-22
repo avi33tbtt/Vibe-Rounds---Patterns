@@ -1,5 +1,6 @@
 // The agent loop (row P17.6, ND-47): inspect, propose questions, then one checked operation at a time until the
 // model finishes or a limit is reached. Also the routes that show what would be sent and start a confirmed run.
+const { setTimeout: sleep } = require('node:timers/promises');
 const express = require('express');
 const loop = require('../../../packages/core/agent/loop.js');
 const { planOperation } = require('../../../packages/core/agent/operations.js');
@@ -14,6 +15,9 @@ const { readElements } = require('./elements.js');
 
 const { PROMPTS, LIMITS, DEFAULT_OBJECTIVE, checkQuestions, usedBy, payloadOf } = loop;
 const isReady = ({ enabled, apiKey, model }) => !!(enabled && apiKey && model);
+
+// Waits before the second and third try of a call that failed for a passing reason.
+const RETRY_WAITS = [2000, 8000];
 
 const finished = (reason, calls = 0) => ({ outcome: 'finished', reason, calls });
 const refused = (reason, operation) => ({ outcome: 'refused', operation, reason, calls: 1 });
@@ -64,7 +68,7 @@ async function carryOut(db, run, steps, { operation, arguments: args, reason }, 
 }
 
 // takeStep for agentRunJob: (run, steps, db) -> the next step.
-const agentStep = (fetchImpl) => async (run, steps, db) => {
+const agentStep = (fetchImpl, wait = sleep) => async (run, steps, db) => {
   if (!steps.length) return inspectStep(db, run);
   if (steps[0].view.population.withheld) return finished('The batch is too small to analyse');
   const used = usedBy(steps);
@@ -73,7 +77,7 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
   const settings = await readSettings(db);
   // Thrown, not stored: the run fails here and can be resumed once AI is set as it was confirmed.
   if (!isReady(settings) || settings.provider !== run.provider || settings.model !== run.model) {
-    throw new Error('AI is off, or is no longer the provider and model confirmed for this run');
+    throw Object.assign(new Error('AI is off, or is no longer the provider and model confirmed for this run'), { safe: true });
   }
   // Questions are optional and asked for once: an unusable reply must not use up the run.
   const proposing = !steps.some((s) => s.operation === 'propose');
@@ -81,14 +85,20 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
   const record = (outcome, status) => writeAudit(db, { user: run.owner, method: 'CALL', route: 'agent-step', status,
     address: null, detail: { agentRun: run.id, step: steps.length + 1, provider: run.provider, model: run.model, outcome } });
   const { found, shown } = await earlier(db, run);
-  await record('sending', 102);
+  // Every try is logged and counted against the limit of model calls.
   let reply;
-  try {
-    reply = await askModel(settings, { system: PROMPTS[proposing ? 'questions' : 'step'],
-      user: JSON.stringify(payloadOf(run.objective, steps, found)), maxTokens: 1500 }, fetchImpl);
-  } catch (error) {
-    await record('call failed', 502);
-    throw error;
+  let tries = 0;
+  while (reply === undefined) {
+    await record('sending', 102);
+    tries += 1;
+    try {
+      reply = await askModel(settings, { system: PROMPTS[proposing ? 'questions' : 'step'],
+        user: JSON.stringify(payloadOf(run.objective, steps, found)), maxTokens: 1500 }, fetchImpl);
+    } catch (error) {
+      await record('call failed', 502);
+      if (!error.retry || tries > RETRY_WAITS.length || used.calls + tries >= LIMITS.calls) throw error;
+      await wait(RETRY_WAITS[tries - 1]);
+    }
   }
   let step;
   if (proposing) {
@@ -103,7 +113,7 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
     else step = await carryOut(db, run, steps, checked.step, shown);
   }
   await record(`${step.operation ?? 'finish'}: ${step.outcome}`, step.outcome === 'refused' ? 502 : 200);
-  return step;
+  return { ...step, calls: tries };
 };
 
 // Body to start: { objective?, mode?: 'step' | 'auto', followUp?: { run, number }, confirm: { provider, model } }, the two as the plan
