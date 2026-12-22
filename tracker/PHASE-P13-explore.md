@@ -5,7 +5,6 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.9 | Screen: lab chips and Labs tab | S | P13.6, P13.8 | §15 | TODO |
 | P13.10 | Core: lab trend and crossing lenses, group trend mix | S | P13.8 | §15, ND-5 | TODO |
 | P13.11 | Screen: trend and crossing chips, lines with median | S | P13.9, P13.10 | §15 | TODO |
 | P13.12 | Age and sex lens and tab, group beside batch | S | P12.15, P13.6 | §15, ND-13 | TODO |

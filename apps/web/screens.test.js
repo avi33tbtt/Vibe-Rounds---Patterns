@@ -940,3 +940,26 @@ test('similar group comorbidities: group beside batch, counts and combinations, 
   assert.match(none, /Nothing can be listed/);
   assert.match(none, /No combination can be shown/);
 });
+
+test('lab chips become features, and the Labs tab shows the group (row P13.9)', async () => {
+  const { labFeature, labText } = await vite.ssrLoadModule('/src/SimilarLabs.jsx');
+  const labs = [{ system: 's', code: 'n', meaning: 'Sample' }, { system: 's', code: 'm', meaning: 'Other' }];
+  const form = { lens: 'labValue', chosen: ['s|n'], pick: 'latest', is: 'high', min: '5', max: '', unit: ' mg ' };
+  const band = labFeature(labs, form);
+  assert.deepEqual(band, { lens: 'labValue', ...labs[0], unit: 'mg', pick: 'latest', min: 5 });
+  assert.equal(labText(band), 'latest Sample from 5 (mg)');
+  assert.equal(labFeature(labs, { ...form, min: '' }), null);
+  assert.equal(labFeature(labs, { ...form, lens: 'labCombination' }), null);
+  const { requestOf } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const asked = requestOf({ mode: 'profile', k: 1, overlap: 50, chips: [band] });
+  assert.deepEqual(asked.features, [{ lens: 'labValue', system: 's', code: 'n', unit: 'mg', pick: 'latest', min: 5 }]);
+  const lab = {
+    ...labs[0], patients: null, matchedOn: true, hiddenUnits: 1,
+    units: [{ unit: 'mg', patients: 20, low: 1, median: 2, high: 3 }],
+    range: { judged: 30, above: { patients: 15, share: 0.5 }, below: { patients: null, share: null } },
+  };
+  const html = (await render('SimilarLabs.jsx', 'Labs', { result: { labs: [lab] } })).replaceAll('<!-- -->', '');
+  for (const words of [/A hidden number of/, /above 15 \(50%\)/, /below Hidden/, /used to match/, /too few patients/]) {
+    assert.match(html, words);
+  }
+});

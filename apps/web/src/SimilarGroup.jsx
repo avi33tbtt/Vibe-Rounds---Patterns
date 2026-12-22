@@ -1,21 +1,26 @@
 import { useState } from 'react';
 import { Count } from './Explore.jsx';
 import { Comorbidities } from './SimilarComorbidities.jsx';
+import { LabPicker, Labs, labText } from './SimilarLabs.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
 const element = ({ system, code }) => ({ system, code });
+// A chip with no lens is a diagnosis or finding. Names are for the screen only.
+const chipKey = (c) => (c.lens ? JSON.stringify({ ...c, exclude: undefined }) : key(c));
+const bare = ({ meaning: _, labs, ...rest }) => ({ ...rest, ...(labs && { labs: labs.map(element) }) });
 const MODES = { all: 'All', any: 'Any', atLeast: 'At least', profile: 'Profile overlap' };
 
 // The request for these chips, or null when nothing is chosen. A profile takes the chips not excluded as one set.
 export function requestOf({ mode, k, overlap, chips }) {
   if (!chips.length) return null;
-  const single = (c) => ({ lens: 'diagnosis', ...element(c), ...(c.exclude && { exclude: true }) });
+  const single = (c) => (c.lens ? bare(c) : { lens: 'diagnosis', ...element(c), ...(c.exclude && { exclude: true }) });
   if (mode === 'profile') {
-    const wanted = chips.filter((c) => !c.exclude);
+    const inProfile = (c) => !c.lens && !c.exclude;
+    const wanted = chips.filter(inProfile);
     const profile = wanted.length ? [{ lens: 'profile', elements: wanted.map(element), overlap: overlap / 100 }] : [];
-    return { mode: 'all', features: [...profile, ...chips.filter((c) => c.exclude).map(single)] };
+    return { mode: 'all', features: [...profile, ...chips.filter((c) => !inProfile(c)).map(single)] };
   }
   const wanted = chips.filter((c) => !c.exclude).length;
   // With nothing but exclusions there is nothing to count k of.
@@ -23,20 +28,23 @@ export function requestOf({ mode, k, overlap, chips }) {
   return { mode: mode === 'atLeast' ? 'all' : mode, features: chips.map(single) };
 }
 
+function featureText(f) {
+  if (f.lens === 'profile') return `profile of ${f.elements.map(name).join(', ')}`;
+  return f.lens?.startsWith('lab') ? labText(f) : name(f);
+}
+
 export function Chips({ chips, onToggle, onRemove }) {
-  if (!chips.length) return <p className="quiet">Add a diagnosis or finding to make a group.</p>;
+  if (!chips.length) return <p className="quiet">Add a diagnosis, finding or lab condition to make a group.</p>;
   return (
     <ul className="nodes">{chips.map((c) => (
-      <li key={key(c)}>
-        <strong>{c.exclude ? 'Without ' : ''}{name(c)}</strong>{' '}
+      <li key={chipKey(c)}>
+        <strong>{c.exclude ? 'Without ' : ''}{featureText(c)}</strong>{' '}
         <button type="button" aria-pressed={!!c.exclude} onClick={() => onToggle(c)}>Exclude</button>{' '}
-        <button type="button" onClick={() => onRemove(c)} aria-label={`Remove ${name(c)}`}>Remove</button>
+        <button type="button" onClick={() => onRemove(c)} aria-label={`Remove ${featureText(c)}`}>Remove</button>
       </li>
     ))}</ul>
   );
 }
-
-const featureText = (f) => (f.lens === 'profile' ? `profile of ${f.elements.map(name).join(', ')}` : name(f));
 
 export function GroupPatients({ result: { batch, features, patients, list } }) {
   return (
@@ -58,7 +66,7 @@ export function GroupPatients({ result: { batch, features, patients, list } }) {
   );
 }
 
-const TABS = { Patients: GroupPatients, Comorbidities };
+const TABS = { Patients: GroupPatients, Comorbidities, Labs };
 
 export function GroupView({ result }) {
   const [tab, setTab] = useState('Patients');
@@ -87,6 +95,7 @@ export default function SimilarGroup({ batch, elements }) {
   // Treatments, procedures and measurements have their own lenses, not yet built.
   const choices = elements.filter((e) => e.code && !['treatment', 'procedure', 'investigation'].includes(e.kind)
     && !chips.some((c) => key(c) === key(e)));
+  const labs = elements.filter((e) => e.code && e.kind === 'investigation');
   const request = requestOf({ mode, k, overlap, chips });
   const add = (value) => setChips([...chips, ...choices.filter((e) => key(e) === value)]);
   return (
@@ -113,9 +122,10 @@ export default function SimilarGroup({ batch, elements }) {
           </label>
         )}
       </p>
+      <LabPicker labs={labs} onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
       <Chips chips={chips}
-        onToggle={(c) => setChips(chips.map((x) => (key(x) === key(c) ? { ...x, exclude: !x.exclude } : x)))}
-        onRemove={(c) => setChips(chips.filter((x) => key(x) !== key(c)))} />
+        onToggle={(c) => setChips(chips.map((x) => (chipKey(x) === chipKey(c) ? { ...x, exclude: !x.exclude } : x)))}
+        onRemove={(c) => setChips(chips.filter((x) => chipKey(x) !== chipKey(c)))} />
       {request && (
         <Count key={JSON.stringify(request)} batch={batch} element={{}} kind="similar-group" extra={request}
           label="Show group" Result={GroupView} />
