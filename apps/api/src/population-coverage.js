@@ -15,8 +15,10 @@ async function everyone(db, batchId) {
   };
 }
 
-async function countEveryone(db, batchId) {
+// With list true, the patient ids themselves.
+async function countEveryone(db, batchId, list = false) {
   const { sql, values } = await everyone(db, batchId);
+  if (list) return (await db.query(`SELECT patient_id AS id FROM (${sql}) AS all_patients ORDER BY 1`, values)).rows.map((r) => r.id);
   return (await db.query(`SELECT count(*)::int AS n FROM (${sql}) AS all_patients`, values)).rows[0].n;
 }
 
@@ -43,7 +45,8 @@ const populationCoverageJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { all: 0, none: 0, diagnoses: 0, labs: 0, dates: 0 };
-    const { sql, values } = await everyone(db, p.batch);
+    const { sql, values } = p.ids
+      ? { sql: 'SELECT unnest($2::text[]) AS patient_id', values: [p.batch, p.ids] } : await everyone(db, p.batch);
     const { rows } = await db.query(
       `WITH slice AS (SELECT patient_id FROM (${sql}) AS all_patients ORDER BY patient_id LIMIT $3 OFFSET $4)
        SELECT count(r.patient_id) = 0 AS none,

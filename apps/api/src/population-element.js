@@ -7,6 +7,8 @@ const { readDemographics, readElements } = require('./elements.js');
 const { readFound } = require('./population-groups.js');
 const { splitOf } = require('./population-overview.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 const SMALL = 5;
 const MOST = 20; // elements listed, a demo value (ND-6)
@@ -89,10 +91,7 @@ const populationElementJob = {
       state.interventions = elements.filter(isIntervention).map(({ system, code }) => ({ system, code }));
       state.meaning = elements.find((e) => keyOf(e) === keyOf(p))?.meaning ?? null;
     }
-    const { rows } = await db.query(
-      'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
-    const ids = rows.map((r) => r.patient_id);
+    const ids = await sliceOf(db, p, index, PER_CHUNK);
     const years = await readYears(db, p, ids);
     const people = await readDemographics(db, p.batch, [...years.keys()]);
     for (const [id, mine] of years) {

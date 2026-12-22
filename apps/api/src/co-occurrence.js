@@ -13,6 +13,8 @@ const { startChecks, addChecks, finishChecks } = require('../../../packages/core
 const { startStability, addStability, finishStability } = require('../../../packages/core/elements/stability.js');
 const { readElements, readFirstTimes, readPatientResources } = require('./elements.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 const key = (e) => `${e.system}|${e.code}`;
 
@@ -248,14 +250,15 @@ const sequenceJob = {
 };
 
 // Medication records only, for one slice of all patients, as Map(patient -> rows).
-async function readMedications(db, batchId, offset, limit) {
+async function readMedications(db, batchId, offset, limit, ids = null) {
   const { rows } = await db.query(
     `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) AS start
      FROM element_record
      WHERE batch_id = $1 AND resource_type IN ('MedicationRequest', 'MedicationStatement') AND patient_id IN (
-       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 AND ($4::text[] IS NULL OR patient_id = ANY($4))
+       ORDER BY patient_id LIMIT $2 OFFSET $3)
      GROUP BY patient_id, system, code, time_kind`,
-    [batchId, limit, offset]);
+    [batchId, limit, offset, ids]);
   return Map.groupBy(rows, (r) => r.patient_id);
 }
 
@@ -267,7 +270,7 @@ const journeyJob = {
       names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
       journeys: startJourneys(),
     };
-    const byPatient = await readMedications(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    const byPatient = await readMedications(db, p.batch, index * PER_CHUNK, PER_CHUNK, p.ids);
     // A medication with no name could be the first one, so it loses its date and the order is unknown (R5).
     for (const [patient, rows] of byPatient) {
       byPatient.set(patient, rows.map((r) => (state.names.has(key(r)) ? r : { ...r, start: null })));
@@ -319,11 +322,10 @@ const encounterJob = {
   chunk: async (index, p, soFar, db) => {
     const { rows } = await db.query(
       `SELECT count(e.resource_id)::int AS n
-       FROM (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1
-             ORDER BY patient_id LIMIT $2 OFFSET $3) x
+       FROM unnest($2::text[]) AS x(patient_id)
        LEFT JOIN encounter_record e ON e.batch_id = $1 AND e.patient_id = x.patient_id
        GROUP BY x.patient_id`,
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
+      [p.batch, await sliceOf(db, p, index, PER_CHUNK)]);
     return addEncounters(soFar ?? startEncounters(), rows.map((r) => r.n));
   },
   result: (counts, p) => ({ batch: p.batch, ...finishEncounters(counts) }),

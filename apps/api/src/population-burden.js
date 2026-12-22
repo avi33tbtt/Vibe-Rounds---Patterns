@@ -3,6 +3,8 @@ const { startBurden, addBurden, burdenOf } = require('../../../packages/core/pop
 const { readElements } = require('./elements.js');
 const { splitOf } = require('./population-overview.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 const SMALL = 5;
 const keyOf = (system, code) => JSON.stringify([system, code]);
@@ -18,10 +20,8 @@ const populationBurdenJob = {
         .map((e) => [keyOf(e.system, e.code), { system: e.system, code: e.code, meaning: e.meaning }])),
     };
     const { rows } = await db.query(
-      `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
-       SELECT DISTINCT patient_id AS id, r.system, r.code FROM slice
-       LEFT JOIN element_record r USING (patient_id) WHERE r.batch_id = $1`,
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
+      'SELECT DISTINCT patient_id AS id, system, code FROM element_record WHERE batch_id = $1 AND patient_id = ANY($2)',
+      [p.batch, await sliceOf(db, p, index, PER_CHUNK)]);
     for (const mine of Map.groupBy(rows, (r) => r.id).values()) {
       addBurden(state, mine.map((r) => keyOf(r.system, r.code)).filter((key) => Object.hasOwn(state.names, key)));
     }

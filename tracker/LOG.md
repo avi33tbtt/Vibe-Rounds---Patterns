@@ -330,3 +330,4 @@
 2026-12-22 P15.4 Lab summary job and route: per test and unit, above/below range shares and trend mix, masked; 267 tests, lint, build pass. Next: P15.5.
 2026-12-22 P15.5 Lab summary table on Population; 268 tests, lint, build pass; not browser-checked. Next: P15.6.
 2026-12-22 P15.6 Data coverage job, route and screen: no records, diagnoses, labs or dates, masked; 269 tests, lint, build pass; not browser-checked. Next: P15.7.
+2026-12-22 P15.7 Filter Population counts by sex, age, year or element; groups that give away under 5 refused. 271 tests, lint, build pass. Next: P15.8.

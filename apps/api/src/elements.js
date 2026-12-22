@@ -118,14 +118,16 @@ async function readPoints(db, batchId, patient, resourceType = null) {
 }
 
 // First time of each element per patient, for one slice of patients, as Map(patient -> rows).
-async function readFirstTimes(db, batchId, offset, limit) {
+// With ids, the slice is taken from them instead of the whole batch.
+async function readFirstTimes(db, batchId, offset, limit, ids = null) {
   const { rows } = await db.query(
     `SELECT patient_id, resource_type AS "resourceType", system, code, min(time_start) AS start
      FROM element_record
      WHERE batch_id = $1 AND code IS NOT NULL AND patient_id IN (
-       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
+       SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 AND ($4::text[] IS NULL OR patient_id = ANY($4))
+       ORDER BY patient_id LIMIT $2 OFFSET $3)
      GROUP BY patient_id, resource_type, system, code`,
-    [batchId, limit, offset]);
+    [batchId, limit, offset, ids]);
   return Map.groupBy(rows, (r) => r.patient_id);
 }
 
@@ -139,11 +141,12 @@ async function meaningSql(db) {
 
 // The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
 // meaning is null when no name is loaded; class and kind come from the rules at read time.
-async function readElements(db, batchId, { classes, patient = null, resourceType = null } = {}) {
+async function readElements(db, batchId, { classes, patient = null, patients = null, resourceType = null } = {}) {
   const meaning = await meaningSql(db);
   const { rows } = await db.query(
     `${POINTS}, chosen AS (
-       SELECT * FROM point WHERE code IS NOT NULL AND ($3::text IS NULL OR resource_type = $3)),
+       SELECT * FROM point WHERE code IS NOT NULL AND ($3::text IS NULL OR resource_type = $3)
+         AND ($4::text[] IS NULL OR patient_id = ANY($4))),
      element AS (SELECT system, code, ${COUNTS}, array_agg(DISTINCT resource_type) AS types,
        coalesce(bool_or(content ? 'valueQuantity' OR content ? 'valueInteger'), false) AS numeric
        FROM chosen GROUP BY system, code),
@@ -155,7 +158,7 @@ async function readElements(db, batchId, { classes, patient = null, resourceType
           ORDER BY d.time_kind), '[]') FROM dates d WHERE d.system = e.system AND d.code = e.code) AS dates
      FROM element e LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
      ORDER BY e.system, e.code`,
-    [batchId, patient, resourceType]);
+    [batchId, patient, resourceType, patients]);
   // identified is false for a code with no name: such an element is never paired (R5).
   const elements = rows.map(({ types, numeric, ...row }) => ({
     ...row, identified: row.meaning !== null,

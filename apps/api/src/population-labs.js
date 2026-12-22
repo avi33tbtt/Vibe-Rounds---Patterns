@@ -3,6 +3,8 @@ const { addLabs, labsOf } = require('../../../packages/core/population/lab-summa
 const { readElements } = require('./elements.js');
 const { splitOf } = require('./population-overview.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 
 async function readResults(db, batch, ids) {
@@ -20,10 +22,8 @@ const populationLabsJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { tests: {} };
-    const { rows } = await db.query(
-      'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
-    for (const mine of (await readResults(db, p.batch, rows.map((r) => r.patient_id))).values()) addLabs(state.tests, mine);
+    const ids = await sliceOf(db, p, index, PER_CHUNK);
+    for (const mine of (await readResults(db, p.batch, ids)).values()) addLabs(state.tests, mine);
     if (index === populationLabsJob.total(p) - 1) {
       state.names = (await readElements(db, p.batch)).map((e) => [JSON.stringify([e.system, e.code]), e.meaning]);
     }

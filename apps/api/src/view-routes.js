@@ -12,6 +12,7 @@ const { cleanRequest } = require('./similar-group.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 const { countEveryone } = require('./population-coverage.js');
+const { cleanFilter, selectPatients, UNSAFE } = require('./population-filter.js');
 const { readInsightPoints, readInsightRows } = require('./insights.js');
 const { readQuality } = require('./quality.js');
 
@@ -275,67 +276,63 @@ function viewRouter(db) {
     res.json({ nodes });
   });
 
+  // The filter of a Population request (row P15.7): { ids, withRecords }, {} for none, or null once refused.
+  async function filtered(req, res) {
+    let filter;
+    try {
+      filter = cleanFilter(req.body?.filter);
+    } catch (error) {
+      res.status(400).json({ error: error.message });
+      return null;
+    }
+    res.locals.auditDetail = { batch: req.params.batch, ...(filter && { filteredBy: filter.by }) };
+    if (!filter) return {};
+    const found = await selectPatients(db, req.params.batch, filter);
+    return found ?? (res.status(400).json({ error: UNSAFE }), null);
+  }
+  const filterBody = express.json({ limit: '2kb' });
+
+  // Starts one count over the whole batch, or over the patients the filter picks.
+  async function startPopulation(req, res, kind, params = {}) {
+    const found = await filtered(req, res);
+    if (!found) return;
+    const { batch } = req.params;
+    const ids = kind === 'population-coverage' ? found.ids : found.withRecords;
+    const whole = async () => (kind === 'population-coverage'
+      ? countEveryone(db, batch) : (await countBatch(db, batch)).patients);
+    const patients = ids ? ids.length : await whole();
+    const job = await addJob(db, res.locals.user, kind, { batch, patients, ...params, ...(ids && { ids }) });
+    res.locals.auditDetail = { ...res.locals.auditDetail, job };
+    res.status(202).json({ job });
+  }
+
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).
-  router.get('/api/batches/:batch/population/conditions-treatments', async (req, res) => {
+  async function tables(req, res, patients) {
     const { batch } = req.params;
     // Every recorded condition, grouped by class, so nothing imported is left out.
-    const conditions = await readElements(db, batch, { resourceType: 'Condition' });
-    const treatments = (await readElements(db, batch)).filter(isIntervention);
-    const observations = await readElements(db, batch, { resourceType: 'Observation' });
+    const conditions = await readElements(db, batch, { patients, resourceType: 'Condition' });
+    const treatments = (await readElements(db, batch, { patients })).filter(isIntervention);
+    const observations = await readElements(db, batch, { patients, resourceType: 'Observation' });
     const safe = (elements) => elements.map(({ dates: _dates, ...e }) => maskSmall(e));
     res.json({
       conditions: byClass(safe(conditions)), treatments: byKind(safe(treatments)),
       observations: byValue(safe(observations)),
     });
+  }
+  router.get('/api/batches/:batch/population/conditions-treatments', (req, res) => tables(req, res));
+  router.post('/api/batches/:batch/population/conditions-treatments', filterBody, async (req, res) => {
+    const found = await filtered(req, res);
+    if (found) await tables(req, res, found.withRecords);
   });
 
-  // Starts the population overview (row P12.16): totals, dates, age and sex. Owner only.
-  router.post('/api/batches/:batch/population/overview', async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-overview', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
-
-  // Starts the count of conditions and findings by age band and sex (row P12.17a). Owner only.
-  router.post('/api/batches/:batch/population/groups', async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-groups', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
-
-  // Starts the disease burden count (row P15.2). Owner only.
-  router.post('/api/batches/:batch/population/burden', async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-burden', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
-
-  // Starts the lab summary (row P15.4). Owner only.
-  router.post('/api/batches/:batch/population/labs', async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-labs', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
-
-  // Starts the data coverage count (row P15.6). Owner only.
-  router.post('/api/batches/:batch/population/coverage', async (req, res) => {
-    const { batch } = req.params;
-    const patients = await countEveryone(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-coverage', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
+  // The Population counts (rows P12.16, P12.17a, P15.2, P15.4, P15.6). Body: { filter } or nothing. Owner only.
+  for (const name of ['overview', 'groups', 'burden', 'labs', 'coverage', 'treatment-pairs']) {
+    const kind = name === 'treatment-pairs' ? 'population-pairs' : `population-${name}`;
+    router.post(`/api/batches/:batch/population/${name}`, filterBody, (req, res) => startPopulation(req, res, kind));
+  }
 
   // Starts the detail of one element (rows P12.18a and b). Body: { system, code }. Owner only.
-  router.post('/api/batches/:batch/population/element', express.json({ limit: '1kb' }), async (req, res) => {
+  router.post('/api/batches/:batch/population/element', filterBody, async (req, res) => {
     const { batch } = req.params;
     const { system, code } = req.body ?? {};
     if (typeof system !== 'string' || typeof code !== 'string') {
@@ -344,19 +341,7 @@ function viewRouter(db) {
     if (!(await readElements(db, batch)).some((e) => e.system === system && e.code === code)) {
       return void res.status(404).json({ error: 'No element with that code in this batch' });
     }
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-element', { batch, patients, system, code });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
-  });
-
-  // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.
-  router.post('/api/batches/:batch/population/treatment-pairs', async (req, res) => {
-    const { batch } = req.params;
-    const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'population-pairs', { batch, patients });
-    res.locals.auditDetail = { batch, job };
-    res.status(202).json({ job });
+    await startPopulation(req, res, 'population-element', { system, code });
   });
 
   // Insights (plan section 14). POST, so ticked codes and unticked comorbidities stay out of the address.
@@ -516,13 +501,9 @@ function viewRouter(db) {
 
   // Starts a count over the whole batch: first and next new medication, or encounters per patient.
   for (const kind of ['medication-journey', 'encounters']) {
-    router.post(`/api/batches/:batch/${kind}`, express.json({ limit: '1kb' }), async (req, res) => {
-      const { batch } = req.params;
-      const { patients } = await countBatch(db, batch);
-      if (!patients) return void res.status(404).json({ error: 'No data in this batch' });
-      const job = await addJob(db, res.locals.user, kind, { batch, patients });
-      res.locals.auditDetail = { batch, job };
-      res.status(202).json({ job });
+    router.post(`/api/batches/:batch/${kind}`, filterBody, async (req, res) => {
+      if (!(await countBatch(db, req.params.batch)).patients) return void res.status(404).json({ error: 'No data in this batch' });
+      await startPopulation(req, res, kind);
     });
   }
 

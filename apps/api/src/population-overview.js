@@ -3,6 +3,8 @@ const { at } = require('../../../packages/core/labs/spread.js');
 const { readDemographics, readElements } = require('./elements.js');
 const { addAges, agesOf } = require('./population-ages.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 const SMALL = 5;
 
@@ -55,8 +57,8 @@ const populationOverviewJob = {
       `SELECT patient_id, count(*)::int AS records,
          LEAST(min(time_start COLLATE "C"), min(time_end COLLATE "C")) AS first,
          GREATEST(max(time_start COLLATE "C"), max(time_end COLLATE "C")) AS last
-       FROM element_record WHERE batch_id = $1 GROUP BY patient_id ORDER BY patient_id LIMIT $2 OFFSET $3`,
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
+       FROM element_record WHERE batch_id = $1 AND patient_id = ANY($2) GROUP BY patient_id ORDER BY patient_id`,
+      [p.batch, await sliceOf(db, p, index, PER_CHUNK)]);
     const people = await readDemographics(db, p.batch, rows.map((r) => r.patient_id));
     for (const { patient_id: id, records, first, last } of rows) {
       const { sex, age } = people.get(id);

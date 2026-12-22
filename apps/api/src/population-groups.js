@@ -4,6 +4,8 @@ const { GROUPS, groupsOf } = require('./pattern-groups.js');
 const { splitOf } = require('./population-overview.js');
 const { addConditions, conditionsOf } = require('./population-conditions.js');
 
+const { sliceOf } = require('./population-slice.js');
+
 const PER_CHUNK = 50;
 const SMALL = 5;
 const BY = ['age', 'sex'];
@@ -46,10 +48,7 @@ const populationGroupsJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { sizes: { age: zeroes('age'), sex: zeroes('sex') }, found: {}, pairs: {}, years: {} };
-    const { rows } = await db.query(
-      'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
-      [p.batch, PER_CHUNK, index * PER_CHUNK]);
-    const ids = rows.map((r) => r.patient_id);
+    const ids = await sliceOf(db, p, index, PER_CHUNK);
     const people = await readDemographics(db, p.batch, ids);
     for (const id of ids) for (const by of BY) add(state.sizes[by], people.get(id)[fieldOf[by]]);
     for (const { id, system, code, kind } of await readFound(db, p.batch, ids)) {

@@ -22,7 +22,7 @@ const populationPairsJob = {
         pairs: new Map(),
       };
     }
-    const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
+    const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK, p.ids);
     for (const rows of byPatient.values()) {
       const mine = (elements, type) => elements.flatMap((e) => {
         const times = rows.filter((r) => key(r) === key(e) && (!type || r.resourceType === type) && r.start)
