@@ -55,7 +55,7 @@ function agentRunRouter(db) {
   async function load(req, res) {
     const { id } = req.params;
     const { rows: [run] } = /^[1-9]\d{0,17}$/.test(id)
-      ? await db.query(`${RUN} WHERE id = $1 AND owner = $2`, [id, res.locals.user]) : { rows: [] };
+      ? await db.query(`${RUN} WHERE id = $1 AND owner = $2 AND deleted_at IS NULL`, [id, res.locals.user]) : { rows: [] };
     if (!run) return void res.status(404).json({ error: 'No such run' });
     res.locals.auditDetail = { batch: run.batch, agentRun: run.id };
     return { ...run, state: (await getJob(db, run.job, res.locals.user))?.state ?? null };
@@ -64,7 +64,7 @@ function agentRunRouter(db) {
   router.get('/api/batches/:batch/agent-runs', async (req, res) => {
     const { batch } = req.params;
     const { rows } = /^[1-9]\d{0,17}$/.test(batch) ? await db.query(
-      `${RUN} WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100`, [res.locals.user, batch]) : { rows: [] };
+      `${RUN} WHERE owner = $1 AND batch_id = $2 AND deleted_at IS NULL ORDER BY id DESC LIMIT 100`, [res.locals.user, batch]) : { rows: [] };
     res.locals.auditDetail = { batch };
     res.json({ runs: rows });
   });
@@ -78,6 +78,15 @@ function agentRunRouter(db) {
     const run = await load(req, res);
     if (!run) return;
     if (!(await cancelJob(db, run.job, res.locals.user))) return void res.status(409).json({ error: 'The run is not going' });
+    res.json({ ok: true });
+  });
+
+  // Hides the run and what it saved. A run that is still going is cancelled first.
+  router.post('/api/agent-runs/:id/delete', async (req, res) => {
+    const run = await load(req, res);
+    if (!run) return;
+    await cancelJob(db, run.job, res.locals.user);
+    await db.query('UPDATE agent_run SET deleted_at = now(), deleted_by = $2 WHERE id = $1', [run.id, res.locals.user]);
     res.json({ ok: true });
   });
 

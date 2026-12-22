@@ -25,7 +25,7 @@ const SAVED = `
   FROM agent_run a
   JOIN agent_step s ON s.run_id = a.id AND s.operation = 'save_discovery' AND s.outcome = 'done'
   JOIN agent_step f ON f.run_id = a.id AND f.number = (s.arguments->>'step')::int
-  WHERE a.owner = $1`;
+  WHERE a.owner = $1 AND a.deleted_at IS NULL`;
 
 const shaped = (row) => ({
   ...row, modelText: 'unverified', limits: LIMITS,
@@ -44,7 +44,7 @@ function agentLedgerRouter(db) {
     res.locals.auditDetail = { batch };
     // Every run of the batch, with all it tried, so that dead ends are seen beside what was saved.
     const { rows: runs } = ID.test(batch) ? await db.query(
-      'SELECT id FROM agent_run WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100', [res.locals.user, batch])
+      'SELECT id FROM agent_run WHERE owner = $1 AND batch_id = $2 AND deleted_at IS NULL ORDER BY id DESC LIMIT 100', [res.locals.user, batch])
       : { rows: [] };
     const counted = [];
     for (const { id } of runs) counted.push({ run: id, ...tried(await readSteps(db, id)) });
@@ -57,7 +57,7 @@ function agentLedgerRouter(db) {
     const { run } = req.params;
     const { rows: [found] } = ID.test(run) ? await db.query(
       `SELECT id, batch_id AS batch, objective, provider, model, job_id AS job, created_at AS "createdAt",
-         follow_run AS "followRun", follow_number AS "followNumber" FROM agent_run WHERE id = $1 AND owner = $2`,
+         follow_run AS "followRun", follow_number AS "followNumber" FROM agent_run WHERE id = $1 AND owner = $2 AND deleted_at IS NULL`,
       [run, res.locals.user]) : { rows: [] };
     if (!found) return void res.status(404).json({ error: 'No such run' });
     const { rows } = await db.query(`${SAVED} AND a.id = $2 ORDER BY s.number`, [res.locals.user, found.id]);
@@ -87,7 +87,7 @@ function agentLedgerRouter(db) {
       // checks that it exists; whether the two agree is the person's judgement.
       const { rows } = ID.test(String(other?.run)) && NUMBER.test(String(other?.number)) ? await db.query(
         `SELECT 1 FROM agent_step s JOIN agent_run a ON a.id = s.run_id
-         WHERE a.owner = $1 AND a.id = $2 AND s.number = $3 AND a.batch_id <> $4 AND s.outcome = 'done'
+         WHERE a.owner = $1 AND a.deleted_at IS NULL AND a.id = $2 AND s.number = $3 AND a.batch_id <> $4 AND s.outcome = 'done'
            AND s.operation = $5 AND s.arguments = $6::jsonb AND jsonb_path_exists(s.view, '$.runs[*].steps')`,
         [res.locals.user, other.run, other.number, found.batch, found.operation, JSON.stringify(found.parameters)])
         : { rows: [] };

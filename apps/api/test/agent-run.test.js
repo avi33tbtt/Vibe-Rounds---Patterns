@@ -53,6 +53,15 @@ test('agent run: steps are kept, a cancelled run resumes after them, and only th
     await assert.rejects(db.query('DELETE FROM agent_step'), /append only/);
     assert.equal((await call(`batches/${batch}/agent-runs`)).body.runs.length, 1);
 
+    const gone = await createRun(db, 'ann', batch, 'To delete');
+    user = 'ben';
+    assert.equal((await call(`agent-runs/${gone.id}/delete`, 'POST')).status, 404);
+    user = 'ann';
+    assert.equal((await call(`agent-runs/${gone.id}/delete`, 'POST')).status, 200);
+    assert.equal((await call(`agent-runs/${gone.id}`)).status, 404);
+    assert.equal((await call(`agent-runs/${gone.id}/delete`, 'POST')).status, 404);
+    assert.equal((await call(`batches/${batch}/agent-runs`)).body.runs.length, 1);
+
     user = 'ben';
     for (const [path, method] of [[`agent-runs/${made.id}`], [`agent-runs/${made.id}/resume`, 'POST']]) {
       assert.equal((await call(path, method)).status, 404);

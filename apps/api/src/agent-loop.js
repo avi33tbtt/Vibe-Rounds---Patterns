@@ -149,7 +149,7 @@ function agentStartRouter(db) {
     if (followUp !== undefined) {
       const whole = (v) => /^[1-9]\d{0,8}$/.test(String(v));
       const { rows } = whole(followUp?.run) && whole(followUp?.number) ? await db.query(
-        `SELECT 1 FROM agent_step s JOIN agent_run a ON a.id = s.run_id WHERE a.owner = $1 AND a.batch_id = $2
+        `SELECT 1 FROM agent_step s JOIN agent_run a ON a.id = s.run_id WHERE a.owner = $1 AND a.deleted_at IS NULL AND a.batch_id = $2
            AND a.id = $3 AND s.number = $4 AND s.operation = 'save_discovery' AND s.outcome = 'done'`,
         [res.locals.user, batch, followUp.run, followUp.number]) : { rows: [] };
       if (!rows.length) return void res.status(404).json({ error: 'No such discovery' });

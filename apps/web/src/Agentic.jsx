@@ -49,6 +49,15 @@ export default function Agentic({ batch }) {
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
   const [follow, setFollow] = useState();
+  const remove = (run) => {
+    if (!window.confirm(`Delete run ${run.id}? Its discoveries are removed from this page too. This cannot be undone here.`)) return;
+    setError('');
+    call(`/api/agent-runs/${run.id}/delete`, {}).then(() => {
+      setOpen((now) => (String(now) === String(run.id) ? undefined : now));
+      setFollow((now) => (String(now?.run) === String(run.id) ? undefined : now));
+      setMade((n) => n + 1);
+    }, (failure) => setError(failure.message));
+  };
   const followUp = (found) => { setFollow(found); window.scrollTo(0, 0); };
   const start = (body) => {
     setStarting(true);
@@ -71,11 +80,13 @@ export default function Agentic({ batch }) {
         : null)}</Load>
       <AgenticLedger batch={batch} made={made} onFollow={followUp} />
       <h2>Runs on this batch</h2>
+      {error && <p className="warn" role="alert">{error}</p>}
       <Load path={`/api/batches/${batch}/agent-runs?made=${made}`}>{({ runs }) => (runs.length ? (
         <ul>{runs.map((run) => (
           <li key={run.id}>
             <button type="button" aria-pressed={String(open) === String(run.id)} onClick={() => setOpen(run.id)}>Run {run.id}</button>{' '}
-            {run.objective} <small>{run.createdAt.slice(0, 16).replace('T', ' ')}</small>
+            {run.objective} <small>{run.createdAt.slice(0, 16).replace('T', ' ')}</small>{' '}
+            <button type="button" aria-label={`Delete run ${run.id}`} onClick={() => remove(run)}>Delete</button>
           </li>
         ))}</ul>
       ) : <p>No runs yet.</p>)}</Load>
