@@ -350,3 +350,4 @@
 2026-12-22 P16.14 Download a stored run as a Markdown report: masked, with method, limits, checksum; audited. 283 tests, lint, build pass. Next: P16.15.
 2026-12-22 P16.15 Exit check: built-ins agree with the tabs step by step; P16 archived, P17 opened. 284 tests, lint pass. Next: P17.1.
 2026-12-22 P17.1 Agent step schema: one listed operation or finish, else refused whole. 285 tests, lint pass. Next: P17.2.
+2026-12-22 P17.2 Operation registry: checked arguments, runs as research templates; similar not offered (needs a patient). 287 tests, lint pass. Next: P17.3.
