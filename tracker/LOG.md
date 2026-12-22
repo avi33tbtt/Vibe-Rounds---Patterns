@@ -333,3 +333,4 @@
 2026-12-22 P15.7 Filter Population counts by sex, age, year or element; groups that give away under 5 refused. 271 tests, lint, build pass. Next: P15.8.
 2026-12-22 P15.8 Filter control on Population, applied to every view; treemap off when filtered. Not browser-checked. 271 tests, lint, build pass. Next: P15.9.
 2026-12-22 P15.9 Names in Population charts open element detail, which links to Explore, Similar and a new pattern. Not browser-checked. 271 tests, lint, build pass. Next: P15.10.
+2026-12-22 P15.10 Exit check: overview, coverage, burden, heatmaps, labs, tables and detail agree, filtered or not. 272 tests, lint, build pass. Next: P16.1.
