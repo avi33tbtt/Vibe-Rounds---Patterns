@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { Load } from './Load.jsx';
+import { FilterBar, FilteredTables } from './PopulationFilter.jsx';
 import { codeText } from './words.js';
 import PopulationPairs from './PopulationPairs.jsx';
 import { Count } from './Explore.jsx';
@@ -12,16 +14,17 @@ import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
 
 // Views over every patient in the batch, whatever element is being investigated (ND-40).
-export function BatchViews({ batch, elements }) {
+export function BatchViews({ batch, elements, filter }) {
   const named = elements.filter((e) => e.identified);
   return (
     <>
       <h2>Elements by patients</h2>
-      <Treemap elements={named} />
+      {filter ? <p className="quiet">Shown for the whole batch only. Clear the filter to see it.</p>
+        : <Treemap elements={named} />}
       <h2>Medication journey</h2>
-      <Count batch={batch} element={{}} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
+      <Count batch={batch} element={{}} extra={{ filter }} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
       <h2>Repeat encounters</h2>
-      <Count batch={batch} element={{}} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
+      <Count batch={batch} element={{}} extra={{ filter }} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
     </>
   );
 }
@@ -46,39 +49,54 @@ export function PopulationGroups({ groups, empty }) {
   ));
 }
 
-export default function Population({ batch }) {
+const COUNTS = [
+  ['Overview', 'overview', 'Show overview', OverviewView],
+  ['Data coverage', 'coverage', 'Show data coverage', CoverageView],
+  ['Disease burden', 'burden', 'Show disease burden', BurdenView],
+  ['Lab summary', 'labs', 'Show lab summary', LabSummaryView],
+  ['Heatmaps', 'groups', 'Show heatmaps', HeatmapsView],
+];
+
+// Everything below the filter. It is made again when the filter changes, so no earlier count stays on screen.
+function Views({ batch, elements, filter }) {
+  const tables = ({ conditions, treatments, observations }) => (
+    <>
+      <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
+      <h2>Conditions</h2>
+      <PopulationGroups groups={conditions} empty="No conditions recorded." />
+      <h2>Treatments</h2>
+      <PopulationGroups groups={treatments} empty="No medications or procedures recorded." />
+      <h2>Labs and observations</h2>
+      <PopulationGroups groups={observations} empty="No observations recorded." />
+      <PopulationPairs batch={batch} filter={filter} />
+    </>
+  );
   return (
     <>
-      <h2>Overview</h2>
-      <Count batch={batch} element={{}} kind="population/overview" label="Show overview" Result={OverviewView} />
-      <h2>Data coverage</h2>
-      <Count batch={batch} element={{}} kind="population/coverage" label="Show data coverage" Result={CoverageView} />
-      <h2>Disease burden</h2>
-      <Count batch={batch} element={{}} kind="population/burden" label="Show disease burden" Result={BurdenView} />
-      <h2>Lab summary</h2>
-      <Count batch={batch} element={{}} kind="population/labs" label="Show lab summary" Result={LabSummaryView} />
-      <h2>Heatmaps</h2>
-      <Count batch={batch} element={{}} kind="population/groups" label="Show heatmaps" Result={HeatmapsView} />
-      <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments, observations }) => (
-        <>
-          <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
-          <h2>Conditions</h2>
-          <PopulationGroups groups={conditions} empty="No conditions recorded." />
-          <h2>Treatments</h2>
-          <PopulationGroups groups={treatments} empty="No medications or procedures recorded." />
-          <h2>Labs and observations</h2>
-          <PopulationGroups groups={observations} empty="No observations recorded." />
-          <PopulationPairs batch={batch} />
-        </>
-      )}</Load>
+      {COUNTS.map(([title, name, label, Result]) => (
+        <section key={name}>
+          <h2>{title}</h2>
+          <Count batch={batch} element={{}} extra={{ filter }} kind={`population/${name}`} label={label} Result={Result} />
+        </section>
+      ))}
+      {filter ? <FilteredTables batch={batch} filter={filter}>{tables}</FilteredTables>
+        : <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{tables}</Load>}
+      <ElementDetail batch={batch} elements={elements} filter={filter} />
+      <BatchViews batch={batch} elements={elements} filter={filter} />
+    </>
+  );
+}
+
+export default function Population({ batch }) {
+  const [filter, setFilter] = useState(null);
+  return (
     <Load path={`/api/batches/${batch}/elements`}>
       {({ elements }) => (
         <>
-          <ElementDetail batch={batch} elements={elements} />
-          <BatchViews batch={batch} elements={elements} />
+          <FilterBar elements={elements.filter((e) => e.code)} filter={filter} onApply={setFilter} />
+          <Views key={JSON.stringify([batch, filter])} batch={batch} elements={elements} filter={filter} />
         </>
       )}
     </Load>
-    </>
   );
 }

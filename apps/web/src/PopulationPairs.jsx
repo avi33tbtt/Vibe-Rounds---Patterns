@@ -22,7 +22,7 @@ export function PairCounts({ pairs }) {
   );
 }
 
-export default function PopulationPairs({ batch }) {
+export default function PopulationPairs({ batch, filter }) {
   const [id, setId] = useState();
   const [job, setJob] = useState();
   const [error, setError] = useState('');
@@ -32,7 +32,7 @@ export default function PopulationPairs({ batch }) {
     setError('');
     setJob(undefined);
     setId(undefined);
-    call(`/api/batches/${batch}/population/treatment-pairs`, {}).then((r) => setId(r.job), fail);
+    call(`/api/batches/${batch}/population/treatment-pairs`, { filter }).then((r) => setId(r.job), fail);
   };
   // Asks about the job once a second until it ends.
   useEffect(() => {

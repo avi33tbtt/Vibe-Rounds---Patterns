@@ -79,7 +79,7 @@ export function DetailView({ result }) {
 }
 
 // Pick one element and count it (rows P12.18a to c). Only the code is sent.
-export default function ElementDetail({ batch, elements }) {
+export default function ElementDetail({ batch, elements, filter }) {
   const choices = elements.filter((e) => e.code);
   const [chosen, setChosen] = useState('');
   const element = choices.find((e) => key(e) === chosen);
@@ -92,7 +92,7 @@ export default function ElementDetail({ batch, elements }) {
           {choices.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
-      {element && <Count key={chosen} batch={batch} element={element} kind="population/element" label="Show detail" Result={DetailView} />}
+      {element && <Count key={chosen} batch={batch} element={element} extra={{ filter }} kind="population/element" label="Show detail" Result={DetailView} />}
     </>
   );
 }
