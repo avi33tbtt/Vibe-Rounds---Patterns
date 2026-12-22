@@ -5,7 +5,6 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.3 | Core: variation in comorbidities, group beside batch, combinations | S | P13.1 | §15, ND-2 | TODO |
 | P13.4 | API: similar group job, masked result | S | P13.2, P13.3 | §15, ND-2 | TODO |
 | P13.5 | Screen: feature chips, group size, patient list with why matched | S | P13.4 | §15 | TODO |
 | P13.6 | Screen: Comorbidities tab | S | P13.5 | §15, ND-2 | TODO |

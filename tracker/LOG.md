@@ -295,3 +295,4 @@
 2026-12-22 P12.19 Exit check: element table, heatmaps, element detail and pattern views give the same patient counts; test passes. Next: P13.1.
 2026-12-22 P13.1 Core matchGroup: All, Any, at least k, exclude; diagnosis lens with why matched; tests, lint pass. Next: P13.2.
 2026-12-22 P13.2 Profile lens: Jaccard overlap of diagnosis and finding codes, cut-off default 0.5 (demo); tests, lint pass. Next: P13.3.
+2026-12-22 P13.3 Core variationOf: group beside batch, per-patient counts, diagnosis sets; small and subtractable counts hidden; tests pass. Next: P13.4.
