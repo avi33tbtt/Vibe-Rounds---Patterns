@@ -5,4 +5,3 @@ counts agree with the tabs. Added by the owner on 2026-12-22. Opened by the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P16.15 | Exit check: template counts agree with the tabs | S | P16.8, P16.9, P16.10, P16.11, P16.12, P16.13, P16.14 | §17, ND-15 | TODO |

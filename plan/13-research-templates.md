@@ -1,6 +1,6 @@
 # Plan: research templates (section 17)
 
-Source: owner request, 2026-12-22 (use-case catalogue and template ideas). Rows: `tracker/PHASE-P16-templates.md`.
+Source: owner request, 2026-12-22 (use-case catalogue and template ideas). Rows: `docs/archive/PHASE-P16-templates.md`.
 
 ## Idea
 A **Research** area above the other tabs. The person picks a research question, maps it to elements in their
