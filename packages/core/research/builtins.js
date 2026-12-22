@@ -17,6 +17,12 @@ const BUILT_IN = [
     ['element', 'overview'], { slots: [CONDITION] }),
   template('comorbidity', 'characterize', 'Comorbidity', 'Which other conditions are recorded in these patients?',
     ['element', 'burden', 'heatmaps'], { slots: [CONDITION], limits: ['Recorded together at any time, not in order and not cause.'] }),
+  template('lab-research', 'characterize', 'Lab research', 'How is this test recorded, and what do its results look like?',
+    ['element', 'labs'], { slots: [{ name: 'lab', label: 'The lab test' }],
+      limits: ['Above and below range come only from the source file. Units are not converted.'] }),
+  template('phenotype', 'discover', 'Phenotype exploration', 'What do patients with this condition look like?',
+    ['element', 'labs', 'heatmaps'], { slots: [CONDITION],
+      limits: ['No clustering is done. Use Similar on the Patients tab to compare single patients.'] }),
 ];
 
 module.exports = { BUILT_IN };
