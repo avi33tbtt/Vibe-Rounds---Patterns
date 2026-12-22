@@ -6,6 +6,7 @@ const express = require('express');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { addJob, getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
+const { readTimes } = require('../src/pattern-evidence.js');
 const { patternRouter } = require('../src/pattern-routes.js');
 const { definePattern } = require('../../../packages/core/patterns/definition.js');
 
@@ -69,6 +70,42 @@ test('what comes next: counts agree with the longer pattern, beside base rate, s
     } finally {
       server.close();
     }
+  } finally {
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});
+
+test('lab steps: above, below, rising and falling are read from the stored results (row P14.3)', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `lab_step_${process.pid}_${Date.now()}`;
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
+    const { rows: [{ id: batch }] } = await db.query(
+      `INSERT INTO batch (name, suffix, owner, data_kind, resource_count) VALUES ('l', 'l', 'ann', 'synthetic', 1) RETURNING id`);
+    // One patient: diagnosis d, then lab x at 1, 2 and 3, the last flagged high by the file.
+    const put = (id, code, time, content, flag) => db.query(
+      `INSERT INTO element_record (batch_id, resource_type, resource_id, patient_id, system, code, time_kind, time_start,
+         content, flag) VALUES ($1, 'Observation', $2, 'p', 's', $3, 'effective', $4, $5, $6)`,
+      [batch, id, code, time, content, flag]);
+    await put('1', 'd', '2020-01-01', {}, {});
+    for (const [i, time] of ['2020-01-10', '2020-02-10', '2020-03-10'].entries()) {
+      await put(`x${i}`, 'x', time, { valueQuantity: { value: i + 1, unit: 'u' } },
+        i === 2 ? { interpretation: [{ coding: [{ code: 'H' }] }] } : {});
+    }
+    const times = async (is) => {
+      const { definition } = definePattern({ a: { system: 's', code: 'd' }, b: { system: 's', code: 'x', ...(is && { is }) } });
+      return (await readTimes(db, batch, definition, 0, 10))[0].b.sort();
+    };
+    assert.equal((await times()).length, 3);
+    assert.deepEqual(await times('above'), ['2020-03-10']);
+    assert.deepEqual(await times('below'), []);
+    assert.deepEqual(await times('rising'), ['2020-03-10']);
+    assert.deepEqual(await times('falling'), []);
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

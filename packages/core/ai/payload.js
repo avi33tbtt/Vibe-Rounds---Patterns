@@ -18,6 +18,7 @@ function buildPayload({ definition, result, names = {} }) {
     if (!system || !code || !SYSTEM.test(system) || !CODE.test(code)) refuse(`the ${which} code is not shaped like a code`);
     return { system, code, name: typeof names[which] === 'string' ? names[which].slice(0, 200) : null };
   };
+  if (definition.a.is || definition.b.is) refuse('a pattern with a lab step, which would be sent without its condition');
   if (definition.absent) refuse('a pattern with absent steps, which would be sent without them');
   if (definition.stepWindows) refuse('a pattern with its own window per step, which would be sent as one window');
   const days = (n) => (Number.isInteger(n) ? n : refuse('a number of days'));

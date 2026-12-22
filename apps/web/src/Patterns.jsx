@@ -4,7 +4,7 @@ import CompareGroups from './CompareGroups.jsx';
 import { Load } from './Load.jsx';
 import WhatNext from './NextSteps.jsx';
 import PatternRuns from './PatternRuns.jsx';
-import { codeText, patternSteps, windowText } from './words.js';
+import { codeText, LAB_IS, patternSteps, windowText } from './words.js';
 
 const label = (e) => `${e.meaning ?? 'No name loaded'} (${codeText(e)})`;
 const side = (s) => `${s.system}|${s.code}`;
@@ -12,14 +12,20 @@ const side = (s) => `${s.system}|${s.code}`;
 const stepsOf = (d) => [d.a, ...(d.via ?? []), d.b];
 const elementsOf = (step) => step.anyOf ?? [step];
 
-// What the form holds, as a definition. rows: per step { picks: ["system|code"], window: "" or days, absent }.
+// What the form holds, as a definition. rows: per step { picks: ["system|code"], is: [lab condition or ""], window: "" or days, absent }.
 // Several picks are "any of these"; a blank window takes the common one, and all blank sends none.
 export function definitionFrom(rows, windowDays, minFollowUpDays) {
-  const element = (value) => { const [system, ...code] = value.split('|'); return { system, code: code.join('|') }; };
-  const chosen = (picks) => (picks.length > 1 ? { anyOf: picks.map(element) } : element(picks[0]));
+  const element = (value, is) => {
+    const [system, ...code] = value.split('|');
+    return { system, code: code.join('|'), ...(is && { is }) };
+  };
+  const chosen = ({ picks, is = [] }) => {
+    const list = picks.map((value, j) => element(value, is[j]));
+    return list.length > 1 ? { anyOf: list } : list[0];
+  };
   const later = rows.slice(1).filter((r) => !r.absent);
   return {
-    steps: rows.map(({ picks, absent }) => (absent ? { absent: chosen(picks) } : chosen(picks))),
+    steps: rows.map((r) => (r.absent ? { absent: chosen({ picks: r.picks }) } : chosen(r))),
     windowDays: Number(windowDays), minFollowUpDays: Number(minFollowUpDays),
     ...(later.some((r) => r.window) && { stepWindows: later.map((r) => Number(r.window || windowDays)) }),
   };
@@ -75,12 +81,13 @@ function Delete({ name, onDelete }) {
 export function PatternForm({ elements, batch, onSave, error, editing, onCancel }) {
   const choices = elements.filter((e) => e.code);
   const next = useRef(0);
-  const pick = (value) => ({ key: next.current++, value });
-  const row = (values = [undefined], window = '', absent = false) => (
-    { key: next.current++, picks: values.map(pick), window, absent });
+  const pick = (value, is = '') => ({ key: next.current++, value, is });
+  const row = (values = [undefined], window = '', absent = false, is = []) => (
+    { key: next.current++, picks: values.map((value, j) => pick(value, is[j])), window, absent });
+  const isOf = (s) => elementsOf(s).map((e) => e.is);
   // A saved definition back as rows: each recorded step, then what must be absent after it.
   const rowsOf = (d) => stepsOf(d).flatMap((s, i) => [
-    row(elementsOf(s).map(side), d.stepWindows?.[i - 1] ?? ''),
+    row(elementsOf(s).map(side), d.stepWindows?.[i - 1] ?? '', false, isOf(s)),
     ...(d.absent ?? []).filter((x) => x.after === i).map((x) => row(elementsOf(x).map(side), '', true)),
   ]);
   const [steps, setSteps] = useState(() => (editing ? rowsOf(editing.definition) : [row(), row()]));
@@ -94,11 +101,17 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
   const known = new Set(choices.map(side));
   const saved = editing ? [...stepsOf(editing.definition), ...(editing.definition.absent ?? [])].flatMap(elementsOf) : [];
   const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
+  // Only a lab (a numeric element), or a saved lab step, can be given a condition.
+  const labs = new Set([...choices.filter((e) => e.numeric), ...saved.filter((e) => e.is)].map(side));
+  const chosenSide = (p) => p.value ?? side([...choices, ...missing][0] ?? {});
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
   const read = () => {
     const form = new window.FormData(element.current);
     const rows = steps.map((s) => (
-      { picks: form.getAll(`step-${s.key}`), window: form.get(`window-${s.key}`), absent: s.absent }));
+      {
+        picks: form.getAll(`step-${s.key}`), is: s.picks.map((p) => form.get(`is-${p.key}`) ?? ''),
+        window: form.get(`window-${s.key}`), absent: s.absent,
+      }));
     return definitionFrom(rows, form.get('windowDays'), form.get('minFollowUpDays'));
   };
   const submit = (event) => {
@@ -120,7 +133,15 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
           {step.picks.map((p, j) => (
             <div key={p.key}>
               <label>{j ? `Or, at step ${i + 1}` : i ? `${step.absent ? 'Then not' : 'Then'}, step ${i + 1}` : 'First, step 1'}
-                <select name={`step-${step.key}`} defaultValue={p.value} required>{options}</select></label>
+                <select name={`step-${step.key}`} defaultValue={p.value} required
+                  onChange={(e) => { p.value = e.target.value; }}>{options}</select></label>
+              {!step.absent && labs.has(chosenSide(p)) && (
+                <label>Its result must be
+                  <select name={`is-${p.key}`} defaultValue={p.is} onChange={(e) => { p.is = e.target.value; }}>
+                    <option value="">Any result recorded</option>
+                    {Object.entries(LAB_IS).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                  </select></label>
+              )}
               {j > 0 && (
                 <button type="button" onClick={() => change(step, step.picks.filter((x) => x !== p))}>
                   Remove this choice</button>
@@ -191,7 +212,8 @@ export default function Patterns({ batch }) {
       <p className="quiet">
         A then B then C means each step is recorded within the chosen days after the one before. It shows timing in
         these records, not a cause. Day counts are demo values, not clinically reviewed. Editing makes a new version
-        and keeps the old ones. “Must not be recorded” means none is in these records,
+        and keeps the old ones. Above and below range come only from the file’s own flag or range; rising and falling
+        are read over 3 dated results, a demo rule. “Must not be recorded” means none is in these records,
         not proof it did not happen; at the end of a pattern it is looked for within the common window.
       </p>
       <h2>{editing ? `Edit “${editing.name}”` : 'Define a pattern'}</h2>

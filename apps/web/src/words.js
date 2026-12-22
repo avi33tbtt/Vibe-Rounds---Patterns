@@ -8,7 +8,9 @@ const SYSTEMS = {
 export const codeText = ({ system, code }) => (code ? `${SYSTEMS[system] ?? system} ${code}` : 'No code');
 
 // A pattern step: one element, or "any of these".
-export const stepText = (step) => (step.anyOf ? `(${step.anyOf.map(codeText).join(' or ')})` : codeText(step));
+export const LAB_IS = { above: 'above range', below: 'below range', rising: 'rising', falling: 'falling' };
+const elementText = (e) => (e.is ? `${codeText(e)} ${LAB_IS[e.is]}` : codeText(e));
+export const stepText = (step) => (step.anyOf ? `(${step.anyOf.map(elementText).join(' or ')})` : elementText(step));
 // Every step of a definition in order, absent ones as "no X".
 export const patternSteps = ({ a, b, via = [], absent = [] }) => [a, ...via, b].flatMap((step, i) => [
   stepText(step), ...absent.filter((x) => x.after === i).map((x) => `no ${stepText(x)}`),

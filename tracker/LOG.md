@@ -315,3 +315,4 @@
 2026-12-22 P13.19 Exit check: five lenses, every tab gives the same group size and agreeing shares; test passes. 254 tests, lint, build pass. Next: P14.1.
 2026-12-22 P14.1 Lab steps above or below (flag or stored range) in core; API refuses them until P14.3. 256 tests, lint, build pass. Next: P14.2.
 2026-12-22 P14.2 Lab steps rising or falling over 3 dated results (10% of median level, demo); API still refuses lab steps. 257 tests, lint, build pass. Next: P14.3.
+2026-12-22 P14.3 Lab steps (above, below, rising, falling) in the form and jobs; AI refuses them; 258 tests, lint, build pass; not browser-checked. Next: P14.4.
