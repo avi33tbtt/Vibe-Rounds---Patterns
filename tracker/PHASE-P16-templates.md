@@ -5,7 +5,6 @@ counts agree with the tabs. Added by the owner on 2026-12-22. Opened by the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P16.2 | Core: cohort definition, include, exclude, age, sex, dates | S | P16.1, P12.15 | §17, ND-17 | TODO |
 | P16.3 | Core and API: feasibility, eligible patients, coverage, follow-up | S | P16.2, P15.6 | §17, ND-2 | TODO |
 | P16.4 | API: run a template as a job; keep version, parameters, masked result | S | P16.3 | §17, ND-4 | TODO |
 | P16.5 | Screen: Research tab, library by mission, built-in list | S | P16.1 | §17 | TODO |

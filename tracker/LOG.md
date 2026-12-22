@@ -335,3 +335,4 @@
 2026-12-22 P15.9 Names in Population charts open element detail, which links to Explore, Similar and a new pattern. Not browser-checked. 271 tests, lint, build pass. Next: P15.10.
 2026-12-22 P15.10 Exit check: overview, coverage, burden, heatmaps, labs, tables and detail agree, filtered or not. 272 tests, lint, build pass. Next: P16.1.
 2026-12-22 P16.1 Template spec and validator: fixed operations and fields only. 274 tests, lint, build pass. Next: P16.2.
+2026-12-22 P16.2 Cohort: include, exclude, age, sex, dates; each patient left out is counted with a reason. 275 tests, lint, build pass. Next: P16.3.
