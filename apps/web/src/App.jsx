@@ -1,3 +1,4 @@
+import { learnNames } from './words.js';
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
@@ -172,7 +173,10 @@ export default function App() {
         <button type="button" onClick={signOut}>Sign out</button>
       </header>
       <Load path={`/api/batches?loads=${loads}`}>{({ batches }) => (
-        <Views batches={batches} admin={me.role === 'admin'} reload={() => setLoads((n) => n + 1)} />
+        <Load path={`/api/names?loads=${loads}`}>{({ names }) => {
+          learnNames(names);
+          return <Views batches={batches} admin={me.role === 'admin'} reload={() => setLoads((n) => n + 1)} />;
+        }}</Load>
       )}</Load>
     </>
   );

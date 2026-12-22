@@ -96,7 +96,8 @@ test('pattern list shows each pattern once with its versions and a short fingerp
 test('pattern form offers only elements with a code, and says when a name is missing', async () => {
   const elements = [element, { ...element, code: null, system: null }];
   const html = await render('Patterns.jsx', 'PatternForm', { elements, onSave() {}, error: 'a and b must be different elements' });
-  assert.equal(html.match(/<option/g).length, 2); // the one coded element, in A and in B
+  assert.equal(html.match(/<option value="http/g).length, 2); // the one coded element, in A and in B
+  assert.match(html, /<option value="" selected="">Choose/); // no step is picked for the person
   assert.match(html, /No name loaded \(LOINC 4548-4\)/);
   assert.match(html, /value="90"/);
   assert.match(html, /role="alert"/);
@@ -1290,4 +1291,13 @@ test('trend: years, change between them and hidden counts (row P18.10)', async (
   };
   const html = await render('TrendView.jsx', 'TrendView', { result });
   for (const text of [/hidden/, /\+25 points/, /not given/, /Not shown by sex/, /not a population/]) assert.match(html, text);
+});
+
+test('pattern steps read as names when the name is known, and as codes when not', async () => {
+  const words = await vite.ssrLoadModule('/src/words.js');
+  const code = { system: 'http://snomed.info/sct', code: '59621000' };
+  words.learnNames([{ ...code, meaning: 'Hypertension' }]);
+  assert.equal(words.stepText(code), 'Hypertension (SNOMED CT 59621000)');
+  words.learnNames([]);
+  assert.equal(words.stepText(code), 'SNOMED CT 59621000');
 });

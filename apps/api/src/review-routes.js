@@ -1,4 +1,5 @@
 const express = require('express');
+const { readNames } = require('./elements.js');
 const { lifecycleLabel } = require('../../../packages/core/patterns/label.js');
 
 const DECISIONS = ['verified', 'rejected', 'needs investigation'];
@@ -37,6 +38,11 @@ function reviewRouter(db) {
     }));
     return { labels, runs: runs.rows, reviews: reviews.rows };
   }
+
+  // Names for the codes shown in patterns and results.
+  router.get('/api/names', async (_req, res) => {
+    res.json({ names: await readNames(db, res.locals.user, mayReview(res.locals.roles)) });
+  });
 
   // Every pattern this person may see, with its versions. Labels and runs come from the history route below.
   router.get('/api/registry', async (_req, res) => {

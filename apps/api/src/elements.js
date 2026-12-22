@@ -139,6 +139,19 @@ async function meaningSql(db) {
     WHERE s.code = e.code AND e.system = 'http://snomed.info/sct'))`;
 }
 
+// One name for each code in the person's batches, or in every batch for a reviewer. Names only, no counts.
+async function readNames(db, owner, everyone) {
+  const meaning = await meaningSql(db);
+  const { rows } = await db.query(
+    `SELECT e.system, e.code, max(${meaning}) AS meaning
+     FROM (SELECT DISTINCT r.system, r.code FROM element_record r JOIN batch b ON b.id = r.batch_id
+           WHERE r.code IS NOT NULL AND ($2 OR b.owner = $1)) e
+     LEFT JOIN concept c ON c.system = e.system AND c.code = e.code
+     GROUP BY e.system, e.code`,
+    [owner, everyone]);
+  return rows.filter((r) => r.meaning !== null);
+}
+
 // The one reader of the meaning layer (ND-13): views and analyses use this, not the fhir_* tables.
 // meaning is null when no name is loaded; class and kind come from the rules at read time.
 async function readElements(db, batchId, { classes, patient = null, patients = null, resourceType = null } = {}) {
@@ -230,6 +243,7 @@ async function readDemographics(db, batchId, patients) {
 }
 
 module.exports = {
+  readNames,
   buildElements, countBatch, listPatients, readDemographics, readElements, readFirstTimes, readPatientResources,
   readPoints, readUnidentified,
 };

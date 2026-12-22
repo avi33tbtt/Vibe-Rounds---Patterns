@@ -33,8 +33,12 @@ button:disabled { opacity: .5; cursor: default; }
 input, select { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: .45rem .6rem; }
 button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.sign-in { display: grid; gap: .75rem; max-width: 20rem; }
-.sign-in label { display: grid; }
+.sign-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: .75rem; max-width: 32rem; }
+.sign-in > div, .sign-in label { min-width: 0; }
+input, select { box-sizing: border-box; max-width: 100%; }
+select { min-width: 0; }
+main { overflow-wrap: break-word; }
+.sign-in label { display: grid; grid-template-columns: minmax(0, 1fr); }
 .sign-in .check label { display: inline; }
 .filters { display: flex; flex-wrap: wrap; gap: .25rem 1rem; border: 0; padding: 0; }
 .scroll { overflow-x: auto; }

@@ -126,7 +126,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, draft, on
   const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
   // Only a lab (a numeric element), or a saved lab step, can be given a condition.
   const labs = new Set([...choices.filter((e) => e.numeric), ...saved.filter((e) => e.is)].map(side));
-  const chosenSide = (p) => p.value ?? side([...choices, ...missing][0] ?? {});
+  const chosenSide = (p) => p.value ?? '';
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
   const read = () => {
     const form = new window.FormData(element.current);
@@ -156,8 +156,9 @@ export function PatternForm({ elements, batch, onSave, error, editing, draft, on
           {step.picks.map((p, j) => (
             <div key={p.key}>
               <label>{j ? `Or, at step ${i + 1}` : i ? `${step.absent ? 'Then not' : 'Then'}, step ${i + 1}` : 'First, step 1'}
-                <select name={`step-${step.key}`} defaultValue={p.value} required
-                  onChange={(e) => { p.value = e.target.value; }}>{options}</select></label>
+                <select name={`step-${step.key}`} defaultValue={p.value ?? ''} required
+                  onChange={(e) => { p.value = e.target.value; }}>
+                  <option value="">Choose a condition, medicine or test</option>{options}</select></label>
               {!step.absent && labs.has(chosenSide(p)) && (
                 <label>Its result must be
                   <select name={`is-${p.key}`} defaultValue={p.is} onChange={(e) => { p.is = e.target.value; }}>
@@ -263,13 +264,13 @@ export default function Patterns({ batch }) {
         <PatternForm key={editing ? `${editing.id}.${editing.version}` : `new.${saved}.${draft.stamp}`} elements={elements} batch={batch}
           editing={editing} draft={draft.definition} onSave={save} onCancel={() => setEditing(undefined)} error={error} />
       )}</Load>
-      <h2>Frequent chains in this batch</h2>
-      <Discover batch={batch} onOpen={open} />
       <h2>Your patterns</h2>
       <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => (
         <PatternList patterns={patterns} batch={batch} onDelete={remove} onDuplicate={duplicate}
           onEdit={(version) => { setError(''); setEditing(version); window.scrollTo(0, 0); }} />
       )}</Load>
+      <h2>Frequent chains in this batch</h2>
+      <Discover batch={batch} onOpen={open} />
       <h2>Deleted patterns</h2>
       <Load path={`/api/patterns-deleted?saved=${saved}`}>{({ patterns }) => (
         <DeletedList patterns={patterns} onRestore={restore} />
