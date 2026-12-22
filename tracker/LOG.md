@@ -365,3 +365,4 @@
 2026-12-22 P17.14 Safety tests pass (fake model). Fixed: burden looped for ever when 1-4 patients had N conditions; hidden lab count sent as <5. Lint pass. Next: P17.15.
 2026-12-22 P17.15 Exit: fixture with 1 planted, 3 null links: within limits, counts match tab, planted 1/1, false 0/3. Fake model, not a real one. P17 archived. Tests, lint pass. Next: P10.7.
 2026-12-22 P10.7 Split into P10.7a to d: API, element detail list, Explore, research and agent cohorts. Tracker only. Next: P10.7a.
+2026-12-22 P10.7a Patients behind an element or pair count, with Population filter; hidden counts open nothing; no ids in audit. Tests and lint pass. Next: P10.7b.

@@ -17,6 +17,7 @@ const { templateRouter } = require('./research-templates.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 const { countEveryone } = require('./population-coverage.js');
 const { cleanFilter, selectPatients, UNSAFE } = require('./population-filter.js');
+const { patientsBehind } = require('./count-patients.js');
 const { readInsightPoints, readInsightRows } = require('./insights.js');
 const { readQuality } = require('./quality.js');
 
@@ -388,6 +389,20 @@ function viewRouter(db) {
       return void res.status(404).json({ error: 'No element with that code in this batch' });
     }
     await startPopulation(req, res, 'population-element', { system, code });
+  });
+
+  // The patients behind a count, to open their pages (row P10.7a). POST, so codes stay out of the address.
+  router.post('/api/batches/:batch/count-patients', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const found = await patientsBehind(db, batch, req.body);
+    if (found.error) return void res.status(found.status).json({ error: found.error });
+    const { element, with: other, filter } = req.body;
+    // Codes and counts only: no patient ids go into the audit log.
+    res.locals.auditDetail = {
+      batch, element: `${element.system}|${element.code}`, ...(other && { with: `${other.system}|${other.code}` }),
+      ...(filter && { filtered: filter.by }), total: found.total, offset: found.offset,
+    };
+    res.json(found);
   });
 
   // Insights (plan section 14). POST, so ticked codes and unticked comorbidities stay out of the address.
