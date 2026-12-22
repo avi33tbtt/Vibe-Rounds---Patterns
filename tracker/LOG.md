@@ -325,3 +325,4 @@
 2026-12-22 P14.10 Compare 2-4 stored runs across versions and batches side by side, hidden counts stay hidden; 263 tests, lint, build pass; not browser-checked. Next: P14.11.
 2026-12-22 P14.11 Exit check: funnel, branches, discovery and lab-step counts agree; 264 tests, lint pass. P14 archived; screens not browser-checked. Next: P15.1.
 2026-12-22 P15.1 Age by sex and age at first condition record, in the overview job, small counts hidden; 264 tests, lint, build pass; not browser-checked. Next: P15.2.
+2026-12-22 P15.2 Conditions per patient and commonest whole combinations (clinical conditions), job and route, masked; 265 tests, lint, build pass. Next: P15.3.

@@ -306,6 +306,15 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts the disease burden count (row P15.2). Owner only.
+  router.post('/api/batches/:batch/population/burden', async (req, res) => {
+    const { batch } = req.params;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-burden', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the detail of one element (rows P12.18a and b). Body: { system, code }. Owner only.
   router.post('/api/batches/:batch/population/element', express.json({ limit: '1kb' }), async (req, res) => {
     const { batch } = req.params;

@@ -60,6 +60,12 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     const [condition] = result.byAge.conditions;
     assert.equal(condition.patients, 60);
     assert.ok(condition.bands.every((b) => b.patients === null || b.patients >= 5));
+    // Row P15.2: with one condition each, everyone has 1 and there is no combination.
+    const burden = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/population/burden`,
+      { method: 'POST' })).json();
+    await runOne(db);
+    const made2 = (await getJob(db, burden.job, 'ann')).result;
+    assert.deepEqual([made2.perPatient, made2.combinations], [[{ name: '1', patients: 60 }], []]);
   } finally {
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
