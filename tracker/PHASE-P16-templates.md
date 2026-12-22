@@ -5,7 +5,6 @@ counts agree with the tabs. Added by the owner on 2026-12-22. Opened by the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P16.8 | Templates: data feasibility and population profile | S | P16.7, P15.10 | §17, ND-6 | TODO |
 | P16.11 | Templates: sequence discovery and treatment patterns | S | P16.7, P14.11 | §17, ND-6 | TODO |
 | P16.12 | Own templates: copy, change, save as new version | S | P16.7 | §17, ND-4 | TODO |
 | P16.13 | Pathways: a template that includes other templates | S | P16.8, P16.9 | §17 | TODO |
