@@ -65,7 +65,7 @@ function check({ mode, k, features }) {
     const wrong = LENSES[f.lens].wrong(f);
     if (wrong) throw new Error(`Feature ${i + 1} ${wrong}`);
   }
-  const wanted = features.filter((f) => !f.exclude).length;
+  const wanted = features.filter((f) => !f.exclude && !f.require).length;
   if (mode === 'atLeast' && !(Number.isInteger(k) && k >= 1 && k <= wanted)) {
     throw new Error('k is a whole number from 1 to the number of features not excluded');
   }
@@ -78,15 +78,17 @@ function check({ mode, k, features }) {
 function matchGroup(patients, request) {
   check(request);
   const { mode, k, features } = request;
-  const wanted = features.filter((f) => !f.exclude).length;
+  // A required feature is needed whatever the mode, and the mode counts only the others (row P13.15).
+  const wanted = features.filter((f) => !f.exclude && !f.require).length;
   const needed = { all: wanted, any: Math.min(1, wanted), atLeast: k }[mode];
   const group = [];
   for (const patient of patients) {
     const codes = codesOf(patient);
     const has = features.map((f) => LENSES[f.lens].test(codes, f, patient));
     if (has.some((yes, i) => yes && features[i].exclude)) continue;
+    if (features.some((f, i) => f.require && !has[i])) continue;
     const matched = features.flatMap((f, i) => (has[i] && !f.exclude ? [i] : []));
-    if (matched.length < needed) continue;
+    if (matched.filter((i) => !features[i].require).length < needed) continue;
     const used = Object.fromEntries(matched.filter((i) => Array.isArray(has[i])).map((i) => [i, has[i]]));
     group.push({ id: patient.id, matched, ...(Object.keys(used).length && { used }) });
   }

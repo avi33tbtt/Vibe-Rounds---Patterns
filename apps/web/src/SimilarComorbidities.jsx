@@ -1,3 +1,4 @@
+import { RowActions } from './SimilarActions.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -17,7 +18,8 @@ export function Comorbidities({ result: { comorbidities, perPatient, combination
           </tr></thead>
           <tbody>{comorbidities.map((c) => (
             <tr key={key(c)}>
-              <td>{name(c)} <small>({c.group})</small></td>
+              <td>{name(c)} <small>({c.group})</small>
+                <RowActions chip={{ system: c.system, code: c.code, meaning: c.meaning }} /></td>
               <td className="num">{c.patients}</td><td className="num">{percent(c.share)}</td>
               <td className="num">{c.batchPatients}</td><td className="num">{percent(c.batchShare)}</td>
             </tr>

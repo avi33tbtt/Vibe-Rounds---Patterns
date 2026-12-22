@@ -41,6 +41,7 @@ function cleanRequest(body) {
       ...Object.fromEntries(FIELDS[f.lens].filter((name) => f[name] !== undefined)
         .map((name) => [name, LISTS.includes(name) ? f[name].map(element) : f[name]])),
       ...(f.exclude && { exclude: true }),
+      ...(f.require && !f.exclude && { require: true }),
     })),
   };
 }

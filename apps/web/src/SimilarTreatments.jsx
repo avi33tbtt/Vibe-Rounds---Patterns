@@ -1,5 +1,6 @@
 // Treatment, sequence and timing chips, and the Treatments tab (row P13.14). The figures arrive masked (ND-2).
 import { useState } from 'react';
+import { RowActions } from './SimilarActions.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -82,7 +83,7 @@ export function Treatments({ result: { treatments: { given, order } } }) {
           </tr></thead>
           <tbody>{given.map((t) => (
             <tr key={key(t)}>
-              <td>{name(t)}</td><td className="num">{t.patients}</td><td className="num">{percent(t.share)}</td>
+              <td>{name(t)}<RowActions chip={{ lens: 'treatment', system: t.system, code: t.code, meaning: t.meaning }} /></td><td className="num">{t.patients}</td><td className="num">{percent(t.share)}</td>
               <td className="num">{t.batchPatients}</td><td className="num">{percent(t.batchShare)}</td>
             </tr>
           ))}</tbody>

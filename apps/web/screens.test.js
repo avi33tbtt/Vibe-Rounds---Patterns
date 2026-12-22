@@ -1008,3 +1008,25 @@ test('treatment, sequence and timing chips, and the Treatments tab (row P13.14)'
   const none = await render('SimilarTreatments.jsx', 'Treatments', { result: { treatments: { given: [], order: null } } });
   assert.match(none, /Nothing can be listed/);
 });
+
+test('a row can require or exclude; the trail keeps sizes and goes back (row P13.15)', async () => {
+  const { trailWith } = await vite.ssrLoadModule('/src/SimilarTrail.jsx');
+  const one = trailWith([], { id: 'a', size: 30, text: 'All: Alpha' });
+  assert.equal(trailWith(one, { id: 'a', size: 30 }), one);
+  assert.equal(trailWith(one, { id: 'a', size: 31, text: 'All: Alpha' }).length, 1);
+  const two = trailWith(one, { id: 'b', size: '<5', text: 'All: Alpha, Beta' });
+  const html = (await render('SimilarTrail.jsx', 'Trail', { steps: two })).replaceAll('<!-- -->', '');
+  assert.match(html, /All: Alpha: 30 patients/);
+  assert.match(html, /fewer than 5 patients/);
+  assert.equal(html.match(/Go back to here/g).length, 1);
+  const { requestOf } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const chips = [{ system: 's', code: 'a' }, { system: 's', code: 'b', require: true }];
+  const asked = requestOf({ mode: 'atLeast', k: 2, chips });
+  assert.equal(asked.k, 1);
+  assert.equal(asked.features[1].require, true);
+  const { GroupActions, RowActions } = await vite.ssrLoadModule('/src/SimilarActions.jsx');
+  const drawn = renderToStaticMarkup(createElement(GroupActions.Provider, { value: {} },
+    createElement(RowActions, { chip: { system: 's', code: 'a', meaning: 'Alpha' } })));
+  assert.match(drawn, /Require Alpha/);
+  assert.match(drawn, /Exclude Alpha/);
+});

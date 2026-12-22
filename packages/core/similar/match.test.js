@@ -46,3 +46,10 @@ test('comorbidity profile: overlap of the whole set, with a cut-off', () => {
   for (const overlap of [0, 1.5, 'x']) assert.throws(() => ids(profile(overlap)), /overlap/);
   assert.throws(() => ids({ mode: 'all', features: [{ lens: 'profile', elements: [] }] }), /elements/);
 });
+
+test('a required feature is needed whatever the mode (row P13.15)', () => {
+  const need = { ...diagnosis('b'), require: true };
+  assert.deepEqual(ids({ mode: 'any', features: [diagnosis('a'), diagnosis('c'), need] }), ['p1']);
+  assert.deepEqual(ids({ mode: 'all', features: [need] }), ['p1']);
+  assert.throws(() => matchGroup(people, { mode: 'atLeast', k: 2, features: [diagnosis('a'), need] }));
+});

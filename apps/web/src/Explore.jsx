@@ -252,7 +252,7 @@ export function GrowingNetwork({ batch, element, links, initial = [] }) {
 }
 
 // Starts the count for one element and asks about the job once a second until it ends.
-export function Count({ batch, element, kind, label, Result, extra, idle }) {
+export function Count({ batch, element, kind, label, Result, extra, idle, auto }) {
   const kept = JSON.stringify([batch, kind, element.system, element.code, extra]);
   const [id, setId] = useState();
   const [own, setJob] = useState();
@@ -269,6 +269,8 @@ export function Count({ batch, element, kind, label, Result, extra, idle }) {
     const { system, code } = element;
     call(`/api/batches/${batch}/${kind}`, { system, code, ...extra }).then((r) => setId(r.job), fail);
   };
+  // A count asked for by an earlier click starts by itself, unless it is already in memory.
+  useEffect(() => { if (auto && !job) start(); }, []);
   useEffect(() => {
     if (!running) return undefined;
     const take = (answer) => {
