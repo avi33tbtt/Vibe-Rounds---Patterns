@@ -154,6 +154,22 @@ function patternRouter(db) {
     res.json(rows[0]);
   });
 
+  // Lists the patients of one stored run by the step they reached (row P12.14c). The owner's run and batch only.
+  router.post('/api/patterns/:id/runs/:run/patients', async (req, res) => {
+    const id = asId(req.params.id);
+    const run = asId(req.params.run);
+    const { rows: [found] } = id && run ? await db.query(`${RUN} AND id = $3`, [id, res.locals.user, run]) : { rows: [] };
+    const batch = found ? await getBatch(db, found.batch) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such run' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-patients',
+      { definition: found.result.definition, batch: batch.id, patients });
+    res.locals.auditDetail = { pattern: id, run, batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
   return router;
 }
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import StepPatients from './StepPatients.jsx';
 import { stepText } from './words.js';
 
 // A chain stores the same six states as "A then B"; only the words differ.
@@ -124,7 +125,9 @@ export default function PatternRuns({ batch, pattern, versions }) {
       {job?.state === 'cancelled' && <p>The run was cancelled. Nothing was stored.</p>}
       {open && (
         <Load path={`/api/patterns/${pattern}/runs?finished=${finished}`}>{({ runs }) => (
-          runs.length ? runs.map((run) => <RunResult key={run.id} run={run} />) : <p>No runs yet.</p>
+          runs.length ? runs.map((run) => (
+            <div key={run.id}><RunResult run={run} /><StepPatients pattern={pattern} run={run} /></div>
+          )) : <p>No runs yet.</p>
         )}</Load>
       )}
     </>

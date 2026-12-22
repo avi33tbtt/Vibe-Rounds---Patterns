@@ -846,3 +846,13 @@ test('what comes next: count before saving, base rate beside the share, hidden s
   const few = await render('NextSteps.jsx', 'NextList', { result: { completed: '<5', elements: [], limits: [] } });
   assert.match(few, /Too few patients/);
 });
+
+test('patients at a step: completed shown first, each id links to the patient, groups name their step', async () => {
+  const step = (code) => ({ system: 'http://loinc.org', code });
+  const html = await render('StepPatients.jsx', 'StepList', {
+    batch: 7, steps: [step('1'), step('2')], groups: [[['SYN-1', 'no B recorded']], [['SYN-2', 'B after A']]],
+  });
+  for (const text of [/Completed every step \(1 patients\)/, /Stopped at step 1: LOINC 1/, /#\/7\/patients\/SYN-2/]) {
+    assert.match(html, text);
+  }
+});

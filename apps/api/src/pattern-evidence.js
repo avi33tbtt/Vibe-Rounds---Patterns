@@ -212,4 +212,20 @@ const patternNextJob = {
   }),
 };
 
-module.exports = { patternEvidenceJob, patternNextJob, funnelOf, gapsOf };
+// Who stopped at each step and who completed (row P12.14c), by the funnel's own rule. groups[i]: stopped at step
+// i + 1; the last: completed every step. Ids are unmasked, for the owner's own session only (ND-2, ND-7).
+// params: { definition, batch, patients }.
+const patternPatientsJob = {
+  total: patternEvidenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? { groups: stepsOf(p.definition).map(() => []) };
+    for (const patient of await readTimes(db, p.batch, p.definition, index * PER_CHUNK, PER_CHUNK)) {
+      const found = outcomeOf(patient, p.definition);
+      if (found) state.groups[stepsReached(patient, p.definition, found) - 1].push([patient.id, found]);
+    }
+    return state;
+  },
+  result: ({ groups }, p) => ({ batch: p.batch, groups }),
+};
+
+module.exports = { patternEvidenceJob, patternNextJob, patternPatientsJob, funnelOf, gapsOf };
