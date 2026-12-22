@@ -360,3 +360,4 @@
 2026-12-22 P17.9 Agentic tab: objective, what is sent, limits, confirm, start; no money estimate (no price list). Clicked through in Chromium. 296 tests, lint pass. Next: P17.10.
 2026-12-22 P17.10 Run progress by step, cancel, resume, run list. Cancel and resume clicked through in Chromium. 297 tests, lint pass. Next: P17.11.
 2026-12-22 P17.11 Ledger screen: evidence, checks, limits, tab links, draft pattern from a chain, status by a person. Tests and lint pass. Next: P17.12.
+2026-12-22 P17.12 Follow up starts a confirmed run with the discovery; same limits; earlier group sizes still guard small differences. Tests and lint pass. Next: P17.13.

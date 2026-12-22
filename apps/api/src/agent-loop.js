@@ -6,7 +6,7 @@ const { planOperation } = require('../../../packages/core/agent/operations.js');
 const { checkStep } = require('../../../packages/core/agent/step.js');
 const { viewElements, viewRun } = require('../../../packages/core/agent/view.js');
 const { inspectStep, namesOf, workThrough } = require('./agent-inspect.js');
-const { createRun } = require('./agent-run.js');
+const { createRun, readSteps } = require('./agent-run.js');
 const { askModel } = require('./ai-provider.js');
 const { readSettings } = require('./ai-settings.js');
 const { writeAudit } = require('./audit.js');
@@ -22,8 +22,30 @@ const refused = (reason, operation) => ({ outcome: 'refused', operation, reason,
 const shownIn = (steps) => steps.flatMap((s) => [s.view?.population, ...(s.view?.runs ?? [])])
   .filter((v) => v?.steps).map((v) => v.patients);
 
+// The discovery a run follows up, as the model may read it, with the group sizes of every run before this one:
+// the model has seen those, so a new group within 1 to 4 of one of them is withheld too.
+async function earlier(db, run) {
+  const shown = [];
+  let found;
+  let { followRun, followNumber } = run;
+  while (followRun) {
+    const steps = await readSteps(db, followRun);
+    shown.push(...shownIn(steps));
+    if (!found) {
+      const saved = steps.find((s) => s.number === followNumber);
+      const from = steps.find((s) => s.number === saved.arguments.step);
+      found = { question: saved.arguments.question, note: saved.arguments.note,
+        operation: from.operation, arguments: from.arguments, result: from.view };
+    }
+    const { rows: [up] } = await db.query(
+      'SELECT follow_run AS "followRun", follow_number AS "followNumber" FROM agent_run WHERE id = $1', [followRun]);
+    ({ followRun, followNumber } = up);
+  }
+  return { found, shown };
+}
+
 // What one accepted reply does. Returns the step to store.
-async function carryOut(db, run, steps, { operation, arguments: args, reason }) {
+async function carryOut(db, run, steps, { operation, arguments: args, reason }, before) {
   const elements = await readElements(db, run.batch);
   const plan = planOperation({ operation, arguments: args }, elements);
   if (plan.refused) return refused(plan.refused, operation);
@@ -35,7 +57,7 @@ async function carryOut(db, run, steps, { operation, arguments: args, reason }) 
     return from ? done({ saved: true }) : refused('step must be an earlier operation step with a result', operation);
   }
   // Checked against earlier steps only: the two sides of a comparison never overlap, so neither gives the other away.
-  const shown = shownIn(steps);
+  const shown = [...before, ...shownIn(steps)];
   const runs = [];
   for (const planned of plan.runs) runs.push(viewRun(await workThrough(db, run, planned), names, [...shown]));
   return done({ runs });
@@ -57,11 +79,12 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
   // The call is written down before it is made: no line, no call.
   const record = (outcome, status) => writeAudit(db, { user: run.owner, method: 'CALL', route: 'agent-step', status,
     address: null, detail: { agentRun: run.id, step: steps.length + 1, provider: run.provider, model: run.model, outcome } });
+  const { found, shown } = await earlier(db, run);
   await record('sending', 102);
   let reply;
   try {
     reply = await askModel(settings, { system: PROMPTS[proposing ? 'questions' : 'step'],
-      user: JSON.stringify(payloadOf(run.objective, steps)), maxTokens: 1500 }, fetchImpl);
+      user: JSON.stringify(payloadOf(run.objective, steps, found)), maxTokens: 1500 }, fetchImpl);
   } catch (error) {
     await record('call failed', 502);
     throw error;
@@ -76,13 +99,14 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
     const checked = checkStep(reply);
     if (checked.refused) step = refused(checked.refused);
     else if (checked.step.action === 'finish') step = finished(checked.step.reason, 1);
-    else step = await carryOut(db, run, steps, checked.step);
+    else step = await carryOut(db, run, steps, checked.step, shown);
   }
   await record(`${step.operation ?? 'finish'}: ${step.outcome}`, step.outcome === 'refused' ? 502 : 200);
   return step;
 };
 
-// Body to start: { objective?, confirm: { provider, model } }, the two as the plan showed them.
+// Body to start: { objective?, followUp?: { run, number }, confirm: { provider, model } }, the two as the plan
+// showed them. followUp names one of the owner's saved discoveries on this batch; the same limits apply.
 function agentStartRouter(db) {
   const router = express.Router();
 
@@ -114,15 +138,26 @@ function agentStartRouter(db) {
     if (!batch) return;
     const settings = await readSettings(db);
     if (!isReady(settings)) return void res.status(409).json({ error: 'AI is off or not set up' });
-    const { objective = DEFAULT_OBJECTIVE, confirm } = req.body ?? {};
+    const { objective = DEFAULT_OBJECTIVE, confirm, followUp } = req.body ?? {};
     if (typeof objective !== 'string' || !objective.trim() || objective.length > 500) {
       return void res.status(400).json({ error: 'The objective needs 1 to 500 characters' });
     }
     if (confirm?.provider !== settings.provider || confirm?.model !== settings.model) {
       return void res.status(409).json({ error: 'Confirm the provider and model that will be used' });
     }
-    const made = await createRun(db, res.locals.user, batch, objective.trim(), settings);
-    res.locals.auditDetail = { batch, agentRun: made.id, job: made.job };
+    let follow = null;
+    if (followUp !== undefined) {
+      const whole = (v) => /^[1-9]\d{0,8}$/.test(String(v));
+      const { rows } = whole(followUp?.run) && whole(followUp?.number) ? await db.query(
+        `SELECT 1 FROM agent_step s JOIN agent_run a ON a.id = s.run_id WHERE a.owner = $1 AND a.batch_id = $2
+           AND a.id = $3 AND s.number = $4 AND s.operation = 'save_discovery' AND s.outcome = 'done'`,
+        [res.locals.user, batch, followUp.run, followUp.number]) : { rows: [] };
+      if (!rows.length) return void res.status(404).json({ error: 'No such discovery' });
+      follow = { run: followUp.run, number: followUp.number };
+    }
+    const made = await createRun(db, res.locals.user, batch, objective.trim(), settings, follow);
+    res.locals.auditDetail = { batch, agentRun: made.id, job: made.job,
+      ...(follow && { follows: `${follow.run}.${follow.number}` }) };
     res.status(202).json(made);
   });
 

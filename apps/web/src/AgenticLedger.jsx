@@ -45,7 +45,7 @@ function DraftChain({ batch, chain, windowDays }) {
   );
 }
 
-export function Discovery({ batch, found, onStatus }) {
+export function Discovery({ batch, found, onStatus, onFollow }) {
   const [status, setStatus] = useState(found.status);
   const [other, setOther] = useState({ run: '', number: '' });
   const chains = (found.result?.runs ?? []).flatMap((r) => r.steps ?? []).filter((s) => s.operation === 'sequences')
@@ -67,6 +67,7 @@ export function Discovery({ batch, found, onStatus }) {
         <div key={`${e.system}|${e.code}`}><small>{codeText(e)}</small><ElementLinks batch={batch} element={e} similar /></div>
       ))}
       {chains.slice(0, 3).map((c, i) => <DraftChain key={i} batch={batch} chain={c} windowDays={c.windowDays} />)}
+      <p><button type="button" onClick={() => onFollow(found)}>Follow up</button></p>
       <form onSubmit={submit}>
         <label>Status{' '}
           <select value={status} onChange={(e) => setStatus(e.target.value)}>
@@ -83,14 +84,14 @@ export function Discovery({ batch, found, onStatus }) {
   );
 }
 
-export function LedgerView({ batch, ledger, onStatus }) {
+export function LedgerView({ batch, ledger, onStatus, onFollow }) {
   return (
     <>
       {ledger.discoveries.length ? (
         <>
           <p className="quiet">{ledger.ranking} Many looks find chance links.</p>
           <ol>{ledger.discoveries.map((found) => (
-            <Discovery key={`${found.run}.${found.number}.${found.status}`} batch={batch} found={found} onStatus={onStatus} />
+            <Discovery key={`${found.run}.${found.number}.${found.status}`} batch={batch} found={found} onStatus={onStatus} onFollow={onFollow} />
           ))}</ol>
         </>
       ) : <p>No discoveries saved yet.</p>}
@@ -105,7 +106,7 @@ export function LedgerView({ batch, ledger, onStatus }) {
 }
 
 // made: changes when a run is started or finishes, so the list is read again.
-export default function AgenticLedger({ batch, made }) {
+export default function AgenticLedger({ batch, made, onFollow }) {
   const [asks, setAsks] = useState(0);
   const [error, setError] = useState('');
   const setStatus = (found, body) => {
@@ -119,7 +120,7 @@ export default function AgenticLedger({ batch, made }) {
       <button type="button" onClick={() => setAsks((n) => n + 1)}>Refresh</button>
       {error && <p className="warn" role="alert">{error}</p>}
       <Load path={`/api/batches/${batch}/discoveries?asks=${asks}.${made}`}>
-        {(ledger) => <LedgerView batch={batch} ledger={ledger} onStatus={setStatus} />}
+        {(ledger) => <LedgerView batch={batch} ledger={ledger} onStatus={setStatus} onFollow={onFollow} />}
       </Load>
     </section>
   );

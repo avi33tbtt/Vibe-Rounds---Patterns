@@ -50,11 +50,13 @@ const usedBy = (steps) => ({
 });
 
 // steps: the stored ones, the inspection first. Only the stored views, which are already masked, are sent.
-function payloadOf(objective, steps) {
+// followUp: the earlier discovery this run looks further into, or nothing.
+function payloadOf(objective, steps, followUp) {
   const [inspection, ...later] = steps;
   const used = usedBy(steps);
   return {
     objective,
+    ...(followUp && { followUp }),
     batch: inspection.view,
     questions: later.find((s) => s.operation === 'propose' && s.outcome === 'done')?.view.questions ?? [],
     steps: later.filter((s) => s.operation !== 'propose').map((s, i, all) => ({

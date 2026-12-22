@@ -78,6 +78,15 @@ test('agent loop: a confirmed run takes checked steps, sends no ids, and stops a
     const bad = await readSteps(db, stuck.id);
     assert.equal(bad.reduce((n, s) => n + s.calls, 0), 15);
     assert.match(bad.at(-1).reason, /15 model calls/);
+    // Row P17.12: a follow-up of a saved discovery carries it to the model, under the same limits.
+    assert.equal((await start({ confirm, followUp: { run: made.id, number: 3 } })).status, 404);
+    const next = await (await start({ confirm, followUp: { run: made.id, number: 5 } })).json();
+    const from = sent.length;
+    await runOne(db, { 'agent-run': model([{ questions: ['q'] }, run('cohort', { include: [one] }),
+      { action: 'finish', reason: 'Enough' }]) });
+    assert.match(sent[from], /followUp/);
+    const followed = await readSteps(db, next.id);
+    assert.deepEqual(followed.map((s) => s.outcome), ['done', 'done', 'done', 'finished']);
     const { rows: [{ n }] } = await db.query(`SELECT count(*)::int AS n FROM vrp_audit_log WHERE route = 'agent-step' AND status = 102`);
     assert.equal(n, sent.length);
   } finally {
