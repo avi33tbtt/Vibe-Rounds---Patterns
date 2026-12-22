@@ -323,3 +323,4 @@
 2026-12-22 P14.8 Duplicate copies the latest version as a new pattern, keeping found-in batch; no runs or reviews; 262 tests, lint, build pass; not browser-checked. Next: P14.9.
 2026-12-22 P14.9 List and restore own deleted patterns, with versions, runs and reviews; 262 tests, lint, build pass; not browser-checked. Next: P14.10.
 2026-12-22 P14.10 Compare 2-4 stored runs across versions and batches side by side, hidden counts stay hidden; 263 tests, lint, build pass; not browser-checked. Next: P14.11.
+2026-12-22 P14.11 Exit check: funnel, branches, discovery and lab-step counts agree; 264 tests, lint pass. P14 archived; screens not browser-checked. Next: P15.1.

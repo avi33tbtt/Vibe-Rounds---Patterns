@@ -6,4 +6,3 @@ Opened by the owner on 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P14.11 | Exit check: lab steps, branches, discovery and funnel counts agree | S | P14.3, P14.5, P14.7, P14.8, P14.9, P14.10 | §16, ND-15 | TODO |
