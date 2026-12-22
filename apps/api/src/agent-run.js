@@ -3,11 +3,13 @@
 const express = require('express');
 const { addJob, cancelJob, getJob } = require('./jobs.js');
 
-const MOST_STEPS = 15; // a demo value (ND-6)
+// The inspection, one step for each of at most 15 model calls, and the closing step (demo values, ND-6).
+const MOST_STEPS = 17;
 
-async function createRun(db, owner, batch, objective) {
+async function createRun(db, owner, batch, objective, { provider = null, model = null } = {}) {
   const { rows: [{ id }] } = await db.query(
-    'INSERT INTO agent_run (owner, batch_id, objective) VALUES ($1, $2, $3) RETURNING id', [owner, batch, objective]);
+    'INSERT INTO agent_run (owner, batch_id, objective, provider, model) VALUES ($1, $2, $3, $4, $5) RETURNING id',
+    [owner, batch, objective, provider, model]);
   const job = await addJob(db, owner, 'agent-run', { batch, run: id });
   await db.query('UPDATE agent_run SET job_id = $2 WHERE id = $1', [id, job]);
   return { id, job };
@@ -25,7 +27,7 @@ const agentRunJob = (takeStep) => ({
   total: () => MOST_STEPS,
   chunk: async (_index, p, _soFar, db) => {
     const { rows: [run] } = await db.query(
-      'SELECT id, owner, batch_id AS batch, objective FROM agent_run WHERE id = $1 AND batch_id = $2', [p.run, p.batch]);
+      'SELECT id, owner, batch_id AS batch, objective, provider, model FROM agent_run WHERE id = $1 AND batch_id = $2', [p.run, p.batch]);
     if (!run) throw new Error('No such run');
     const steps = await readSteps(db, run.id);
     if (over(steps)) return null;
@@ -41,7 +43,7 @@ const agentRunJob = (takeStep) => ({
   result: (_state, p) => ({ batch: p.batch, run: p.run }),
 });
 
-const RUN = `SELECT id, batch_id AS batch, objective, job_id AS job, created_at AS "createdAt" FROM agent_run`;
+const RUN = `SELECT id, batch_id AS batch, objective, provider, model, job_id AS job, created_at AS "createdAt" FROM agent_run`;
 
 function agentRunRouter(db) {
   const router = express.Router();
