@@ -1206,3 +1206,18 @@ test('agentic run: steps in plain words, cancel while going, resume after a stop
   assert.match(stopped, />Resume</);
   assert.doesNotMatch(stopped, />Cancel</);
 });
+
+test('agentic ledger: evidence, checks, limits, ways into the tabs and a draft pattern', async () => {
+  const side = (code) => ({ system: 's', code, name: `Name ${code}` });
+  const found = {
+    run: 3, number: 4, fromStep: 2, status: 'candidate', operation: 'sequences', parameters: { include: [{ system: 's', code: '1' }] },
+    question: 'Is it so?', note: 'seen', limits: ['Order is not cause.'], checks: [{ name: 'Denominator', state: 'met', detail: 'd' }],
+    result: { runs: [{ patients: 40, steps: [{ operation: 'sequences', windowDays: 30, chains: [{ steps: [side('1'), side('2')], patients: '<5' }] }] }] },
+  };
+  const ledger = { discoveries: [found], ranking: 'Ranked.', tried: [{ run: 3, ran: 2, refused: 1, deadEnds: 1 }] };
+  const html = await render('AgenticLedger.jsx', 'LedgerView', { batch: 7, ledger, onStatus() {} });
+  for (const text of [/unverified/, /Denominator/, /Order is not cause/, /Open in Explore/, /Save draft pattern/,
+    /&lt;5 patients/, /1 dead end/, /Set status/]) assert.match(html, text);
+  assert.match(await render('AgenticLedger.jsx', 'LedgerView', { batch: 7, ledger: { ...ledger, discoveries: [], tried: [] } }),
+    /No discoveries saved yet/);
+});

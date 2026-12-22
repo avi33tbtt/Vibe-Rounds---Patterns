@@ -5,7 +5,6 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.11 | Screen: discovery ledger, evidence, limits, open in tabs, draft pattern | S | P17.8, P17.10 | §18, ND-47 | TODO |
 | P17.12 | Follow up on one discovery within the same limits | S | P17.11 | §18, ND-47 | TODO |
 | P17.13 | Research report: masked, with method, dead ends and limits, audited | S | P17.11 | §18, ND-47 | TODO |
 | P17.14 | Safety check: injected names, bad replies, permissions, masking | S | P17.12, P17.13 | §18, ND-47 | TODO |

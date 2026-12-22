@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AgenticLedger from './AgenticLedger.jsx';
 import AgenticRun from './AgenticRun.jsx';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
@@ -57,6 +58,7 @@ export default function Agentic({ batch }) {
       <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (open
         ? <AgenticRun key={open} id={open} names={new Map(elements.map((e) => [`${e.system}|${e.code}`, e.meaning]))} />
         : null)}</Load>
+      <AgenticLedger batch={batch} made={made} />
       <h2>Runs on this batch</h2>
       <Load path={`/api/batches/${batch}/agent-runs?made=${made}`}>{({ runs }) => (runs.length ? (
         <ul>{runs.map((run) => (
