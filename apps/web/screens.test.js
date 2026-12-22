@@ -891,3 +891,18 @@ test('population heatmaps: shares by group, pairs and years, hidden stays hidden
   }
   assert.match(await render('PopulationHeatmaps.jsx', 'HeatmapsView', { result: { columns: { age: [], sex: [] }, rows: [], conditions: null } }), /Fewer than 5/);
 });
+
+test('element detail: splits, goes with, values and treatments, hidden stays hidden (ND-2)', async () => {
+  const other = { ...element, code: 'o', meaning: 'Other', patients: 20, share: 0.5, baseRate: 0.25 };
+  const result = {
+    element: { ...element, meaning: 'Chosen' }, patients: 40, age: [{ name: 'unknown', patients: null }],
+    sex: [{ name: 'female', patients: 40 }], goesWith: [other], treatments: [], years: [{ name: '2020', patients: 40 }],
+    values: { units: [{ unit: 'mg', patients: null, low: 5, median: 15, high: 26 }], hiddenUnits: 1,
+      range: { judged: 30, above: { patients: 8, share: 8 / 30 }, below: { patients: null, share: null } } },
+  };
+  const html = await render('ElementDetail.jsx', 'DetailView', { result });
+  for (const words of [/Patients with Chosen: 40/, /Hidden/, /Other/, /50%/, /5th from highest/, /above\s+range 8 \(27%\)/, /Nothing can be listed/]) {
+    assert.match(html, words);
+  }
+  assert.match(await render('ElementDetail.jsx', 'DetailView', { result: { element, patients: '<5' } }), /Fewer than 5/);
+});

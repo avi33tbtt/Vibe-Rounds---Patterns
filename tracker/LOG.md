@@ -291,3 +291,4 @@
 2026-12-22 P12.17c Heatmaps screen on Population: age, sex, condition pairs, years; web tests and lint pass. Next: P12.18a.
 2026-12-22 P12.18a POST /api/batches/:batch/population/element job: patients, age, sex, goes with, per year; masked; tests, lint pass. Next: P12.18b.
 2026-12-22 P12.18b Element job adds median spread per unit (20+ patients), source-flag range shares, treatments; tests, lint pass. Next: P12.18c.
+2026-12-22 P12.18c Element detail view on Population; web tests, lint, build pass. Next: P12.19.

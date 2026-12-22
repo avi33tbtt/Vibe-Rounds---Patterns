@@ -4,6 +4,7 @@ import PopulationPairs from './PopulationPairs.jsx';
 import { Count } from './Explore.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
+import ElementDetail from './ElementDetail.jsx';
 import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
 
@@ -62,7 +63,12 @@ export default function Population({ batch }) {
         </>
       )}</Load>
     <Load path={`/api/batches/${batch}/elements`}>
-      {({ elements }) => <BatchViews batch={batch} elements={elements} />}
+      {({ elements }) => (
+        <>
+          <ElementDetail batch={batch} elements={elements} />
+          <BatchViews batch={batch} elements={elements} />
+        </>
+      )}
     </Load>
     </>
   );
