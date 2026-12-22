@@ -7,7 +7,6 @@ Opened by the owner on 2026-12-21.
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P12.13 | Patterns: what comes next, click to add | M | P12.10 | §16, ND-2 | SPLIT |
-| P12.13a | Core and API: what comes next, beside base rate | S | P12.10 | §16, ND-2 | TODO |
 | P12.13b | Screen: next list, click to add, count before saving | S | P12.13a | §16, ND-2 | TODO |
 | P12.14 | Patterns: compare groups; list patients at a step | M | P12.10 | §16, ND-2 | SPLIT |
 | P12.14a | Core and API: same chain with and without an element, by age band or sex | S | P12.10, P12.15 | §16, ND-2 | TODO |

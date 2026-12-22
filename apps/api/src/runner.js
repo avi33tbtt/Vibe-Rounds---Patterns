@@ -6,7 +6,7 @@ const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurre
 const { importJob } = require('./import.js');
 const { labSpreadJob, labScatterJob } = require('./lab-spread.js');
 const { labDetailJob, labGroupsJob } = require('./lab-detail.js');
-const { patternEvidenceJob } = require('./pattern-evidence.js');
+const { patternEvidenceJob, patternNextJob } = require('./pattern-evidence.js');
 const { populationPairsJob } = require('./population-pairs.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
@@ -28,6 +28,7 @@ const testJob = {
 
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
+  'pattern-next': patternNextJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),

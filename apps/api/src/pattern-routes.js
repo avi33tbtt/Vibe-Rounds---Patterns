@@ -1,5 +1,5 @@
 const express = require('express');
-const { definePattern } = require('../../../packages/core/patterns/definition.js');
+const { definePattern, stepsOf, MOST_STEPS } = require('../../../packages/core/patterns/definition.js');
 const { getBatch } = require('./batches.js');
 const { countBatch } = require('./elements.js');
 const { addJob } = require('./jobs.js');
@@ -113,6 +113,24 @@ function patternRouter(db) {
     const job = await addJob(db, res.locals.user, 'pattern-evidence',
       { pattern: id, version: Number(version), batch: batch.id, patients });
     res.locals.auditDetail = { pattern: id, version: Number(version), batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
+  // What comes next after a chain still being built (row P12.13a). Saves no pattern; the job is the owner's alone.
+  router.post('/api/pattern-next', body, async (req, res) => {
+    const made = read(req, res);
+    if (!made) return;
+    if (stepsOf(made.definition).length >= MOST_STEPS) {
+      return void res.status(400).json({ error: `A pattern cannot have more than ${MOST_STEPS} steps` });
+    }
+    const batchId = asId(String(req.body?.batch ?? ''));
+    const batch = batchId ? await getBatch(db, batchId) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such batch' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-next', { definition: made.definition, batch: batch.id, patients });
+    res.locals.auditDetail = { batch: batch.id, job };
     res.status(202).json({ job });
   });
 

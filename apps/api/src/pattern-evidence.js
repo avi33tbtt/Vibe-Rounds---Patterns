@@ -3,6 +3,7 @@ const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
 const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
 const { order } = require('../../../packages/core/elements/pairs.js');
 const { at } = require('../../../packages/core/labs/spread.js');
+const { readElements } = require('./elements.js');
 
 const PER_CHUNK = 50;
 const DAY = 86400000;
@@ -74,11 +75,11 @@ async function readTimes(db, batch, definition, offset, limit) {
      FROM element_record r JOIN slice USING (patient_id) LEFT JOIN step s ON s.system = r.system AND s.code = r.code
      WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
     [batch, limit, offset, JSON.stringify(wanted.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element }))))]);
-  return rows.map(({ hits, lastSeen }) => {
+  return rows.map(({ patient_id: id, hits, lastSeen }) => {
     const times = wanted.map((_, i) => hits.filter(([at]) => at === i).map(([, time]) => time));
     const [a, b, ...rest] = times.slice(0, steps.length);
     return {
-      a, b, rest, lastSeen,
+      id, a, b, rest, lastSeen,
       ...(absent.length && { absent: absent.map(({ after, within }, j) => ({ after, within, times: times[steps.length + j] })) }),
     };
   });
@@ -136,4 +137,79 @@ const patternEvidenceJob = {
   },
 };
 
-module.exports = { patternEvidenceJob, funnelOf, gapsOf };
+// What comes next (row P12.13a). An element counts for a patient who completed the chain when adding it as one more
+// step would also be completed, by the outcome's own rule, so the count agrees with the pattern once saved.
+const MOST_NEXT = 20;
+const keyOf = (system, code) => JSON.stringify([system, code]);
+
+// records: { element key: every start time of that element for the patient }.
+function nextElements(patient, definition, records) {
+  if (outcomeOf(patient, definition) !== 'B after A') return null;
+  const steps = stepsOf(definition);
+  const { windowDays, minFollowUpDays, stepWindows = Array(steps.length - 1).fill(windowDays) } = definition;
+  const rule = { windowDays, minFollowUpDays, stepWindows: [...stepWindows, windowDays] };
+  // An element of the last step, or one that must be absent after it, cannot be the next step.
+  const barred = new Set([steps.at(-1), ...(definition.absent ?? []).filter((x) => x.after === steps.length - 1)]
+    .flatMap(elementsOf).map((e) => keyOf(e.system, e.code)));
+  return Object.entries(records).filter(([key, times]) => !barred.has(key)
+    && outcomeOf({ ...patient, rest: [...patient.rest, times] }, rule) === 'B after A').map(([key]) => key);
+}
+
+// Masked (ND-2): a count under 5 is not listed, and one within 4 of all who completed is hidden, as the funnel does.
+// Base rate: patients in the batch with the element at any time, out of all patients.
+function nextOf({ completed, tallies, elements }, patients) {
+  if (completed < 5) return { completed: '<5', elements: [] };
+  const found = new Map(elements.map((e) => [keyOf(e.system, e.code), e]));
+  const list = Object.entries(tallies).filter(([, n]) => n >= 5)
+    .sort(([x, m], [y, n]) => n - m || (x < y ? -1 : 1)).slice(0, MOST_NEXT).map(([key, n]) => {
+      const { system, code, meaning, patients: base } = found.get(key);
+      const hidden = completed - n > 0 && completed - n < 5;
+      const hiddenBase = base < 5 || (patients - base > 0 && patients - base < 5);
+      return {
+        system, code, meaning, patients: hidden ? null : n, share: hidden ? null : n / completed,
+        baseRate: hiddenBase ? null : base / patients,
+      };
+    });
+  return { completed, elements: list };
+}
+
+async function readRecords(db, batch, ids) {
+  const { rows } = await db.query(
+    `SELECT patient_id AS id, system, code, time_start AS time FROM element_record
+     WHERE batch_id = $1 AND patient_id = ANY($2) AND code IS NOT NULL`, [batch, ids]);
+  const byPatient = new Map(ids.map((id) => [id, {}]));
+  for (const { id, system, code, time } of rows) (byPatient.get(id)[keyOf(system, code)] ??= []).push(time);
+  return byPatient;
+}
+
+// params: { definition, batch, patients }. Nothing is stored beyond the job's own masked result.
+const patternNextJob = {
+  total: patternEvidenceJob.total,
+  chunk: async (index, p, soFar, db) => {
+    const state = soFar ?? { completed: 0, tallies: {} };
+    const slice = await readTimes(db, p.batch, p.definition, index * PER_CHUNK, PER_CHUNK);
+    const records = await readRecords(db, p.batch, slice.map((x) => x.id));
+    for (const patient of slice) {
+      const keys = nextElements(patient, p.definition, records.get(patient.id));
+      if (!keys) continue;
+      state.completed += 1;
+      for (const key of keys) state.tallies[key] = (state.tallies[key] ?? 0) + 1;
+    }
+    // Names and base counts come from the one meaning layer (ND-13), once, at the end.
+    if (index === patternEvidenceJob.total(p) - 1) state.elements = await readElements(db, p.batch);
+    return state;
+  },
+  result: (state, p) => ({
+    batch: p.batch, definition: p.definition, nextWindowDays: p.definition.windowDays, ...nextOf(state, p.patients),
+    limits: [
+      `"Next" is a record after the last step, within ${p.definition.windowDays} days of it.`,
+      'Base rate is all patients in the batch with the element at any time, so the two are not like for like.',
+      'Order in these records is not proof of cause, and a missing record is not a negative finding.',
+      // Only those who completed the chain as it stands are counted; a new step can shorten that last absent gap.
+      ...(p.definition.absent?.some((x) => x.after === stepsOf(p.definition).length - 1)
+        ? ['The chain ends with an absent step, so the count after saving a next step may differ.'] : []),
+    ],
+  }),
+};
+
+module.exports = { patternEvidenceJob, patternNextJob, funnelOf, gapsOf };

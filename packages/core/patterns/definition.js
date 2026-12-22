@@ -77,4 +77,4 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   return { definition, hash: createHash('sha256').update(JSON.stringify(definition)).digest('hex') };
 }
 
-module.exports = { definePattern, stepsOf, elementsOf };
+module.exports = { definePattern, stepsOf, elementsOf, MOST_STEPS };
