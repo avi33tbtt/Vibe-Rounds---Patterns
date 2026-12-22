@@ -59,6 +59,13 @@ test('research: feasibility over two chunks, and bad input is refused', { skip }
     assert.deepEqual([found.eligible, found.of, found.runnable], [60, 70, true]);
     assert.deepEqual(found.followUp.map((f) => [f.name, f.patients]), [['enough', 30], ['short', 30]]);
     assert.deepEqual(found.coverage.map((g) => g.patients), [0, 0, 60, 0]);
+    // Row P16.4: the steps count the eligible patients only, and the run is kept and cannot be changed.
+    const ran = await run('run', { template, elements });
+    assert.deepEqual(ran.steps.map((s) => [s.op, s.result.patients]), [['overview', 60], ['coverage', 60]]);
+    assert.deepEqual([ran.template, ran.feasibility.eligible], [{ id: 'profile', version: 1 }, 60]);
+    const listed = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/research/runs`)).json();
+    assert.deepEqual(listed.runs.map((r) => [r.templateId, r.templateVersion, r.result.feasibility.eligible]), [['profile', 1, 60]]);
+    await assert.rejects(db.query('DELETE FROM research_run'), /append only/);
     assert.equal((await post('feasibility', { template, elements: {} })).status, 400);
     assert.equal((await post('feasibility', { template: { ...template, sql: 'x' }, elements })).status, 400);
   } finally {

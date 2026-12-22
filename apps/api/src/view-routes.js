@@ -307,18 +307,30 @@ function viewRouter(db) {
     res.status(202).json({ job });
   }
 
-  // Starts the feasibility check of a template (row P16.3). Body: { template, elements }. Owner only.
-  router.post('/api/batches/:batch/research/feasibility', express.json({ limit: '16kb' }), async (req, res) => {
-    const { batch } = req.params;
-    let params;
-    try {
-      params = await researchParams(db, batch, req.body);
-    } catch (error) {
-      return void res.status(400).json({ error: error.message });
-    }
-    const job = await addJob(db, res.locals.user, 'research-feasibility', params);
-    res.locals.auditDetail = { batch, job, template: params.template.id };
-    res.status(202).json({ job });
+  // Starts the feasibility check or a run of a template (rows P16.3, P16.4). Body: { template, elements }.
+  for (const [path, kind] of [['feasibility', 'research-feasibility'], ['run', 'research-run']]) {
+    router.post(`/api/batches/:batch/research/${path}`, express.json({ limit: '16kb' }), async (req, res) => {
+      const { batch } = req.params;
+      let params;
+      try {
+        params = await researchParams(db, batch, req.body);
+      } catch (error) {
+        return void res.status(400).json({ error: error.message });
+      }
+      const job = await addJob(db, res.locals.user, kind, params);
+      res.locals.auditDetail = { batch, job, template: params.template.id };
+      res.status(202).json({ job });
+    });
+  }
+
+  // The owner's stored runs on this batch, newest first.
+  router.get('/api/batches/:batch/research/runs', async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT id, template_id AS "templateId", template_version AS "templateVersion", elements, result,
+         created_at AS "createdAt"
+       FROM research_run WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100`,
+      [res.locals.user, req.params.batch]);
+    res.json({ runs: rows });
   });
 
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).

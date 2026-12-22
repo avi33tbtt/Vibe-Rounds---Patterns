@@ -26,6 +26,7 @@ async function researchParams(db, batch, body) {
 const startFeasibility = () => ({
   cohort: startCohort(), gaps: { all: 0, none: 0, diagnoses: 0, labs: 0, dates: 0 },
   followUp: { enough: 0, short: 0, unknown: 0 },
+  holders: [], // eligible patients with a record
 });
 
 // One slice of everyone: who is eligible, and what the eligible ones have.
@@ -44,7 +45,8 @@ async function addFeasibility(state, db, p, index) {
     addToCohort(state.cohort, p.template.cohort, p.elements, [{ id, sex, age, records: mine }]);
     if (state.cohort.ids.length === before) continue;
     state.gaps.all += 1;
-    if (!mine.length) state.gaps.none += 1;
+    if (mine.length) state.holders.push(id);
+    else state.gaps.none += 1;
     if (!mine.some((r) => r.type === 'Condition')) state.gaps.diagnoses += 1;
     if (!mine.some((r) => r.type === 'Observation' && r.numeric)) state.gaps.labs += 1;
     if (!mine.some((r) => r.start)) state.gaps.dates += 1;
@@ -55,8 +57,9 @@ async function addFeasibility(state, db, p, index) {
 
 // ND-2. A cohort, or the rest of the batch, of 1 to 4 patients cannot be analysed: comparing would give them away.
 function feasibilityOf({ cohort, gaps, followUp }) {
-  const eligible = cohort.ids.length;
-  const rest = cohort.patients - eligible;
+  const rest = cohort.patients - cohort.ids.length;
+  // 1 to 4 eligible with no record are left out of the number, or the steps' counts would give them away.
+  const eligible = cohort.ids.length - (gaps.none < SMALL ? gaps.none : 0);
   if (eligible < SMALL) return { eligible: '<5', runnable: false };
   if (rest > 0 && rest < SMALL) return { eligible, of: null, runnable: false };
   return {

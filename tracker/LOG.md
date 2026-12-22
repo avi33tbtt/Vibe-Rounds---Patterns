@@ -337,3 +337,4 @@
 2026-12-22 P16.1 Template spec and validator: fixed operations and fields only. 274 tests, lint, build pass. Next: P16.2.
 2026-12-22 P16.2 Cohort: include, exclude, age, sex, dates; each patient left out is counted with a reason. 275 tests, lint, build pass. Next: P16.3.
 2026-12-22 P16.3 Feasibility job and route: eligible patients, reasons left out, coverage, follow-up, masked. 276 tests, lint, build pass. Next: P16.4.
+2026-12-22 P16.4 Template runs as a job over the eligible patients; version, parameters and masked result kept, append-only. 276 tests, lint, build pass. Next: P16.5.
