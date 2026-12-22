@@ -38,6 +38,7 @@ export function RunSteps({ run, names, onCancel, onResume }) {
     <section>
       <h2>Run {run.id}</h2>
       <p>{run.objective}</p>
+      {!going(run.state) && <p><a href={`/api/agent-runs/${run.id}/report`} download>Download report</a></p>}
       <p role="status"><strong>{STATES[run.state] ?? 'No longer kept'}</strong>, {count(run.steps.length, 'steps')}.{' '}
         {going(run.state) && <button type="button" onClick={onCancel}>Cancel</button>}
         {(run.state === 'cancelled' || run.state === 'failed') && <button type="button" onClick={onResume}>Resume</button>}

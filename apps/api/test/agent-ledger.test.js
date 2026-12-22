@@ -60,8 +60,14 @@ test('discovery ledger: a person sets the status, and validated needs the same a
     assert.equal((await list())[0].status, 'validated');
     await assert.rejects(db.query('DELETE FROM discovery_status'), /append only/);
 
+    // Row P17.13: the owner's run downloads as a report with a checksum.
+    const report = await fetch(`${root}/agent-runs/${first.run}/report`);
+    assert.match(report.headers.get('content-disposition'), /agent-run-\d+\.md/);
+    assert.match(await report.text(), /## Method[\s\S]*validated[\s\S]*SHA-256 of the text above this line: [0-9a-f]{64}/);
+
     user = 'ben';
     assert.deepEqual(await list(), []);
+    assert.equal((await fetch(`${root}/agent-runs/${first.run}/report`)).status, 404);
     assert.equal(await set({ status: 'rejected' }), 404);
   } finally {
     server?.close();

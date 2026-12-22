@@ -67,4 +67,4 @@ function reportOf({ id, createdAt, template, result }) {
   ].join('\n');
 }
 
-module.exports = { reportOf };
+module.exports = { reportOf, clean, section };

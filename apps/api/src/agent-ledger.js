@@ -1,7 +1,10 @@
 // The discovery ledger (row P17.7, ND-47): what agent runs saved, with its evidence and the status a person gave it.
 // No job or model call writes a status. Owner only.
+const { createHash } = require('node:crypto');
 const express = require('express');
 const { rank, tried, RANKING } = require('../../../packages/core/agent/checks.js');
+const { agentReportOf } = require('../../../packages/core/agent/report.js');
+const { getJob } = require('./jobs.js');
 const { readSteps } = require('./agent-run.js');
 
 const STATUSES = ['candidate', 'needs review', 'rejected', 'validated'];
@@ -46,6 +49,27 @@ function agentLedgerRouter(db) {
     const counted = [];
     for (const { id } of runs) counted.push({ run: id, ...tried(await readSteps(db, id)) });
     res.json({ discoveries: rank(rows.map(shaped)), ranking: RANKING, tried: counted });
+  });
+
+  // Downloads one of the owner's runs as a masked report (row P17.13). The manifest at the end holds the checksum
+  // of everything above it, and the audit log keeps the same one (ND-22).
+  router.get('/api/agent-runs/:run/report', async (req, res) => {
+    const { run } = req.params;
+    const { rows: [found] } = ID.test(run) ? await db.query(
+      `SELECT id, batch_id AS batch, objective, provider, model, job_id AS job, created_at AS "createdAt",
+         follow_run AS "followRun", follow_number AS "followNumber" FROM agent_run WHERE id = $1 AND owner = $2`,
+      [run, res.locals.user]) : { rows: [] };
+    if (!found) return void res.status(404).json({ error: 'No such run' });
+    const { rows } = await db.query(`${SAVED} AND a.id = $2 ORDER BY s.number`, [res.locals.user, found.id]);
+    const body = agentReportOf({
+      run: { ...found, createdAt: found.createdAt.toISOString() },
+      state: (await getJob(db, found.job, res.locals.user))?.state,
+      steps: await readSteps(db, found.id), discoveries: rows,
+    });
+    const sha256 = createHash('sha256').update(body).digest('hex');
+    res.locals.auditDetail = { batch: found.batch, agentRun: found.id, export: 'agent-report', sha256 };
+    res.attachment(`agent-run-${found.id}.md`).type('text/markdown; charset=utf-8')
+      .send(`${body}\n---\nManifest: agent run ${found.id}; SHA-256 of the text above this line: ${sha256}\n`);
   });
 
   // Body: { status, other?: { run, number } }. other is a step on another batch, needed for "validated" only.
