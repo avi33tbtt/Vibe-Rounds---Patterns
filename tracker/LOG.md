@@ -363,3 +363,4 @@
 2026-12-22 P17.12 Follow up starts a confirmed run with the discovery; same limits; earlier group sizes still guard small differences. Tests and lint pass. Next: P17.13.
 2026-12-22 P17.13 Run report download: method, every step, dead ends, discoveries, limits; masked views only; checksum audited. Tests and lint pass. Next: P17.14.
 2026-12-22 P17.14 Safety tests pass (fake model). Fixed: burden looped for ever when 1-4 patients had N conditions; hidden lab count sent as <5. Lint pass. Next: P17.15.
+2026-12-22 P17.15 Exit: fixture with 1 planted, 3 null links: within limits, counts match tab, planted 1/1, false 0/3. Fake model, not a real one. P17 archived. Tests, lint pass. Next: P10.7.

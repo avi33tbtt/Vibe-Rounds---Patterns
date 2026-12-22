@@ -5,4 +5,3 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.15 | Exit check: planted and null fixture scored, counts agree with tabs | S | P17.14 | §18, ND-47 | TODO |
