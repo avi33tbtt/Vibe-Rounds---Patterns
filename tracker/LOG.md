@@ -267,3 +267,4 @@
 2026-12-21 P12.9 Exit check passes: both/any, comorbidity filter, counts agree (DB test); web tests pass; not checked in the live app. ND-47 accepted. Next: P12.10.
 2026-12-22 P18 added: four research categories (plan section 19, ND-48 PROPOSED, 11 rows, LOCKED). Tracker only.
 2026-12-22 Owner: accept ND-48; P18 stays LOCKED. Tracker only.
+2026-12-22 P12.10 Funnel in evidence runs and on Patterns, small drops hidden; 195 tests (DB too), lint, build pass; not browser-checked. Next: P12.11.

@@ -1,12 +1,44 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import { codeText } from './words.js';
 
 // A chain stores the same six states as "A then B"; only the words differ.
 const CHAIN_WORDS = {
   'B after A': 'whole chain completed', 'no B recorded': 'chain not completed', 'B before A': 'step 2 before step 1',
 };
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
+
+// Patients at each step (ND-2). A drop is worked out only between two counts that are shown.
+function Funnel({ steps, funnel }) {
+  const count = (n) => n ?? 'hidden';
+  const drop = (from, to) => {
+    if (typeof from !== 'number' || typeof to !== 'number') return 'hidden';
+    return from - to < 5 ? '<5' : from - to;
+  };
+  return (
+    <>
+      <div className="scroll"><table>
+        <thead><tr>
+          <th>Step</th><th className="num">Patients reaching it</th><th>Of step 1</th>
+          <th className="num">Fewer than the step before</th>
+        </tr></thead>
+        <tbody>{steps.map((step, i) => (
+          <tr key={i}>
+            <td>{i + 1}. {codeText(step)}</td><td className="num">{count(funnel[i])}</td>
+            <td>{typeof funnel[i] === 'number' && typeof funnel[0] === 'number'
+              && <meter min="0" max={funnel[0]} value={funnel[i]} aria-label={`${funnel[i]} of ${funnel[0]}`} />}</td>
+            <td className="num">{i ? drop(funnel[i - 1], funnel[i]) : ''}</td>
+          </tr>
+        ))}</tbody>
+      </table></div>
+      <p className="quiet">
+        A patient not counted at the next step may have no record of it, too little follow-up, an unknown date or
+        another order. It does not mean the step did not happen.
+      </p>
+    </>
+  );
+}
 
 // The six outcome states stay apart, hidden cells stay "<5", and the limits go with every result (ND-18, ND-2).
 export function RunResult({ run }) {
@@ -19,6 +51,9 @@ export function RunResult({ run }) {
       <p>Patients with {chain ? 'step 1' : 'A'}: {result.patientsWithA}.{' '}
         {result.share === null ? `Share with ${found} is hidden.`
           : `${found}: ${percent(result.share)} (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
+      {result.funnel && (
+        <Funnel funnel={result.funnel} steps={[result.definition.a, ...(result.definition.via ?? []), result.definition.b]} />
+      )}
       <div className="scroll"><table>
         <thead><tr><th>Outcome</th><th className="num">Patients</th></tr></thead>
         <tbody>{Object.entries(result.counts).map(([state, n]) => (

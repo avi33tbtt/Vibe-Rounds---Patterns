@@ -5,7 +5,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { addJob, cancelJob, getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
-const { patternEvidenceJob } = require('../src/pattern-evidence.js');
+const { patternEvidenceJob, funnelOf } = require('../src/pattern-evidence.js');
 const { definePattern } = require('../../../packages/core/patterns/definition.js');
 const { evidenceOf } = require('../../../packages/core/patterns/evidence.js');
 const { generateCohort } = require('../../../packages/core/patterns/cohort.js');
@@ -52,7 +52,8 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     const job = await getJob(db, run, 'ann');
     assert.deepEqual([job.state, job.progress, job.total], ['done', 6, 6]);
     const expected = evidenceOf(cohort.patients, definition);
-    assert.deepEqual(job.result, { pattern: { id: mine, version: 1, hash }, batch: big, definition, ...expected });
+    assert.deepEqual(job.result, { pattern: { id: mine, version: 1, hash }, batch: big, definition, ...expected,
+      funnel: [expected.patientsWithA, expected.counts['B after A']] });
     const [stored] = await runs();
     assert.deepEqual([stored.owner, stored.pattern_id, stored.version, stored.batch_id], ['ann', mine, 1, big]);
     assert.deepEqual(stored.result, { ...job.result, job: run });
@@ -98,8 +99,30 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     ]);
     assert.deepEqual(await states(small, mine, 7),
       ['unknown', 'unknown', 'B after A', 'no B recorded', 'insufficient follow-up', 'no B recorded']);
+
+    // A chain of three: 20 start, 12 reach step 2, 6 reach step 3.
+    const chain = await newBatch('chain');
+    await put(chain, Array.from({ length: 20 }, (_, i) => [
+      rec(`c${i}`, '1', '2020-01-01'), ...(i < 12 ? [rec(`c${i}`, '2', '2020-02-01')] : []),
+      ...(i < 6 ? [rec(`c${i}`, '3', '2020-03-01')] : []), seen(`c${i}`, '2021-01-01'),
+    ]).flat());
+    const three = definePattern({ steps: ['1', '2', '3'].map((code) => ({ system: 's', code })) });
+    const long = await newPattern('ann');
+    await db.query('INSERT INTO pattern_version (pattern_id, version, definition, hash) VALUES ($1, 2, $2, $3)',
+      [long, three.definition, three.hash]);
+    const last = await addJob(db, 'ann', 'pattern-evidence', { pattern: long, version: 2, batch: chain, patients: 20 });
+    await runOne(db);
+    assert.deepEqual((await getJob(db, last, 'ann')).result.funnel, [20, 12, 6]);
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();
   }
+});
+
+test('funnel: no count under 5, and no drop under 5 to work out by subtraction (ND-2)', () => {
+  assert.deepEqual(funnelOf([4, 3, 2], { 'B after A': '<5' }), ['<5', '<5', '<5']);
+  assert.deepEqual(funnelOf([20, 18, 6], { 'B after A': 6 }), [20, null, 6]); // 2 stopped after step 1
+  assert.deepEqual(funnelOf([20, 9, 7], { 'B after A': 7 }), [20, null, 7]); // 2 stopped after step 2
+  assert.deepEqual(funnelOf([30, 22, 19, 9], { 'B after A': 9 }), [30, 22, null, 9]);
+  assert.deepEqual(funnelOf([20, 12, 3], { 'B after A': '<5' }), [20, 12, '<5']);
 });

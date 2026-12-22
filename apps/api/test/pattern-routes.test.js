@@ -128,7 +128,8 @@ test('evidence runs: start, follow, list and read; owner only; never replaced (N
     assert.equal(runs.length, 1);
     const { hash } = definePattern(definition);
     assert.deepEqual(runs[0].result, { pattern: { id, version: 1, hash }, batch: mine, definition: definePattern(definition).definition,
-      ...evidenceOf(cohort.patients, definePattern(definition).definition), job });
+      ...evidenceOf(cohort.patients, definePattern(definition).definition), job,
+      funnel: [runs[0].result.patientsWithA, runs[0].result.counts['B after A']] });
     assert.deepEqual([runs[0].version, runs[0].batch], [1, mine]);
 
     // A second run of another version is added next to the first, never in place of it.

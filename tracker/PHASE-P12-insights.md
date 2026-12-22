@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.10 | Patterns: funnel, patients at each step | S | — | §16, ND-2 | TODO |
 | P12.11 | Patterns: time between steps | S | P12.10 | §16, ND-2 | TODO |
 | P12.12 | Patterns: per-step windows, absent and any-of steps | M | P12.10 | §16, ND-2 | SPLIT |
 | P12.12a | Core: per-step windows | S | P12.10 | §16, ND-6 | TODO |

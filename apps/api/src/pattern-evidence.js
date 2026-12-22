@@ -4,6 +4,30 @@ const { evidenceFromStates } = require('../../../packages/core/patterns/evidence
 
 const PER_CHUNK = 50;
 
+// How many steps a patient with A got through, by the same rule as the outcome, one step longer each time.
+function stepsReached({ a, b, rest, lastSeen }, rule) {
+  let reached = 1;
+  while (reached <= rest.length + 1
+    && outcomeOf({ a, b, rest: rest.slice(0, reached - 1), lastSeen }, rule) === 'B after A') reached += 1;
+  return reached;
+}
+
+// Patients at each step, safe to store (ND-2). A number, '<5', or null: hidden because it would show a drop
+// under 5 by subtraction. The last step is shown only when the "B after A" count is.
+function funnelOf(reached, counts) {
+  if (reached[0] < 5) return reached.map(() => '<5');
+  const end = counts['B after A'];
+  let above = reached[0];
+  return reached.map((n, i) => {
+    if (i === 0) return n;
+    if (i === reached.length - 1) return end;
+    if (n < 5) return '<5';
+    if (above - n < 5 || (end !== '<5' && n - end < 5)) return null;
+    above = n;
+    return n;
+  });
+}
+
 // Every start time of each step, and the latest record time, for one slice of patients (ND-17).
 // A time that is not written down comes back as null and is never skipped. COLLATE "C" makes dates sort as dates.
 async function readTimes(db, batch, definition, offset, limit) {
@@ -33,20 +57,27 @@ const patternEvidenceJob = {
       const { rows } = await db.query('SELECT definition, hash FROM pattern_version WHERE pattern_id = $1 AND version = $2',
         [p.pattern, p.version]);
       if (!rows[0]) throw new Error('No such pattern version');
-      state = { ...rows[0], states: [] };
+      state = { ...rows[0], states: [], reached: stepsOf(rows[0].definition).map(() => 0) };
     }
     const { definition } = state;
     const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
     for (const patient of await readTimes(db, p.batch, definition, index * PER_CHUNK, PER_CHUNK)) {
       const found = outcomeOf(patient, rule);
-      if (found) state.states.push(found); // no A, not in this pattern
+      if (!found) continue; // no A, not in this pattern
+      state.states.push(found);
+      // A job begun before the funnel has no tally, and gets none rather than a part one.
+      const reached = state.reached ? stepsReached(patient, rule) : 0;
+      for (let i = 0; i < reached; i += 1) state.reached[i] += 1;
     }
     return state;
   },
-  result: (state, p) => ({
-    pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
-    ...evidenceFromStates(state.states),
-  }),
+  result: (state, p) => {
+    const evidence = evidenceFromStates(state.states);
+    return {
+      pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
+      ...evidence, ...(state.reached && { funnel: funnelOf(state.reached, evidence.counts) }),
+    };
+  },
   // Called just before the job ends. Adds the run to the append-only table once, and only while this worker still
   // holds the job and the pattern is the job owner's. A restarted job finds its run already stored.
   store: async (db, job, result) => {
@@ -63,4 +94,4 @@ const patternEvidenceJob = {
   },
 };
 
-module.exports = { patternEvidenceJob };
+module.exports = { patternEvidenceJob, funnelOf };
