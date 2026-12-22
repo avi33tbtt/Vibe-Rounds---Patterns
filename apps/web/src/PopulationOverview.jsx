@@ -1,4 +1,4 @@
-import { codeText } from './words.js';
+import { ElementName } from './element-links.jsx';
 
 const round = (x) => Math.round(x * 10) / 10;
 const middle = (s) => `median ${s.median} (middle half ${s.q1} to ${s.q3}), average ${round(s.average)}`;
@@ -43,7 +43,7 @@ function ByAge({ byAge: { bands, sexes, conditions } }) {
           </tr></thead>
           <tbody>{conditions.map((c) => (
             <tr key={`${c.system}|${c.code}`}>
-              <td>{c.meaning ?? codeText(c)}</td><td className="num">{c.patients}</td>
+              <td><ElementName element={c} /></td><td className="num">{c.patients}</td>
               {bands.map((b) => <td key={b} className="num">{cell(c.bands, b)}</td>)}
             </tr>
           ))}</tbody>

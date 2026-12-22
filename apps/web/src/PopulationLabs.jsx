@@ -1,4 +1,4 @@
-import { codeText } from './words.js';
+import { ElementName } from './element-links.jsx';
 
 const TRENDS = ['rising', 'falling', 'steady', 'swinging', 'too few dated results'];
 const share = (s) => (s.patients === null ? 'hidden' : `${s.patients} (${(s.share * 100).toFixed(1)}%)`);
@@ -21,7 +21,7 @@ export function LabSummaryView({ result }) {
         </tr></thead>
         <tbody>{tests.map((t) => (
           <tr key={`${t.system}|${t.code}|${t.unit}`}>
-            <td>{t.meaning ?? codeText(t)}<br /><small>{t.unit ?? 'no unit'}</small></td>
+            <td><ElementName element={t} /><br /><small>{t.unit ?? 'no unit'}</small></td>
             <td className="num">{t.patients}</td>
             <td className="num">{t.range ? t.range.judged : 'hidden or none'}</td>
             <td className="num">{t.range ? share(t.range.above) : ''}</td>

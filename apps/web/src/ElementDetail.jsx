@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { ElementLinks } from './element-links.jsx';
 import { Count } from './Explore.jsx';
 import { codeText } from './words.js';
 
@@ -79,19 +79,20 @@ export function DetailView({ result }) {
 }
 
 // Pick one element and count it (rows P12.18a to c). Only the code is sent.
-export default function ElementDetail({ batch, elements, filter }) {
+export default function ElementDetail({ batch, elements, filter, chosen, onChoose }) {
   const choices = elements.filter((e) => e.code);
-  const [chosen, setChosen] = useState('');
   const element = choices.find((e) => key(e) === chosen);
   return (
     <>
-      <h2>Element detail</h2>
+      <h2 id="element-detail">Element detail</h2>
       <p><label>Element{' '}
-        <select value={chosen} onChange={(e) => setChosen(e.target.value)}>
+        <select value={chosen} onChange={(e) => onChoose(e.target.value)}>
           <option value="">Pick one</option>
           {choices.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
+      {element && <ElementLinks batch={batch} element={element}
+        similar={!['treatment', 'procedure', 'investigation'].includes(element.kind)} />}
       {element && <Count key={chosen} batch={batch} element={element} extra={{ filter }} kind="population/element" label="Show detail" Result={DetailView} />}
     </>
   );

@@ -1,6 +1,5 @@
-import { codeText } from './words.js';
+import { ElementName } from './element-links.jsx';
 
-const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
 // Darker is a larger share of the column or row. The number is always written; a hidden cell has no colour.
 const shade = (share) => (share ? { background: `rgba(59, 130, 246, ${(share * 0.45).toFixed(2)})` } : undefined);
@@ -31,7 +30,7 @@ function ByGroup({ title, by, columns, rows }) {
       note={`Patients, and their share of everyone in that column. Column sizes: ${columns[by]
         .map((c) => `${c.name} ${c.patients ?? 'hidden'}`).join(', ')}.`}
       rows={rows.map((r) => ({
-        key: `${r.kind}|${key(r)}`, label: `${name(r)} (${r.kind})`,
+        key: `${r.kind}|${key(r)}`, label: <><ElementName element={r} /> ({r.kind})</>,
         cells: columns[by].map(({ name: column }) => {
           const cell = r[by].find((g) => g.name === column);
           if (!cell) return { text: 0 };
@@ -51,13 +50,13 @@ function Conditions({ conditions: { list, pairs, years } }) {
         note={`Patients with both, for the ${list.length} most common conditions. Columns are numbered as the rows.
           Colour is the share of the row’s patients.`}
         rows={list.map((c, i) => ({
-          key: key(c), label: `${i + 1}. ${name(c)} (${c.patients})`, cells: pairs[i].map((n) => cell(n, c.patients)),
+          key: key(c), label: <>{i + 1}. <ElementName element={c} /> ({c.patients})</>, cells: pairs[i].map((n) => cell(n, c.patients)),
         }))} />
       {years.columns.length > 0 && (
         <Grid title="Condition by year" corner="Condition" columns={years.columns}
           note="Patients with a record of the condition in that year. A patient can be in several years."
           rows={list.map((c, i) => ({
-            key: key(c), label: name(c), cells: years.rows[i].map((n) => cell(n, c.patients)),
+            key: key(c), label: <ElementName element={c} />, cells: years.rows[i].map((n) => cell(n, c.patients)),
           }))} />
       )}
     </>

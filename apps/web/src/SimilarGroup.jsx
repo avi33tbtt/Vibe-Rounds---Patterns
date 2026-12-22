@@ -1,3 +1,4 @@
+import { handoff } from './element-links.jsx';
 import { useContext, useEffect, useState } from 'react';
 import { call } from './api.js';
 import { GroupActions } from './SimilarActions.jsx';
@@ -118,7 +119,10 @@ export function theirElements({ conditions }, { elements }) {
 
 // Choose what "similar" means, then count the group (rows P13.5 and P13.6). Only codes are sent.
 export default function SimilarGroup({ batch, elements }) {
-  const [chips, setChips] = useState([]);
+  // An element handed over from the Population tab starts the group.
+  const given = handoff.get('similar');
+  const [chips, setChips] = useState(given?.batch === batch ? [given.element] : []);
+  useEffect(() => { handoff.delete('similar'); }, []);
   const [mode, setMode] = useState('all');
   const [k, setK] = useState(2);
   const [overlap, setOverlap] = useState(50);

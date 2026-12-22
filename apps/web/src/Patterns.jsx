@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { handoff } from './element-links.jsx';
+import { useEffect, useRef, useState } from 'react';
 import { call } from './api.js';
 import Branches from './Branches.jsx';
 import CompareGroups from './CompareGroups.jsx';
@@ -110,6 +111,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, draft, on
   ]);
   const [steps, setSteps] = useState(() => {
     const start = editing?.definition ?? draft;
+    if (start?.first) return [row([side(start.first)]), row()];
     return start ? rowsOf(start) : [row(), row()];
   });
   // Counts up with every edit of the steps or days, so an older "what comes next" answer is put away.
@@ -210,7 +212,10 @@ export default function Patterns({ batch }) {
   const [saved, setSaved] = useState(0);
   const [editing, setEditing] = useState();
   const [error, setError] = useState('');
-  const [draft, setDraft] = useState({ stamp: 0 }); // a chain opened from the discovered list
+  // A chain opened from the discovered list, or one element handed over from the Population tab.
+  const given = handoff.get('pattern');
+  const [draft, setDraft] = useState({ stamp: 0, ...(given?.batch === batch && { definition: { first: given.element } }) });
+  useEffect(() => { handoff.delete('pattern'); }, []);
   const done = () => { setEditing(undefined); setDraft((d) => ({ stamp: d.stamp })); setSaved((n) => n + 1); };
   const open = (definition) => {
     setError('');

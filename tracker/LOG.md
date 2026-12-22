@@ -332,3 +332,4 @@
 2026-12-22 P15.6 Data coverage job, route and screen: no records, diagnoses, labs or dates, masked; 269 tests, lint, build pass; not browser-checked. Next: P15.7.
 2026-12-22 P15.7 Filter Population counts by sex, age, year or element; groups that give away under 5 refused. 271 tests, lint, build pass. Next: P15.8.
 2026-12-22 P15.8 Filter control on Population, applied to every view; treemap off when filtered. Not browser-checked. 271 tests, lint, build pass. Next: P15.9.
+2026-12-22 P15.9 Names in Population charts open element detail, which links to Explore, Similar and a new pattern. Not browser-checked. 271 tests, lint, build pass. Next: P15.10.

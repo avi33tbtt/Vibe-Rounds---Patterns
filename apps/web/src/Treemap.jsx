@@ -1,3 +1,5 @@
+import { useContext } from 'react';
+import { OpenElement } from './element-links.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -18,6 +20,7 @@ function layout(items, x, y, w, h) {
 
 // Elements by number of patients. Those with fewer than 5 are only counted.
 export function Treemap({ elements }) {
+  const open = useContext(OpenElement);
   const enough = elements.filter((e) => e.patients >= 5).sort((a, b) => b.patients - a.patients);
   if (!enough.length) return null;
   const tiles = layout(enough.slice(0, MOST), 0, 0, 640, 360);
@@ -29,7 +32,7 @@ export function Treemap({ elements }) {
         with fewer than 5 patients are not drawn.</p>
       <svg viewBox="0 0 640 360" width="100%" role="img" aria-label="Elements by patients">
         {tiles.map((t) => (
-          <g key={`${t.system}|${t.code}`}>
+          <g key={`${t.system}|${t.code}`} onClick={() => open?.(t)} style={open && { cursor: 'pointer' }}>
             <title>{name(t)}: {t.patients} patients</title>
             <rect x={t.x} y={t.y} width={t.w} height={t.h} fill="currentColor" fillOpacity="0.12" stroke="currentColor" />
             {t.w > 60 && t.h > 30 && (

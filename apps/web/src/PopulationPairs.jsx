@@ -1,8 +1,6 @@
+import { ElementName } from './element-links.jsx';
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
-import { codeText } from './words.js';
-
-const name = (e) => e.meaning ?? codeText(e);
 
 export function PairCounts({ pairs }) {
   if (!pairs.length) return <p>No pairs found. Items without a loaded name are not paired.</p>;
@@ -14,7 +12,7 @@ export function PairCounts({ pairs }) {
       </tr></thead>
       <tbody>{pairs.map((p) => (
         <tr key={`${p.diagnosis.system}|${p.diagnosis.code} ${p.treatment.system}|${p.treatment.code}`}>
-          <td>{name(p.diagnosis)}</td><td>{name(p.treatment)}</td>
+          <td><ElementName element={p.diagnosis} /></td><td><ElementName element={p.treatment} /></td>
           <td className="num">{p.followedBy}</td><td className="num">{p.startedBefore}</td>
         </tr>
       ))}</tbody>

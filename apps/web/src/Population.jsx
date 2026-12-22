@@ -1,3 +1,4 @@
+import { ElementName, OpenElement } from './element-links.jsx';
 import { useState } from 'react';
 import { Load } from './Load.jsx';
 import { FilterBar, FilteredTables } from './PopulationFilter.jsx';
@@ -40,7 +41,7 @@ export function PopulationGroups({ groups, empty }) {
         </tr></thead>
         <tbody>{group.elements.map((e) => (
           <tr key={`${e.system}|${e.code}`}>
-            <td>{e.meaning ?? <span className="warn">No name loaded</span>}<br /><small>{codeText(e)}</small></td>
+            <td>{e.meaning ? <ElementName element={e} /> : <span className="warn">No name loaded</span>}<br /><small>{codeText(e)}</small></td>
             <td className="num">{e.patients}</td><td className="num">{e.dataPoints ?? 'Hidden'}</td>
           </tr>
         ))}</tbody>
@@ -59,6 +60,11 @@ const COUNTS = [
 
 // Everything below the filter. It is made again when the filter changes, so no earlier count stays on screen.
 function Views({ batch, elements, filter }) {
+  const [chosen, setChosen] = useState('');
+  const open = (e) => {
+    setChosen(`${e.system}|${e.code}`);
+    document.getElementById('element-detail')?.scrollIntoView();
+  };
   const tables = ({ conditions, treatments, observations }) => (
     <>
       <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
@@ -72,7 +78,7 @@ function Views({ batch, elements, filter }) {
     </>
   );
   return (
-    <>
+    <OpenElement.Provider value={open}>
       {COUNTS.map(([title, name, label, Result]) => (
         <section key={name}>
           <h2>{title}</h2>
@@ -81,9 +87,9 @@ function Views({ batch, elements, filter }) {
       ))}
       {filter ? <FilteredTables batch={batch} filter={filter}>{tables}</FilteredTables>
         : <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{tables}</Load>}
-      <ElementDetail batch={batch} elements={elements} filter={filter} />
+      <ElementDetail batch={batch} elements={elements} filter={filter} chosen={chosen} onChoose={setChosen} />
       <BatchViews batch={batch} elements={elements} filter={filter} />
-    </>
+    </OpenElement.Provider>
   );
 }
 

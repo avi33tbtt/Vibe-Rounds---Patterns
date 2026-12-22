@@ -1,6 +1,5 @@
-import { codeText } from './words.js';
-
-const name = (e) => e.meaning ?? codeText(e);
+import { Fragment } from 'react';
+import { ElementName } from './element-links.jsx';
 
 // How many conditions each patient has, and the commonest whole sets of them. Hidden counts stay hidden (ND-2).
 export function BurdenView({ result }) {
@@ -24,7 +23,7 @@ export function BurdenView({ result }) {
         <div className="scroll"><table>
           <thead><tr><th>Exactly these conditions</th><th className="num">Patients</th></tr></thead>
           <tbody>{combinations.map((c, i) => (
-            <tr key={i}><td>{c.elements.map(name).join(' + ')}</td><td className="num">{c.patients}</td></tr>
+            <tr key={i}><td>{c.elements.map((e, j) => <Fragment key={j}>{j > 0 && ' + '}<ElementName element={e} /></Fragment>)}</td><td className="num">{c.patients}</td></tr>
           ))}</tbody>
         </table></div>
       ) : <p>No combination of 2 or more conditions can be listed.</p>}

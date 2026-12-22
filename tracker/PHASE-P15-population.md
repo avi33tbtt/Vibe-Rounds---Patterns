@@ -5,5 +5,4 @@ agree. Age and sex, overview, heatmaps and element detail rows are in P12. Opene
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P15.9 | Screen: charts open element detail; links to Explore, Similar and new pattern | S | P12.18c, P13.5 | §16 | TODO |
 | P15.10 | Exit check: filtered and unfiltered counts agree across Population views | S | P15.1, P15.6, P15.8, P15.9 | §16, ND-15 | TODO |

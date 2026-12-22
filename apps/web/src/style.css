@@ -57,3 +57,4 @@ button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .one-chart { max-width: 36rem; }
 .heat td, .heat thead th { text-align: center; padding: 0 .25rem; min-width: 1.4rem; }
 .heat td.on { color: var(--accent); background: currentColor; }
+button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
