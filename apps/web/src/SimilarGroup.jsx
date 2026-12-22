@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Count } from './Explore.jsx';
 import { Comorbidities } from './SimilarComorbidities.jsx';
 import { LabPicker, Labs, labText } from './SimilarLabs.jsx';
+import { AgeSex, AgeSexPicker, ageSexText } from './SimilarAge.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -30,11 +31,12 @@ export function requestOf({ mode, k, overlap, chips }) {
 
 function featureText(f) {
   if (f.lens === 'profile') return `profile of ${f.elements.map(name).join(', ')}`;
+  if (f.lens === 'ageSex') return ageSexText(f);
   return f.lens?.startsWith('lab') ? labText(f) : name(f);
 }
 
 export function Chips({ chips, onToggle, onRemove }) {
-  if (!chips.length) return <p className="quiet">Add a diagnosis, finding or lab condition to make a group.</p>;
+  if (!chips.length) return <p className="quiet">Add a diagnosis, finding, lab condition, age or sex to make a group.</p>;
   return (
     <ul className="nodes">{chips.map((c) => (
       <li key={chipKey(c)}>
@@ -66,7 +68,7 @@ export function GroupPatients({ result: { batch, features, patients, list } }) {
   );
 }
 
-const TABS = { Patients: GroupPatients, Comorbidities, Labs };
+const TABS = { Patients: GroupPatients, Comorbidities, Labs, 'Age and sex': AgeSex };
 
 export function GroupView({ result }) {
   const [tab, setTab] = useState('Patients');
@@ -123,6 +125,7 @@ export default function SimilarGroup({ batch, elements }) {
         )}
       </p>
       <LabPicker labs={labs} onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
+      <AgeSexPicker onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
       <Chips chips={chips}
         onToggle={(c) => setChips(chips.map((x) => (chipKey(x) === chipKey(c) ? { ...x, exclude: !x.exclude } : x)))}
         onRemove={(c) => setChips(chips.filter((x) => chipKey(x) !== chipKey(c)))} />

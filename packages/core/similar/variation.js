@@ -79,4 +79,37 @@ function variationOf(patients, ids, used = []) {
   };
 }
 
-module.exports = { variationOf };
+const SPLITS = {
+  sex: ['female', 'male', 'other', 'unknown'],
+  ageBand: ['under 40', '40 to 64', '65 and over', 'unknown'],
+};
+
+// ND-2 for one split of the batch: a name is shown only if its count inside the group and outside it are each
+// 0 or 5 or more. Hidden names are at least two, adding up safely, so none comes back by subtraction.
+function besideBatch(names, inGroup, inBatch) {
+  const outside = names.map((_, i) => inBatch[i] - inGroup[i]);
+  const hidden = new Set(names.keys().filter((i) => !safe(inGroup[i]) || !safe(outside[i])));
+  const sum = (counts) => [...hidden].reduce((n, i) => n + counts[i], 0);
+  const rest = [...names.keys()].filter((i) => inBatch[i]).sort((a, b) => inBatch[a] - inBatch[b]);
+  for (const i of rest) {
+    if (!hidden.size || (hidden.size > 1 && safe(sum(inGroup)) && safe(sum(outside)))) break;
+    hidden.add(i);
+  }
+  const size = inGroup.reduce((a, b) => a + b, 0);
+  const total = inBatch.reduce((a, b) => a + b, 0);
+  return names.flatMap((name, i) => (inBatch[i] ? [hidden.has(i)
+    ? { name, patients: null, share: null, batchPatients: null, batchShare: null }
+    : { name, patients: inGroup[i], share: inGroup[i] / size, batchPatients: inBatch[i], batchShare: inBatch[i] / total }] : []));
+}
+
+// Age band and sex of the group beside the batch (row P13.12). patients carry person: { sex, ageBand }.
+function demographicsOf(patients, ids) {
+  const members = new Set(ids);
+  const of = (field) => {
+    const count = (who) => SPLITS[field].map((name) => who.filter((p) => (p.person?.[field] ?? 'unknown') === name).length);
+    return besideBatch(SPLITS[field], count(patients.filter((p) => members.has(p.id))), count(patients));
+  };
+  return { sex: of('sex'), age: of('ageBand') };
+}
+
+module.exports = { variationOf, demographicsOf, besideBatch };

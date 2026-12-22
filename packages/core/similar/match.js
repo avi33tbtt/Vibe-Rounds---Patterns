@@ -7,6 +7,8 @@ const MODES = ['all', 'any', 'atLeast'];
 const MOST = 50; // a guard on request size, not a clinical rule
 const MOST_PROFILE = 200; // the same, for the elements of one profile
 const OVERLAP = 0.5; // default cut-off, a demo value (ND-6)
+const SEXES = ['female', 'male', 'other'];
+const BANDS = ['under 40', '40 to 64', '65 and over'];
 
 const keyOf = ({ system, code }) => `${system}|${code}`;
 const isElement = (e) => typeof e?.system === 'string' && e.system !== '' && typeof e.code === 'string' && e.code !== '';
@@ -37,6 +39,16 @@ const LENSES = {
       return Number.isFinite(overlap) && overlap > 0 && overlap <= 1 ? null : 'needs an overlap above 0 and up to 1';
     },
     test: (codes, { elements, overlap = OVERLAP }) => overlapOf(codes, elements) >= overlap,
+  },
+  // Age band and sex (row P13.12). "unknown" cannot be asked for: a missing value is not one.
+  ageSex: {
+    wrong: ({ sex, band }) => {
+      if (sex === undefined && band === undefined) return 'needs a sex, an age band or both';
+      return (sex === undefined || SEXES.includes(sex)) && (band === undefined || BANDS.includes(band))
+        ? null : 'needs a known sex and age band';
+    },
+    test: (_codes, { sex, band }, { person }) =>
+      (sex === undefined || person?.sex === sex) && (band === undefined || person?.ageBand === band),
   },
   ...LAB_LENSES,
 };

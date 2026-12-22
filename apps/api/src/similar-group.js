@@ -1,9 +1,9 @@
 // The similar-patient group of one request (rows P13.4 and P13.8): who matches, why, how their comorbidities differ
 // from the batch, and their labs. Same batch only (ND-38); a group under 5 gives no ids and no figures (ND-2).
 const { matchGroup, overlapOf, codesOf, keyOf } = require('../../../packages/core/similar/match.js');
-const { variationOf } = require('../../../packages/core/similar/variation.js');
+const { variationOf, demographicsOf } = require('../../../packages/core/similar/variation.js');
 const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('../../../packages/core/similar/group-labs.js');
-const { readElements } = require('./elements.js');
+const { readElements, readDemographics } = require('./elements.js');
 const { readFound } = require('./population-groups.js');
 
 const PER_CHUNK = 50;
@@ -14,6 +14,7 @@ const element = ({ system, code }) => ({ system, code });
 // The fields each lens reads. A field not sent stays not sent.
 const FIELDS = {
   diagnosis: ['system', 'code'],
+  ageSex: ['sex', 'band'],
   profile: ['elements', 'overlap'],
   labValue: ['system', 'code', 'unit', 'pick', 'min', 'max'],
   labFlag: ['system', 'code', 'unit', 'pick', 'is'],
@@ -45,7 +46,8 @@ function resultOf({ people, group, labs, names }, { batch, request }) {
     batch, mode: request.mode, ...(request.k && { k: request.k }),
     features: request.features.map((f) => {
       const list = LISTS.find((name) => f[name]);
-      return list ? { ...f, [list]: f[list].map(named) } : named(f);
+      if (list) return { ...f, [list]: f[list].map(named) };
+      return f.code ? named(f) : f;
     }),
   };
   group.sort((a, b) => a.id.localeCompare(b.id));
@@ -61,6 +63,7 @@ function resultOf({ people, group, labs, names }, { batch, request }) {
     list: group.slice(0, LISTED).map((p) => ({
       ...p, ...(profile && { overlap: overlapOf(codesOf(byId.get(p.id)), profile.elements) }),
     })),
+    demographics: demographicsOf(people, group.map((p) => p.id)),
     comorbidities: variation.comorbidities.map(named),
     perPatient: variation.perPatient,
     combinations: variation.combinations.map((c) => ({ ...c, elements: c.elements.map(named) })),
@@ -93,8 +96,9 @@ const similarGroupJob = {
     const ids = rows.map((r) => r.patient_id);
     const found = Map.groupBy(await readFound(db, p.batch, ids), (r) => r.id);
     const labs = await readLabs(db, p.batch, ids);
+    const demographics = await readDemographics(db, p.batch, ids);
     const slice = ids.map((id) => ({
-      id, found: (found.get(id) ?? []).map((r) => ({ system: r.system, code: r.code, group: r.kind })),
+      id, person: { sex: demographics.get(id).sex, ageBand: demographics.get(id).ageBand }, found: (found.get(id) ?? []).map((r) => ({ system: r.system, code: r.code, group: r.kind })),
     }));
     const matched = matchGroup(slice.map((x) => ({ ...x, labs: labs.get(x.id) ?? [] })), p.request);
     state.people.push(...slice);

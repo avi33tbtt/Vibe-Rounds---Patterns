@@ -304,3 +304,4 @@
 2026-12-22 P13.9 Lab chips (flag, value band, combination) and Labs tab; not browser-checked. 236 tests, lint, build pass. Next: P13.10.
 2026-12-22 P13.10 Trend and crossing lenses (10% of median is level, demo), group trend mix, masked; API serves them. 237 tests, lint, build pass. Next: P13.11.
 2026-12-22 P13.11 Trend and crossing chips, trend mix, yearly lines (30 at most, no ids) with median; not browser-checked. 239 tests, lint, build pass. Next: P13.12.
+2026-12-22 P13.12 Age and sex lens and tab, group beside batch, small parts hidden; not browser-checked. 241 tests, lint, build pass. Next: P13.13.

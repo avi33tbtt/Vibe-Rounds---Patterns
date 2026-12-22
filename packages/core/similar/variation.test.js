@@ -39,3 +39,21 @@ test('a set is left out when an element total less the shown sets would give awa
 test('a group under 5 patients gives no figures', () => {
   assert.deepEqual(variationOf(people, group.slice(0, 4)), { patients: '<5' });
 });
+
+test('age and sex: the lens, and the group beside the batch with small parts hidden (row P13.12)', () => {
+  const { demographicsOf } = require('./variation.js');
+  const { matchGroup } = require('./match.js');
+  const people = Array.from({ length: 30 }, (_, i) => ({
+    id: `p${String(i).padStart(2, '0')}`, found: [],
+    person: { sex: i < 15 ? 'female' : i < 28 ? 'male' : 'unknown', ageBand: i < 10 ? 'under 40' : '40 to 64' },
+  }));
+  const group = matchGroup(people, { mode: 'all', features: [{ lens: 'ageSex', sex: 'female', band: 'under 40' }] });
+  assert.equal(group.length, 10);
+  assert.throws(() => matchGroup(people, { mode: 'all', features: [{ lens: 'ageSex' }] }));
+  assert.throws(() => matchGroup(people, { mode: 'all', features: [{ lens: 'ageSex', sex: 'unknown' }] }));
+  const { sex, age } = demographicsOf(people, group.map((p) => p.id));
+  assert.deepEqual(age.map((r) => [r.name, r.patients, r.batchPatients]), [['under 40', 10, 10], ['40 to 64', 0, 20]]);
+  // Two unknown: hidden, and another name with them.
+  assert.equal(sex.find((r) => r.name === 'unknown').patients, null);
+  assert.equal(sex.filter((r) => r.patients === null).length, 2);
+});

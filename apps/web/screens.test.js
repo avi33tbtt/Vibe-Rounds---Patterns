@@ -978,3 +978,12 @@ test('trend and crossing chips, trend mix and lines with a median (row P13.11)',
   const html = (await render('SimilarLabs.jsx', 'Labs', { result: { labs: [lab] } })).replaceAll('<!-- -->', '');
   for (const words of [/rising 5/, /swinging hidden/, /effective dates, mg/, /points="0,100 600,0"/]) assert.match(html, words);
 });
+
+test('age and sex chip text and tab, hidden stays hidden (row P13.12)', async () => {
+  const { ageSexText } = await vite.ssrLoadModule('/src/SimilarAge.jsx');
+  assert.equal(ageSexText({ sex: 'female', band: 'under 40' }), 'sex female, age under 40');
+  const shown = { name: 'female', patients: 10, share: 0.5, batchPatients: 20, batchShare: 0.25 };
+  const hidden = { name: 'unknown', patients: null, share: null, batchPatients: null, batchShare: null };
+  const html = await render('SimilarAge.jsx', 'AgeSex', { result: { demographics: { sex: [shown, hidden], age: [] } } });
+  for (const words of [/female/, /50%/, /25%/, /Hidden/]) assert.match(html, words);
+});
