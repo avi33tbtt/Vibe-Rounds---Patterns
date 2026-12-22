@@ -8,6 +8,7 @@ const { getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 const { storeResources } = require('../src/batches.js');
 const { viewRouter } = require('../src/view-routes.js');
+const { BUILT_IN } = require('../../../packages/core/research/builtins.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -66,6 +67,12 @@ test('research: feasibility over two chunks, and bad input is refused', { skip }
     const listed = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/research/runs`)).json();
     assert.deepEqual(listed.runs.map((r) => [r.templateId, r.templateVersion, r.result.feasibility.eligible]), [['profile', 1, 60]]);
     await assert.rejects(db.query('DELETE FROM research_run'), /append only/);
+    // Rows P16.8 on: every built-in runs to the end, one result for each step.
+    for (const built of BUILT_IN) {
+      const slots = Object.fromEntries(built.slots.map((slot) => [slot.name, elements.condition]));
+      const done = await run('run', { template: built, elements: slots });
+      assert.deepEqual(done.steps.map((s) => s.op), built.steps.map((s) => s.op), built.id);
+    }
     assert.equal((await post('feasibility', { template, elements: {} })).status, 400);
     assert.equal((await post('feasibility', { template: { ...template, sql: 'x' }, elements })).status, 400);
   } finally {

@@ -341,3 +341,4 @@
 2026-12-22 P16.5 Research tab with templates grouped by mission; built-ins arrive in P16.8. Not browser-checked. 277 tests, lint, build pass. Next: P16.6.
 2026-12-22 P16.6 Map elements, set criteria, check feasibility, then run. Not browser-checked. 278 tests, lint, build pass. Next: P16.7.
 2026-12-22 P16.7 Run results by step with criteria, denominators, missing data and limits; stored runs listed. Not browser-checked. 279 tests, lint, build pass. Next: P16.8.
+2026-12-22 P16.9 Built-ins: condition profile and comorbidity. 280 tests, lint, build pass. Next: P16.8.
