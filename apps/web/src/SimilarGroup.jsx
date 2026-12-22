@@ -7,6 +7,7 @@ import { Comorbidities } from './SimilarComorbidities.jsx';
 import { LabPicker, Labs, labText } from './SimilarLabs.jsx';
 import { AgeSex, AgeSexPicker, ageSexText } from './SimilarAge.jsx';
 import { EventPicker, Treatments, eventText } from './SimilarTreatments.jsx';
+import { SplitPicker, SplitView, splitOfValue } from './SimilarSplit.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -87,14 +88,15 @@ export function GroupView({ result }) {
   const own = useState('Patients');
   // The open tab is kept while the chips change.
   const [tab, setTab] = actions?.tab ?? own;
-  const View = TABS[tab];
+  const views = result.split ? { ...TABS, Split: SplitView } : TABS;
+  const View = views[tab] ?? GroupPatients;
   useEffect(() => actions?.sized(result.patients), [result]);
   if (result.patients === '<5') return <p>Fewer than 5 patients match, so nothing is shown.</p>;
   return (
     <>
       <p className="totals">{result.patients} of {result.batchPatients} patients match.</p>
       <p role="group" aria-label="Group views">
-        {Object.keys(TABS).map((label) => (
+        {Object.keys(views).map((label) => (
           <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)}>{label}</button>
         ))}
       </p>
@@ -114,11 +116,14 @@ export default function SimilarGroup({ batch, elements }) {
   const [auto, setAuto] = useState(false);
   const [note, setNote] = useState('');
   const tab = useState('Patients');
+  const [splitBy, setSplitBy] = useState('');
   // Treatments, procedures and measurements are added with their own forms.
   const choices = elements.filter((e) => e.code && !['treatment', 'procedure', 'investigation'].includes(e.kind)
     && !chips.some((c) => key(c) === key(e)));
   const labs = elements.filter((e) => e.code && e.kind === 'investigation');
-  const request = requestOf({ mode, k, overlap, chips });
+  const asked = requestOf({ mode, k, overlap, chips });
+  const split = splitOfValue(splitBy);
+  const request = asked && { ...asked, ...(split && { split }) };
   const add = (value) => setChips([...chips, ...choices.filter((e) => key(e) === value)]);
   // A change made from a result is counted at once.
   const change = (next) => { setAuto(true); setChips(next); };
@@ -184,6 +189,7 @@ export default function SimilarGroup({ batch, elements }) {
       <Chips chips={chips}
         onToggle={(c) => setChips(chips.map((x) => (chipKey(x) === chipKey(c) ? { ...x, exclude: !x.exclude } : x)))}
         onRemove={(c) => setChips(chips.filter((x) => chipKey(x) !== chipKey(c)))} />
+      <SplitPicker elements={elements} value={splitBy} onChange={(value) => { setSplitBy(value); setAuto(false); }} />
       {note && <p className="warn" role="alert">{note}</p>}
       <Trail steps={steps} onBack={back} />
       {request && (

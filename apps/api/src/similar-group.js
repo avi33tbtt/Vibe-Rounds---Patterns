@@ -2,6 +2,7 @@
 // from the batch, and their labs. Same batch only (ND-38); a group under 5 gives no ids and no figures (ND-2).
 const { matchGroup, overlapOf, codesOf, keyOf } = require('../../../packages/core/similar/match.js');
 const { variationOf, demographicsOf } = require('../../../packages/core/similar/variation.js');
+const { cleanSplit, sideOf, splitViewOf } = require('../../../packages/core/similar/split.js');
 const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('../../../packages/core/similar/group-labs.js');
 const { addJourneys, finishJourneys, startJourneys } = require('../../../packages/core/elements/medications.js');
 const { isIntervention } = require('../../../packages/core/elements/classify.js');
@@ -34,8 +35,9 @@ const LISTS = ['elements', 'labs'];
 function cleanRequest(body) {
   const { mode, k, features } = body ?? {};
   matchGroup([], { mode, k, features });
+  const split = cleanSplit(body.split);
   return {
-    mode, ...(mode === 'atLeast' && { k }),
+    mode, ...(mode === 'atLeast' && { k }), ...(split && { split }),
     features: features.map((f) => ({
       lens: f.lens,
       ...Object.fromEntries(FIELDS[f.lens].filter((name) => f[name] !== undefined)
@@ -60,7 +62,7 @@ function treatmentsOf(people, ids, journeys, named) {
   };
 }
 
-function resultOf({ people, group, labs, names, journeys }, { batch, request }) {
+function resultOf({ people, group, labs, names, journeys, sides }, { batch, request }) {
   const meaning = new Map(names);
   const named = (e) => ({ ...e, meaning: meaning.get(keyOf(e)) ?? null });
   const asked = {
@@ -75,10 +77,12 @@ function resultOf({ people, group, labs, names, journeys }, { batch, request }) 
   // Elements matched one by one are left out of the variation; a profile is kept, to show what differs in it.
   const variation = variationOf(people, group.map((p) => p.id), request.features.filter((f) => f.lens === 'diagnosis'));
   if (variation.patients === '<5') return { ...asked, patients: '<5' };
-  const byId = new Map(people.map((p) => [p.id, p]));
   const profile = request.features.find((f) => f.lens === 'profile' && !f.exclude);
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const view = request.split && splitViewOf(group.map((p) => ({ ...byId.get(p.id), side: sides[p.id] })), request.split);
   return {
     ...asked,
+    ...(view && { split: { ...view, ...(request.split.code && { element: named(request.split) }), rows: view.rows.map(named) } }),
     patients: variation.patients,
     batchPatients: variation.batchPatients,
     list: group.slice(0, LISTED).map((p) => ({
@@ -121,7 +125,7 @@ async function readEvents(db, batch, ids) {
 const similarGroupJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
-    const state = soFar ?? { people: [], group: [], labs: startGroupLabs(), journeys: startJourneys() };
+    const state = soFar ?? { people: [], group: [], labs: startGroupLabs(), journeys: startJourneys(), sides: {} };
     if (!soFar) {
       // Names and which elements are treatments come from the one meaning layer (ND-13, ND-14).
       const elements = await readElements(db, p.batch);
@@ -143,9 +147,14 @@ const similarGroupJob = {
       treatments: [...new Map((events.get(id) ?? []).filter((e) => state.interventions.has(keyOf(e)))
         .map((e) => [keyOf(e), { system: e.system, code: e.code, group: 'treatment' }])).values()],
     }));
-    const matched = matchGroup(slice.map((x) => ({
+    const full = slice.map((x) => ({
       ...x, labs: labs.get(x.id) ?? [], events: events.get(x.id) ?? [], birth: births.get(x.id)?.birth,
-    })), p.request);
+    }));
+    const matched = matchGroup(full, p.request);
+    if (p.request.split) {
+      const members = new Set(matched.map((m) => m.id));
+      for (const x of full.filter((f) => members.has(f.id))) state.sides[x.id] = sideOf(x, p.request.split);
+    }
     state.people.push(...slice);
     state.group.push(...matched);
     addGroupLabs(state.labs, matched.map((m) => labs.get(m.id) ?? []));

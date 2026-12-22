@@ -1030,3 +1030,17 @@ test('a row can require or exclude; the trail keeps sizes and goes back (row P13
   assert.match(drawn, /Require Alpha/);
   assert.match(drawn, /Exclude Alpha/);
 });
+
+test('split: the choice becomes a request, and sides stand beside each other (row P13.16)', async () => {
+  const { splitOfValue } = await vite.ssrLoadModule('/src/SimilarSplit.jsx');
+  assert.equal(splitOfValue(''), null);
+  assert.deepEqual(splitOfValue('["sex"]'), { by: 'sex' });
+  assert.deepEqual(splitOfValue('["flag","s","n"]'), { by: 'flag', system: 's', code: 'n' });
+  const split = {
+    by: 'sex', sides: [{ name: 'female', patients: 15 }, { name: 'male', patients: null }],
+    rows: [{ system: 's', code: 'a', meaning: 'Alpha', group: 'diagnosis',
+      cells: [{ patients: 10, share: 2 / 3 }, { patients: null, share: null }] }],
+  };
+  const html = (await render('SimilarSplit.jsx', 'SplitView', { result: { split } })).replaceAll('<!-- -->', '');
+  for (const words of [/female \(15\)/, /male \(hidden\)/, /10 \(67%\)/, /Hidden/]) assert.match(html, words);
+});

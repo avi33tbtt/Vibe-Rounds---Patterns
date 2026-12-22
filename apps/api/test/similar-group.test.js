@@ -104,6 +104,12 @@ test('similar group over two chunks: who and why, group beside batch, small grou
     // No Patient resources here, so no age is made up.
     const aged = { lens: 'ageAtFirst', system: 's', code: 'a', min: 0, max: 120 };
     assert.equal((await run({ mode: 'all', features: [aged] })).result.patients, '<5');
+    // A split sets the sides beside each other.
+    const split = { by: 'element', system: 's', code: 'b' };
+    const sided = (await run({ mode: 'all', features: [has('a')], split })).result.split;
+    assert.deepEqual(sided.sides.map((s) => s.patients), [20, 10]);
+    assert.deepEqual(sided.rows.find((r) => r.code === 'm').cells.map((c) => c.patients), [10, 0]);
+    assert.equal((await post({ mode: 'all', features: [has('a')], split: { by: 'x' } })).status, 400);
     user = 'bob';
     assert.equal((await post({ mode: 'all', features: [has('a')] })).status, 404);
   } finally {
