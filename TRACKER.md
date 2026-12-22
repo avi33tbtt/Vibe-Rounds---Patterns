@@ -50,7 +50,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P14 | Deeper pattern analytics | `docs/archive/PHASE-P14-patterns.md` | DONE | 0 | 0 |
 | P15 | Deeper population analytics | `docs/archive/PHASE-P15-population.md` | DONE | 0 | 0 |
 | P16 | Research templates | `docs/archive/PHASE-P16-templates.md` | DONE | 0 | 0 |
-| P17 | Agentic research | `tracker/PHASE-P17-agentic.md` | OPEN | 0 | 0 |
+| P17 | Agentic research | `docs/archive/PHASE-P17-agentic.md` | DONE | 0 | 0 |
 | P18 | Research categories | `tracker/PHASE-P18-categories.md` | LOCKED | 11 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 16 | 14 |
 
