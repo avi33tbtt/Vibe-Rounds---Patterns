@@ -2,12 +2,25 @@ import { useRef, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import PatternRuns from './PatternRuns.jsx';
-import { codeText } from './words.js';
+import { ABSENT_NOTE, codeText, stepText, windowText } from './words.js';
 
 const label = (e) => `${e.meaning ?? 'No name loaded'} (${codeText(e)})`;
 const side = (s) => `${s.system}|${s.code}`;
 
 const stepsOf = (d) => [d.a, ...(d.via ?? []), d.b];
+const elementsOf = (step) => step.anyOf ?? [step];
+
+// What the form holds, as a definition. rows: per step { picks: ["system|code"], window: "" or days }. A step with
+// several picks is "any of these"; a blank window takes the common one, and all blank sends none.
+export function definitionFrom(rows, windowDays, minFollowUpDays) {
+  const element = (value) => { const [system, ...code] = value.split('|'); return { system, code: code.join('|') }; };
+  const later = rows.slice(1);
+  return {
+    steps: rows.map(({ picks }) => (picks.length > 1 ? { anyOf: picks.map(element) } : element(picks[0]))),
+    windowDays: Number(windowDays), minFollowUpDays: Number(minFollowUpDays),
+    ...(later.some((r) => r.window) && { stepWindows: later.map((r) => Number(r.window || windowDays)) }),
+  };
+}
 
 // The patterns come as one row per version; show each pattern once with its versions.
 export function PatternList({ patterns, batch, onEdit, onDelete }) {
@@ -23,15 +36,18 @@ export function PatternList({ patterns, batch, onEdit, onDelete }) {
         </tr></thead>
         <tbody>{versions.map((v) => (
           <tr key={v.version}>
-            <td>{v.version}</td><td>{stepsOf(v.definition).map(codeText).join(' then ')}</td>
-            <td className="num">{v.definition.windowDays}</td><td className="num">{v.definition.minFollowUpDays}</td>
+            <td>{v.version}</td>
+            <td>{stepsOf(v.definition).map(stepText).join(' then ')}{v.definition.absent && <p className="quiet">{ABSENT_NOTE}</p>}</td>
+            <td className="num">{windowText(v.definition)}</td><td className="num">{v.definition.minFollowUpDays}</td>
             <td><small>{v.hash.slice(0, 12)}</small></td>
           </tr>
         ))}</tbody>
       </table></div>
       {onEdit && (
         <p>
-          <button type="button" onClick={() => onEdit(versions.at(-1))}>Edit</button>{' '}
+          {versions.at(-1).definition.absent
+            ? <span className="quiet">Editing is off for a pattern with an absent step. </span>
+            : <><button type="button" onClick={() => onEdit(versions.at(-1))}>Edit</button>{' '}</>}
           <Delete name={versions[0].name} onDelete={() => onDelete(id)} />
         </p>
       )}
@@ -58,33 +74,44 @@ function Delete({ name, onDelete }) {
 export function PatternForm({ elements, onSave, error, editing, onCancel }) {
   const choices = elements.filter((e) => e.code);
   const next = useRef(0);
-  const row = (value) => ({ key: next.current++, value });
+  const pick = (value) => ({ key: next.current++, value });
+  const row = (values = [undefined], window = '') => ({ key: next.current++, picks: values.map(pick), window });
   const [steps, setSteps] = useState(() => (editing
-    ? stepsOf(editing.definition).map((s) => row(side(s))) : [row(), row()]));
+    ? stepsOf(editing.definition).map((s, i) => row(elementsOf(s).map(side), editing.definition.stepWindows?.[i - 1] ?? ''))
+    : [row(), row()]));
+  const change = (step, picks) => setSteps(steps.map((s) => (s === step ? { ...s, picks } : s)));
   // A saved step may be missing from this batch; it stays selectable so editing does not change it.
   const known = new Set(choices.map(side));
-  const missing = editing ? [...new Map(stepsOf(editing.definition).map((s) => [side(s), s])).values()]
-    .filter((s) => !known.has(side(s))) : [];
+  const saved = editing ? stepsOf(editing.definition).flatMap(elementsOf) : [];
+  const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
   const submit = (event) => {
     event.preventDefault();
     const form = new window.FormData(event.target);
-    const pick = (value) => { const [system, ...code] = value.split('|'); return { system, code: code.join('|') }; };
-    onSave({
-      name: form.get('name'),
-      definition: {
-        steps: form.getAll('step').map(pick),
-        windowDays: Number(form.get('windowDays')), minFollowUpDays: Number(form.get('minFollowUpDays')),
-      },
-    });
+    const rows = steps.map((s) => ({ picks: form.getAll(`step-${s.key}`), window: form.get(`window-${s.key}`) }));
+    onSave({ name: form.get('name'), definition: definitionFrom(rows, form.get('windowDays'), form.get('minFollowUpDays')) });
   };
   return (
     <form className="sign-in" onSubmit={submit}>
       <label>Name<input name="name" maxLength="120" defaultValue={editing?.name} required /></label>
       {steps.map((step, i) => (
         <div key={step.key}>
-          <label>{i ? `Then, step ${i + 1}` : 'First, step 1'}
-            <select name="step" defaultValue={step.value} required>{options}</select></label>
+          {step.picks.map((p, j) => (
+            <div key={p.key}>
+              <label>{j ? `Or, at step ${i + 1}` : i ? `Then, step ${i + 1}` : 'First, step 1'}
+                <select name={`step-${step.key}`} defaultValue={p.value} required>{options}</select></label>
+              {j > 0 && (
+                <button type="button" onClick={() => change(step, step.picks.filter((x) => x !== p))}>
+                  Remove this choice</button>
+              )}
+            </div>
+          ))}
+          <button type="button" disabled={step.picks.length >= 20} onClick={() => change(step, [...step.picks, pick()])}>
+            Add an “or” choice to step {i + 1}</button>
+          {i > 0 && (
+            <label>Step {i + 1} within (days), if different
+              <input name={`window-${step.key}`} type="number" min="1" max="36500" defaultValue={step.window} /></label>
+          )}
           {steps.length > 2 && (
             <button type="button" onClick={() => setSteps(steps.filter((s) => s !== step))}>Remove step {i + 1}</button>
           )}

@@ -7,7 +7,6 @@ Opened by the owner on 2026-12-21.
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P12.12 | Patterns: per-step windows, absent and any-of steps | M | P12.10 | §16, ND-2 | SPLIT |
-| P12.12c | API and screen: set windows and any-of; show them on Patterns, Registry, AI payload | S | P12.12b | §16 | TODO |
 | P12.12e | API and screen: set and show absent steps | S | P12.12c, P12.12g | §16, ND-49 | TODO |
 | P12.13 | Patterns: what comes next, click to add | M | P12.10 | §16, ND-2 | SPLIT |
 | P12.13a | Core and API: what comes next, beside base rate | S | P12.10 | §16, ND-2 | TODO |

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
-import { codeText } from './words.js';
+import { stepText } from './words.js';
 
 // A chain stores the same six states as "A then B"; only the words differ.
 const CHAIN_WORDS = {
@@ -27,7 +27,7 @@ function Funnel({ steps, funnel, gaps }) {
         </tr></thead>
         <tbody>{steps.map((step, i) => (
           <tr key={i}>
-            <td>{i + 1}. {codeText(step)}</td><td className="num">{count(funnel[i])}</td>
+            <td>{i + 1}. {stepText(step)}</td><td className="num">{count(funnel[i])}</td>
             <td>{typeof funnel[i] === 'number' && typeof funnel[0] === 'number'
               && <meter min="0" max={funnel[0]} value={funnel[i]} aria-label={`${funnel[i]} of ${funnel[0]}`} />}</td>
             <td className="num">{i ? drop(funnel[i - 1], funnel[i]) : ''}</td>

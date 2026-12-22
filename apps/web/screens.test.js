@@ -805,3 +805,27 @@ test('combined chart: each patient thin, median per year thick, patients behind 
   assert.match(events, /<rect/);
   assert.doesNotMatch(events, /class="median"/);
 });
+
+test('any-of steps and per-step windows are set in the form and shown (ND-49)', async () => {
+  const one = { system: 'http://loinc.org', code: '1' };
+  const two = { system: 'http://loinc.org', code: '2' };
+  const { definitionFrom } = await vite.ssrLoadModule('/src/Patterns.jsx');
+  const rows = [{ picks: ['s|1'] }, { picks: ['s|2', 's|3'], window: '10' }, { picks: ['s|4'], window: '' }];
+  assert.deepEqual(definitionFrom(rows, '90', '30'), {
+    steps: [{ system: 's', code: '1' }, { anyOf: [{ system: 's', code: '2' }, { system: 's', code: '3' }] }, { system: 's', code: '4' }],
+    windowDays: 90, minFollowUpDays: 30, stepWindows: [10, 90],
+  });
+  assert.equal(definitionFrom([rows[0], rows[2]], '90', '30').stepWindows, undefined);
+
+  const definition = { a: one, via: [{ anyOf: [one, two] }], b: two, stepWindows: [10, 60], windowDays: 60, minFollowUpDays: 90 };
+  const version = { id: '1', name: 'Demo', version: 1, definition, hash: 'abcdef0123456789' };
+  const list = await render('Patterns.jsx', 'PatternList', { patterns: [version], onEdit() {} });
+  for (const text of [/\(LOINC 1 or LOINC 2\)/, /10, then 60/, />Edit</]) assert.match(list, text);
+  const form = await render('Patterns.jsx', 'PatternForm', { elements: [element], onSave() {}, editing: version });
+  for (const text of [/Or, at step 2/, /value="10"/, /value="60"/]) assert.match(form, text);
+  // Saving the form would drop an absent step, so it cannot be edited here.
+  const absent = { ...version, definition: { ...definition, absent: [{ after: 0, ...two }] } };
+  const off = await render('Patterns.jsx', 'PatternList', { patterns: [absent], onEdit() {} });
+  assert.match(off, /Editing is off/);
+  assert.doesNotMatch(off, />Edit</);
+});

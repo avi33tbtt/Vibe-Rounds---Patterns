@@ -19,6 +19,7 @@ function buildPayload({ definition, result, names = {} }) {
     return { system, code, name: typeof names[which] === 'string' ? names[which].slice(0, 200) : null };
   };
   if (definition.absent) refuse('a pattern with absent steps, which would be sent without them');
+  if (definition.stepWindows) refuse('a pattern with its own window per step, which would be sent as one window');
   const days = (n) => (Number.isInteger(n) ? n : refuse('a number of days'));
   return {
     pattern: {
