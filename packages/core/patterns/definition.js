@@ -9,13 +9,17 @@ const MOST_ANY = 20; // the same, for the elements of one "any of these" step
 
 // The elements of a step: one, or each of an "any of these" step.
 const elementsOf = (step) => step.anyOf ?? [step];
-const keyOf = ({ system, code }) => JSON.stringify([system, code]);
+// A lab step (row P14.1) also says what the result must be: `is`. Without it, any record of the element counts.
+const LAB_STEPS = ['above', 'below'];
+const keyOf = ({ system, code, is }) => JSON.stringify([system, code, ...(is ? [is] : [])]);
 
 // One element, or { anyOf: [elements] }, sorted and without repeats so the order given changes nothing.
 function cleanStep(side, number) {
   const element = (e) => {
     if (!text(e?.system) || !text(e?.code)) throw new Error(`Step ${number} needs a system and a code`);
-    return { code: e.code, system: e.system };
+    if (e.is === undefined) return { code: e.code, system: e.system };
+    if (!LAB_STEPS.includes(e.is)) throw new Error(`Step ${number} is ${LAB_STEPS.join(' or ')}, or has no condition`);
+    return { code: e.code, is: e.is, system: e.system };
   };
   if (side?.anyOf === undefined) return element(side);
   if (!Array.isArray(side.anyOf) || !side.anyOf.length || side.anyOf.length > MOST_ANY || side.system || side.code) {
@@ -42,6 +46,9 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   steps.forEach((side, i) => {
     if (side?.absent === undefined) return clean.push(cleanStep(side, i + 1));
     if (!clean.length) throw new Error('The first step cannot be an absent one');
+    if ([side.absent, ...(side.absent.anyOf ?? [])].some((e) => e?.is !== undefined)) {
+      throw new Error(`Step ${i + 1}: an absent step cannot be a lab step`);
+    }
     if (side.system || side.code || side.anyOf) throw new Error(`Step ${i + 1} is either recorded or absent, not both`);
     const after = clean.length - 1;
     return excluded.set(after, [...(excluded.get(after) ?? []), ...elementsOf(cleanStep(side.absent, i + 1))]);
@@ -77,4 +84,4 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   return { definition, hash: createHash('sha256').update(JSON.stringify(definition)).digest('hex') };
 }
 
-module.exports = { definePattern, stepsOf, elementsOf, MOST_STEPS };
+module.exports = { definePattern, stepsOf, elementsOf, MOST_STEPS, LAB_STEPS };

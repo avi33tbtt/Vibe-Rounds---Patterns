@@ -34,6 +34,8 @@ test('patterns: versioned, never edited, sign-in needed', { skip }, async () => 
     assert.equal((await call('/api/patterns')).status, 401);
     cookie = (await call('/api/sign-in', account)).headers.get('set-cookie').split(';')[0];
     assert.equal((await call('/api/patterns', { name: 'x', definition: {} })).status, 400);
+    const labStep = { steps: [{ system: 's', code: 'a' }, { system: 's', code: 'n', is: 'above' }] };
+    assert.equal((await call('/api/patterns', { name: 'x', definition: labStep })).status, 400);
     const { id } = await (await call('/api/patterns', { name: 'demo', definition })).json();
     const versions = `/api/patterns/${id}/versions`;
     assert.equal((await call(versions, { definition })).status, 409);

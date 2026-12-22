@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P14.1 | Core: lab steps, above or below range (flag or stored range only) | S | P12.12b | §16, ND-6 | TODO |
 | P14.2 | Core: lab steps, rising or falling | S | P14.1 | §16, ND-5 | TODO |
 | P14.3 | API and screen: choose a lab step in the pattern form | S | P14.2, P12.12c | §16 | TODO |
 | P14.4 | Core: branches, the paths patients took after a step | S | P12.13a | §16, ND-2 | TODO |

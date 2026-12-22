@@ -15,7 +15,10 @@ function patternRouter(db) {
   const body = express.json({ limit: '32kb' });
   const read = (req, res) => {
     try {
-      return definePattern(req.body?.definition);
+      const made = definePattern(req.body?.definition);
+      // Core knows lab steps before the jobs do (rows P14.1 to P14.3); taken now, their condition would be ignored.
+      if (stepsOf(made.definition).flatMap(elementsOf).some((e) => e.is)) throw new Error('Lab steps are not served yet');
+      return made;
     } catch (error) {
       res.status(400).json({ error: error.message });
       return null;

@@ -313,3 +313,4 @@
 2026-12-22 P13.17 Heatmap tab: listed patients by up to 20 safe elements, like rows together. 252 tests, lint, build pass. Next: P13.18.
 2026-12-22 P13.18 Save similar views (conditions only), open them, compare two side by side, draft a pattern from one. 253 tests, lint, build pass. Next: P13.19.
 2026-12-22 P13.19 Exit check: five lenses, every tab gives the same group size and agreeing shares; test passes. 254 tests, lint, build pass. Next: P14.1.
+2026-12-22 P14.1 Lab steps above or below (flag or stored range) in core; API refuses them until P14.3. 256 tests, lint, build pass. Next: P14.2.
