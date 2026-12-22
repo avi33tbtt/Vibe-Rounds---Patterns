@@ -247,7 +247,7 @@ function viewRouter(db) {
 
   // Starts the population overview (row P12.16): totals, dates, age and sex. Owner only.
   router.post('/api/batches/:batch/population/overview', async (req, res) => {
-    const { batch } = res.locals;
+    const { batch } = req.params;
     const { patients } = await countBatch(db, batch);
     const job = await addJob(db, res.locals.user, 'population-overview', { batch, patients });
     res.locals.auditDetail = { batch, job };

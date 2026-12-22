@@ -2,11 +2,13 @@ const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const pg = require('pg');
+const express = require('express');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
-const { addJob, getJob } = require('../src/jobs.js');
+const { getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 const { storeResources } = require('../src/batches.js');
 const { splitOf } = require('../src/population-overview.js');
+const { viewRouter } = require('../src/view-routes.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -21,12 +23,14 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
   const db = new pg.Client({ connectionString: url });
   await db.connect();
   const schema = `overview_${process.pid}_${Date.now()}`;
+  let server;
   try {
     await db.query(`CREATE SCHEMA ${schema}`);
     await db.query(`SET search_path TO ${schema}`);
     await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
     const { rows: [{ id: batch }] } = await db.query(
-      `INSERT INTO batch (name, suffix, owner, data_kind, resource_count) VALUES ('o', 'o', 'ann', 'synthetic', 1) RETURNING id`);
+      `INSERT INTO batch (name, suffix, owner, data_kind, resource_count, state)
+       VALUES ('o', 'o', 'ann', 'synthetic', 1, 'complete') RETURNING id`);
     // 60 patients born 1940 to 1999, each with one record in 2020.
     const ids = Array.from({ length: 60 }, (_, i) => `p${String(i).padStart(2, '0')}`);
     await db.query(
@@ -35,7 +39,14 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     await storeResources(db, { name: 'o', suffix: 'o' }, ids.map((id, i) => (
       { resourceType: 'Patient', id, gender: i < 40 ? 'female' : 'male', birthDate: `${1940 + i}-01-01` })));
 
-    const id = await addJob(db, 'ann', 'population-overview', { batch, patients: 60 });
+    // Through the route, so the job is started for the batch in the address.
+    const app = express();
+    app.use((_req, res, next) => { res.locals.user = 'ann'; next(); });
+    app.use(viewRouter(db));
+    server = app.listen(0);
+    const made = await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/population/overview`, { method: 'POST' });
+    assert.equal(made.status, 202);
+    const { job: id } = await made.json();
     await runOne(db);
     const { result, total } = await getJob(db, id, 'ann');
     assert.equal(total, 2);
@@ -44,6 +55,7 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     assert.deepEqual(result.age.range, [25, 76]); // ages run 21 to 80
     assert.equal(result.age.average, 50.5);
   } finally {
+    server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();
   }
