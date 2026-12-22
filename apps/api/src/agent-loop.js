@@ -31,7 +31,7 @@ async function carryOut(db, run, steps, { operation, arguments: args, reason }) 
   const names = namesOf(elements);
   if (plan.list) return done(viewElements(elements, names, plan.list));
   if (plan.save) {
-    const from = steps.find((s) => s.number === plan.save.step && s.outcome === 'done' && s.view?.runs);
+    const from = steps.find((s) => s.number === plan.save.step && s.outcome === 'done' && s.view?.runs?.some((r) => r.steps));
     return from ? done({ saved: true }) : refused('step must be an earlier operation step with a result', operation);
   }
   // Checked against earlier steps only: the two sides of a comparison never overlap, so neither gives the other away.

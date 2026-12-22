@@ -1,6 +1,7 @@
 const express = require('express');
 const { join } = require('node:path');
 const { assessRouter } = require('./ai-assess.js');
+const { agentLedgerRouter } = require('./agent-ledger.js');
 const { agentStartRouter } = require('./agent-loop.js');
 const { agentRunRouter } = require('./agent-run.js');
 const { triageRouter } = require('./ai-triage.js');
@@ -41,6 +42,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(triageRouter(auth.db));
   app.use(agentRunRouter(auth.db));
   app.use(agentStartRouter(auth.db));
+  app.use(agentLedgerRouter(auth.db));
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' });
   });

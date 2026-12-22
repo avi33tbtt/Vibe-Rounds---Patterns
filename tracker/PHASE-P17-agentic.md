@@ -5,7 +5,6 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.7 | API and DB: discovery ledger with status set by a person | S | P17.4 | §18, ND-47 | TODO |
 | P17.8 | Core: candidate checks and ranking, every tried operation counted | S | P17.6, P17.7 | §18, ND-47 | TODO |
 | P17.9 | Screen: Agentic tab, objective, what is sent, cost, confirm, start | S | P17.6 | §18, ND-47 | TODO |
 | P17.10 | Screen: progress by step, cancel, resume | S | P17.9 | §18, ND-47 | TODO |

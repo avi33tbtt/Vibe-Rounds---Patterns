@@ -355,3 +355,4 @@
 2026-12-22 P17.4 Agent run and step records, job that resumes after stored steps, owner-only routes; registered in runner by P17.6. 290 tests, lint pass. Next: P17.5.
 2026-12-22 P17.5 Inspection step: population, coverage, elements, quality, masked, no model call. Wired into the job by P17.6. 291 tests, lint pass. Next: P17.6.
 2026-12-22 P17.6 Agent loop: questions, checked steps, 12 operation and 15 call limits, confirmed start route. Fake model only in tests. 292 tests, lint pass. Next: P17.7.
+2026-12-22 P17.7 Discovery ledger; status by a person, kept. Validated needs same analysis on another batch; numbers not compared. 293 tests, lint pass. Next: P17.8.
