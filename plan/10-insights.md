@@ -1,6 +1,6 @@
 # Plan: Insights on the Elements tab (section 14)
 
-Source: owner request, 2026-12-21. Rows: `tracker/PHASE-P12-insights.md`.
+Source: owner request, 2026-12-21. Rows: `docs/archive/PHASE-P12-insights.md`.
 
 ## Aim
 From the Elements tab, pick one or more elements and see which patient ids have them, what their data looks

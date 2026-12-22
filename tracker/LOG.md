@@ -292,3 +292,4 @@
 2026-12-22 P12.18a POST /api/batches/:batch/population/element job: patients, age, sex, goes with, per year; masked; tests, lint pass. Next: P12.18b.
 2026-12-22 P12.18b Element job adds median spread per unit (20+ patients), source-flag range shares, treatments; tests, lint pass. Next: P12.18c.
 2026-12-22 P12.18c Element detail view on Population; web tests, lint, build pass. Next: P12.19.
+2026-12-22 P12.19 Exit check: element table, heatmaps, element detail and pattern views give the same patient counts; test passes. Next: P13.1.
