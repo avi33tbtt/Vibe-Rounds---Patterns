@@ -1202,6 +1202,10 @@ test('agentic run: steps in plain words, cancel while going, resume after a stop
   assert.match(html, /nothing ran/);
   assert.match(html, />Cancel</);
   assert.doesNotMatch(html, />Resume</);
+  assert.match(html, /1\. Plan[\s\S]*2\. Run steps[\s\S]*3\. Output[\s\S]*4\. Conclusion/);
+  const done = await render('AgenticRun.jsx', 'RunSteps', { names: new Map(), run: { ...run, state: 'done',
+    steps: [...run.steps, { number: 4, outcome: 'finished', reason: 'Nothing stands out', calls: 1 }] } });
+  assert.match(done, /Model’s conclusion, unverified[\s\S]*Nothing stands out/);
   const stopped = await render('AgenticRun.jsx', 'RunSteps', { run: { ...run, state: 'failed' }, names: new Map() });
   assert.match(stopped, />Resume</);
   assert.doesNotMatch(stopped, />Cancel</);

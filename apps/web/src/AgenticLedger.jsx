@@ -14,7 +14,7 @@ const patients = (n) => (typeof n === 'number' ? count(n, 'patients') : `${n ?? 
 const asked = (p) => [p?.element, ...(p?.include ?? []), ...(p?.exclude ?? [])].filter(Boolean);
 
 // The masked figures the model saw, group by group.
-function Evidence({ result }) {
+export function Evidence({ result }) {
   return (result?.runs ?? []).map((run, i) => (
     <div key={i}>
       <p>Group {i + 1}: {run.withheld ? `withheld, ${run.withheld.toLowerCase()}.` : patients(run.patients)}</p>

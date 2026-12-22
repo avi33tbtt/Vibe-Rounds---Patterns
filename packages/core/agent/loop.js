@@ -16,7 +16,7 @@ const PROMPTS = {
   questions: `${BASE}\nPropose 1 to 5 questions worth looking into, each up to 200 characters:\n{"questions": ["..."]}`,
   step: `${BASE}
 Choose one step: {"action": "run", "operation": "...", "arguments": {...}, "reason": "up to 500 characters"}
-or end the run: {"action": "finish", "reason": "..."}
+or end the run: {"action": "finish", "reason": "your conclusion: what was seen and its limits, up to 500 characters"}
 An element is {"system": "...", "code": "..."}, copied from the list you were given.
 Operations and their arguments:
 - population: {}

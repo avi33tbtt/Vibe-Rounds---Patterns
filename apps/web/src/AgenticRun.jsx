@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Evidence } from './AgenticLedger.jsx';
 import { call } from './api.js';
 import { codeText, count } from './words.js';
 
@@ -20,7 +21,6 @@ function named(args, names) {
 
 function Outcome({ step }) {
   if (step.outcome === 'refused') return <p className="warn">Refused, nothing ran: {step.reason}.</p>;
-  if (step.operation === 'propose') return <ul>{step.view.questions.map((q) => <li key={q}>{q}</li>)}</ul>;
   if (step.operation === 'save_discovery') return <p>{step.arguments.question}</p>;
   if (step.view?.population) {
     const { patients } = step.view.population;
@@ -32,28 +32,69 @@ function Outcome({ step }) {
   ));
 }
 
-// One run, step by step (row P17.10). The model's words are marked as its own and unverified.
+// What the run ended with. A finish that cost a model call is the model's words; the others are the app's.
+function Conclusion({ run, end, found }) {
+  if (going(run.state)) return <p className="quiet">The run is still going.</p>;
+  if (run.state !== 'done') return <p>No conclusion: the run did not finish.</p>;
+  const counted = run.steps.filter((s) => s.outcome === 'done' && !['inspect', 'propose', 'save_discovery'].includes(s.operation));
+  return (
+    <>
+      {end?.calls ? <p><span className="quiet">Model’s conclusion, unverified: </span>{end.reason}</p>
+        : <p>{end ? `${end.reason}.` : 'The step limit was reached.'} The model gave no conclusion.</p>}
+      <p>Analyses run: {counted.length}. Discoveries saved: {found}. These describe the records and are
+        not clinical evidence.</p>
+    </>
+  );
+}
+
+// One run as plan, run steps, output and conclusion (row P17.10). The model's words are marked as its own and unverified.
 export function RunSteps({ run, names, onCancel, onResume }) {
+  const questions = run.steps.find((s) => s.operation === 'propose' && s.outcome === 'done')?.view.questions;
+  const end = run.steps.find((s) => s.outcome === 'finished');
+  const taken = run.steps.filter((s) => s.outcome !== 'finished' && !(s.operation === 'propose' && s.outcome === 'done'));
+  const saved = run.steps.filter((s) => s.operation === 'save_discovery' && s.outcome === 'done');
   return (
     <section>
       <h2>Run {run.id}</h2>
-      <p>{run.objective}</p>
       {!going(run.state) && <p><a href={`/api/agent-runs/${run.id}/report`} download>Download report</a></p>}
       <p role="status"><strong>{STATES[run.state] ?? 'No longer kept'}</strong>, {count(run.steps.length, 'steps')}.{' '}
         {going(run.state) && <button type="button" onClick={onCancel}>Cancel</button>}
         {(run.state === 'cancelled' || run.state === 'failed') && <button type="button" onClick={onResume}>Resume</button>}
       </p>
       {run.state === 'failed' && <p className="warn">Check that AI is on with {run.model}, then resume. Finished steps are kept.</p>}
-      <ol>{run.steps.map((step) => (
+
+      <h3>1. Plan</h3>
+      <p><strong>Objective:</strong> {run.objective}</p>
+      {questions ? (
+        <>
+          <p className="quiet">Questions proposed by the model, unverified:</p>
+          <ul>{questions.map((q) => <li key={q}>{q}</li>)}</ul>
+        </>
+      ) : <p className="quiet">No questions proposed{going(run.state) ? ' yet' : ''}.</p>}
+
+      <h3>2. Run steps</h3>
+      <ol>{taken.map((step) => (
         <li key={step.number} value={step.number}>
-          <h3>{step.outcome === 'finished' ? 'Ended' : TITLES[step.operation] ?? 'Reply not usable'}</h3>
+          <h4>{TITLES[step.operation] ?? 'Reply not usable'}</h4>
           {named(step.arguments, names) && <p>{named(step.arguments, names)}</p>}
-          {step.outcome !== 'refused' && step.operation !== 'propose' && step.reason && (
+          {step.outcome !== 'refused' && step.reason && (
             <p className="quiet">{step.calls ? 'Model’s reason, unverified: ' : ''}{step.reason}</p>
           )}
-          {step.outcome !== 'finished' && <Outcome step={step} />}
+          <Outcome step={step} />
         </li>
       ))}</ol>
+
+      <h3>3. Output</h3>
+      {saved.length ? saved.map((step) => (
+        <div key={step.number} className="card">
+          <h4>{step.arguments.question}</h4>
+          <p className="quiet">Model’s question and note, unverified: {step.arguments.note}</p>
+          <Evidence result={run.steps.find((s) => s.number === step.arguments.step)?.view} />
+        </div>
+      )) : <p>No discoveries saved{going(run.state) ? ' yet' : ' in this run'}.</p>}
+
+      <h3>4. Conclusion</h3>
+      <Conclusion run={run} end={end} found={saved.length} />
     </section>
   );
 }
