@@ -66,6 +66,18 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     await runOne(db);
     const made2 = (await getJob(db, burden.job, 'ann')).result;
     assert.deepEqual([made2.perPatient, made2.combinations], [[{ name: '1', patients: 60 }], []]);
+    // Row P15.4: a lab of 10 patients, flagged high by the file.
+    await db.query(
+      `INSERT INTO element_record (batch_id, resource_type, resource_id, patient_id, system, code, time_kind, time_start,
+         content, flag)
+       SELECT $1, 'Observation', 'l' || id, id, 's', 'lab', 'effective', '2020-06-01',
+         '{"valueQuantity":{"value":7,"unit":"u"}}', '{"interpretation":[{"coding":[{"code":"H"}]}]}'
+       FROM unnest($2::text[]) AS id`, [batch, ids.slice(0, 10)]);
+    const labs = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/population/labs`,
+      { method: 'POST' })).json();
+    await runOne(db);
+    const [lab] = (await getJob(db, labs.job, 'ann')).result.tests;
+    assert.deepEqual([lab.code, lab.unit, lab.patients, lab.range.above.patients], ['lab', 'u', 10, 10]);
   } finally {
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

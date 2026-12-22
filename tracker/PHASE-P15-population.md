@@ -5,7 +5,6 @@ agree. Age and sex, overview, heatmaps and element detail rows are in P12. Opene
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P15.4 | Core and API: every lab test, range shares and trend mix, as a job | S | P12.15 | §16, ND-6 | TODO |
 | P15.5 | Screen: lab summary | S | P15.4 | §16, ND-2 | TODO |
 | P15.6 | API and screen: data coverage, patients with no diagnoses, labs or dates | S | P12.16 | §16, ND-2 | TODO |
 | P15.7 | Core and API: filter by age band, sex, year or element, safe for small groups | S | P12.16 | §16, ND-2 | TODO |
