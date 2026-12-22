@@ -317,3 +317,4 @@
 2026-12-22 P14.2 Lab steps rising or falling over 3 dated results (10% of median level, demo); API still refuses lab steps. 257 tests, lint, build pass. Next: P14.3.
 2026-12-22 P14.3 Lab steps (above, below, rising, falling) in the form and jobs; AI refuses them; 258 tests, lint, build pass; not browser-checked. Next: P14.4.
 2026-12-22 P14.4 Core branches: up to 3 later days within the window (demo), end states, small parts pooled (ND-2); 260 tests, lint, build pass. Next: P14.5.
+2026-12-22 P14.5 Branches job, route and flow picture after a chosen step; lab results left out of paths; 260 tests, lint, build pass; not browser-checked. Next: P14.6.

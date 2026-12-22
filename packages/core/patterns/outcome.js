@@ -13,8 +13,8 @@ const between = (from, to) => (from.length >= 10 && to.length >= 10
 // stepWindows, when given, holds the window of each step after the first and takes the place of windowDays.
 // absent, when given, lists what must not be recorded: { after, times, within }, after being the index of the step
 // it follows (0 is A). within is read only after the last step, and is windowDays when not given.
-function outcomeOf(patient, rule) {
-  const reached = []; // the time that took each step, in order
+// reached, when given, is filled with the time that took each step, in order.
+function outcomeOf(patient, rule, reached = []) {
   const state = stateOf(patient, rule, reached);
   return state === null || !patient.absent?.length ? state : withAbsent(state, patient, rule, reached);
 }

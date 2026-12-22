@@ -6,6 +6,7 @@ const express = require('express');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { addJob, getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
+const { patternBranchesJob } = require('../src/pattern-branches.js');
 const { readTimes } = require('../src/pattern-evidence.js');
 const { patternRouter } = require('../src/pattern-routes.js');
 const { definePattern } = require('../../../packages/core/patterns/definition.js');
@@ -51,6 +52,17 @@ test('what comes next: counts agree with the longer pattern, beside base rate, s
       ['4', null, null, null], // within 4 of everyone, both ways
       ['3', 40, 40 / 60, 40 / 60],
     ]);
+
+    // Paths after step 2 (row P14.5): everyone at the step is counted, and parts under 5 are pooled.
+    const paths = await addJob(db, 'ann', 'pattern-branches', { definition, step: 2, batch, patients: 60 });
+    await runOne(db);
+    const { result } = await getJob(db, paths, 'ann');
+    assert.equal(result.tree.patients, 60);
+    const listed = [...result.tree.branches, ...result.tree.ends];
+    assert.equal(listed.reduce((sum, part) => sum + part.patients, result.tree.other), 60);
+    assert.ok(listed.every((part) => part.patients >= 5));
+    assert.ok(result.tree.other === 0 || result.tree.other >= 5);
+    assert.equal(patternBranchesJob.total({ patients: 60 }), 2);
 
     // The route starts the job for the batch owner only, and refuses a bad definition.
     let user = 'ann';

@@ -7,6 +7,7 @@ const { importJob } = require('./import.js');
 const { labSpreadJob, labScatterJob } = require('./lab-spread.js');
 const { labDetailJob, labGroupsJob } = require('./lab-detail.js');
 const { patternEvidenceJob, patternNextJob, patternPatientsJob } = require('./pattern-evidence.js');
+const { patternBranchesJob } = require('./pattern-branches.js');
 const { patternGroupsJob } = require('./pattern-groups.js');
 const { populationPairsJob } = require('./population-pairs.js');
 const { populationOverviewJob } = require('./population-overview.js');
@@ -33,7 +34,7 @@ const testJob = {
 
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob,
-  'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob,
+  'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),

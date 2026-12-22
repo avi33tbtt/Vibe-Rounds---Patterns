@@ -136,6 +136,26 @@ function patternRouter(db) {
     res.status(202).json({ job });
   });
 
+  // The paths after one step (row P14.5). The job is the owner's alone and saves no pattern.
+  router.post('/api/pattern-branches', body, async (req, res) => {
+    const made = read(req, res);
+    if (!made) return;
+    const step = req.body?.step;
+    if (!Number.isInteger(step) || step < 1 || step > stepsOf(made.definition).length) {
+      return void res.status(400).json({ error: 'Choose a recorded step of the pattern' });
+    }
+    const batchId = asId(String(req.body?.batch ?? ''));
+    const batch = batchId ? await getBatch(db, batchId) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such batch' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-branches',
+      { definition: made.definition, step, batch: batch.id, patients });
+    res.locals.auditDetail = { batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
   // The same chain split in groups (row P12.14a): with and without an element, by age band or by sex.
   router.post('/api/pattern-groups', body, async (req, res) => {
     const made = read(req, res);

@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P14.5 | API and screen: flow picture of branches with counts | S | P14.4 | §16, ND-2 | TODO |
 | P14.6 | Core and job: discover the most frequent chains of 2 or more steps | S | P12.10 | §16, ND-2 | TODO |
 | P14.7 | Screen: discovered chains, open one in the form | S | P14.6 | §16 | TODO |
 | P14.8 | API and screen: duplicate a pattern | S | — | §16, ND-7 | TODO |

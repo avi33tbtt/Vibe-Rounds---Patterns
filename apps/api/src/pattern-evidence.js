@@ -244,4 +244,4 @@ const patternPatientsJob = {
   result: ({ groups }, p) => ({ batch: p.batch, groups }),
 };
 
-module.exports = { patternEvidenceJob, patternNextJob, patternPatientsJob, funnelOf, gapsOf, readTimes, PER_CHUNK };
+module.exports = { patternEvidenceJob, patternNextJob, patternPatientsJob, funnelOf, gapsOf, readTimes, readRecords, stepsReached, PER_CHUNK };

@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { call } from './api.js';
+import Branches from './Branches.jsx';
 import CompareGroups from './CompareGroups.jsx';
 import { Load } from './Load.jsx';
 import WhatNext from './NextSteps.jsx';
@@ -177,6 +178,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
           onAdd={steps.length < 50 ? addNext : undefined} />
       )}
       {batch && <CompareGroups batch={batch} stamp={edit.stamp} read={read} elements={choices} />}
+      {batch && <Branches batch={batch} stamp={edit.stamp} read={read} count={steps.filter((s) => !s.absent).length} />}
       <button>{editing ? 'Save changes' : 'Save pattern'}</button>
       {editing && <button type="button" onClick={onCancel}>Cancel</button>}
       {error && <p className="warn" role="alert">{error}</p>}
