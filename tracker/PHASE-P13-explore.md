@@ -5,7 +5,6 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.1 | Core: matcher for features with All, Any, at least k, exclude; diagnosis lens | S | — | §15, ND-38 | TODO |
 | P13.2 | Core: comorbidity profile lens with overlap cut-off | S | P13.1 | §15, ND-6 | TODO |
 | P13.3 | Core: variation in comorbidities, group beside batch, combinations | S | P13.1 | §15, ND-2 | TODO |
 | P13.4 | API: similar group job, masked result | S | P13.2, P13.3 | §15, ND-2 | TODO |
