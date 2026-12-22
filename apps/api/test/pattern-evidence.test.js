@@ -139,6 +139,42 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     assert.deepEqual((await patternEvidenceJob.chunk(0, { pattern: or, version: 2, batch: any, patients: 5 }, undefined, db)).states,
       ['B after A', 'B after A', 'B before A', 'unknown', 'no B recorded']);
 
+    // Absent steps: X between A and B, or after B, is its own outcome, and the funnel agrees with it.
+    const [first, second, x] = ['1', '2', '9'].map((code) => ({ system: 's', code }));
+    for (const steps of [[{ absent: x }, first, second], [first, { absent: x }], [first, { absent: second }, second],
+      [first, { ...x, absent: x }, second], [first, { absent: null }, second]]) {
+      assert.throws(() => definePattern({ steps }));
+    }
+    const none = definePattern({ steps: [first, { absent: x }, second] });
+    assert.deepEqual([none.definition.absent, none.definition.type], [[{ after: 0, ...x }], 'a-then-b']);
+    const merged = definePattern({ steps: [first, { absent: x }, { absent: x }, second] });
+    assert.equal(merged.hash, none.hash);
+    const after = definePattern({ steps: [first, second, { absent: x }] });
+    const without = await newBatch('without');
+    const group = (name, size, records) => Array.from({ length: size }, (_, i) => [
+      ...records.map(([code, date]) => rec(`${name}${i}`, code, date)), seen(`${name}${i}`, '2021-01-01'),
+    ]).flat();
+    await put(without, [
+      ...group('clean', 10, [['1', '2020-01-01'], ['2', '2020-02-01']]),
+      ...group('between', 6, [['1', '2020-01-01'], ['9', '2020-01-10'], ['2', '2020-02-01']]),
+      ...group('onlya', 6, [['1', '2020-01-01']]),
+      ...group('later', 7, [['1', '2020-01-01'], ['2', '2020-02-01'], ['9', '2020-03-01']]),
+    ]);
+    const runOn = async (made) => {
+      const pattern = await newPattern('ann');
+      await db.query('INSERT INTO pattern_version (pattern_id, version, definition, hash) VALUES ($1, 2, $2, $3)',
+        [pattern, made.definition, made.hash]);
+      const id = await addJob(db, 'ann', 'pattern-evidence', { pattern, version: 2, batch: without, patients: 29 });
+      await runOne(db);
+      return (await getJob(db, id, 'ann')).result;
+    };
+    for (const [made, completed, excluded] of [[none, 17, 6], [after, 16, 7]]) {
+      const found = await runOn(made);
+      assert.deepEqual([found.counts['B after A'], found.counts['excluded element recorded'], found.counts['no B recorded']],
+        [completed, excluded, 6]);
+      assert.deepEqual([found.patientsWithA, found.funnel], [29, [29, completed]]);
+    }
+
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

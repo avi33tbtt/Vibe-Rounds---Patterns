@@ -276,3 +276,4 @@
 2026-12-22 P12.12d was bigger than S: split into d, f, g; the definition accepts absent steps last, so nothing half-built is reachable. Tracker only. Next: P12.12d.
 2026-12-22 P12.12d Excluded outcome in outcomeOf, not reachable until P12.12g; 198 tests (DB too), lint pass. Next: P12.12f.
 2026-12-22 P12.12f Excluded state counted and masked for absent patterns only; 199 tests (DB too), lint pass. Next: P12.12g.
+2026-12-22 P12.12g Absent steps saved and run via API; AI payload refuses them; screens omit them until P12.12e; 199 tests (DB too), lint pass. Next: P12.12c.

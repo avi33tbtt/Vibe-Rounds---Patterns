@@ -7,12 +7,16 @@ const { at } = require('../../../packages/core/labs/spread.js');
 const PER_CHUNK = 50;
 const DAY = 86400000;
 
-// How many steps a patient with A got through, by the same rule as the outcome, one step longer each time.
-function stepsReached({ a, b, rest, lastSeen }, rule) {
+// How many steps a patient with A got through, by the same rule as the outcome, one step longer each time. An absent
+// element stops the patient at its gap. The last step counts only when the whole pattern is completed, so it agrees
+// with "B after A" even when something must be absent after it.
+function stepsReached({ a, b, rest, lastSeen, absent = [] }, rule, found) {
+  const last = rest.length + 2;
   let reached = 1;
-  while (reached <= rest.length + 1
-    && outcomeOf({ a, b, rest: rest.slice(0, reached - 1), lastSeen }, rule) === 'B after A') reached += 1;
-  return reached;
+  while (reached < last && outcomeOf({
+    a, b, rest: rest.slice(0, reached - 1), lastSeen, absent: absent.filter((x) => x.after < reached),
+  }, rule) === 'B after A') reached += 1;
+  return reached === last && found !== 'B after A' ? last - 1 : reached;
 }
 
 // Days between the records that took a patient from one step to the next, by the outcome's own choice of record:
@@ -59,6 +63,8 @@ function funnelOf(reached, counts) {
 // A time that is not written down comes back as null and is never skipped. COLLATE "C" makes dates sort as dates.
 async function readTimes(db, batch, definition, offset, limit) {
   const steps = stepsOf(definition);
+  const absent = definition.absent ?? [];
+  const wanted = [...steps, ...absent]; // the recorded steps first, then what must be absent
   const { rows } = await db.query(
     `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3),
      step AS (SELECT * FROM jsonb_to_recordset($4) AS s(i int, system text, code text))
@@ -67,10 +73,14 @@ async function readTimes(db, batch, definition, offset, limit) {
        GREATEST(max(r.time_start COLLATE "C"), max(r.time_end COLLATE "C")) AS "lastSeen"
      FROM element_record r JOIN slice USING (patient_id) LEFT JOIN step s ON s.system = r.system AND s.code = r.code
      WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
-    [batch, limit, offset, JSON.stringify(steps.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element }))))]);
+    [batch, limit, offset, JSON.stringify(wanted.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element }))))]);
   return rows.map(({ hits, lastSeen }) => {
-    const [a, b, ...rest] = steps.map((_, i) => hits.filter(([at]) => at === i).map(([, time]) => time));
-    return { a, b, rest, lastSeen };
+    const times = wanted.map((_, i) => hits.filter(([at]) => at === i).map(([, time]) => time));
+    const [a, b, ...rest] = times.slice(0, steps.length);
+    return {
+      a, b, rest, lastSeen,
+      ...(absent.length && { absent: absent.map(({ after }, j) => ({ after, times: times[steps.length + j] })) }),
+    };
   });
 }
 
@@ -93,7 +103,7 @@ const patternEvidenceJob = {
       if (!found) continue; // no A, not in this pattern
       state.states.push(found);
       // A job begun before the funnel has no tally, and gets none rather than a part one.
-      const reached = state.reached ? stepsReached(patient, definition) : 0;
+      const reached = state.reached ? stepsReached(patient, definition, found) : 0;
       for (let i = 0; i < reached; i += 1) state.reached[i] += 1;
       if (!state.gaps || reached < 2) continue;
       for (const [i, days] of daysBetweenSteps(patient, reached).entries()) {
@@ -103,7 +113,7 @@ const patternEvidenceJob = {
     return state;
   },
   result: (state, p) => {
-    const evidence = evidenceFromStates(state.states);
+    const evidence = evidenceFromStates(state.states, state.definition);
     return {
       pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
       ...evidence, ...(state.reached && { funnel: funnelOf(state.reached, evidence.counts) }),
