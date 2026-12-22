@@ -106,6 +106,14 @@ export function GroupView({ result }) {
   );
 }
 
+// One patient's diagnoses and findings, from their conditions and their observations.
+export function theirElements({ conditions }, { elements }) {
+  const found = [...conditions.flatMap((group) => group.elements),
+    ...elements.filter((e) => e.kind !== 'investigation')];
+  return [...new Map(found.filter((e) => e.code)
+    .map(({ system, code, meaning }) => [key({ system, code }), { system, code, meaning }])).values()];
+}
+
 // Choose what "similar" means, then count the group (rows P13.5 and P13.6). Only codes are sent.
 export default function SimilarGroup({ batch, elements }) {
   const [chips, setChips] = useState([]);
@@ -137,16 +145,16 @@ export default function SimilarGroup({ batch, elements }) {
     },
     restart: (patient) => {
       setNote('');
-      call(`/api/batches/${batch}/patients/${encodeURIComponent(patient)}`).then((found) => {
-        const theirs = found.elements.filter((e) => e.code && !['treatment', 'procedure', 'investigation'].includes(e.kind))
-          .map(({ system, code, meaning }) => ({ system, code, meaning }));
+      const path = `/api/batches/${batch}/patients/${encodeURIComponent(patient)}`;
+      Promise.all([call(`${path}/conditions-treatments?class=all`), call(`${path}/labs`)]).then(([recorded, observed]) => {
+        const theirs = theirElements(recorded, observed);
         if (!theirs.length) return setNote(`${patient} has no diagnosis or finding to start from.`);
         setMode('profile');
         return change(theirs);
       }, (error) => setNote(`${error.message}. Try again.`));
     },
     sized: (size) => setSteps((old) => trailWith(old, {
-      id: JSON.stringify(request), size, chips, mode, k, overlap,
+      id: JSON.stringify(asked), size, chips, mode, k, overlap,
       text: `${MODES[mode]}: ${chips.map((c) => `${c.exclude ? 'without ' : ''}${featureText(c)}`).join(', ')}`,
     })),
   };

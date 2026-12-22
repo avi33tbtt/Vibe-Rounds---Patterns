@@ -1044,3 +1044,12 @@ test('split: the choice becomes a request, and sides stand beside each other (ro
   const html = (await render('SimilarSplit.jsx', 'SplitView', { result: { split } })).replaceAll('<!-- -->', '');
   for (const words of [/female \(15\)/, /male \(hidden\)/, /10 \(67%\)/, /Hidden/]) assert.match(html, words);
 });
+
+test('starting from a patient takes their diagnoses and findings, not their labs (row P13.15)', async () => {
+  const { theirElements } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const item = (code, kind) => ({ system: 's', code, kind, meaning: code });
+  const found = theirElements(
+    { conditions: [{ class: 'x', elements: [item('a'), item('b')] }] },
+    { elements: [item('n', 'investigation'), item('f', 'finding')] });
+  assert.deepEqual(found.map((e) => e.code), ['a', 'b', 'f']);
+});
