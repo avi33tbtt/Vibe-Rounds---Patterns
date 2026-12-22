@@ -6,8 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.14 | Patterns: compare groups; list patients at a step | M | P12.10 | §16, ND-2 | SPLIT |
-| P12.14b | Screen: compare groups side by side | S | P12.14a | §16, ND-2 | TODO |
 | P12.16 | Population: overview with age and sex | S | P12.15 | §16, ND-2 | TODO |
 | P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | SPLIT |
 | P12.17a | Core and API: condition and finding by age band and by sex | S | P12.15 | §16, ND-2 | TODO |

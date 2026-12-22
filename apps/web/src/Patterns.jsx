@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { call } from './api.js';
+import CompareGroups from './CompareGroups.jsx';
 import { Load } from './Load.jsx';
 import WhatNext from './NextSteps.jsx';
 import PatternRuns from './PatternRuns.jsx';
@@ -112,7 +113,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
   };
   return (
     <form className="sign-in" ref={element} onSubmit={submit}
-      onChange={(e) => e.target.name !== 'name' && edited()}>
+      onChange={(e) => !/^(name$|compare-)/.test(e.target.name) && edited()}>
       <label>Name<input name="name" maxLength="120" defaultValue={editing?.name} required /></label>
       {steps.map((step, i) => (
         <div key={step.key}>
@@ -154,6 +155,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
         <WhatNext batch={batch} stamp={edit.stamp} auto={edit.auto} read={read}
           onAdd={steps.length < 50 ? addNext : undefined} />
       )}
+      {batch && <CompareGroups batch={batch} stamp={edit.stamp} read={read} elements={choices} />}
       <button>{editing ? 'Save changes' : 'Save pattern'}</button>
       {editing && <button type="button" onClick={onCancel}>Cancel</button>}
       {error && <p className="warn" role="alert">{error}</p>}

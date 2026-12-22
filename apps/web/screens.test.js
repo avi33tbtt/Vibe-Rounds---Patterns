@@ -856,3 +856,13 @@ test('patients at a step: completed shown first, each id links to the patient, g
     assert.match(html, text);
   }
 });
+
+test('compare groups: one column per group, a hidden group stays hidden (ND-2)', async () => {
+  const shown = { name: 'with', patients: 40, completed: 10, share: 0.25, interval: { low: 0.14, high: 0.4 } };
+  const hidden = { name: 'without', patients: null, completed: null, share: null, interval: null };
+  const result = { by: 'element', groups: [shown, hidden], limits: ['A limit.'] };
+  const html = await render('CompareGroups.jsx', 'GroupTable', { result });
+  for (const text of [/With the element/, /Without the element/, />25\.0%</, /14\.0% to 40\.0%/, />hidden</, /A limit/]) {
+    assert.match(html, text);
+  }
+});
