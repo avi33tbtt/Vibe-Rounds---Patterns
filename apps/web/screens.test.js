@@ -1301,3 +1301,17 @@ test('pattern steps read as names when the name is known, and as codes when not'
   words.learnNames([]);
   assert.equal(words.stepText(code), 'SNOMED CT 59621000');
 });
+
+test('guided report gives the question, the answer, the limits and the review state', async () => {
+  const code = (c) => ({ system: 'http://loinc.org', code: c });
+  const result = {
+    definition: { a: code('1'), b: code('2'), windowDays: 90 }, patientsWithA: 90, share: 0.6,
+    interval: { low: 0.5, high: 0.7 }, counts: { 'B after A': 54 }, limits: ['A limit.'],
+  };
+  const history = {
+    runs: [{ id: 1, version: 1, batch: 1, createdAt: '2026-12-22', result }],
+    labels: [{ version: 1, label: 'not reviewed' }], reviews: [],
+  };
+  const html = await render('Guide.jsx', 'Report', { batch: 1, history });
+  for (const text of ['within 90 days?', '60.0%', 'A limit.', 'No review of this result yet']) assert.ok(html.includes(text), text);
+});

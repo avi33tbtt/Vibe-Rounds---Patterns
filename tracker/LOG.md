@@ -380,3 +380,4 @@
 2026-12-22 P18.11 Exit check: four category templates agree with tabs, reports masked; P18 archived. Tests, lint, build pass; screens not browser-checked. Next: P10.7c.
 2026-12-22 ND-50 Agentic step mode: Next step or automatic, questions asked once. Not browser-checked. Next: P10.7c.
 2026-12-22 Usability: code names in patterns, runs, registry; no preselected step; saved patterns higher; fits 390px. Tests, lint, build pass; Patterns page browser-checked. Next: P10.7c.
+2026-12-22 Guided flow: Ask a question tab, result, review state, one-page printable report. Tests, lint, build pass; browser-checked. Next: P10.7c.

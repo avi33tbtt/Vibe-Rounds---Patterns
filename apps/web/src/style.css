@@ -62,3 +62,10 @@ button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .heat td, .heat thead th { text-align: center; padding: 0 .25rem; min-width: 1.4rem; }
 .heat td.on { color: var(--accent); background: currentColor; }
 button.link { background: none; border: 0; padding: 0; color: inherit; font: inherit; text-align: left; text-decoration: underline; cursor: pointer; }
+@media print {
+  .brand, .tabs, .noprint { display: none; }
+  body { background: #fff; font-size: 11px; line-height: 1.35; }
+  main { padding: 0; } h1 { display: none; } h2, h4, p, ul { margin: .3rem 0; } .totals { font-size: 1.1rem; }
+  th, td { padding: .15rem .5rem .15rem 0; }
+  .card, main section { box-shadow: none; padding: .4rem .6rem; margin-bottom: .4rem; }
+}

@@ -17,6 +17,13 @@ export default function Home({ batch, batches, admin }) {
         <div className="stat"><strong>{batches}</strong> your data batches</div>
         <Load path="/api/registry">{({ patterns }) => <div className="stat"><strong>{patterns.length}</strong> patterns</div>}</Load>
       </div>
+      {batch && (
+        <section className="card">
+          <h2>Did the expected next step happen, and how soon?</h2>
+          <p>Ask one question, see the result and its limits, get it reviewed and print a report.</p>
+          <a className="button" href={at('ask')}>Ask a question</a>
+        </section>
+      )}
       <div className="cards">
         <Step n="1" title="Load data" text="Use the demo cohort or upload a FHIR Bundle." href={at('data')} action="Load data" />
         <Step n="2" title="Explore" text="See conditions, medicines, labs and each patient's timeline." href={at('population')} action="Open population" />
