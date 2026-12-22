@@ -339,3 +339,4 @@
 2026-12-22 P16.3 Feasibility job and route: eligible patients, reasons left out, coverage, follow-up, masked. 276 tests, lint, build pass. Next: P16.4.
 2026-12-22 P16.4 Template runs as a job over the eligible patients; version, parameters and masked result kept, append-only. 276 tests, lint, build pass. Next: P16.5.
 2026-12-22 P16.5 Research tab with templates grouped by mission; built-ins arrive in P16.8. Not browser-checked. 277 tests, lint, build pass. Next: P16.6.
+2026-12-22 P16.6 Map elements, set criteria, check feasibility, then run. Not browser-checked. 278 tests, lint, build pass. Next: P16.7.

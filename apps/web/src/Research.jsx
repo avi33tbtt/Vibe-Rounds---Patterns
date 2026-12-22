@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Load } from './Load.jsx';
+import ResearchSetup from './ResearchSetup.jsx';
 
 export const MISSIONS = [
   ['describe', 'Describe', 'What is in this population?'],
@@ -26,7 +27,7 @@ export function Library({ templates, onPick }) {
   ));
 }
 
-export default function Research() {
+export default function Research({ batch }) {
   const [picked, setPicked] = useState();
   return (
     <>
@@ -37,6 +38,9 @@ export default function Research() {
           <h2>{picked.title}</h2>
           <p>{picked.question}</p>
           <ul className="quiet">{picked.limits.map((l) => <li key={l}>{l}</li>)}</ul>
+          <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (
+            <ResearchSetup key={`${picked.id}.${picked.version}`} batch={batch} template={picked} elements={elements} />
+          )}</Load>
         </section>
       )}
     </>

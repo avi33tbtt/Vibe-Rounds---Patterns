@@ -1146,3 +1146,16 @@ test('research library: templates under their mission (row P16.5)', async () => 
   assert.match(html, /yours, version 2/);
   assert.doesNotMatch(html, /Compare/);
 });
+
+test('research setup: the request carries only template fields and the criteria; hidden stays hidden (row P16.6)', async () => {
+  const { requestOf } = await vite.ssrLoadModule('/src/ResearchSetup.jsx');
+  const template = { id: 'a', own: true, slots: [{ name: 'c', label: 'C' }], cohort: { include: ['c'], exclude: [] }, parameters: {} };
+  const values = { picks: { c: 's|1' }, ageMin: '18', ageMax: '', sex: [], from: '', to: '', followUp: '30' };
+  const made = requestOf(template, values, [{ system: 's', code: '1' }]);
+  assert.deepEqual([made.template.own, made.template.cohort.age, made.elements.c], [undefined, { min: 18 }, { system: 's', code: '1' }]);
+  assert.equal(requestOf(template, { ...values, picks: {} }, []), null);
+  const result = { eligible: 9, of: 20, runnable: true, left: [{ name: 'age', patients: null }], coverage: [], followUp: [] };
+  const html = await render('ResearchSetup.jsx', 'FeasibilityView', { result });
+  assert.match(html, /9 of 20/);
+  assert.match(html, /hidden/);
+});
