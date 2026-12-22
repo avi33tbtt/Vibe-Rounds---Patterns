@@ -1110,3 +1110,14 @@ test('runs side by side: newest of each version and batch, hidden stays hidden (
     assert.match(html, text);
   }
 });
+
+test('disease burden: sizes and combinations, hidden stays hidden (ND-2)', async () => {
+  const result = {
+    perPatient: [{ name: '1', patients: 12 }, { name: '2', patients: null }],
+    combinations: [{ elements: [{ system: 's', code: '1', meaning: 'Demo one' }, { system: 's', code: '2' }], patients: 7 }],
+  };
+  const html = await render('PopulationBurden.jsx', 'BurdenView', { result });
+  for (const text of [/>12</, />hidden</, /Demo one \+ s 2/, />7</]) assert.match(html, text);
+  const none = await render('PopulationBurden.jsx', 'BurdenView', { result: { perPatient: null, combinations: [] } });
+  assert.match(none, /Fewer than 5/);
+});
