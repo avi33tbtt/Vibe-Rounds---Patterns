@@ -10,7 +10,8 @@ const CHAIN_WORDS = {
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
 
 // Patients at each step (ND-2). A drop is worked out only between two counts that are shown.
-function Funnel({ steps, funnel }) {
+function Funnel({ steps, funnel, gaps }) {
+  const gap = (g) => (g ? `${g.median} (${g.q1} to ${g.q3})` : 'hidden');
   const count = (n) => n ?? 'hidden';
   const drop = (from, to) => {
     if (typeof from !== 'number' || typeof to !== 'number') return 'hidden';
@@ -22,6 +23,7 @@ function Funnel({ steps, funnel }) {
         <thead><tr>
           <th>Step</th><th className="num">Patients reaching it</th><th>Of step 1</th>
           <th className="num">Fewer than the step before</th>
+          {gaps && <th className="num">Days from the step before: median (middle half)</th>}
         </tr></thead>
         <tbody>{steps.map((step, i) => (
           <tr key={i}>
@@ -29,12 +31,14 @@ function Funnel({ steps, funnel }) {
             <td>{typeof funnel[i] === 'number' && typeof funnel[0] === 'number'
               && <meter min="0" max={funnel[0]} value={funnel[i]} aria-label={`${funnel[i]} of ${funnel[0]}`} />}</td>
             <td className="num">{i ? drop(funnel[i - 1], funnel[i]) : ''}</td>
+            {gaps && <td className="num">{i ? gap(gaps[i - 1]) : ''}</td>}
           </tr>
         ))}</tbody>
       </table></div>
       <p className="quiet">
         A patient not counted at the next step may have no record of it, too little follow-up, an unknown date or
         another order. It does not mean the step did not happen.
+        {gaps && ' Days cover only patients who reached the step, so they are no longer than the chosen window.'}
       </p>
     </>
   );
@@ -52,7 +56,7 @@ export function RunResult({ run }) {
         {result.share === null ? `Share with ${found} is hidden.`
           : `${found}: ${percent(result.share)} (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
       {result.funnel && (
-        <Funnel funnel={result.funnel} steps={[result.definition.a, ...(result.definition.via ?? []), result.definition.b]} />
+        <Funnel funnel={result.funnel} gaps={result.gaps} steps={[result.definition.a, ...(result.definition.via ?? []), result.definition.b]} />
       )}
       <div className="scroll"><table>
         <thead><tr><th>Outcome</th><th className="num">Patients</th></tr></thead>

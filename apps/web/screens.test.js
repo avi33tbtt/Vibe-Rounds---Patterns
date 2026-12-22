@@ -129,10 +129,10 @@ test('registry shows each version with its label and its runs', async () => {
 
 test('a run with a funnel shows patients at each step, and hides a drop it cannot show', async () => {
   const definition = { type: 'chain', a: { system: 's', code: '1' }, via: [{ system: 's', code: '2' }], b: { system: 's', code: '3' } };
-  const result = { definition, patientsWithA: 20, counts: {}, share: null, limits: [], funnel: [20, null, 6] };
+  const result = { definition, patientsWithA: 20, counts: {}, share: null, limits: [], funnel: [20, null, 6], gaps: [{ q1: 4, median: 9, q3: 30 }, null] };
   const run = { id: '7', version: 1, batch: '1', createdAt: '2026-12-22T10:00:00Z', result };
   const html = await render('PatternRuns.jsx', 'RunResult', { run });
-  for (const text of [/Patients reaching it/, />hidden</, /aria-label="6 of 20"/, /does not mean/]) assert.match(html, text);
+  for (const text of [/Patients reaching it/, />hidden</, /aria-label="6 of 20"/, /does not mean/, /9 \(4 to 30\)/]) assert.match(html, text);
 });
 
 test('runs of different batches sit side by side; hidden stays hidden and nothing is judged', async () => {

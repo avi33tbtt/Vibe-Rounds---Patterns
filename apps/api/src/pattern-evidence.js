@@ -1,8 +1,11 @@
 const { stepsOf } = require('../../../packages/core/patterns/definition.js');
 const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
 const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
+const { order } = require('../../../packages/core/elements/pairs.js');
+const { at } = require('../../../packages/core/labs/spread.js');
 
 const PER_CHUNK = 50;
+const DAY = 86400000;
 
 // How many steps a patient with A got through, by the same rule as the outcome, one step longer each time.
 function stepsReached({ a, b, rest, lastSeen }, rule) {
@@ -10,6 +13,30 @@ function stepsReached({ a, b, rest, lastSeen }, rule) {
   while (reached <= rest.length + 1
     && outcomeOf({ a, b, rest: rest.slice(0, reached - 1), lastSeen }, rule) === 'B after A') reached += 1;
   return reached;
+}
+
+// Days between the records that took a patient from one step to the next, by the outcome's own choice of record:
+// the first of step 2, then the first of each later step that is not before the one reached.
+function daysBetweenSteps({ a, b, rest }, reached) {
+  const days = [];
+  let [from] = a.filter(Boolean).sort();
+  for (const [i, times] of [b, ...rest].slice(0, reached - 1).entries()) {
+    const next = [...times].sort().find((t) => i === 0 || order(from, t) !== 'before');
+    days.push((Date.parse(next.slice(0, 10)) - Date.parse(from.slice(0, 10))) / DAY);
+    from = next;
+  }
+  return days;
+}
+
+// Median and middle half of each gap, nearest rank. tallies: per gap, { days: patients }. A gap reached by
+// under 5 patients gives nothing (ND-2). No shortest or longest, which would be one patient's own.
+function gapsOf(tallies) {
+  return tallies.map((tally) => {
+    const values = Object.entries(tally).flatMap(([days, n]) => Array(n).fill(Number(days))).sort((x, y) => x - y);
+    if (values.length < 5) return null;
+    const [q1, median, q3] = [0.25, 0.5, 0.75].map((p) => at(values, p));
+    return { q1, median, q3 };
+  });
 }
 
 // Patients at each step, safe to store (ND-2). A number, '<5', or null: hidden because it would show a drop
@@ -48,7 +75,7 @@ async function readTimes(db, batch, definition, offset, limit) {
 }
 
 // Tests one pattern version on one batch (ND-11, ND-18). params: { pattern, version, batch, patients }.
-// Only outcome states are kept between chunks, never a patient's times. The result is already masked (ND-2).
+// Only outcome states and tallies are kept between chunks, never a patient's times. The result is already masked (ND-2).
 const patternEvidenceJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
@@ -57,7 +84,8 @@ const patternEvidenceJob = {
       const { rows } = await db.query('SELECT definition, hash FROM pattern_version WHERE pattern_id = $1 AND version = $2',
         [p.pattern, p.version]);
       if (!rows[0]) throw new Error('No such pattern version');
-      state = { ...rows[0], states: [], reached: stepsOf(rows[0].definition).map(() => 0) };
+      state = { ...rows[0], states: [], reached: stepsOf(rows[0].definition).map(() => 0),
+        gaps: stepsOf(rows[0].definition).slice(1).map(() => ({})) };
     }
     const { definition } = state;
     const rule = { windowDays: definition.windowDays, minFollowUpDays: definition.minFollowUpDays };
@@ -68,6 +96,10 @@ const patternEvidenceJob = {
       // A job begun before the funnel has no tally, and gets none rather than a part one.
       const reached = state.reached ? stepsReached(patient, rule) : 0;
       for (let i = 0; i < reached; i += 1) state.reached[i] += 1;
+      if (!state.gaps || reached < 2) continue;
+      for (const [i, days] of daysBetweenSteps(patient, reached).entries()) {
+        state.gaps[i][days] = (state.gaps[i][days] ?? 0) + 1;
+      }
     }
     return state;
   },
@@ -76,6 +108,7 @@ const patternEvidenceJob = {
     return {
       pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
       ...evidence, ...(state.reached && { funnel: funnelOf(state.reached, evidence.counts) }),
+      ...(state.gaps && { gaps: gapsOf(state.gaps) }),
     };
   },
   // Called just before the job ends. Adds the run to the append-only table once, and only while this worker still
@@ -94,4 +127,4 @@ const patternEvidenceJob = {
   },
 };
 
-module.exports = { patternEvidenceJob, funnelOf };
+module.exports = { patternEvidenceJob, funnelOf, gapsOf };

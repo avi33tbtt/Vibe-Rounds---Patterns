@@ -5,7 +5,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { addJob, cancelJob, getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
-const { patternEvidenceJob, funnelOf } = require('../src/pattern-evidence.js');
+const { patternEvidenceJob, funnelOf, gapsOf } = require('../src/pattern-evidence.js');
 const { definePattern } = require('../../../packages/core/patterns/definition.js');
 const { evidenceOf } = require('../../../packages/core/patterns/evidence.js');
 const { generateCohort } = require('../../../packages/core/patterns/cohort.js');
@@ -53,7 +53,7 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     assert.deepEqual([job.state, job.progress, job.total], ['done', 6, 6]);
     const expected = evidenceOf(cohort.patients, definition);
     assert.deepEqual(job.result, { pattern: { id: mine, version: 1, hash }, batch: big, definition, ...expected,
-      funnel: [expected.patientsWithA, expected.counts['B after A']] });
+      funnel: [expected.patientsWithA, expected.counts['B after A']], gaps: job.result.gaps });
     const [stored] = await runs();
     assert.deepEqual([stored.owner, stored.pattern_id, stored.version, stored.batch_id], ['ann', mine, 1, big]);
     assert.deepEqual(stored.result, { ...job.result, job: run });
@@ -104,7 +104,7 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     const chain = await newBatch('chain');
     await put(chain, Array.from({ length: 20 }, (_, i) => [
       rec(`c${i}`, '1', '2020-01-01'), ...(i < 12 ? [rec(`c${i}`, '2', '2020-02-01')] : []),
-      ...(i < 6 ? [rec(`c${i}`, '3', '2020-03-01')] : []), seen(`c${i}`, '2021-01-01'),
+      ...(i < 6 ? [rec(`c${i}`, '3', '2020-01-15'), rec(`c${i}`, '3', `2020-02-${11 + i}`)] : []), seen(`c${i}`, '2021-01-01'),
     ]).flat());
     const three = definePattern({ steps: ['1', '2', '3'].map((code) => ({ system: 's', code })) });
     const long = await newPattern('ann');
@@ -112,7 +112,10 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
       [long, three.definition, three.hash]);
     const last = await addJob(db, 'ann', 'pattern-evidence', { pattern: long, version: 2, batch: chain, patients: 20 });
     await runOne(db);
-    assert.deepEqual((await getJob(db, last, 'ann')).result.funnel, [20, 12, 6]);
+    const { result } = await getJob(db, last, 'ann');
+    assert.deepEqual(result.funnel, [20, 12, 6]);
+    // Step 3 is taken from the first record not before step 2 (10 to 15 days), not the earlier one.
+    assert.deepEqual(result.gaps, [{ q1: 31, median: 31, q3: 31 }, { q1: 11, median: 12, q3: 14 }]);
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();
@@ -125,4 +128,8 @@ test('funnel: no count under 5, and no drop under 5 to work out by subtraction (
   assert.deepEqual(funnelOf([20, 9, 7], { 'B after A': 7 }), [20, null, 7]); // 2 stopped after step 2
   assert.deepEqual(funnelOf([30, 22, 19, 9], { 'B after A': 9 }), [30, 22, null, 9]);
   assert.deepEqual(funnelOf([20, 12, 3], { 'B after A': '<5' }), [20, 12, '<5']);
+});
+
+test('gaps: median and middle half; nothing for a gap under 5 patients (ND-2)', () => {
+  assert.deepEqual(gapsOf([{ 1: 2, 10: 2, 90: 1 }, { 5: 4 }, {}]), [{ q1: 1, median: 10, q3: 10 }, null, null]);
 });
