@@ -24,3 +24,12 @@ test('anything outside the fixed list is refused (ND-46)', () => {
     { cohort: { age: { min: 50, max: 40 } } }, { parameters: { owner: 'ben' } },
   ]) assert.throws(() => cleanTemplate({ ...good, ...change }), undefined, JSON.stringify(change));
 });
+
+test('a template may name one of the four categories and no other (row P18.1)', () => {
+  const base = { id: 'a', version: 1, title: 't', question: 'q', mission: 'describe', steps: [{ op: 'coverage' }], limits: ['l'] };
+  const { cleanTemplate: clean, CATEGORIES } = require('./template.js');
+  assert.deepEqual(CATEGORIES, ['outcomes', 'comparison', 'pathway', 'surveillance']);
+  assert.equal(clean({ ...base, category: 'pathway' }).category, 'pathway');
+  assert.equal(Object.hasOwn(clean(base), 'category'), false);
+  assert.throws(() => clean({ ...base, category: 'billing' }), /Unknown category/);
+});

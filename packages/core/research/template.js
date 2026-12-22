@@ -2,6 +2,9 @@
 // SQL, script or an unknown field, is refused.
 const MISSIONS = ['describe', 'characterize', 'compare', 'discover', 'investigate'];
 
+// What a question is about (row P18.1, ND-48). A mission says what kind of analysis it is.
+const CATEGORIES = ['outcomes', 'comparison', 'pathway', 'surveillance'];
+
 // Operation -> whether it works on one element slot. Each reuses an analysis the app already has.
 const OPERATIONS = {
   coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true,
@@ -65,10 +68,11 @@ function cleanCohort(cohort, slots) {
 
 // The template with only known, checked fields, or throws with what is wrong.
 function cleanTemplate(template) {
-  const t = only(template, ['id', 'version', 'title', 'question', 'mission', 'slots', 'cohort', 'parameters', 'steps', 'limits'],
+  const t = only(template, ['id', 'version', 'title', 'question', 'mission', 'category', 'slots', 'cohort', 'parameters', 'steps', 'limits'],
     'template');
   if (typeof t.id !== 'string' || !/^[a-z0-9-]{1,60}$/.test(t.id)) fail('id needs small letters, digits and hyphens');
   if (!MISSIONS.includes(t.mission)) fail('Unknown mission');
+  if (t.category !== undefined && !CATEGORIES.includes(t.category)) fail('Unknown category');
   const slots = list(t.slots ?? [], MOST_SLOTS, 'slots').map((slot) => {
     const { name, label } = only(slot, ['name', 'label'], 'slot');
     if (typeof name !== 'string' || !/^[a-z][a-zA-Z0-9]{0,30}$/.test(name)) fail('A slot name is one plain word');
@@ -91,7 +95,7 @@ function cleanTemplate(template) {
   if (!steps.length) fail('A template needs at least 1 step');
   return {
     id: t.id, version: whole(t.version, 1, 1e6, 'version'), title: text(t.title, 'title', 120),
-    question: text(t.question, 'question'), mission: t.mission, slots, cohort: cleanCohort(t.cohort ?? {}, names),
+    question: text(t.question, 'question'), mission: t.mission, ...(t.category && { category: t.category }), slots, cohort: cleanCohort(t.cohort ?? {}, names),
     parameters: {
       minFollowUpDays: whole(minFollowUpDays, 0, 36500, 'minFollowUpDays'),
       windowDays: whole(windowDays, 1, 36500, 'windowDays'),
@@ -100,4 +104,4 @@ function cleanTemplate(template) {
   };
 }
 
-module.exports = { cleanTemplate, cleanCohort, MISSIONS, OPERATIONS };
+module.exports = { cleanTemplate, cleanCohort, MISSIONS, OPERATIONS, CATEGORIES };
