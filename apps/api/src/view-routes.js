@@ -81,7 +81,7 @@ function viewRouter(db) {
   router.get('/api/batches/:batch/investigations', async (req, res) => {
     const { rows } = await db.query(
       `SELECT id, name, state, created_at AS "createdAt" FROM saved_investigation
-       WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100`,
+       WHERE owner = $1 AND batch_id = $2 AND state->>'kind' IS NULL ORDER BY id DESC LIMIT 100`,
       [res.locals.user, req.params.batch]);
     res.json({ investigations: rows });
   });
@@ -104,6 +104,33 @@ function viewRouter(db) {
       `INSERT INTO saved_investigation (owner, batch_id, name, state) VALUES ($1, $2, $3, $4) RETURNING id`,
       [res.locals.user, batch, title, JSON.stringify(state)]);
     res.locals.auditDetail = { batch, investigation: rows[0].id };
+    res.status(201).json(rows[0]);
+  });
+
+  // Saved similar views (row P13.18): the conditions only, in the same table, marked by kind.
+  router.get('/api/batches/:batch/similar-views', async (req, res) => {
+    const { rows } = await db.query(
+      `SELECT id, name, state->'request' AS request, created_at AS "createdAt" FROM saved_investigation
+       WHERE owner = $1 AND batch_id = $2 AND state->>'kind' = 'similar' ORDER BY id DESC LIMIT 100`,
+      [res.locals.user, req.params.batch]);
+    res.json({ views: rows });
+  });
+
+  router.post('/api/batches/:batch/similar-views', express.json({ limit: '32kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const title = typeof req.body?.name === 'string' ? req.body.name.trim() : '';
+    if (!title || title.length > 120) return void res.status(400).json({ error: 'name needs 1 to 120 characters' });
+    let request;
+    try {
+      // Only the fields a lens reads are kept, whatever else was sent.
+      request = cleanRequest(req.body.request);
+    } catch (error) {
+      return void res.status(400).json({ error: error.message });
+    }
+    const { rows } = await db.query(
+      `INSERT INTO saved_investigation (owner, batch_id, name, state) VALUES ($1, $2, $3, $4) RETURNING id`,
+      [res.locals.user, batch, title, JSON.stringify({ kind: 'similar', request })]);
+    res.locals.auditDetail = { batch, view: rows[0].id };
     res.status(201).json(rows[0]);
   });
 

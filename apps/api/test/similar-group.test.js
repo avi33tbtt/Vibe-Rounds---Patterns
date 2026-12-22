@@ -112,6 +112,15 @@ test('similar group over two chunks: who and why, group beside batch, small grou
     assert.deepEqual(sided.sides.map((s) => s.patients), [20, 10]);
     assert.deepEqual(sided.rows.find((r) => r.code === 'm').cells.map((c) => c.patients), [10, 0]);
     assert.equal((await post({ mode: 'all', features: [has('a')], split: { by: 'x' } })).status, 400);
+    // A saved view keeps the conditions only, apart from other saved investigations.
+    const views = (path = 'similar-views', body) => fetch(`http://localhost:${server.address().port}/api/batches/${batch}/${path}`,
+      body && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const kept = { mode: 'all', features: [{ ...has('a'), patient: 'p00' }] };
+    assert.equal((await views('similar-views', { name: ' A ', request: kept })).status, 201);
+    assert.equal((await views('similar-views', { name: 'B', request: { mode: 'all', features: [] } })).status, 400);
+    const [saved] = (await (await views()).json()).views;
+    assert.deepEqual([saved.name, saved.request], ['A', { mode: 'all', features: [has('a')] }]);
+    assert.deepEqual((await (await views('investigations')).json()).investigations, []);
     user = 'bob';
     assert.equal((await post({ mode: 'all', features: [has('a')] })).status, 404);
   } finally {

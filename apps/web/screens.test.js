@@ -1059,3 +1059,25 @@ test('heatmap: a square for each recorded element, with its name (row P13.17)', 
   const html = (await render('SimilarHeatmap.jsx', 'Heatmap', { result: { batch: 2, patients: 9, heatmap } })).replaceAll('<!-- -->', '');
   for (const words of [/Alpha recorded/, /No record of Alpha/, /#\/2\/patients\/p%201/, /first 2 of 9/]) assert.match(html, words);
 });
+
+test('saved views come back as chips, and draft a pattern (row P13.18)', async () => {
+  const { stateOf, startsOf, patternOf } = await vite.ssrLoadModule('/src/SimilarSaved.jsx');
+  const { requestOf } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const elements = [{ system: 's', code: 'a', meaning: 'Alpha' }, { system: 's', code: 'b', meaning: 'Beta' }];
+  const [a, b] = elements.map(({ system, code }) => ({ system, code }));
+  const saved = { mode: 'all', features: [
+    { lens: 'profile', elements: [a], overlap: 0.6 }, { lens: 'sequence', elements: [a, b], within: 30 },
+    { lens: 'diagnosis', ...b, require: true },
+  ] };
+  const state = stateOf(saved, elements);
+  assert.equal(state.chips[0].meaning, 'Alpha');
+  // Round trip: what is opened asks for the same group.
+  assert.deepEqual(requestOf(state), saved);
+  assert.equal(stateOf({ ...saved, split: { by: 'age' } }, elements).splitBy, '["age"]');
+  const [first, order] = startsOf(state.chips);
+  assert.equal(patternOf(first, null, 1), null);
+  assert.deepEqual(patternOf(order, null, 1),
+    { name: 'Alpha then Beta', foundIn: 1, definition: { steps: [a, b], windowDays: 30 } });
+  const html = await render('SimilarSaved.jsx', 'Brief', { result: { patients: '<5' } });
+  assert.match(html, /Fewer than 5/);
+});

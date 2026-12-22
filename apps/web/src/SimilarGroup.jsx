@@ -9,6 +9,7 @@ import { AgeSex, AgeSexPicker, ageSexText } from './SimilarAge.jsx';
 import { EventPicker, Treatments, eventText } from './SimilarTreatments.jsx';
 import { SplitPicker, SplitView, splitOfValue } from './SimilarSplit.jsx';
 import { Heatmap } from './SimilarHeatmap.jsx';
+import SimilarSaved, { stateOf } from './SimilarSaved.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -159,6 +160,14 @@ export default function SimilarGroup({ batch, elements }) {
       text: `${MODES[mode]}: ${chips.map((c) => `${c.exclude ? 'without ' : ''}${featureText(c)}`).join(', ')}`,
     })),
   };
+  const open = (saved) => {
+    const state = stateOf(saved, elements);
+    setMode(state.mode);
+    setK(state.k);
+    setOverlap(state.overlap);
+    setSplitBy(state.splitBy);
+    change(state.chips);
+  };
   const back = (i) => {
     const step = steps[i];
     setSteps(steps.slice(0, i + 1));
@@ -200,6 +209,7 @@ export default function SimilarGroup({ batch, elements }) {
         onRemove={(c) => setChips(chips.filter((x) => chipKey(x) !== chipKey(c)))} />
       <SplitPicker elements={elements} value={splitBy} onChange={(value) => { setSplitBy(value); setAuto(false); }} />
       {note && <p className="warn" role="alert">{note}</p>}
+      <SimilarSaved batch={batch} request={request} chips={chips} elements={elements} onOpen={open} />
       <Trail steps={steps} onBack={back} />
       {request && (
         <GroupActions.Provider value={actions}>

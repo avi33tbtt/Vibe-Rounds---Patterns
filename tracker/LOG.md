@@ -311,3 +311,4 @@
 2026-12-22 P13.16 Split group by element, age, sex or latest lab flag; sides beside each other, masked; not browser-checked. 249 tests, lint, build pass. Next: P13.17.
 2026-12-22 P13.15 fix: start from a patient read a count, not their elements; a split adds no trail step. Browser click-through on demo data.
 2026-12-22 P13.17 Heatmap tab: listed patients by up to 20 safe elements, like rows together. 252 tests, lint, build pass. Next: P13.18.
+2026-12-22 P13.18 Save similar views (conditions only), open them, compare two side by side, draft a pattern from one. 253 tests, lint, build pass. Next: P13.19.
