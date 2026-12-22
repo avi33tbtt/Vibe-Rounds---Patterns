@@ -1,7 +1,7 @@
 # Phase P18: Research categories
 
 Goal and exit: `plan/15-research-categories.md`. Added by the owner on 2026-12-22. LOCKED until the owner
-says "start phase P18". ND-48 is PROPOSED.
+says "start phase P18". ND-48 accepted 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
