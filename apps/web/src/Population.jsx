@@ -5,6 +5,7 @@ import { Count } from './Explore.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
 import { BurdenView } from './PopulationBurden.jsx';
+import { LabSummaryView } from './PopulationLabs.jsx';
 import ElementDetail from './ElementDetail.jsx';
 import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
@@ -51,6 +52,8 @@ export default function Population({ batch }) {
       <Count batch={batch} element={{}} kind="population/overview" label="Show overview" Result={OverviewView} />
       <h2>Disease burden</h2>
       <Count batch={batch} element={{}} kind="population/burden" label="Show disease burden" Result={BurdenView} />
+      <h2>Lab summary</h2>
+      <Count batch={batch} element={{}} kind="population/labs" label="Show lab summary" Result={LabSummaryView} />
       <h2>Heatmaps</h2>
       <Count batch={batch} element={{}} kind="population/groups" label="Show heatmaps" Result={HeatmapsView} />
       <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments, observations }) => (

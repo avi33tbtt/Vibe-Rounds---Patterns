@@ -1121,3 +1121,14 @@ test('disease burden: sizes and combinations, hidden stays hidden (ND-2)', async
   const none = await render('PopulationBurden.jsx', 'BurdenView', { result: { perPatient: null, combinations: [] } });
   assert.match(none, /Fewer than 5/);
 });
+
+test('lab summary: one row per unit, shares and trends, hidden stays hidden (ND-2, ND-6)', async () => {
+  const lab = {
+    system: 's', code: '1', meaning: 'Demo test', unit: null, patients: 20,
+    range: { judged: 10, above: { patients: 5, share: 0.5 }, below: { patients: null, share: null } },
+    trends: [{ name: 'rising', patients: 12 }, { name: 'steady', patients: null }],
+  };
+  const html = await render('PopulationLabs.jsx', 'LabSummaryView', { result: { tests: [lab] } });
+  for (const text of [/Demo test/, /no unit/, /5 \(50\.0%\)/, />hidden</, />12</]) assert.match(html, text);
+  assert.match(await render('PopulationLabs.jsx', 'LabSummaryView', { result: { tests: [] } }), /No numeric result/);
+});

@@ -328,3 +328,4 @@
 2026-12-22 P15.2 Conditions per patient and commonest whole combinations (clinical conditions), job and route, masked; 265 tests, lint, build pass. Next: P15.3.
 2026-12-22 P15.3 Disease burden section on Population: conditions per patient and combinations; 266 tests, lint, build pass; not browser-checked. Next: P15.4.
 2026-12-22 P15.4 Lab summary job and route: per test and unit, above/below range shares and trend mix, masked; 267 tests, lint, build pass. Next: P15.5.
+2026-12-22 P15.5 Lab summary table on Population; 268 tests, lint, build pass; not browser-checked. Next: P15.6.
