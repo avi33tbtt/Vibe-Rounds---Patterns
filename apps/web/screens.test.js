@@ -866,3 +866,14 @@ test('compare groups: one column per group, a hidden group stays hidden (ND-2)',
     assert.match(html, text);
   }
 });
+
+test('population overview: totals, age and sex, hidden stays hidden (ND-2)', async () => {
+  const spread = { average: 50.5, q1: 35, median: 50, q3: 65, range: [25, 76] };
+  const result = {
+    patients: 60, records: 90, first: '2019-01-01', last: '2020-06-01', recordsPerPatient: spread, age: spread,
+    ageKnown: [{ name: 'known', patients: 60 }], sex: [{ name: 'female', patients: 55 }, { name: 'male', patients: null }],
+  };
+  const html = await render('PopulationOverview.jsx', 'OverviewView', { result });
+  for (const text of [/Patients: 60/, /Range 25 to 76/, />female</, />hidden</]) assert.match(html, text);
+  assert.match(await render('PopulationOverview.jsx', 'OverviewView', { result: { patients: '<5' } }), /Fewer than 5/);
+});

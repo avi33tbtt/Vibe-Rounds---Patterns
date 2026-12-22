@@ -245,6 +245,15 @@ function viewRouter(db) {
     });
   });
 
+  // Starts the population overview (row P12.16): totals, dates, age and sex. Owner only.
+  router.post('/api/batches/:batch/population/overview', async (req, res) => {
+    const { batch } = res.locals;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-overview', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.
   router.post('/api/batches/:batch/population/treatment-pairs', async (req, res) => {
     const { batch } = req.params;

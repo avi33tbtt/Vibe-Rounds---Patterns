@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-21.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P12.16 | Population: overview with age and sex | S | P12.15 | §16, ND-2 | TODO |
 | P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | SPLIT |
 | P12.17a | Core and API: condition and finding by age band and by sex | S | P12.15 | §16, ND-2 | TODO |
 | P12.17b | Core and API: condition by condition and condition by year | S | P12.15 | §16, ND-2 | TODO |

@@ -2,6 +2,7 @@ import { Load } from './Load.jsx';
 import { codeText } from './words.js';
 import PopulationPairs from './PopulationPairs.jsx';
 import { Count } from './Explore.jsx';
+import { OverviewView } from './PopulationOverview.jsx';
 import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
 
@@ -43,6 +44,8 @@ export function PopulationGroups({ groups, empty }) {
 export default function Population({ batch }) {
   return (
     <>
+      <h2>Overview</h2>
+      <Count batch={batch} element={{}} kind="population/overview" label="Show overview" Result={OverviewView} />
       <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{({ conditions, treatments, observations }) => (
         <>
           <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>

@@ -9,6 +9,7 @@ const { labDetailJob, labGroupsJob } = require('./lab-detail.js');
 const { patternEvidenceJob, patternNextJob, patternPatientsJob } = require('./pattern-evidence.js');
 const { patternGroupsJob } = require('./pattern-groups.js');
 const { populationPairsJob } = require('./population-pairs.js');
+const { populationOverviewJob } = require('./population-overview.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
 // A job kind is a number of chunks. Each chunk must finish well within STALE_SECONDS.
@@ -28,7 +29,7 @@ const testJob = {
 };
 
 const handlers = {
-  test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'pattern-evidence': patternEvidenceJob,
+  test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'pattern-evidence': patternEvidenceJob,
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   'ai-test': aiTestJob(),

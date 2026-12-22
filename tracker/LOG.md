@@ -285,3 +285,4 @@
 2026-12-22 P12.15 Age and sex reader readDemographics; age at latest dated record; partial birth date from 1 Jan; 71 tests, lint pass. Next: P12.14a.
 2026-12-22 P12.14a API only: POST /api/pattern-groups {definition,batch,by,element}; small groups hidden; 77 tests, lint pass. Next: P12.14b.
 2026-12-22 P12.14b Compare groups on the pattern form, side by side; 77 web tests, lint, build pass; flow checked in jsdom, not a real browser. Next: P12.16.
+2026-12-22 P12.16 Population overview job and screen; age range starts 5th from each end (ND-2); 126 tests, lint, build pass; not browser-checked. Next: P12.17a.
