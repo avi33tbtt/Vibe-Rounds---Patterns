@@ -1093,3 +1093,20 @@ test('discovered chains: listed with counts, hidden stays hidden, and one opens 
   const form = await render('Patterns.jsx', 'PatternForm', { elements: [element], onSave() {}, draft });
   for (const text of [/Then, step 3/, /value="30"/, />Save pattern</]) assert.match(form, text);
 });
+
+test('runs side by side: newest of each version and batch, hidden stays hidden (ND-2)', async () => {
+  const a = { system: 'http://loinc.org', code: '1' };
+  const run = (id, version, batch) => ({
+    id, version, batch, batchName: `b${batch}`, discovery: batch === '1', createdAt: '2026-12-22T00:00:00Z',
+    result: {
+      definition: { a, b: { ...a, code: '2' }, windowDays: 90, minFollowUpDays: 90 }, patientsWithA: 40,
+      counts: { 'B after A': '<5' }, share: null, interval: null, funnel: [40, '<5'],
+    },
+  });
+  const { firstPick } = await vite.ssrLoadModule('/src/CompareRuns.jsx');
+  assert.deepEqual(firstPick([run('5', 2, '1'), run('4', 2, '1'), run('3', 1, '1'), run('2', 1, '2')]), ['5', '3', '2']);
+  const html = await render('CompareRuns.jsx', 'RunTable', { runs: [run('5', 2, '1'), run('2', 1, '2')] });
+  for (const text of [/Run (<!-- -->)?5/, /b1 \(found here, not a test\)/, />hidden</, /&lt;5/, /Patients reaching step 2/]) {
+    assert.match(html, text);
+  }
+});

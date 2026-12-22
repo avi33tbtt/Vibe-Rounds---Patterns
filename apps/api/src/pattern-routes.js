@@ -241,8 +241,10 @@ function patternRouter(db) {
   });
 
   // Stored runs are never replaced: every run of a pattern is listed, newest first (ND-18).
-  const RUN = `SELECT id, version, batch_id AS batch, created_at AS "createdAt", result FROM evidence_run
-    WHERE pattern_id = $1 AND owner = $2`;
+  const RUN = `SELECT id, version, batch_id AS batch, created_at AS "createdAt", result,
+      (SELECT name FROM batch b WHERE b.id = evidence_run.batch_id) AS "batchName",
+      batch_id IS NOT DISTINCT FROM (SELECT found_in_batch FROM pattern p WHERE p.id = evidence_run.pattern_id) AS discovery
+    FROM evidence_run WHERE pattern_id = $1 AND owner = $2`;
 
   router.get('/api/patterns/:id/runs', async (req, res) => {
     const id = asId(req.params.id);
