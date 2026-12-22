@@ -1,4 +1,4 @@
-const { stepsOf } = require('../../../packages/core/patterns/definition.js');
+const { stepsOf, elementsOf } = require('../../../packages/core/patterns/definition.js');
 const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
 const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
 const { order } = require('../../../packages/core/elements/pairs.js');
@@ -67,7 +67,7 @@ async function readTimes(db, batch, definition, offset, limit) {
        GREATEST(max(r.time_start COLLATE "C"), max(r.time_end COLLATE "C")) AS "lastSeen"
      FROM element_record r JOIN slice USING (patient_id) LEFT JOIN step s ON s.system = r.system AND s.code = r.code
      WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
-    [batch, limit, offset, JSON.stringify(steps.map((step, i) => ({ i, ...step })))]);
+    [batch, limit, offset, JSON.stringify(steps.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element }))))]);
   return rows.map(({ hits, lastSeen }) => {
     const [a, b, ...rest] = steps.map((_, i) => hits.filter(([at]) => at === i).map(([, time]) => time));
     return { a, b, rest, lastSeen };

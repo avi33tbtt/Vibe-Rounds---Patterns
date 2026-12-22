@@ -116,6 +116,29 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     assert.deepEqual(result.funnel, [20, 12, 6]);
     // Step 3 is taken from the first record not before step 2 (10 to 15 days), not the earlier one.
     assert.deepEqual(result.gaps, [{ q1: 31, median: 31, q3: 31 }, { q1: 11, median: 12, q3: 14 }]);
+    // "Any of these": either element takes the step, the first of them counts, and an undated one is "unknown".
+    const [x1, x2, x3] = ['1', '2', '3'].map((code) => ({ system: 's', code }));
+    const either = definePattern({ a: x1, b: { anyOf: [x3, x2, x3] } });
+    assert.deepEqual(either.definition.b, { anyOf: [x2, x3] });
+    assert.equal(definePattern({ a: x1, b: { anyOf: [x2, x3] } }).hash, either.hash);
+    assert.equal(definePattern({ a: x1, b: { anyOf: [x2] } }).hash, hash);
+    for (const b of [{ anyOf: [] }, { anyOf: [x2, {}] }, { ...x2, anyOf: [x3] }, { anyOf: [x1, x2] }]) {
+      assert.throws(() => definePattern({ a: x1, b }));
+    }
+    const any = await newBatch('any');
+    await put(any, [
+      rec('p1', '1', '2020-01-01'), rec('p1', '2', '2020-02-01'),
+      rec('p2', '1', '2020-01-01'), rec('p2', '3', '2020-02-01'),
+      rec('p3', '1', '2020-01-01'), rec('p3', '2', '2020-02-01'), rec('p3', '3', '2019-12-01'),
+      rec('p4', '1', '2020-01-01'), rec('p4', '2', '2020-02-01'), rec('p4', '3', null),
+      rec('p5', '1', '2020-01-01'), seen('p5', '2021-01-01'),
+    ]);
+    const or = await newPattern('ann');
+    await db.query('INSERT INTO pattern_version (pattern_id, version, definition, hash) VALUES ($1, 2, $2, $3)',
+      [or, either.definition, either.hash]);
+    assert.deepEqual((await patternEvidenceJob.chunk(0, { pattern: or, version: 2, batch: any, patients: 5 }, undefined, db)).states,
+      ['B after A', 'B after A', 'B before A', 'unknown', 'no B recorded']);
+
   } finally {
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
     await db.end();

@@ -272,3 +272,4 @@
 2026-12-22 P12.12a Per-step windows in core; API takes stepWindows, screens show only the longest until P12.12c; 197 tests (DB too), lint pass. Next: P12.12b.
 2026-12-22 P12.12b was bigger than S: split, absent steps now P12.12d (BLOCKED on ND-49, PROPOSED), its screen P12.12e. Tracker only. Next: P12.12b.
 2026-12-22 Owner: accept ND-49; P12.12d unblocked. Tracker only.
+2026-12-22 P12.12b Any-of steps in core and job; AI payload refuses them; screens show No code until P12.12c; 197 tests (DB too), lint pass. Next: P12.12d.

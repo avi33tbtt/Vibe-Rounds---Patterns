@@ -5,6 +5,26 @@ const text = (v) => typeof v === 'string' && v.trim() !== '' && v.length <= 255;
 const days = (v) => Number.isInteger(v) && v >= 1 && v <= 36500;
 
 const MOST_STEPS = 50; // a guard on query size, not a clinical rule
+const MOST_ANY = 20; // the same, for the elements of one "any of these" step
+
+// The elements of a step: one, or each of an "any of these" step.
+const elementsOf = (step) => step.anyOf ?? [step];
+const keyOf = ({ system, code }) => JSON.stringify([system, code]);
+
+// One element, or { anyOf: [elements] }, sorted and without repeats so the order given changes nothing.
+function cleanStep(side, number) {
+  const element = (e) => {
+    if (!text(e?.system) || !text(e?.code)) throw new Error(`Step ${number} needs a system and a code`);
+    return { code: e.code, system: e.system };
+  };
+  if (side?.anyOf === undefined) return element(side);
+  if (!Array.isArray(side.anyOf) || !side.anyOf.length || side.anyOf.length > MOST_ANY || side.system || side.code) {
+    throw new Error(`Step ${number} needs either one element or 1 to ${MOST_ANY} elements in anyOf`);
+  }
+  const found = new Map(side.anyOf.map(element).map((e) => [keyOf(e), e]));
+  const list = [...found.keys()].sort().map((key) => found.get(key));
+  return list.length > 1 ? { anyOf: list } : list[0];
+}
 
 // Every step of a stored definition, in order.
 const stepsOf = ({ a, b, via = [] }) => [a, ...via, b];
@@ -15,11 +35,9 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   if (!Array.isArray(steps) || steps.length < 2 || steps.length > MOST_STEPS) {
     throw new Error(`A pattern needs 2 to ${MOST_STEPS} steps`);
   }
-  const clean = steps.map((side, i) => {
-    if (!text(side?.system) || !text(side?.code)) throw new Error(`Step ${i + 1} needs a system and a code`);
-    return { code: side.code, system: side.system };
-  });
-  if (clean.some((s, i) => i && s.system === clean[i - 1].system && s.code === clean[i - 1].code)) {
+  const clean = steps.map((side, i) => cleanStep(side, i + 1));
+  const shared = (one, other) => elementsOf(one).some((e) => elementsOf(other).some((o) => keyOf(o) === keyOf(e)));
+  if (clean.some((s, i) => i && shared(s, clean[i - 1]))) {
     throw new Error('Steps next to each other must be different elements');
   }
   if (!days(windowDays) || !days(minFollowUpDays)) throw new Error('Days must be a whole number from 1 to 36500');
@@ -39,4 +57,4 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   return { definition, hash: createHash('sha256').update(JSON.stringify(definition)).digest('hex') };
 }
 
-module.exports = { definePattern, stepsOf };
+module.exports = { definePattern, stepsOf, elementsOf };

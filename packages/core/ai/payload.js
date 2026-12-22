@@ -14,7 +14,8 @@ const ratio = (x) => (x === null || (typeof x === 'number' && x >= 0 && x <= 1) 
 function buildPayload({ definition, result, names = {} }) {
   const side = (which) => {
     const { system, code } = definition[which];
-    if (!SYSTEM.test(system) || !CODE.test(code)) refuse(`the ${which} code is not shaped like a code`);
+    // An "any of these" step has no one code, and is not sent as if it had.
+    if (!system || !code || !SYSTEM.test(system) || !CODE.test(code)) refuse(`the ${which} code is not shaped like a code`);
     return { system, code, name: typeof names[which] === 'string' ? names[which].slice(0, 200) : null };
   };
   const days = (n) => (Number.isInteger(n) ? n : refuse('a number of days'));
