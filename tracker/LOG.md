@@ -352,3 +352,4 @@
 2026-12-22 P17.1 Agent step schema: one listed operation or finish, else refused whole. 285 tests, lint pass. Next: P17.2.
 2026-12-22 P17.2 Operation registry: checked arguments, runs as research templates; similar not offered (needs a patient). 287 tests, lint pass. Next: P17.3.
 2026-12-22 P17.3 Model view: listed fields only, under 5 masked, near-equal cohorts withheld. Per-element subtraction not checked. 289 tests, lint pass. Next: P17.4.
+2026-12-22 P17.4 Agent run and step records, job that resumes after stored steps, owner-only routes; registered in runner by P17.6. 290 tests, lint pass. Next: P17.5.
