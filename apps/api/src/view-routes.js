@@ -10,6 +10,7 @@ const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = requir
 const { getBatch } = require('./batches.js');
 const { cleanRequest } = require('./similar-group.js');
 const { addJob } = require('./jobs.js');
+const { researchParams } = require('./research.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 const { countEveryone } = require('./population-coverage.js');
 const { cleanFilter, selectPatients, UNSAFE } = require('./population-filter.js');
@@ -305,6 +306,20 @@ function viewRouter(db) {
     res.locals.auditDetail = { ...res.locals.auditDetail, job };
     res.status(202).json({ job });
   }
+
+  // Starts the feasibility check of a template (row P16.3). Body: { template, elements }. Owner only.
+  router.post('/api/batches/:batch/research/feasibility', express.json({ limit: '16kb' }), async (req, res) => {
+    const { batch } = req.params;
+    let params;
+    try {
+      params = await researchParams(db, batch, req.body);
+    } catch (error) {
+      return void res.status(400).json({ error: error.message });
+    }
+    const job = await addJob(db, res.locals.user, 'research-feasibility', params);
+    res.locals.auditDetail = { batch, job, template: params.template.id };
+    res.status(202).json({ job });
+  });
 
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).
   async function tables(req, res, patients) {

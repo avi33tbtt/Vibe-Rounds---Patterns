@@ -1,0 +1,69 @@
+const { pathToFileURL } = require('node:url');
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const pg = require('pg');
+const express = require('express');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { getJob } = require('../src/jobs.js');
+const { runOne } = require('../src/runner.js');
+const { storeResources } = require('../src/batches.js');
+const { viewRouter } = require('../src/view-routes.js');
+
+const url = process.env.TEST_DATABASE_URL;
+const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
+
+const template = {
+  id: 'profile', version: 1, title: 'Profile', question: 'Who has it?', mission: 'characterize',
+  slots: [{ name: 'condition', label: 'The condition' }], cohort: { include: ['condition'] },
+  steps: [{ op: 'overview' }, { op: 'coverage' }], limits: ['Describes records only.'],
+};
+
+test('research: feasibility over two chunks, and bad input is refused', { skip }, async () => {
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `research_${process.pid}_${Date.now()}`;
+  let server;
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
+    const { rows: [{ id: batch }] } = await db.query(
+      `INSERT INTO batch (name, suffix, owner, data_kind, resource_count, state)
+       VALUES ('r', 'r', 'ann', 'synthetic', 1, 'complete') RETURNING id`);
+    // 70 patients; 60 have condition 1, the first 30 of them again a year later.
+    const ids = Array.from({ length: 70 }, (_, i) => `p${String(i).padStart(2, '0')}`);
+    const insert = (code, day, some) => db.query(
+      `INSERT INTO element_record (batch_id, resource_type, resource_id, patient_id, system, code, time_kind, time_start)
+       SELECT $1, 'Condition', $2 || $3 || id, id, 's', $2, 'onset', $3 FROM unnest($4::text[]) AS id`,
+      [batch, code, day, some]);
+    await insert('1', '2020-01-01', ids.slice(0, 60));
+    await insert('1', '2021-01-01', ids.slice(0, 30));
+    await insert('2', '2020-01-01', ids.slice(60));
+    await storeResources(db, { name: 'r', suffix: 'r' }, ids.map((id) => ({ resourceType: 'Patient', id, gender: 'female' })));
+
+    const app = express();
+    app.use((_req, res, next) => { res.locals.user = 'ann'; next(); });
+    app.use(viewRouter(db));
+    server = app.listen(0);
+    const post = (path, body) => fetch(`http://localhost:${server.address().port}/api/batches/${batch}/research/${path}`,
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+    const run = async (path, body) => {
+      const made = await post(path, body);
+      assert.equal(made.status, 202);
+      const { job } = await made.json();
+      await runOne(db);
+      return (await getJob(db, job, 'ann')).result;
+    };
+    const elements = { condition: { system: 's', code: '1' } };
+    const found = await run('feasibility', { template, elements });
+    assert.deepEqual([found.eligible, found.of, found.runnable], [60, 70, true]);
+    assert.deepEqual(found.followUp.map((f) => [f.name, f.patients]), [['enough', 30], ['short', 30]]);
+    assert.deepEqual(found.coverage.map((g) => g.patients), [0, 0, 60, 0]);
+    assert.equal((await post('feasibility', { template, elements: {} })).status, 400);
+    assert.equal((await post('feasibility', { template: { ...template, sql: 'x' }, elements })).status, 400);
+  } finally {
+    server?.close();
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});

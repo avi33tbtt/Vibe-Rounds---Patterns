@@ -17,6 +17,7 @@ const { populationCoverageJob } = require('./population-coverage.js');
 const { populationOverviewJob } = require('./population-overview.js');
 const { populationGroupsJob } = require('./population-groups.js');
 const { populationElementJob } = require('./population-element.js');
+const { feasibilityJob } = require('./research.js');
 const { similarGroupJob } = require('./similar-group.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 
@@ -40,6 +41,7 @@ const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'population-burden': populationBurdenJob, 'population-labs': populationLabsJob, 'population-coverage': populationCoverageJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob,
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob, 'pattern-discover': patternDiscoverJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
+  'research-feasibility': feasibilityJob,
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),
   'ai-triage': aiTriageJob(),

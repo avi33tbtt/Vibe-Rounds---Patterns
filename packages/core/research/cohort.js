@@ -40,3 +40,12 @@ function addToCohort(state, cohort, elements, patients) {
 }
 
 module.exports = { startCohort, addToCohort, reasonToLeave };
+
+// Days between a patient's first and last day-dated record: 'enough', 'short', or 'unknown' with none dated.
+function followUpOf(records, minDays) {
+  const days = records.map((r) => dayOf(r.start)).filter((d) => d !== null).sort();
+  if (!days.length) return 'unknown';
+  return (Date.parse(days.at(-1)) - Date.parse(days[0])) / 86400000 >= minDays ? 'enough' : 'short';
+}
+
+module.exports.followUpOf = followUpOf;
