@@ -834,3 +834,15 @@ test('any-of steps and per-step windows are set in the form and shown (ND-49)', 
   assert.match(kept, /Then not, step 2/);
   assert.match(kept, /checked=""/);
 });
+
+test('what comes next: count before saving, base rate beside the share, hidden stays hidden (ND-2)', async () => {
+  const next = { system: 'http://loinc.org', code: '3', meaning: 'Demo test', patients: 40, share: 0.5, baseRate: 0.25 };
+  const hidden = { ...next, code: '4', patients: null, share: null, baseRate: null };
+  const result = { completed: 80, elements: [next, hidden], limits: ['A limit.'] };
+  const html = await render('NextSteps.jsx', 'NextList', { result, onAdd() {} });
+  for (const text of [/before saving: <strong>80/, /Demo test/, />50\.0%</, />25\.0%</, />hidden</, />Add as a step</, /A limit/]) {
+    assert.match(html, text);
+  }
+  const few = await render('NextSteps.jsx', 'NextList', { result: { completed: '<5', elements: [], limits: [] } });
+  assert.match(few, /Too few patients/);
+});

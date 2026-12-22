@@ -280,3 +280,4 @@
 2026-12-22 P12.12c Form sets per-step windows and any-of, shown on Patterns, Registry, funnel; AI refuses both; 200 tests (DB too), lint, build pass; not browser-checked. Next: P12.12e.
 2026-12-22 P12.12e Absent steps set and shown; fixed trailing absent window; 200 tests, lint, build pass; form checked in jsdom, not a real browser. Next: P12.13a.
 2026-12-22 P12.13a API only: POST /api/pattern-next {definition,batch} starts job pattern-next; result has completed, elements, nextWindowDays, limits. Screen is P12.13b. Next: P12.13b.
+2026-12-22 P12.13b Next list on the pattern form with count before saving and click to add; 75 web tests, lint, build pass; flow checked in jsdom, not a real browser. Next: P12.14c.

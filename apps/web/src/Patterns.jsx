@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
+import WhatNext from './NextSteps.jsx';
 import PatternRuns from './PatternRuns.jsx';
 import { codeText, patternSteps, windowText } from './words.js';
 
@@ -70,7 +71,7 @@ function Delete({ name, onDelete }) {
 
 // Steps are chosen from the batch's elements, so a typo cannot make an empty pattern.
 // editing: the latest version of the pattern being changed, or nothing for a new one.
-export function PatternForm({ elements, onSave, error, editing, onCancel }) {
+export function PatternForm({ elements, batch, onSave, error, editing, onCancel }) {
   const choices = elements.filter((e) => e.code);
   const next = useRef(0);
   const pick = (value) => ({ key: next.current++, value });
@@ -82,21 +83,36 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
     ...(d.absent ?? []).filter((x) => x.after === i).map((x) => row(elementsOf(x).map(side), '', true)),
   ]);
   const [steps, setSteps] = useState(() => (editing ? rowsOf(editing.definition) : [row(), row()]));
-  const change = (step, picks) => setSteps(steps.map((s) => (s === step ? { ...s, picks } : s)));
+  // Counts up with every edit of the steps or days, so an older "what comes next" answer is put away.
+  const [edit, setEdit] = useState({ stamp: 0 });
+  const edited = () => setEdit((e) => ({ stamp: e.stamp + 1 }));
+  const update = (nextSteps) => { setSteps(nextSteps); edited(); };
+  const change = (step, picks) => update(steps.map((s) => (s === step ? { ...s, picks } : s)));
+  const element = useRef(null); // the form itself
   // A saved step may be missing from this batch; it stays selectable so editing does not change it.
   const known = new Set(choices.map(side));
   const saved = editing ? [...stepsOf(editing.definition), ...(editing.definition.absent ?? [])].flatMap(elementsOf) : [];
   const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
-  const submit = (event) => {
-    event.preventDefault();
-    const form = new window.FormData(event.target);
+  const read = () => {
+    const form = new window.FormData(element.current);
     const rows = steps.map((s) => (
       { picks: form.getAll(`step-${s.key}`), window: form.get(`window-${s.key}`), absent: s.absent }));
-    onSave({ name: form.get('name'), definition: definitionFrom(rows, form.get('windowDays'), form.get('minFollowUpDays')) });
+    return definitionFrom(rows, form.get('windowDays'), form.get('minFollowUpDays'));
+  };
+  const submit = (event) => {
+    event.preventDefault();
+    onSave({ name: new window.FormData(event.target).get('name'), definition: read() });
+  };
+  // Adds a suggested element as the last step, with the days it was counted with, and counts again.
+  const addNext = (suggested, { nextWindowDays }) => {
+    const common = Number(new window.FormData(element.current).get('windowDays'));
+    setSteps([...steps, row([side(suggested)], nextWindowDays === common ? '' : nextWindowDays)]);
+    setEdit((e) => ({ stamp: e.stamp + 1, auto: e.stamp + 1 }));
   };
   return (
-    <form className="sign-in" onSubmit={submit}>
+    <form className="sign-in" ref={element} onSubmit={submit}
+      onChange={(e) => e.target.name !== 'name' && edited()}>
       <label>Name<input name="name" maxLength="120" defaultValue={editing?.name} required /></label>
       {steps.map((step, i) => (
         <div key={step.key}>
@@ -115,7 +131,7 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
           {(i > 0 || step.absent) && (
             <label>
               <input type="checkbox" checked={step.absent}
-                onChange={(e) => setSteps(steps.map((x) => (x === step ? { ...x, absent: e.target.checked } : x)))} />
+                onChange={(e) => update(steps.map((x) => (x === step ? { ...x, absent: e.target.checked } : x)))} />
               {' '}Step {i + 1} must not be recorded
             </label>
           )}
@@ -124,16 +140,20 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
               <input name={`window-${step.key}`} type="number" min="1" max="36500" defaultValue={step.window} /></label>
           )}
           {steps.length > 2 && (
-            <button type="button" onClick={() => setSteps(steps.filter((s) => s !== step))}>Remove step {i + 1}</button>
+            <button type="button" onClick={() => update(steps.filter((s) => s !== step))}>Remove step {i + 1}</button>
           )}
         </div>
       ))}
-      <button type="button" disabled={steps.length >= 50} onClick={() => setSteps([...steps, row()])}>Add a step</button>
+      <button type="button" disabled={steps.length >= 50} onClick={() => update([...steps, row()])}>Add a step</button>
       <label>Each step counts within (days after the one before)
         <input name="windowDays" type="number" min="1" max="36500" defaultValue={editing?.definition.absent?.find((x) => x.within)?.within ?? editing?.definition.windowDays ?? 90} required /></label>
       <label>Follow-up needed to say a step was not recorded (days)
         <input name="minFollowUpDays" type="number" min="1" max="36500"
           defaultValue={editing?.definition.minFollowUpDays ?? 90} required /></label>
+      {batch && (
+        <WhatNext batch={batch} stamp={edit.stamp} auto={edit.auto} read={read}
+          onAdd={steps.length < 50 ? addNext : undefined} />
+      )}
       <button>{editing ? 'Save changes' : 'Save pattern'}</button>
       {editing && <button type="button" onClick={onCancel}>Cancel</button>}
       {error && <p className="warn" role="alert">{error}</p>}
@@ -174,7 +194,7 @@ export default function Patterns({ batch }) {
       </p>
       <h2>{editing ? `Edit “${editing.name}”` : 'Define a pattern'}</h2>
       <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (
-        <PatternForm key={editing ? `${editing.id}.${editing.version}` : `new.${saved}`} elements={elements}
+        <PatternForm key={editing ? `${editing.id}.${editing.version}` : `new.${saved}`} elements={elements} batch={batch}
           editing={editing} onSave={save} onCancel={() => setEditing(undefined)} error={error} />
       )}</Load>
       <h2>Your patterns</h2>
