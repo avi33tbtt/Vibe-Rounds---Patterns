@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { evidenceOf } = require('./evidence.js');
+const { evidenceOf, evidenceFromStates } = require('./evidence.js');
 const { crudeStatistics, STATES, wilson } = require('./statistics.js');
 const { generateCohort } = require('./cohort.js');
 const { definePattern } = require('./definition.js');
@@ -79,4 +79,19 @@ test('on a large cohort the shown share is the crude share', () => {
   const result = evidenceOf(patients, definition);
   assert.equal(result.someHidden, true); // "same time" and "unknown" are empty, so they are hidden
   assert.equal(result.share, result.counts['B after A'] / result.patientsWithA);
+});
+
+test('a pattern with absent steps counts the excluded state, in the total and masked like the rest (ND-49, ND-2)', () => {
+  const absent = { absent: [{ after: 0 }] };
+  const states = (counts) => Object.entries(counts).flatMap(([state, n]) => Array(n).fill(state));
+  const full = evidenceFromStates(states({ 'B after A': 20, 'no B recorded': 10, 'excluded element recorded': 8 }), absent);
+  assert.deepEqual([full.patientsWithA, full.counts['excluded element recorded'], full.share], [38, 8, 20 / 38]);
+  assert.match(full.limits.at(-1), /not proof/);
+  // One small state takes a second with it, so the total gives neither away.
+  const zeros = { 'B before A': 6, 'same time': 6, 'insufficient follow-up': 6, unknown: 6 };
+  const small = evidenceFromStates(states({ 'B after A': 20, 'no B recorded': 9, 'excluded element recorded': 3, ...zeros }), absent);
+  assert.deepEqual([small.counts['excluded element recorded'], small.counts['B before A'], small.counts['no B recorded']], ['<5', '<5', 9]);
+  // Without absent steps the result has the six states, and does not accept the seventh.
+  assert.equal('excluded element recorded' in evidenceFromStates(states({ 'B after A': 20 })).counts, false);
+  assert.throws(() => evidenceFromStates(['excluded element recorded']), /Unknown outcome state/);
 });

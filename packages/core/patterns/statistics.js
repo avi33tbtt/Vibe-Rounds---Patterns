@@ -1,5 +1,7 @@
 // Crude statistics for "A then B" (ND-30, ND-18): a count, a share and a 95% Wilson interval.
 // No p-values, no adjustment, no causal claim. Masking of small counts (ND-2) is done when a run is stored.
+const { EXCLUDED } = require('./outcome.js');
+
 const Z = 1.959964; // 95%
 
 const STATES = ['B after A', 'no B recorded', 'B before A', 'same time', 'insufficient follow-up', 'unknown'];
@@ -23,20 +25,26 @@ const LIMITS = [
   'Demo rules, not clinically reviewed.',
 ];
 
+const ABSENT_LIMIT = '"excluded element recorded" counts records only; none recorded is not proof it did not happen.';
+
+// A pattern with absent steps has one more state (ND-49). Others keep the six, so their results do not change.
+const statesOf = (definition) => (definition?.absent?.length ? [...STATES, EXCLUDED] : STATES);
+
 // states: one outcome state per patient with A (null for a patient without A is skipped).
-function crudeStatistics(states) {
-  const counts = Object.fromEntries(STATES.map((s) => [s, 0]));
+function crudeStatistics(states, definition) {
+  const names = statesOf(definition);
+  const counts = Object.fromEntries(names.map((s) => [s, 0]));
   for (const state of states.filter(Boolean)) {
     if (!(state in counts)) throw new Error(`Unknown outcome state: ${state}`);
     counts[state] += 1;
   }
-  const patientsWithA = STATES.reduce((sum, s) => sum + counts[s], 0);
+  const patientsWithA = names.reduce((sum, s) => sum + counts[s], 0);
   const found = counts['B after A'];
   const none = patientsWithA === 0;
   return {
     patientsWithA, counts, share: none ? null : found / patientsWithA,
-    interval: none ? null : wilson(found, patientsWithA), limits: LIMITS,
+    interval: none ? null : wilson(found, patientsWithA), limits: names === STATES ? LIMITS : [...LIMITS, ABSENT_LIMIT],
   };
 }
 
-module.exports = { crudeStatistics, wilson, STATES, LIMITS };
+module.exports = { crudeStatistics, wilson, statesOf, STATES, LIMITS };
