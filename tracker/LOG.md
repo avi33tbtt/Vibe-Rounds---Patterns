@@ -274,3 +274,4 @@
 2026-12-22 Owner: accept ND-49; P12.12d unblocked. Tracker only.
 2026-12-22 P12.12b Any-of steps in core and job; AI payload refuses them; screens show No code until P12.12c; 197 tests (DB too), lint pass. Next: P12.12d.
 2026-12-22 P12.12d was bigger than S: split into d, f, g; the definition accepts absent steps last, so nothing half-built is reachable. Tracker only. Next: P12.12d.
+2026-12-22 P12.12d Excluded outcome in outcomeOf, not reachable until P12.12g; 198 tests (DB too), lint pass. Next: P12.12f.
