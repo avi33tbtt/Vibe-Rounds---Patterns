@@ -306,3 +306,4 @@
 2026-12-22 P13.11 Trend and crossing chips, trend mix, yearly lines (30 at most, no ids) with median; not browser-checked. 239 tests, lint, build pass. Next: P13.12.
 2026-12-22 P13.12 Age and sex lens and tab, group beside batch, small parts hidden; not browser-checked. 241 tests, lint, build pass. Next: P13.13.
 2026-12-22 P13.13 Treatment, sequence (later day, window) and age-at-first lenses; answers name the date kind used. 243 tests, lint, build pass. Next: P13.14.
+2026-12-22 P13.14 API serves treatment, sequence, timing; chips and Treatments tab (given, medication order), masked; not browser-checked. 244 tests, lint, build pass. Next: P13.15.

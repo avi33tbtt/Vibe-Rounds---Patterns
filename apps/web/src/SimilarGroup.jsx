@@ -3,6 +3,7 @@ import { Count } from './Explore.jsx';
 import { Comorbidities } from './SimilarComorbidities.jsx';
 import { LabPicker, Labs, labText } from './SimilarLabs.jsx';
 import { AgeSex, AgeSexPicker, ageSexText } from './SimilarAge.jsx';
+import { EventPicker, Treatments, eventText } from './SimilarTreatments.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -10,7 +11,9 @@ const key = (e) => `${e.system}|${e.code}`;
 const element = ({ system, code }) => ({ system, code });
 // A chip with no lens is a diagnosis or finding. Names are for the screen only.
 const chipKey = (c) => (c.lens ? JSON.stringify({ ...c, exclude: undefined }) : key(c));
-const bare = ({ meaning: _, labs, ...rest }) => ({ ...rest, ...(labs && { labs: labs.map(element) }) });
+const bare = ({ meaning: _, labs, elements, ...rest }) => ({
+  ...rest, ...(labs && { labs: labs.map(element) }), ...(elements && { elements: elements.map(element) }),
+});
 const MODES = { all: 'All', any: 'Any', atLeast: 'At least', profile: 'Profile overlap' };
 
 // The request for these chips, or null when nothing is chosen. A profile takes the chips not excluded as one set.
@@ -32,11 +35,12 @@ export function requestOf({ mode, k, overlap, chips }) {
 function featureText(f) {
   if (f.lens === 'profile') return `profile of ${f.elements.map(name).join(', ')}`;
   if (f.lens === 'ageSex') return ageSexText(f);
+  if (['treatment', 'sequence', 'ageAtFirst'].includes(f.lens)) return eventText(f);
   return f.lens?.startsWith('lab') ? labText(f) : name(f);
 }
 
 export function Chips({ chips, onToggle, onRemove }) {
-  if (!chips.length) return <p className="quiet">Add a diagnosis, finding, lab condition, age or sex to make a group.</p>;
+  if (!chips.length) return <p className="quiet">Add at least one condition above to make a group.</p>;
   return (
     <ul className="nodes">{chips.map((c) => (
       <li key={chipKey(c)}>
@@ -68,7 +72,7 @@ export function GroupPatients({ result: { batch, features, patients, list } }) {
   );
 }
 
-const TABS = { Patients: GroupPatients, Comorbidities, Labs, 'Age and sex': AgeSex };
+const TABS = { Patients: GroupPatients, Comorbidities, Labs, Treatments, 'Age and sex': AgeSex };
 
 export function GroupView({ result }) {
   const [tab, setTab] = useState('Patients');
@@ -94,7 +98,7 @@ export default function SimilarGroup({ batch, elements }) {
   const [mode, setMode] = useState('all');
   const [k, setK] = useState(2);
   const [overlap, setOverlap] = useState(50);
-  // Treatments, procedures and measurements have their own lenses, not yet built.
+  // Treatments, procedures and measurements are added with their own forms.
   const choices = elements.filter((e) => e.code && !['treatment', 'procedure', 'investigation'].includes(e.kind)
     && !chips.some((c) => key(c) === key(e)));
   const labs = elements.filter((e) => e.code && e.kind === 'investigation');
@@ -126,6 +130,8 @@ export default function SimilarGroup({ batch, elements }) {
       </p>
       <LabPicker labs={labs} onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
       <AgeSexPicker onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
+      <EventPicker elements={elements}
+        onAdd={(f) => setChips([...chips.filter((c) => chipKey(c) !== chipKey(f)), f])} />
       <Chips chips={chips}
         onToggle={(c) => setChips(chips.map((x) => (chipKey(x) === chipKey(c) ? { ...x, exclude: !x.exclude } : x)))}
         onRemove={(c) => setChips(chips.filter((x) => chipKey(x) !== chipKey(c)))} />

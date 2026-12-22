@@ -3,17 +3,23 @@
 const { matchGroup, overlapOf, codesOf, keyOf } = require('../../../packages/core/similar/match.js');
 const { variationOf, demographicsOf } = require('../../../packages/core/similar/variation.js');
 const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('../../../packages/core/similar/group-labs.js');
-const { readElements, readDemographics } = require('./elements.js');
+const { addJourneys, finishJourneys, startJourneys } = require('../../../packages/core/elements/medications.js');
+const { isIntervention } = require('../../../packages/core/elements/classify.js');
+const { readElements, readDemographics, readPatientResources } = require('./elements.js');
 const { readFound } = require('./population-groups.js');
 
 const PER_CHUNK = 50;
 const LISTED = 200; // patients listed, a demo value (ND-6)
+const SMALL = 5;
 
 const element = ({ system, code }) => ({ system, code });
 
 // The fields each lens reads. A field not sent stays not sent.
 const FIELDS = {
   diagnosis: ['system', 'code'],
+  treatment: ['system', 'code'],
+  sequence: ['elements', 'within'],
+  ageAtFirst: ['system', 'code', 'min', 'max'],
   ageSex: ['sex', 'band'],
   profile: ['elements', 'overlap'],
   labValue: ['system', 'code', 'unit', 'pick', 'min', 'max'],
@@ -39,7 +45,21 @@ function cleanRequest(body) {
   };
 }
 
-function resultOf({ people, group, labs, names }, { batch, request }) {
+// What was given: group beside batch, and the first medication then the next. The order is left out when those
+// with no medication could be counted and number 1 to 4 (ND-2).
+function treatmentsOf(people, ids, journeys, named) {
+  const given = variationOf(people.map((p) => ({ id: p.id, found: p.treatments })), ids).comorbidities;
+  const order = finishJourneys(journeys);
+  const none = ids.length - journeys.any;
+  const step = (found) => found?.map(named) ?? null;
+  return {
+    given: given.map(named),
+    order: none > 0 && none < SMALL ? null
+      : { ...order, paths: order.paths.map((path) => ({ ...path, first: step(path.first), next: step(path.next) })) },
+  };
+}
+
+function resultOf({ people, group, labs, names, journeys }, { batch, request }) {
   const meaning = new Map(names);
   const named = (e) => ({ ...e, meaning: meaning.get(keyOf(e)) ?? null });
   const asked = {
@@ -65,6 +85,7 @@ function resultOf({ people, group, labs, names }, { batch, request }) {
     })),
     demographics: demographicsOf(people, group.map((p) => p.id)),
     comorbidities: variation.comorbidities.map(named),
+    treatments: treatmentsOf(people, group.map((p) => p.id), journeys, named),
     perPatient: variation.perPatient,
     combinations: variation.combinations.map((c) => ({ ...c, elements: c.elements.map(named) })),
     labs: finishGroupLabs(labs, variation.patients, request.features.filter((f) => !f.exclude)
@@ -84,12 +105,28 @@ async function readLabs(db, batch, ids) {
   return Map.groupBy(rows, (r) => r.id);
 }
 
+// The first record of each element and kind of time, for these patients, as Map(patient -> events).
+async function readEvents(db, batch, ids) {
+  const { rows } = await db.query(
+    `SELECT patient_id AS id, system, code, time_kind AS "timeKind", min(time_start) AS time,
+       bool_or(resource_type IN ('MedicationRequest', 'MedicationStatement')) AS medication
+     FROM element_record WHERE batch_id = $1 AND patient_id = ANY($2) AND code IS NOT NULL
+     GROUP BY patient_id, system, code, time_kind ORDER BY patient_id, system, code, time_kind`, [batch, ids]);
+  return Map.groupBy(rows, (r) => r.id);
+}
+
 // params: { batch, patients, request }. Each slice is matched as it is read. Between chunks the worker keeps in
 // memory only each patient's codes, the matches and the group's lab tallies.
 const similarGroupJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
-    const state = soFar ?? { people: [], group: [], labs: startGroupLabs() };
+    const state = soFar ?? { people: [], group: [], labs: startGroupLabs(), journeys: startJourneys() };
+    if (!soFar) {
+      // Names and which elements are treatments come from the one meaning layer (ND-13, ND-14).
+      const elements = await readElements(db, p.batch);
+      state.names = elements.map((e) => [keyOf(e), e.meaning]);
+      state.interventions = new Set(elements.filter(isIntervention).map(keyOf));
+    }
     const { rows } = await db.query(
       'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
       [p.batch, PER_CHUNK, index * PER_CHUNK]);
@@ -97,16 +134,22 @@ const similarGroupJob = {
     const found = Map.groupBy(await readFound(db, p.batch, ids), (r) => r.id);
     const labs = await readLabs(db, p.batch, ids);
     const demographics = await readDemographics(db, p.batch, ids);
+    const births = await readPatientResources(db, p.batch, ids);
+    const events = await readEvents(db, p.batch, ids);
     const slice = ids.map((id) => ({
-      id, person: { sex: demographics.get(id).sex, ageBand: demographics.get(id).ageBand }, found: (found.get(id) ?? []).map((r) => ({ system: r.system, code: r.code, group: r.kind })),
+      id, person: { sex: demographics.get(id).sex, ageBand: demographics.get(id).ageBand },
+      found: (found.get(id) ?? []).map((r) => ({ system: r.system, code: r.code, group: r.kind })),
+      treatments: [...new Map((events.get(id) ?? []).filter((e) => state.interventions.has(keyOf(e)))
+        .map((e) => [keyOf(e), { system: e.system, code: e.code, group: 'treatment' }])).values()],
     }));
-    const matched = matchGroup(slice.map((x) => ({ ...x, labs: labs.get(x.id) ?? [] })), p.request);
+    const matched = matchGroup(slice.map((x) => ({
+      ...x, labs: labs.get(x.id) ?? [], events: events.get(x.id) ?? [], birth: births.get(x.id)?.birth,
+    })), p.request);
     state.people.push(...slice);
     state.group.push(...matched);
     addGroupLabs(state.labs, matched.map((m) => labs.get(m.id) ?? []));
-    if (index === similarGroupJob.total(p) - 1) {
-      state.names = (await readElements(db, p.batch)).map((e) => [keyOf(e), e.meaning]);
-    }
+    addJourneys(state.journeys, new Map(matched.map((m) => [m.id, (events.get(m.id) ?? []).filter((e) => e.medication)
+      .map((e) => ({ system: e.system, code: e.code, timeKind: e.timeKind, start: e.time }))])));
     return state;
   },
   result: resultOf,

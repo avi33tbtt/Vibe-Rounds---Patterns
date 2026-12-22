@@ -987,3 +987,24 @@ test('age and sex chip text and tab, hidden stays hidden (row P13.12)', async ()
   const html = await render('SimilarAge.jsx', 'AgeSex', { result: { demographics: { sex: [shown, hidden], age: [] } } });
   for (const words of [/female/, /50%/, /25%/, /Hidden/]) assert.match(html, words);
 });
+
+test('treatment, sequence and timing chips, and the Treatments tab (row P13.14)', async () => {
+  const { eventFeature, eventText } = await vite.ssrLoadModule('/src/SimilarTreatments.jsx');
+  const elements = [{ system: 's', code: 'a', meaning: 'Alpha' }, { system: 's', code: 'b', meaning: 'Beta' }];
+  const form = { first: 's|a', second: 's|b', within: '30', min: '40', max: '50' };
+  assert.equal(eventText(eventFeature(elements, { ...form, lens: 'sequence' })), 'Alpha then Beta, each within 30 days');
+  assert.equal(eventText(eventFeature(elements, { ...form, lens: 'ageAtFirst' })), 'Alpha first recorded at age 40 to 50');
+  assert.equal(eventFeature(elements, { ...form, lens: 'ageAtFirst', min: '' }), null);
+  const { requestOf } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const chip = eventFeature(elements, { ...form, lens: 'sequence', within: '' });
+  assert.deepEqual(requestOf({ mode: 'all', chips: [chip] }).features,
+    [{ lens: 'sequence', elements: [{ system: 's', code: 'a' }, { system: 's', code: 'b' }] }]);
+  const treatments = {
+    given: [{ ...elements[0], patients: 10, share: 0.5, batchPatients: 12, batchShare: 0.2 }],
+    order: { paths: [{ first: [elements[0]], next: null, patients: 7 }] },
+  };
+  const html = await render('SimilarTreatments.jsx', 'Treatments', { result: { treatments } });
+  for (const words of [/Alpha/, /50%/, /No other recorded/]) assert.match(html, words);
+  const none = await render('SimilarTreatments.jsx', 'Treatments', { result: { treatments: { given: [], order: null } } });
+  assert.match(none, /Nothing can be listed/);
+});

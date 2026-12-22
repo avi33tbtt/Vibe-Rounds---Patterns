@@ -90,6 +90,20 @@ test('similar group over two chunks: who and why, group beside batch, small grou
     const [all] = (await run({ mode: 'all', features: [{ ...has('r'), exclude: true }] })).result.labs;
     assert.deepEqual([all.patients, all.matchedOn, all.units, all.hiddenUnits],
       [57, false, [{ unit: null, patients: 47, low: 1, median: 1, high: 1 }], 1]);
+    // Treatment, order and age at first record are served, and the group says what was given.
+    await db.query(
+      `INSERT INTO element_record (batch_id, resource_type, resource_id, patient_id, system, code, time_kind, time_start, content)
+       SELECT $1, 'MedicationRequest', 'm' || n, 'p' || lpad(n::text, 2, '0'), 's', 'm', 'recorded', '2021-01-01', '{}'
+       FROM generate_series(0, 9) AS n`, [batch]);
+    const treated = (await run({ mode: 'all', features: [{ lens: 'treatment', system: 's', code: 'm' }] })).result;
+    assert.equal(treated.patients, 10);
+    assert.deepEqual(treated.treatments.given.map((t) => [t.code, t.patients, t.batchPatients]), [['m', 10, 10]]);
+    assert.deepEqual(treated.treatments.order.paths.map((t) => [t.first[0].code, t.next, t.patients]), [['m', null, 10]]);
+    const after = { lens: 'sequence', elements: ['a', 'm'].map((code) => ({ system: 's', code })) };
+    assert.equal((await run({ mode: 'all', features: [after] })).result.patients, 10);
+    // No Patient resources here, so no age is made up.
+    const aged = { lens: 'ageAtFirst', system: 's', code: 'a', min: 0, max: 120 };
+    assert.equal((await run({ mode: 'all', features: [aged] })).result.patients, '<5');
     user = 'bob';
     assert.equal((await post({ mode: 'all', features: [has('a')] })).status, 404);
   } finally {
