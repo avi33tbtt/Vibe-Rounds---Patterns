@@ -5,7 +5,6 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.5 | API: dataset inspection step (population, coverage, elements, quality) | S | P17.3, P17.4 | §18, ND-47 | TODO |
 | P17.6 | Core and API: question proposal and next-step loop with run limits | S | P17.5 | §18, ND-47 | TODO |
 | P17.7 | API and DB: discovery ledger with status set by a person | S | P17.4 | §18, ND-47 | TODO |
 | P17.8 | Core: candidate checks and ranking, every tried operation counted | S | P17.6, P17.7 | §18, ND-47 | TODO |

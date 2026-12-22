@@ -78,4 +78,18 @@ function viewElements(elements, names, { kind } = {}) {
   return { elements: listed(found, names, (e) => ({ kind: e.kind, patients: count(e.patients) })) };
 }
 
-module.exports = { viewRun, viewElements };
+// Gaps in the records by resource type, from the quality checks. Only counts over 5 or more patients keep a number.
+const PROBLEMS = ['missingDate', 'missingCode', 'missingName', 'unknownSystem', 'duplicates'];
+const gap = (c) => ({ records: Number.isInteger(c.records) && c.patients !== '<5' ? c.records : null, patients: count(c.patients) });
+
+function viewQuality({ types, labUnits }) {
+  return {
+    types: types.map((t) => ({
+      resourceType: t.resourceType, all: gap(t.all), ...Object.fromEntries(PROBLEMS.map((p) => [p, gap(t[p])])),
+    })),
+    labResultsWithNoUnit: gap(labUnits.missing),
+    testsRecordedInMoreThanOneUnit: labUnits.mixed.length,
+  };
+}
+
+module.exports = { viewRun, viewElements, viewQuality };
