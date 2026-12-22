@@ -31,6 +31,16 @@ const BUILT_IN = [
       [], { slots: [CONDITION] }),
     steps: [{ op: 'template', id: 'condition-profile', version: 1 }, { op: 'template', id: 'comorbidity', version: 1 }],
   },
+  // Templates of a research category (phase P18, ND-48).
+  {
+    ...template('outcomes-after-condition', 'describe', 'Outcomes after a condition',
+      'Among patients with this condition, how often is an outcome or complication recorded afterwards, by group?', [], {
+        limits: ['No record is not recovery. Only outcomes recorded as elements can be picked.'] }),
+    category: 'outcomes',
+    slots: [CONDITION, { name: 'outcome', label: 'The outcome or complication' }],
+    cohort: { include: ['condition'] },
+    steps: [{ op: 'outcomes', slot: 'outcome' }],
+  },
 ];
 
 module.exports = { BUILT_IN };

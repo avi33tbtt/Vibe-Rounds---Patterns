@@ -9,6 +9,7 @@ const CATEGORIES = ['outcomes', 'comparison', 'pathway', 'surveillance'];
 const OPERATIONS = {
   coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true,
   sequences: false, pairs: false, journey: false,
+  outcomes: true, // the slot is the outcome; the index is the first element the cohort includes
   template: false, // another template, by id and version: a pathway
 };
 
@@ -93,9 +94,13 @@ function cleanTemplate(template) {
     return names.includes(slot) ? { op, slot } : fail(`${op} needs a defined slot`);
   });
   if (!steps.length) fail('A template needs at least 1 step');
+  const cohort = cleanCohort(t.cohort ?? {}, names);
+  if (steps.some((s) => s.op === 'outcomes' && (!cohort.include.length || cohort.include.includes(s.slot)))) {
+    fail('outcomes needs an included index element, and another slot for the outcome');
+  }
   return {
     id: t.id, version: whole(t.version, 1, 1e6, 'version'), title: text(t.title, 'title', 120),
-    question: text(t.question, 'question'), mission: t.mission, ...(t.category && { category: t.category }), slots, cohort: cleanCohort(t.cohort ?? {}, names),
+    question: text(t.question, 'question'), mission: t.mission, ...(t.category && { category: t.category }), slots, cohort,
     parameters: {
       minFollowUpDays: whole(minFollowUpDays, 0, 36500, 'minFollowUpDays'),
       windowDays: whole(windowDays, 1, 36500, 'windowDays'),

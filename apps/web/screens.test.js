@@ -1243,3 +1243,13 @@ test('research library: grouped and filtered by category (row P18.2)', async () 
   assert.doesNotMatch(await render('Research.jsx', 'Library', { templates, only: 'none' }), /After/);
   assert.match(await render('Research.jsx', 'Library', { templates, only: 'pathway' }), /No templates in this category/);
 });
+
+test('outcomes: the definition is shown, hidden states stay hidden, and an unsafe breakdown says so (row P18.4)', async () => {
+  const result = {
+    definition: { index: { system: 's', code: '1', meaning: 'Index' }, outcome: { system: 's', code: '2' }, followUpDays: 90 },
+    patients: 40, states: [{ name: 'None recorded, follow-up too short', patients: null }], bySex: null,
+    byAge: [{ group: 'unknown', recorded: 40 }], limits: ['Only what is recorded.'],
+  };
+  const html = await render('OutcomesView.jsx', 'OutcomesView', { result });
+  for (const text of [/Index \(s 1\)/, /hidden/, /Not shown by sex/, /Only what is recorded/]) assert.match(html, text);
+});

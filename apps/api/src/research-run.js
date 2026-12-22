@@ -2,6 +2,7 @@
 // over the eligible patients only. params: as made by researchParams.
 const { startFeasibility, addFeasibility, feasibilityOf } = require('./research.js');
 const { journeyJob } = require('./co-occurrence.js');
+const { outcomesJob } = require('./outcomes-run.js');
 const { patternDiscoverJob } = require('./pattern-discover.js');
 const { populationPairsJob } = require('./population-pairs.js');
 const { populationBurdenJob } = require('./population-burden.js');
@@ -14,7 +15,7 @@ const { populationOverviewJob } = require('./population-overview.js');
 const STEPS = {
   coverage: populationCoverageJob, overview: populationOverviewJob, burden: populationBurdenJob,
   labs: populationLabsJob, heatmaps: populationGroupsJob, element: populationElementJob,
-  sequences: patternDiscoverJob, pairs: populationPairsJob, journey: journeyJob,
+  sequences: patternDiscoverJob, pairs: populationPairsJob, journey: journeyJob, outcomes: outcomesJob,
 };
 const PER_CHUNK = 50;
 const slices = (p) => Math.max(1, Math.ceil(p.everyone.length / PER_CHUNK));
@@ -49,6 +50,8 @@ const researchRunJob = {
     const ids = op === 'coverage' ? state.found.cohort.ids : state.found.holders;
     const params = {
       batch: p.batch, patients: ids.length, ids, windowDays: p.template.parameters.windowDays, ...(slot && p.elements[slot]),
+      // For outcomes: the index element and the follow-up asked for.
+      index: p.elements[p.template.cohort.include[0]], minFollowUpDays: p.template.parameters.minFollowUpDays,
     };
     const parts = handler.total(params);
     if (part >= parts) return state;

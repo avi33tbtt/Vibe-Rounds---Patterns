@@ -9,6 +9,7 @@ import { PairCounts } from './PopulationPairs.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
 import { LabSummaryView } from './PopulationLabs.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
+import { OutcomesView } from './OutcomesView.jsx';
 import { codeText } from './words.js';
 
 // op -> [title, view]. The views are the ones the tabs use, so the same figure reads the same way.
@@ -20,6 +21,7 @@ const STEPS = {
   burden: ['Disease burden', BurdenView], labs: ['Lab summary', LabSummaryView],
   heatmaps: ['Heatmaps', HeatmapsView], element: ['Element detail', DetailView],
   sequences: ['Frequent chains', Chains], pairs: ['Treatment pairs', Pairs], journey: ['Medication journey', JourneyView],
+  outcomes: ['Recorded outcomes', OutcomesView],
 };
 
 export function criteriaOf({ cohort, elements, parameters }) {

@@ -76,7 +76,9 @@ test('P16 exit: every built-in template agrees with the tabs, step by step, and 
 
     const condition = { system: 's', code: '1' };
     const lab = { system: 's', code: 'lab' };
-    for (const built of BUILT_IN) {
+    // The templates of a research category use steps with no tab of their own; phase P18 checks those.
+    const tabbed = BUILT_IN.filter((t) => !t.category);
+    for (const built of tabbed) {
       const slots = Object.fromEntries(built.slots.map(({ name }) => [name, name === 'lab' ? lab : condition]));
       const [element] = Object.values(slots);
       const ran = await start(`batches/${batch}/research/run`, { template: built, elements: slots });
@@ -93,7 +95,7 @@ test('P16 exit: every built-in template agrees with the tabs, step by step, and 
       }
     }
     const { runs } = await (await fetch(`${root}/batches/${batch}/research/runs`)).json();
-    assert.equal(runs.length, BUILT_IN.length);
+    assert.equal(runs.length, tabbed.length);
     for (const run of runs) {
       const report = await fetch(`${root}/batches/${batch}/research/runs/${run.id}/report`);
       assert.equal(report.status, 200);

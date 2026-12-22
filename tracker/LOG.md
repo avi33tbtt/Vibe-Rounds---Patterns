@@ -370,3 +370,4 @@
 2026-12-22 P18.1 Optional category on templates: outcomes, comparison, pathway, surveillance. P18 opened by the owner. Tests and lint pass. Next: P18.2.
 2026-12-22 P18.2 Library grouped by category, then by mission for the rest; category filter. Tests and lint pass. Next: P18.3.
 2026-12-22 P18.3 Outcome from an index and outcome element: six states kept apart; sex and age tables only with no cell of 1-4. Tests and lint pass. Next: P18.4.
+2026-12-22 P18.4 Outcomes template and step: definition shown, states and groups masked, in the report. Tab exit test skips category templates. Tests and lint pass. Next: P18.5.
