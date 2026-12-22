@@ -1,6 +1,7 @@
 // The population overview (row P12.16): totals, dates, records per patient, age and sex, for one batch.
 const { at } = require('../../../packages/core/labs/spread.js');
-const { readDemographics } = require('./elements.js');
+const { readDemographics, readElements } = require('./elements.js');
+const { addAges, agesOf } = require('./population-ages.js');
 
 const PER_CHUNK = 50;
 const SMALL = 5;
@@ -49,7 +50,7 @@ const add = (tally, key) => { tally[key] = (tally[key] ?? 0) + 1; };
 const populationOverviewJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
-    const state = soFar ?? { records: 0, first: null, last: null, perPatient: {}, ages: {}, sex: {} };
+    const state = soFar ?? { records: 0, first: null, last: null, perPatient: {}, ages: {}, sex: {}, ageSex: {}, firsts: {} };
     const { rows } = await db.query(
       `SELECT patient_id, count(*)::int AS records,
          LEAST(min(time_start COLLATE "C"), min(time_end COLLATE "C")) AS first,
@@ -66,9 +67,17 @@ const populationOverviewJob = {
       add(state.sex, sex);
       if (age !== null) add(state.ages, age);
     }
+    await addAges(state, db, p.batch, people);
+    if (index === populationOverviewJob.total(p) - 1) state.elements = await readElements(db, p.batch);
     return state;
   },
-  result: (state, p) => ({ batch: p.batch, ...overviewOf(state) }),
+  result: (state, p) => {
+    const overview = overviewOf(state);
+    return {
+      batch: p.batch, ...overview,
+      ...(overview.patients !== '<5' && { byAge: agesOf(state, state.elements ?? [], splitOf) }),
+    };
+  },
 };
 
 module.exports = { populationOverviewJob, overviewOf, splitOf };

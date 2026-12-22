@@ -54,6 +54,12 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     assert.deepEqual(result.sex, [{ name: 'female', patients: 40 }, { name: 'male', patients: 20 }]);
     assert.deepEqual(result.age.range, [25, 76]); // ages run 21 to 80
     assert.equal(result.age.average, 50.5);
+    // Row P15.1: age by sex adds up, and everyone's first record of condition 1 has a band.
+    const known = (bands) => bands.reduce((n, b) => n + b.patients, 0);
+    assert.deepEqual(result.byAge.sexes.map((s) => [s.sex, known(s.bands)]), [['female', 40], ['male', 10]]); // one man aged 40 is hidden, and a second band with him
+    const [condition] = result.byAge.conditions;
+    assert.equal(condition.patients, 60);
+    assert.ok(condition.bands.every((b) => b.patients === null || b.patients >= 5));
   } finally {
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
