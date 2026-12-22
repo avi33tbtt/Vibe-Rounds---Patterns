@@ -5,7 +5,6 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.1 | Core: agent step schema and reply check against the fixed operation list | S | — | §18, ND-47 | TODO |
 | P17.2 | Core: operation registry with checked arguments, reusing template operations | S | P17.1, P16.1 | §18, ND-47 | TODO |
 | P17.3 | Core: mask results for the model (under 5, no ids, no rows), with tests | S | P17.2 | §18, ND-47 | TODO |
 | P17.4 | API and DB: agent run and step records, run as a job with cancel and resume | S | P17.2 | §18, ND-47 | TODO |

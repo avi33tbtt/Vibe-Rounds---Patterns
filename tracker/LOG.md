@@ -349,3 +349,4 @@
 2026-12-22 P16.13 Pathways include other templates by id and version; criteria that would be dropped are refused. Built-in condition pathway. 282 tests, lint, build pass. Next: P16.14.
 2026-12-22 P16.14 Download a stored run as a Markdown report: masked, with method, limits, checksum; audited. 283 tests, lint, build pass. Next: P16.15.
 2026-12-22 P16.15 Exit check: built-ins agree with the tabs step by step; P16 archived, P17 opened. 284 tests, lint pass. Next: P17.1.
+2026-12-22 P17.1 Agent step schema: one listed operation or finish, else refused whole. 285 tests, lint pass. Next: P17.2.
