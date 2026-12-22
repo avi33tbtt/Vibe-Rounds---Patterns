@@ -1221,3 +1221,12 @@ test('agentic ledger: evidence, checks, limits, ways into the tabs and a draft p
   assert.match(await render('AgenticLedger.jsx', 'LedgerView', { batch: 7, ledger: { ...ledger, discoveries: [], tried: [] } }),
     /No discoveries saved yet/);
 });
+
+test('patients behind a count: links to each page and timeline, and paging', async () => {
+  const found = { total: 201, offset: 0, patients: ['p 1'] };
+  const html = await render('CountPatients.jsx', 'PatientLinks', { batch: 7, found, onPage() {} });
+  assert.match(html, /href="#\/7\/patients\/p%201"/);
+  assert.match(html, /href="#\/7\/patients\/p%201\/timeline"/);
+  assert.match(html, /201 patients/);
+  assert.match(html, />Next</);
+});

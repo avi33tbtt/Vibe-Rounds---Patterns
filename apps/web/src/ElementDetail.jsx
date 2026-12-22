@@ -1,3 +1,4 @@
+import CountPatients from './CountPatients.jsx';
 import { ElementLinks } from './element-links.jsx';
 import { Count } from './Explore.jsx';
 import { codeText } from './words.js';
@@ -94,6 +95,11 @@ export default function ElementDetail({ batch, elements, filter, chosen, onChoos
       {element && <ElementLinks batch={batch} element={element}
         similar={!['treatment', 'procedure', 'investigation'].includes(element.kind)} />}
       {element && <Count key={chosen} batch={batch} element={element} extra={{ filter }} kind="population/element" label="Show detail" Result={DetailView} />}
+      {element && (
+        <CountPatients key={`${chosen}|${JSON.stringify(filter)}`} batch={batch}
+          ask={{ element: { system: element.system, code: element.code }, ...(filter && { filter }) }}
+          label="List the patients who have it" />
+      )}
     </>
   );
 }
