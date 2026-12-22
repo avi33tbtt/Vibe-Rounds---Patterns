@@ -11,7 +11,7 @@ const { startStrata, addStrata, finishStrata } = require('../../../packages/core
 const { startSimilar, addSimilar } = require('../../../packages/core/elements/similar.js');
 const { startChecks, addChecks, finishChecks } = require('../../../packages/core/elements/link-checks.js');
 const { startStability, addStability, finishStability } = require('../../../packages/core/elements/stability.js');
-const { readElements, readFirstTimes } = require('./elements.js');
+const { readElements, readFirstTimes, readPatientResources } = require('./elements.js');
 
 const PER_CHUNK = 50;
 const key = (e) => `${e.system}|${e.code}`;
@@ -109,17 +109,12 @@ const survivalJob = {
 
 // Sex, birth date and number of element records of the given patients. The table suffix is made by the server.
 async function readPeople(db, batchId, patients) {
-  const { rows: [batch] } = await db.query('SELECT name, suffix FROM batch WHERE id = $1', [batchId]);
-  const { rows } = await db.query(
-    `SELECT patient_id, gender AS sex, to_char(birth_date, 'YYYY-MM-DD') AS birth
-     FROM fhir_patient_${batch.suffix} WHERE ingestion_batch_id = $1 AND patient_id = ANY($2)`,
-    [batch.name, patients]);
+  const found = await readPatientResources(db, batchId, patients);
   const { rows: counts } = await db.query(
     `SELECT patient_id, count(*)::int AS records FROM element_record
      WHERE batch_id = $1 AND patient_id = ANY($2) GROUP BY patient_id`,
     [batchId, patients]);
   const records = new Map(counts.map((r) => [r.patient_id, r.records]));
-  const found = new Map(rows.map((r) => [r.patient_id, r]));
   // A patient with no patient resource still has records, so still has a density group.
   return new Map(patients.map((id) => [id, { ...found.get(id), records: records.get(id) ?? 0 }]));
 }

@@ -12,9 +12,15 @@ const add = (x, y) => x.map((n, i) => n + y[i]);
 const size = (cells) => cells.reduce((sum, n) => sum + n, 0);
 
 // Age at the first day-dated record. Demo bands (ND-6).
+function ageAt(birth, day) {
+  if (!birth || !day) return null;
+  const age = Number(day.slice(0, 4)) - Number(birth.slice(0, 4)) - (day.slice(5, 10) < birth.slice(5, 10) ? 1 : 0);
+  return age >= 0 ? age : null; // born after the record: the dates disagree
+}
+
 function ageBand(birth, first) {
-  if (!birth || !first) return 'unknown';
-  const age = Number(first.slice(0, 4)) - Number(birth.slice(0, 4)) - (first.slice(5, 10) < birth.slice(5, 10) ? 1 : 0);
+  const age = ageAt(birth, first);
+  if (age === null) return 'unknown';
   return age < 40 ? 'under 40' : age < 65 ? '40 to 64' : '65 and over';
 }
 
@@ -89,4 +95,4 @@ function finishStrata(state) {
   return { rows: ['all', 'sex', 'age', 'records'].flatMap(rows) };
 }
 
-module.exports = { startStrata, addStrata, finishStrata };
+module.exports = { startStrata, addStrata, finishStrata, ageAt, ageBand };

@@ -1,4 +1,5 @@
 const { classify } = require('../../../packages/core/elements/classify.js');
+const { ageAt, ageBand } = require('../../../packages/core/elements/strata.js');
 
 // Resource type -> its table, where the code is, and [time kind, start, end] choices in order of preference.
 const SOURCES = {
@@ -193,4 +194,39 @@ async function readUnidentified(db, batchId, { patient = null } = {}) {
   return rows.map((row) => ({ ...row, note: NOTES[row.reason] }));
 }
 
-module.exports = { buildElements, countBatch, listPatients, readElements, readFirstTimes, readPoints, readUnidentified };
+// Sex and birth date from the Patient resources, as Map(patient -> row). A patient with none is not in the map.
+// The table suffix is made by the server.
+async function readPatientResources(db, batchId, patients) {
+  const { rows: [batch] } = await db.query('SELECT name, suffix FROM batch WHERE id = $1', [batchId]);
+  const table = `fhir_patient_${batch.suffix}`;
+  if (!(await db.query('SELECT to_regclass($1) IS NOT NULL AS found', [table])).rows[0].found) return new Map();
+  const { rows } = await db.query(
+    `SELECT patient_id, gender AS sex, to_char(birth_date, 'YYYY-MM-DD') AS birth
+     FROM ${table} WHERE ingestion_batch_id = $1 AND patient_id = ANY($2)`, [batch.name, patients]);
+  return new Map(rows.map((r) => [r.patient_id, r]));
+}
+
+// Age and sex of the given patients (ND-13), as Map(patient -> { sex, age, ageBand }). Age is at the patient's
+// latest record dated to the day. What is missing is null or 'unknown', never guessed.
+async function readDemographics(db, batchId, patients) {
+  const found = await readPatientResources(db, batchId, patients);
+  const { rows } = await db.query(
+    `SELECT patient_id, GREATEST(
+       max(time_start COLLATE "C") FILTER (WHERE length(time_start) >= 10),
+       max(time_end COLLATE "C") FILTER (WHERE length(time_end) >= 10)) AS latest
+     FROM element_record WHERE batch_id = $1 AND patient_id = ANY($2) GROUP BY patient_id`, [batchId, patients]);
+  const latest = new Map(rows.map((r) => [r.patient_id, r.latest]));
+  return new Map(patients.map((id) => {
+    const { sex, birth } = found.get(id) ?? {};
+    const known = String(sex ?? '').toLowerCase();
+    return [id, {
+      sex: ['female', 'male', 'other'].includes(known) ? known : 'unknown',
+      age: ageAt(birth, latest.get(id)), ageBand: ageBand(birth, latest.get(id)),
+    }];
+  }));
+}
+
+module.exports = {
+  buildElements, countBatch, listPatients, readDemographics, readElements, readFirstTimes, readPatientResources,
+  readPoints, readUnidentified,
+};
