@@ -14,7 +14,8 @@ const startValues = () => ({ units: {}, judged: 0, above: 0, below: 0 });
 // byPatient: Map(patient -> rows of { value, unit, flag }).
 function addValues(state, byPatient) {
   for (const rows of byPatient.values()) {
-    for (const [unit, mine] of Map.groupBy(rows, (r) => r.unit ?? '')) {
+    // A result with no number can still carry a flag; only numbers have a spread.
+    for (const [unit, mine] of Map.groupBy(rows.filter((r) => Number.isFinite(r.value)), (r) => r.unit ?? '')) {
       (state.units[unit] ??= []).push(at(sorted(mine.map((r) => r.value)), 0.5));
     }
     const flags = rows.map((r) => flagOf(r.value, r.unit, r.flag ?? {}).flag);

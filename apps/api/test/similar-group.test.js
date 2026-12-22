@@ -73,7 +73,23 @@ test('similar group over two chunks: who and why, group beside batch, small grou
     assert.equal((await post({ mode: 'all', features: [] })).status, 400);
     assert.equal((await post({ mode: 'all', features: [{ lens: 'diagnosis' }] })).status, 400);
     const lab = { lens: 'labFlag', system: 's', code: 'n', pick: 'latest', is: 'high' };
-    assert.equal((await post({ mode: 'all', features: [lab] })).status, 400); // not served until P13.8
+    assert.equal((await post({ mode: 'all', features: [{ ...lab, is: 'odd' }] })).status, 400);
+
+    // A lab lens finds the 10 whose latest n is high, and the labs tab says what the group's results look like.
+    await db.query(
+      `UPDATE element_record SET content = '{"valueQuantity":{"value":9,"unit":"mg"}}',
+         flag = '{"interpretation":[{"coding":[{"code":"H"}]}]}' WHERE code = 'n' AND patient_id < 'p10'`);
+    const high = (await run({ mode: 'all', features: [lab] })).result;
+    assert.equal(high.patients, 10);
+    assert.deepEqual(high.list[0].used[0].map((r) => [r.value, r.unit, r.time]), [[9, 'mg', '2020-06-01']]);
+    assert.deepEqual(high.labs, [{
+      system: 's', code: 'n', meaning: null, patients: 10, matchedOn: true, units: [], hiddenUnits: 1,
+      range: { judged: 10, above: { patients: 10, share: 1 }, below: { patients: 0, share: 0 } },
+    }]);
+    // Everyone: a spread for the unit with 20 or more, and none for the one with fewer.
+    const [all] = (await run({ mode: 'all', features: [{ ...has('r'), exclude: true }] })).result.labs;
+    assert.deepEqual([all.patients, all.matchedOn, all.units, all.hiddenUnits],
+      [57, false, [{ unit: null, patients: 47, low: 1, median: 1, high: 1 }], 1]);
     user = 'bob';
     assert.equal((await post({ mode: 'all', features: [has('a')] })).status, 404);
   } finally {
