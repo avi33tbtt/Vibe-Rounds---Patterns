@@ -43,13 +43,20 @@ test('patterns: versioned, never edited, sign-in needed', { skip }, async () => 
     assert.equal((await call('/api/patterns/999/versions', { definition })).status, 404);
     const { patterns } = await (await call('/api/patterns')).json();
     assert.deepEqual(patterns.map((p) => [p.version, p.definition.windowDays]), [[1, 90], [2, 30]]);
+    // A copy starts at version 1 with the latest definition; the original is untouched (row P14.8).
+    const copy = await (await call(`/api/patterns/${id}/duplicate`, {})).json();
+    assert.deepEqual([copy.version, copy.hash], [1, patterns[1].hash]);
+    const both = (await (await call('/api/patterns')).json()).patterns;
+    assert.deepEqual(both.map((p) => p.name), ['demo', 'demo', 'demo (copy)']);
+    assert.equal((await call('/api/patterns/999/duplicate', {})).status, 404);
+    await call(`/api/patterns/${copy.id}/delete`, {});
     // A draft can only say it was found in the person's own complete batch (ND-35).
     const { rows: [{ id: found }] } = await db.query(
       `INSERT INTO batch (name, suffix, owner, data_kind, state, resource_count)
        VALUES ('f', 'f', 'tester', 'synthetic', 'complete', 1) RETURNING id`);
     assert.equal((await call('/api/patterns', { name: 'x', definition, foundIn: 999 })).status, 404);
     assert.equal((await call('/api/patterns', { name: 'found', definition, foundIn: found })).status, 201);
-    assert.deepEqual((await db.query('SELECT found_in_batch AS f FROM pattern ORDER BY id')).rows.map((r) => r.f), [null, found]);
+    assert.deepEqual((await db.query('SELECT found_in_batch AS f FROM pattern WHERE deleted_at IS NULL ORDER BY id')).rows.map((r) => r.f), [null, found]);
     // A chain saves; rename and delete work, and delete keeps the stored versions.
     const steps = ['1', '2', '3'].map((code) => ({ system: 's', code }));
     assert.equal((await call(versions, { definition: { steps } })).status, 201);

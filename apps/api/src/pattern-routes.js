@@ -77,6 +77,24 @@ function patternRouter(db) {
     res.json({ id });
   });
 
+  // A new pattern with the latest version's definition (row P14.8). Runs and reviews are not copied. Where the
+  // original was found by exploring, the copy was too, so a run on that batch stays discovery (ND-35).
+  router.post('/api/patterns/:id/duplicate', async (req, res) => {
+    const id = asId(req.params.id);
+    const { rows } = id ? await db.query(
+      `WITH source AS (
+         SELECT p.name, p.found_in_batch, v.definition, v.hash FROM pattern p JOIN pattern_version v ON v.pattern_id = p.id
+         WHERE p.id = $1 AND p.owner = $2 AND p.deleted_at IS NULL ORDER BY v.version DESC LIMIT 1),
+       copy AS (INSERT INTO pattern (owner, name, found_in_batch)
+         SELECT $2, left(name, 113) || ' (copy)', found_in_batch FROM source RETURNING id)
+       INSERT INTO pattern_version (pattern_id, version, definition, hash)
+       SELECT copy.id, 1, source.definition, source.hash FROM copy, source RETURNING pattern_id AS id, version, hash`,
+      [id, res.locals.user]) : { rows: [] };
+    if (!rows.length) return void res.status(404).json({ error: 'No such pattern' });
+    res.locals.auditDetail = { pattern: rows[0].id, copyOf: id };
+    res.status(201).json(rows[0]);
+  });
+
   router.post('/api/patterns/:id/versions', body, async (req, res) => {
     const id = /^[1-9]\d{0,17}$/.test(req.params.id) ? req.params.id : null;
     const { rows: found } = id

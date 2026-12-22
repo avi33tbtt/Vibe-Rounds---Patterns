@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P14.7.
-- **Next row: P14.8**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
+- Last delivered: P14.8.
+- **Next row: P14.9**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
 - Build order: P12 to P18 (table order). P17, P18 LOCKED.
 - ACCEPTED: ND-1 to ND-26, ND-33 to ND-49. P11, P10 OPEN.
 
@@ -47,7 +47,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
 | P12 | Insights on the Elements tab | `docs/archive/PHASE-P12-insights.md` | DONE | 0 | 0 |
 | P13 | Exploring similar patients | `docs/archive/PHASE-P13-explore.md` | DONE | 0 | 0 |
-| P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 4 | 0 |
+| P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 3 | 0 |
 | P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 10 | 0 |
 | P16 | Research templates | `tracker/PHASE-P16-templates.md` | OPEN | 15 | 0 |
 | P17 | Agentic research | `tracker/PHASE-P17-agentic.md` | LOCKED | 15 | 0 |

@@ -34,7 +34,7 @@ export function definitionFrom(rows, windowDays, minFollowUpDays) {
 }
 
 // The patterns come as one row per version; show each pattern once with its versions.
-export function PatternList({ patterns, batch, onEdit, onDelete }) {
+export function PatternList({ patterns, batch, onEdit, onDelete, onDuplicate }) {
   if (!patterns.length) return <p>No patterns yet. Define one above.</p>;
   const groups = Map.groupBy(patterns, (p) => p.id);
   return [...groups].map(([id, versions]) => (
@@ -57,6 +57,7 @@ export function PatternList({ patterns, batch, onEdit, onDelete }) {
       {onEdit && (
         <p>
           <button type="button" onClick={() => onEdit(versions.at(-1))}>Edit</button>{' '}
+          {onDuplicate && <><button type="button" onClick={() => onDuplicate(id)}>Duplicate</button>{' '}</>}
           <Delete name={versions[0].name} onDelete={() => onDelete(id)} />
         </p>
       )}
@@ -216,6 +217,10 @@ export default function Patterns({ batch }) {
     setError('');
     (editing ? change(body) : call('/api/patterns', body)).then(done, fail);
   };
+  const duplicate = (id) => {
+    setError('');
+    call(`/api/patterns/${id}/duplicate`, {}).then(done, fail);
+  };
   const remove = (id) => {
     setError('');
     call(`/api/patterns/${id}/delete`, {}).then(done, fail);
@@ -238,7 +243,7 @@ export default function Patterns({ batch }) {
       <Discover batch={batch} onOpen={open} />
       <h2>Your patterns</h2>
       <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => (
-        <PatternList patterns={patterns} batch={batch} onDelete={remove}
+        <PatternList patterns={patterns} batch={batch} onDelete={remove} onDuplicate={duplicate}
           onEdit={(version) => { setError(''); setEditing(version); window.scrollTo(0, 0); }} />
       )}</Load>
     </>
