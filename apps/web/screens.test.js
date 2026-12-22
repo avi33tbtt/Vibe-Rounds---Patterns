@@ -906,3 +906,23 @@ test('element detail: splits, goes with, values and treatments, hidden stays hid
   }
   assert.match(await render('ElementDetail.jsx', 'DetailView', { result: { element, patients: '<5' } }), /Fewer than 5/);
 });
+
+test('similar group: chips become a request, and each listed patient says why', async () => {
+  const { requestOf } = await vite.ssrLoadModule('/src/SimilarGroup.jsx');
+  const chips = [{ system: 's', code: 'a' }, { system: 's', code: 'b', exclude: true }];
+  const has = (code, more) => ({ lens: 'diagnosis', system: 's', code, ...more });
+  const asked = (more) => requestOf({ mode: 'all', k: 2, overlap: 60, chips, ...more });
+  assert.equal(asked({ chips: [] }), null);
+  assert.deepEqual(asked(), { mode: 'all', features: [has('a'), has('b', { exclude: true })] });
+  assert.equal(asked({ mode: 'atLeast', k: 5 }).k, 1);
+  assert.equal(asked({ mode: 'atLeast', chips: [chips[1]] }).mode, 'all');
+  assert.deepEqual(asked({ mode: 'profile' }).features,
+    [{ lens: 'profile', elements: [{ system: 's', code: 'a' }], overlap: 0.6 }, has('b', { exclude: true })]);
+  const feature = { ...has('a'), meaning: 'Placeholder' };
+  const result = { batch: 1, features: [feature], patients: 30, batchPatients: 60, list: [{ id: 'p1', matched: [0], overlap: 0.5 }] };
+  const html = await render('SimilarGroup.jsx', 'GroupView', { result });
+  for (const words of [/30 of 60 patients match/, /#\/1\/patients\/p1/, /Placeholder/, /overlap 50%/, /first 1 of 30/]) {
+    assert.match(html, words);
+  }
+  assert.match(await render('SimilarGroup.jsx', 'GroupView', { result: { patients: '<5' } }), /Fewer than 5/);
+});

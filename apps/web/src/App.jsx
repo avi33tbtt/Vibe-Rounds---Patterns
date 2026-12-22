@@ -8,6 +8,7 @@ import Home from './Home.jsx';
 import Users from './Users.jsx';
 import Population from './Population.jsx';
 import { Similar } from './Similar.jsx';
+import SimilarGroup from './SimilarGroup.jsx';
 import { PatientList, PatientSummary } from './Patients.jsx';
 import ConditionsTreatments from './ConditionsTreatments.jsx';
 import Dictionary from './Dictionary.jsx';
@@ -73,7 +74,17 @@ function Page({ batch, route }) {
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
-  if (!route.patient) return <><h1>Patients</h1><PatientList batch={batch} /></>;
+  if (!route.patient) {
+    return (
+      <>
+        <h1>Patients</h1>
+        <Load path={`/api/batches/${batch}/elements`}>
+          {({ elements }) => <SimilarGroup batch={batch} elements={elements} />}
+        </Load>
+        <PatientList batch={batch} />
+      </>
+    );
+  }
   const [, View] = TABS[route.tab] ?? TABS.summary;
   return (
     <div key={route.patient}>
