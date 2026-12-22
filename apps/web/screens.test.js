@@ -1253,3 +1253,35 @@ test('outcomes: the definition is shown, hidden states stay hidden, and an unsaf
   const html = await render('OutcomesView.jsx', 'OutcomesView', { result });
   for (const text of [/Index \(s 1\)/, /hidden/, /Not shown by sex/, /Only what is recorded/]) assert.match(html, text);
 });
+
+test('comparison: two groups side by side, and a withheld one says why (row P18.6)', async () => {
+  const element = (code) => ({ system: 's', code });
+  const result = {
+    definition: { groupA: element('a'), groupB: element('b') }, groups: { a: 30, b: 40, both: 0, neither: 0 },
+    conditions: [{ ...element('x'), a: { patients: 20, share: 2 / 3 }, b: { patients: 10, share: 0.25 } }],
+    treatments: [], labs: [], outcomes: null, limits: ['Crude counts.'],
+  };
+  const html = await render('ComparisonView.jsx', 'ComparisonView', { result });
+  for (const text of [/Group A/, /20 \(67%\)/, /10 \(25%\)/, /Crude counts/]) assert.match(html, text);
+  assert.match(await render('ComparisonView.jsx', 'ComparisonView', { result: { ...result, withheld: 'Too few' } }), /Not shown. Too few/);
+});
+
+test('pathway: each row reads in order with its date kind (row P18.8)', async () => {
+  const s = (code) => ({ system: 's', code, kind: 'effective' });
+  const track = { patients: 30, order: [{ name: 'ordered', patients: 30 }], first: [{ steps: [s('a')], patients: 30 }],
+    transitions: [{ steps: [s('a'), s('b')], patients: 30 }] };
+  const result = { investigations: track, treatments: { patients: '<5' }, limits: ['Recorded order only.'] };
+  const html = await render('CarePathView.jsx', 'CarePathView', { result });
+  for (const text of [/a \(effective date\) then /, /Order known: 30/, /Fewer than 5/, /Recorded order only/]) assert.match(html, text);
+});
+
+test('trend: years, change between them and hidden counts (row P18.10)', async () => {
+  const result = {
+    element: { system: 's', code: 'c' }, dateKinds: ['onset'], leftOut: 1, bySex: null, byAge: null,
+    periods: [{ year: '2020', recorded: 40, patients: null, share: null, change: null },
+      { year: '2021', recorded: 40, patients: 20, share: 0.5, change: 0.25 }],
+    limits: ['One batch is not a population.'],
+  };
+  const html = await render('TrendView.jsx', 'TrendView', { result });
+  for (const text of [/hidden/, /\+25 points/, /not given/, /Not shown by sex/, /not a population/]) assert.match(html, text);
+});

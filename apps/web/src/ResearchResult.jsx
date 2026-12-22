@@ -9,6 +9,9 @@ import { PairCounts } from './PopulationPairs.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
 import { LabSummaryView } from './PopulationLabs.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
+import { TrendView } from './TrendView.jsx';
+import { CarePathView } from './CarePathView.jsx';
+import { ComparisonView } from './ComparisonView.jsx';
 import { OutcomesView } from './OutcomesView.jsx';
 import { codeText } from './words.js';
 
@@ -22,6 +25,9 @@ const STEPS = {
   heatmaps: ['Heatmaps', HeatmapsView], element: ['Element detail', DetailView],
   sequences: ['Frequent chains', Chains], pairs: ['Treatment pairs', Pairs], journey: ['Medication journey', JourneyView],
   outcomes: ['Recorded outcomes', OutcomesView],
+  comparison: ['Two groups side by side', ComparisonView],
+  pathways: ['Order of tests and treatments', CarePathView],
+  surveillance: ['Trend by year', TrendView],
 };
 
 export function criteriaOf({ cohort, elements, parameters }) {

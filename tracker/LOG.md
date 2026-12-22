@@ -372,3 +372,9 @@
 2026-12-22 P18.3 Outcome from an index and outcome element: six states kept apart; sex and age tables only with no cell of 1-4. Tests and lint pass. Next: P18.4.
 2026-12-22 P18.4 Outcomes template and step: definition shown, states and groups masked, in the report. Tab exit test skips category templates. Tests and lint pass. Next: P18.5.
 2026-12-22 P18.5 Comparison job and route: non-overlapping groups, masked rows, lab flags and outcome states; small parts withhold all. Tests and lint pass. Next: P18.6.
+2026-12-22 P18.6 Two-group comparison template, run step, report and view; fixed duplicate patients without Patient resources. Tests, lint, build pass. Next: P18.7.
+2026-12-22 P18.7 Care path job and route: first test or treatment and transitions, time kinds named, unknown days apart, small rows left out. Tests and lint pass. Next: P18.8.
+2026-12-22 P18.8 Diagnostic and care pathway template, run step, view and ordered report rows. Tests, lint, build pass; not browser-checked. Next: P18.9.
+2026-12-22 P18.9 Surveillance job and route: patients by year beside all recorded, sex and age only when safe. Tests and lint pass. Next: P18.10.
+2026-12-22 P18.10 Trend template, run step, view and change between years. Tests, lint, build pass; not browser-checked. Next: P18.11.
+2026-12-22 P18.11 Exit check: four category templates agree with tabs, reports masked; P18 archived. Tests, lint, build pass; screens not browser-checked. Next: P10.7c.

@@ -426,6 +426,28 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Investigation order and treatment transitions over the whole batch (row P18.7).
+  router.post('/api/batches/:batch/care-path', async (req, res) => {
+    const { batch } = req.params;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'care-path', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
+  // Counts by year, sex and age band for one element (row P18.9). Body: { system, code }.
+  router.post('/api/batches/:batch/surveillance', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const found = (await readElements(db, batch))
+      .find((e) => e.system === req.body?.system && e.code === req.body?.code);
+    if (!found) return void res.status(400).json({ error: 'Pick an element of this batch' });
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'surveillance',
+      { batch, patients, system: found.system, code: found.code });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Insights (plan section 14). POST, so ticked codes and unticked comorbidities stay out of the address.
   // Body: selected and excluded as [{system, code}], mode "both" or "any". Replies 400 or 404 itself.
   async function insightMatch(req, res) {

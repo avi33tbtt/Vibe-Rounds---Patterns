@@ -1,7 +1,10 @@
 // Runs a template as a job (row P16.4): first the cohort, then each step with the analysis the app already has,
 // over the eligible patients only. params: as made by researchParams.
 const { startFeasibility, addFeasibility, feasibilityOf } = require('./research.js');
+const { carePathJob } = require('./care-path.js');
+const { comparisonJob } = require('./cohort-comparison.js');
 const { journeyJob } = require('./co-occurrence.js');
+const { surveillanceJob } = require('./surveillance.js');
 const { outcomesJob } = require('./outcomes-run.js');
 const { patternDiscoverJob } = require('./pattern-discover.js');
 const { populationPairsJob } = require('./population-pairs.js');
@@ -16,6 +19,7 @@ const STEPS = {
   coverage: populationCoverageJob, overview: populationOverviewJob, burden: populationBurdenJob,
   labs: populationLabsJob, heatmaps: populationGroupsJob, element: populationElementJob,
   sequences: patternDiscoverJob, pairs: populationPairsJob, journey: journeyJob, outcomes: outcomesJob,
+  comparison: comparisonJob, pathways: carePathJob, surveillance: surveillanceJob,
 };
 const PER_CHUNK = 50;
 const slices = (p) => Math.max(1, Math.ceil(p.everyone.length / PER_CHUNK));
@@ -31,6 +35,13 @@ function placeOf(p, index) {
     part -= room(p, step);
   }
   throw new Error('No such chunk');
+}
+
+// An outcome that is also a group element would be true by definition, so it is left out.
+function comparisonParams(elements, slot) {
+  const { groupA: a, groupB: b, [slot]: outcome } = elements;
+  const same = (x) => x.system === outcome.system && x.code === outcome.code;
+  return { a, b, outcome: same(a) || same(b) ? undefined : outcome };
 }
 
 const researchRunJob = {
@@ -52,6 +63,7 @@ const researchRunJob = {
       batch: p.batch, patients: ids.length, ids, windowDays: p.template.parameters.windowDays, ...(slot && p.elements[slot]),
       // For outcomes: the index element and the follow-up asked for.
       index: p.elements[p.template.cohort.include[0]], minFollowUpDays: p.template.parameters.minFollowUpDays,
+      ...(op === 'comparison' && comparisonParams(p.elements, slot)),
     };
     const parts = handler.total(params);
     if (part >= parts) return state;

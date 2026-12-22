@@ -9,7 +9,7 @@ async function everyone(db, batchId) {
   const table = `fhir_patient_${batch.suffix}`;
   const made = (await db.query('SELECT to_regclass($1) IS NOT NULL AS found', [table])).rows[0].found;
   return {
-    sql: `SELECT patient_id FROM element_record WHERE batch_id = $1${made
+    sql: `SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1${made
       ? ` UNION SELECT patient_id FROM ${table} WHERE ingestion_batch_id = $2` : ' AND $2::text IS NOT NULL'}`,
     values: [batchId, batch.name],
   };

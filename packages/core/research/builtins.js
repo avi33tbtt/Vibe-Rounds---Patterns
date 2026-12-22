@@ -41,6 +41,30 @@ const BUILT_IN = [
     cohort: { include: ['condition'] },
     steps: [{ op: 'outcomes', slot: 'outcome' }],
   },
+  {
+    ...template('two-group-comparison', 'compare', 'Comparison of two groups',
+      'How do patients with one element differ from those with another, in records, lab flags and an outcome?', [], {
+        limits: ['Crude and unadjusted: no test is run and no treatment effect can be read.',
+          'Lab results stand in for biomarkers; units are not converted.'] }),
+    category: 'comparison',
+    slots: [{ name: 'groupA', label: 'Group A: patients with' }, { name: 'groupB', label: 'Group B: patients with' },
+      { name: 'outcome', label: 'The outcome' }],
+    steps: [{ op: 'comparison', slot: 'outcome' }],
+  },
+  {
+    ...template('diagnostic-care-pathway', 'discover', 'Diagnostic and care pathway',
+      'In patients with this condition, in what order are tests and treatments first recorded?', ['pathways'], {
+        slots: [CONDITION], limits: ['All of each patient’s records count, including those before the condition.'] }),
+    category: 'pathway',
+  },
+  {
+    ...template('trend-by-period', 'describe', 'Trend and change between years',
+      'How many patients have this element recorded each year, by group, and how does the share change?', [], {
+        limits: ['A change in share may come from what was recorded. It is not an outbreak signal.'] }),
+    category: 'surveillance',
+    slots: [{ name: 'condition', label: 'The condition or signal' }],
+    steps: [{ op: 'surveillance', slot: 'condition' }],
+  },
 ];
 
 module.exports = { BUILT_IN };

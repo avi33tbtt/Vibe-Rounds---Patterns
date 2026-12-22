@@ -10,6 +10,9 @@ const OPERATIONS = {
   coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true,
   sequences: false, pairs: false, journey: false,
   outcomes: true, // the slot is the outcome; the index is the first element the cohort includes
+  comparison: true, // groups are the slots groupA and groupB; the slot is the outcome
+  pathways: false,
+  surveillance: true,
   template: false, // another template, by id and version: a pathway
 };
 
@@ -97,6 +100,10 @@ function cleanTemplate(template) {
   const cohort = cleanCohort(t.cohort ?? {}, names);
   if (steps.some((s) => s.op === 'outcomes' && (!cohort.include.length || cohort.include.includes(s.slot)))) {
     fail('outcomes needs an included index element, and another slot for the outcome');
+  }
+  if (steps.some((s) => s.op === 'comparison'
+    && (!['groupA', 'groupB'].every((n) => names.includes(n)) || ['groupA', 'groupB'].includes(s.slot)))) {
+    fail('comparison needs slots groupA and groupB, and another slot for the outcome');
   }
   return {
     id: t.id, version: whole(t.version, 1, 1e6, 'version'), title: text(t.title, 'title', 120),

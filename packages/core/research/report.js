@@ -12,6 +12,7 @@ const named = (e) => clean(e.meaning ?? e.code);
 // One value on one line.
 function cell(value, key) {
   if (value === null || value === undefined) return HIDDEN;
+  if (key === 'change') return `${value > 0 ? '+' : ''}${Math.round(value * 100)} points`;
   if (['share', 'baseRate'].includes(key)) return `${Math.round(value * 100)}%`;
   if (Array.isArray(value)) return value.map((v) => cell(v)).join(', ') || 'none';
   if (isElement(value) && Object.keys(value).every((k) => ['system', 'code', 'meaning', 'kind'].includes(k))) return named(value);
@@ -20,6 +21,11 @@ function cell(value, key) {
 }
 
 function table(rows) {
+  // A row of ordered steps reads "A then B", each with its date kind (ND-5).
+  if (rows.every((r) => Array.isArray(r.steps))) {
+    return ['| recorded order | patients |', '| --- | --- |',
+      ...rows.map((r) => `| ${r.steps.map((s) => `${named(s)} (${clean(s.kind)})`).join(' then ')} | ${cell(r.patients)} |`)];
+  }
   const element = rows.some(isElement);
   const keys = [...new Set(rows.flatMap((r) => Object.keys(r)))].filter((k) => !['system', 'code', 'meaning'].includes(k));
   const heads = [...(element ? ['element'] : []), ...keys.map(words)];
