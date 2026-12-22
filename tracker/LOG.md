@@ -302,3 +302,4 @@
 2026-12-22 P13.7 Lab lenses: value band, high/low/normal, same-day combination; reports results used; API refuses them until P13.8; 235 tests pass. Next: P13.8.
 2026-12-22 P13.8 Similar group gives labs: spread per unit, above/below range shares, masked; API now serves lab lenses; 235 tests, lint pass. Next: P13.9.
 2026-12-22 P13.9 Lab chips (flag, value band, combination) and Labs tab; not browser-checked. 236 tests, lint, build pass. Next: P13.10.
+2026-12-22 P13.10 Trend and crossing lenses (10% of median is level, demo), group trend mix, masked; API serves them. 237 tests, lint, build pass. Next: P13.11.

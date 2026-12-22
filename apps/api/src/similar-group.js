@@ -18,6 +18,8 @@ const FIELDS = {
   labValue: ['system', 'code', 'unit', 'pick', 'min', 'max'],
   labFlag: ['system', 'code', 'unit', 'pick', 'is'],
   labCombination: ['labs', 'is'],
+  labTrend: ['system', 'code', 'unit', 'is'],
+  labCrossing: ['system', 'code', 'to'],
 };
 const LISTS = ['elements', 'labs'];
 

@@ -56,3 +56,35 @@ test('a lab feature that says nothing usable is refused', () => {
     { lens: 'labCombination', is: 'high', labs: [a] }, { lens: 'labCombination', is: 'high', labs: [a, a] },
   ]) assert.throws(() => ids(feature), /Feature 1 needs/);
 });
+
+test('trend and crossing lenses, and the group trend mix (row P13.10)', () => {
+  const { matchGroup } = require('./match.js');
+  const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('./group-labs.js');
+  const series = (values, flags = []) => values.map((value, i) => ({
+    system: 's', code: 'n', unit: 'mg', value, time: `202${i}-01-01`, timeKind: 'effective',
+    flag: flags[i] ? { interpretation: [{ coding: [{ code: flags[i] }] }] } : {},
+  }));
+  const people = [
+    { id: 'up', found: [], labs: series([10, 12, 15], ['N', 'N', 'H']) },
+    { id: 'down', found: [], labs: series([15, 12, 10], ['H', 'N', 'N']) },
+    { id: 'flat', found: [], labs: series([10, 10.5, 10]) },
+    { id: 'wavy', found: [], labs: series([10, 15, 10]) },
+    { id: 'two', found: [], labs: series([1, 9]) },
+  ];
+  const ids = (feature) => matchGroup(people, { mode: 'all', features: [{ system: 's', code: 'n', ...feature }] })
+    .map((p) => p.id);
+  for (const [is, id] of [['rising', 'up'], ['falling', 'down'], ['steady', 'flat'], ['swinging', 'wavy']]) {
+    assert.deepEqual(ids({ lens: 'labTrend', unit: 'mg', is }), [id]);
+  }
+  assert.deepEqual(ids({ lens: 'labTrend', unit: 'g', is: 'rising' }), []);
+  assert.deepEqual(ids({ lens: 'labCrossing', to: 'out' }), ['up']);
+  assert.deepEqual(ids({ lens: 'labCrossing', to: 'back' }), ['down']);
+  assert.throws(() => ids({ lens: 'labTrend', unit: 'mg', is: 'up' }));
+  assert.throws(() => ids({ lens: 'labCrossing', to: 'in' }));
+
+  const mix = (groups) => finishGroupLabs(addGroupLabs(startGroupLabs(), groups.map((p) => p.labs)), groups.length)[0].trends;
+  const rising = Array(5).fill(people[0]);
+  assert.deepEqual(mix(rising), [{ unit: 'mg', judged: 5, rising: 5, falling: 0, steady: 0, swinging: 0 }]);
+  // One patient without a trend could be singled out, so no mix is given.
+  assert.equal(mix([...rising, people[4]]), undefined);
+});
