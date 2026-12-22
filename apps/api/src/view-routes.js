@@ -405,6 +405,27 @@ function viewRouter(db) {
     res.json(found);
   });
 
+  // Compares two cohorts, each named by an element (row P18.5). Body: { a, b, outcome?, minFollowUpDays? }.
+  router.post('/api/batches/:batch/comparison', express.json({ limit: '2kb' }), async (req, res) => {
+    const { batch } = req.params;
+    const { a, b, outcome, minFollowUpDays = 90 } = req.body ?? {};
+    const known = await readElements(db, batch);
+    const picked = [a, b, ...(outcome === undefined ? [] : [outcome])]
+      .map((ref) => known.find((e) => e.system === ref?.system && e.code === ref?.code));
+    if (picked.includes(undefined) || new Set(picked).size !== picked.length) {
+      return void res.status(400).json({ error: 'Pick different elements of this batch' });
+    }
+    if (!Number.isInteger(minFollowUpDays) || minFollowUpDays < 0 || minFollowUpDays > 36500) {
+      return void res.status(400).json({ error: 'minFollowUpDays is a whole number from 0 to 36500' });
+    }
+    const [first, second, third] = picked.map(({ system, code }) => ({ system, code }));
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'cohort-comparison',
+      { batch, patients, a: first, b: second, ...(third && { outcome: third }), minFollowUpDays });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Insights (plan section 14). POST, so ticked codes and unticked comorbidities stay out of the address.
   // Body: selected and excluded as [{system, code}], mode "both" or "any". Replies 400 or 404 itself.
   async function insightMatch(req, res) {

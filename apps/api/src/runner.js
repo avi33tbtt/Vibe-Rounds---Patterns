@@ -4,6 +4,7 @@ const { agentRunJob } = require('./agent-run.js');
 const { aiAssessmentJob } = require('./ai-assess.js');
 const { aiTriageJob } = require('./ai-triage.js');
 const { aiTestJob } = require('./ai-settings.js');
+const { comparisonJob } = require('./cohort-comparison.js');
 const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurrenceJob, encounterJob, communityJob, survivalJob, strataJob, similarJob, linkChecksJob, stabilityJob } = require('./co-occurrence.js');
 const { importJob } = require('./import.js');
 const { labSpreadJob, labScatterJob } = require('./lab-spread.js');
@@ -45,6 +46,7 @@ const handlers = {
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob, 'pattern-discover': patternDiscoverJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   'research-feasibility': feasibilityJob, 'research-run': researchRunJob,
+  'cohort-comparison': comparisonJob,
   'agent-run': agentRunJob(agentStep()),
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),

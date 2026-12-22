@@ -5,7 +5,6 @@ Goal and exit: `plan/15-research-categories.md`. Added by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P18.5 | Comparison: core and API, two cohorts on elements, labs, treatments, outcomes | S | P16.2, P18.3 | §19, ND-2 | TODO |
 | P18.6 | Comparison: template and report, side by side, unadjusted | S | P18.1, P18.5, P16.7 | §19, ND-1 | TODO |
 | P18.7 | Pathways: core and API, investigation order and treatment transitions | S | P16.2, P14.11 | §19, ND-5 | TODO |
 | P18.8 | Pathways: template for diagnostic and care pathways | S | P18.1, P18.7, P16.7 | §19, ND-1 | TODO |
