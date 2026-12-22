@@ -46,7 +46,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P9 | Later: exploration | `docs/archive/PHASE-P9-explore.md` | DONE | 0 | 0 |
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
 | P12 | Insights on the Elements tab | `docs/archive/PHASE-P12-insights.md` | DONE | 0 | 0 |
-| P13 | Exploring similar patients | `tracker/PHASE-P13-explore.md` | OPEN | 0 | 0 |
+| P13 | Exploring similar patients | `docs/archive/PHASE-P13-explore.md` | DONE | 0 | 0 |
 | P14 | Deeper pattern analytics | `tracker/PHASE-P14-patterns.md` | OPEN | 11 | 0 |
 | P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 10 | 0 |
 | P16 | Research templates | `tracker/PHASE-P16-templates.md` | OPEN | 15 | 0 |
