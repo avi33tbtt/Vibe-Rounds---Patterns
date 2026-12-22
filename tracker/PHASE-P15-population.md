@@ -5,7 +5,6 @@ agree. Age and sex, overview, heatmaps and element detail rows are in P12. Opene
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P15.6 | API and screen: data coverage, patients with no diagnoses, labs or dates | S | P12.16 | §16, ND-2 | TODO |
 | P15.7 | Core and API: filter by age band, sex, year or element, safe for small groups | S | P12.16 | §16, ND-2 | TODO |
 | P15.8 | Screen: filters applied to every Population view | S | P15.7, P12.17c, P15.3, P15.5 | §16, ND-2 | TODO |
 | P15.9 | Screen: charts open element detail; links to Explore, Similar and new pattern | S | P12.18c, P13.5 | §16 | TODO |

@@ -7,6 +7,7 @@ const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 const { storeResources } = require('../src/batches.js');
+const { coverageOf } = require('../src/population-coverage.js');
 const { splitOf } = require('../src/population-overview.js');
 const { viewRouter } = require('../src/view-routes.js');
 
@@ -78,6 +79,17 @@ test('overview: totals, dates, records per patient, age and sex over two chunks'
     await runOne(db);
     const [lab] = (await getJob(db, labs.job, 'ann')).result.tests;
     assert.deepEqual([lab.code, lab.unit, lab.patients, lab.range.above.patients], ['lab', 'u', 10, 10]);
+    // Row P15.6: 6 more patients with no record; 50 of the 60 have no lab.
+    await storeResources(db, { name: 'o', suffix: 'o' }, Array.from({ length: 6 }, (_, i) => (
+      { resourceType: 'Patient', id: `empty${i}`, gender: 'female' })));
+    const cover = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/population/coverage`,
+      { method: 'POST' })).json();
+    await runOne(db);
+    const coverage = (await getJob(db, cover.job, 'ann')).result;
+    assert.deepEqual([coverage.patients, coverage.gaps.map((g) => g.patients)], [66, [6, 6, 56, 6]]);
+    // 1 to 4 with no record at all are left out of the total, not given away by it (ND-2).
+    const few = coverageOf({ all: 62, none: 2, diagnoses: 2, labs: 52, dates: 2 });
+    assert.deepEqual([few.patients, few.gaps.map((g) => g.patients)], [60, [null, 0, 50, 0]]);
   } finally {
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

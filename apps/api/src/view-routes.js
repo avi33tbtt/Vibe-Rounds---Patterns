@@ -11,6 +11,7 @@ const { getBatch } = require('./batches.js');
 const { cleanRequest } = require('./similar-group.js');
 const { addJob } = require('./jobs.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
+const { countEveryone } = require('./population-coverage.js');
 const { readInsightPoints, readInsightRows } = require('./insights.js');
 const { readQuality } = require('./quality.js');
 
@@ -320,6 +321,15 @@ function viewRouter(db) {
     const { batch } = req.params;
     const { patients } = await countBatch(db, batch);
     const job = await addJob(db, res.locals.user, 'population-labs', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
+  // Starts the data coverage count (row P15.6). Owner only.
+  router.post('/api/batches/:batch/population/coverage', async (req, res) => {
+    const { batch } = req.params;
+    const patients = await countEveryone(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-coverage', { batch, patients });
     res.locals.auditDetail = { batch, job };
     res.status(202).json({ job });
   });

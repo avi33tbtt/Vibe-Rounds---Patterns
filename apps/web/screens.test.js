@@ -1132,3 +1132,9 @@ test('lab summary: one row per unit, shares and trends, hidden stays hidden (ND-
   for (const text of [/Demo test/, /no unit/, /5 \(50\.0%\)/, />hidden</, />12</]) assert.match(html, text);
   assert.match(await render('PopulationLabs.jsx', 'LabSummaryView', { result: { tests: [] } }), /No numeric result/);
 });
+
+test('data coverage: gaps listed, hidden stays hidden (ND-2)', async () => {
+  const result = { patients: 60, gaps: [{ name: 'No record with a date', patients: null }, { name: 'No diagnosis recorded', patients: 9 }] };
+  const html = await render('PopulationCoverage.jsx', 'CoverageView', { result });
+  for (const text of [/No record with a date/, />hidden</, />9</, /does not mean/]) assert.match(html, text);
+});
