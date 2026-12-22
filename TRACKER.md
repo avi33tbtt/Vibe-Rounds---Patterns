@@ -48,7 +48,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P12 | Insights on the Elements tab | `docs/archive/PHASE-P12-insights.md` | DONE | 0 | 0 |
 | P13 | Exploring similar patients | `docs/archive/PHASE-P13-explore.md` | DONE | 0 | 0 |
 | P14 | Deeper pattern analytics | `docs/archive/PHASE-P14-patterns.md` | DONE | 0 | 0 |
-| P15 | Deeper population analytics | `tracker/PHASE-P15-population.md` | OPEN | 0 | 0 |
+| P15 | Deeper population analytics | `docs/archive/PHASE-P15-population.md` | DONE | 0 | 0 |
 | P16 | Research templates | `tracker/PHASE-P16-templates.md` | OPEN | 15 | 0 |
 | P17 | Agentic research | `tracker/PHASE-P17-agentic.md` | LOCKED | 15 | 0 |
 | P18 | Research categories | `tracker/PHASE-P18-categories.md` | LOCKED | 11 | 0 |
