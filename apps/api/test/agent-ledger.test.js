@@ -47,6 +47,10 @@ test('discovery ledger: a person sets the status, and validated needs the same a
     const [found] = await list();
     assert.deepEqual([found.status, found.operation, found.denominators, found.modelText, found.question],
       ['candidate', 'compare', [12], 'unverified', 'q']);
+    // Row P17.8: the checks come with it, and what the run tried is counted.
+    assert.equal(found.checks[0].name, 'Denominator');
+    const whole = await (await fetch(`${root}/batches/${first.batch}/discoveries`)).json();
+    assert.deepEqual(whole.tried, [{ run: first.run, ran: 1, refused: 0, deadEnds: 0 }]);
     assert.equal(await set({ status: 'proven' }), 400);
     assert.equal(await set({ status: 'validated' }), 409);
     assert.equal(await set({ status: 'validated', other: { run: first.run, number: 1 } }), 409);

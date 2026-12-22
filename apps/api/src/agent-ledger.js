@@ -1,6 +1,8 @@
 // The discovery ledger (row P17.7, ND-47): what agent runs saved, with its evidence and the status a person gave it.
 // No job or model call writes a status. Owner only.
 const express = require('express');
+const { rank, tried, RANKING } = require('../../../packages/core/agent/checks.js');
+const { readSteps } = require('./agent-run.js');
 
 const STATUSES = ['candidate', 'needs review', 'rejected', 'validated'];
 const LIMITS = [
@@ -37,7 +39,13 @@ function agentLedgerRouter(db) {
       ? await db.query(`${SAVED} AND a.batch_id = $2 ORDER BY a.id DESC, s.number LIMIT 200`, [res.locals.user, batch])
       : { rows: [] };
     res.locals.auditDetail = { batch };
-    res.json({ discoveries: rows.map(shaped) });
+    // Every run of the batch, with all it tried, so that dead ends are seen beside what was saved.
+    const { rows: runs } = ID.test(batch) ? await db.query(
+      'SELECT id FROM agent_run WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100', [res.locals.user, batch])
+      : { rows: [] };
+    const counted = [];
+    for (const { id } of runs) counted.push({ run: id, ...tried(await readSteps(db, id)) });
+    res.json({ discoveries: rank(rows.map(shaped)), ranking: RANKING, tried: counted });
   });
 
   // Body: { status, other?: { run, number } }. other is a step on another batch, needed for "validated" only.

@@ -5,7 +5,6 @@ P17.2 also needs the template spec (P16.1).
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P17.8 | Core: candidate checks and ranking, every tried operation counted | S | P17.6, P17.7 | §18, ND-47 | TODO |
 | P17.9 | Screen: Agentic tab, objective, what is sent, cost, confirm, start | S | P17.6 | §18, ND-47 | TODO |
 | P17.10 | Screen: progress by step, cancel, resume | S | P17.9 | §18, ND-47 | TODO |
 | P17.11 | Screen: discovery ledger, evidence, limits, open in tabs, draft pattern | S | P17.8, P17.10 | §18, ND-47 | TODO |

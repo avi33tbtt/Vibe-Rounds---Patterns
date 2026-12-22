@@ -356,3 +356,4 @@
 2026-12-22 P17.5 Inspection step: population, coverage, elements, quality, masked, no model call. Wired into the job by P17.6. 291 tests, lint pass. Next: P17.6.
 2026-12-22 P17.6 Agent loop: questions, checked steps, 12 operation and 15 call limits, confirmed start route. Fake model only in tests. 292 tests, lint pass. Next: P17.7.
 2026-12-22 P17.7 Discovery ledger; status by a person, kept. Validated needs same analysis on another batch; numbers not compared. 293 tests, lint pass. Next: P17.8.
+2026-12-22 P17.8 Candidate checks shown one by one, stated ranking rule, every tried operation counted. Cut-offs are demo values. 295 tests, lint pass. Next: P17.9.
