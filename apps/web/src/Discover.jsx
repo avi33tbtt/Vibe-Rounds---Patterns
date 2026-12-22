@@ -16,12 +16,12 @@ export function ChainList({ result, onOpen }) {
     <>
       {chains.length ? (
         <div className="scroll"><table>
-          <thead><tr><th>Steps, in order</th><th className="num">Patients who completed it</th><th /></tr></thead>
+          <thead><tr><th>Steps, in order</th><th className="num">Patients who completed it</th>{onOpen && <th />}</tr></thead>
           <tbody>{chains.map((chain, i) => (
             <tr key={i}>
               <td>{chain.steps.map(name).join(' then ')}</td><td className="num">{chain.patients ?? 'hidden'}</td>
-              <td><button type="button" onClick={() => onOpen(draftOf(chain, windowDays))}
-                aria-label={`Open ${chain.steps.map(name).join(' then ')} in the form`}>Open in the form</button></td>
+              {onOpen && <td><button type="button" onClick={() => onOpen(draftOf(chain, windowDays))}
+                aria-label={`Open ${chain.steps.map(name).join(' then ')} in the form`}>Open in the form</button></td>}
             </tr>
           ))}</tbody>
         </table></div>

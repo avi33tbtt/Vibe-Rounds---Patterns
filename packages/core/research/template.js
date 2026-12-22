@@ -3,7 +3,10 @@
 const MISSIONS = ['describe', 'characterize', 'compare', 'discover', 'investigate'];
 
 // Operation -> whether it works on one element slot. Each reuses an analysis the app already has.
-const OPERATIONS = { coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true };
+const OPERATIONS = {
+  coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true,
+  sequences: false, pairs: false, journey: false,
+};
 
 const SEXES = ['female', 'male', 'other', 'unknown'];
 const MOST_SLOTS = 10;
@@ -72,7 +75,7 @@ function cleanTemplate(template) {
   });
   const names = slots.map((s) => s.name);
   if (new Set(names).size !== names.length) fail('Slot names must differ');
-  const { minFollowUpDays = 90 } = only(t.parameters ?? {}, ['minFollowUpDays'], 'parameters');
+  const { minFollowUpDays = 90, windowDays = 90 } = only(t.parameters ?? {}, ['minFollowUpDays', 'windowDays'], 'parameters');
   const steps = list(t.steps, MOST_STEPS, 'steps').map((step) => {
     const { op, slot } = only(step, ['op', 'slot'], 'step');
     if (!Object.hasOwn(OPERATIONS, op)) fail('Unknown operation');
@@ -83,7 +86,10 @@ function cleanTemplate(template) {
   return {
     id: t.id, version: whole(t.version, 1, 1e6, 'version'), title: text(t.title, 'title', 120),
     question: text(t.question, 'question'), mission: t.mission, slots, cohort: cleanCohort(t.cohort ?? {}, names),
-    parameters: { minFollowUpDays: whole(minFollowUpDays, 0, 36500, 'minFollowUpDays') }, steps,
+    parameters: {
+      minFollowUpDays: whole(minFollowUpDays, 0, 36500, 'minFollowUpDays'),
+      windowDays: whole(windowDays, 1, 36500, 'windowDays'),
+    }, steps,
     limits: list(t.limits, 10, 'limits').map((l) => text(l, 'limit')),
   };
 }

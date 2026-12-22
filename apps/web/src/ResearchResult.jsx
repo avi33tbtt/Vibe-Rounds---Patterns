@@ -3,16 +3,23 @@ import { BurdenView } from './PopulationBurden.jsx';
 import { CoverageView } from './PopulationCoverage.jsx';
 import { DetailView } from './ElementDetail.jsx';
 import { FeasibilityView } from './ResearchSetup.jsx';
+import { ChainList } from './Discover.jsx';
+import { JourneyView } from './Journeys.jsx';
+import { PairCounts } from './PopulationPairs.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
 import { LabSummaryView } from './PopulationLabs.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
 import { codeText } from './words.js';
 
 // op -> [title, view]. The views are the ones the tabs use, so the same figure reads the same way.
+// A run only lists what was found; a chain is opened as a pattern from the Patterns tab.
+const Chains = ({ result }) => <ChainList result={result} />;
+const Pairs = ({ result }) => <PairCounts pairs={result.pairs} />;
 const STEPS = {
   overview: ['Population overview', OverviewView], coverage: ['Data coverage', CoverageView],
   burden: ['Disease burden', BurdenView], labs: ['Lab summary', LabSummaryView],
   heatmaps: ['Heatmaps', HeatmapsView], element: ['Element detail', DetailView],
+  sequences: ['Frequent chains', Chains], pairs: ['Treatment pairs', Pairs], journey: ['Medication journey', JourneyView],
 };
 
 export function criteriaOf({ cohort, elements, parameters }) {

@@ -2,6 +2,7 @@
 const discover = require('../../../packages/core/patterns/discover.js');
 const { patternEvidenceJob, readRecords, PER_CHUNK } = require('./pattern-evidence.js');
 const { readElements } = require('./elements.js');
+const { sliceOf } = require('./population-slice.js');
 
 const { startDiscovery, addPatient, endLevel, chainsOf, MOST_LENGTH, MOST_ELEMENTS, BEAM, MOST_SHOWN } = discover;
 const keyOf = (system, code) => JSON.stringify([system, code]);
@@ -17,10 +18,8 @@ const patternDiscoverJob = {
         .map((e) => [keyOf(e.system, e.code), { system: e.system, code: e.code, meaning: e.meaning }])),
     };
     const parts = patternEvidenceJob.total(p);
-    const { rows } = await db.query(
-      'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
-      [p.batch, PER_CHUNK, (index % parts) * PER_CHUNK]);
-    for (const records of (await readRecords(db, p.batch, rows.map((r) => r.patient_id))).values()) {
+    const ids = await sliceOf(db, p, index % parts, PER_CHUNK);
+    for (const records of (await readRecords(db, p.batch, ids)).values()) {
       const known = Object.fromEntries(Object.entries(records).filter(([key]) => Object.hasOwn(state.names, key)));
       addPatient(state, known, p);
     }

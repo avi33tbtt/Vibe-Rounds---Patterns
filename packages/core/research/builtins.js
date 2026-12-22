@@ -23,6 +23,9 @@ const BUILT_IN = [
   template('phenotype', 'discover', 'Phenotype exploration', 'What do patients with this condition look like?',
     ['element', 'labs', 'heatmaps'], { slots: [CONDITION],
       limits: ['No clustering is done. Use Similar on the Patients tab to compare single patients.'] }),
+  template('sequence-discovery', 'discover', 'Sequence discovery', 'Which chains of records are most frequent?', ['sequences']),
+  template('treatment-patterns', 'discover', 'Treatment patterns', 'Which treatments are recorded after which diagnoses?',
+    ['pairs', 'journey'], { limits: ['A treatment recorded after a diagnosis is not proof it was given for it.'] }),
 ];
 
 module.exports = { BUILT_IN };

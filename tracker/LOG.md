@@ -344,3 +344,4 @@
 2026-12-22 P16.9 Built-ins: condition profile and comorbidity. 280 tests, lint, build pass. Next: P16.8.
 2026-12-22 P16.10 Built-ins: lab research and phenotype exploration; similar-patient grouping is not a step. 280 tests, lint, build pass. Next: P16.8.
 2026-12-22 P16.8 Built-ins: data feasibility and population profile; code went in the P16.9 commit. 280 tests, lint, build pass. Next: P16.11.
+2026-12-22 P16.11 Ops and built-ins for frequent chains, treatment pairs and medication journey, over the cohort. 280 tests, lint, build pass. Next: P16.12.

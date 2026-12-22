@@ -1,6 +1,9 @@
 // Runs a template as a job (row P16.4): first the cohort, then each step with the analysis the app already has,
 // over the eligible patients only. params: as made by researchParams.
 const { startFeasibility, addFeasibility, feasibilityOf } = require('./research.js');
+const { journeyJob } = require('./co-occurrence.js');
+const { patternDiscoverJob } = require('./pattern-discover.js');
+const { populationPairsJob } = require('./population-pairs.js');
 const { populationBurdenJob } = require('./population-burden.js');
 const { populationCoverageJob } = require('./population-coverage.js');
 const { populationElementJob } = require('./population-element.js');
@@ -11,28 +14,42 @@ const { populationOverviewJob } = require('./population-overview.js');
 const STEPS = {
   coverage: populationCoverageJob, overview: populationOverviewJob, burden: populationBurdenJob,
   labs: populationLabsJob, heatmaps: populationGroupsJob, element: populationElementJob,
+  sequences: patternDiscoverJob, pairs: populationPairsJob, journey: journeyJob,
 };
 const PER_CHUNK = 50;
 const slices = (p) => Math.max(1, Math.ceil(p.everyone.length / PER_CHUNK));
 
+// The chunks a step needs at most: as if every patient were eligible.
+const room = (p, { op }) => STEPS[op].total({ patients: p.everyone.length });
+
+// The step a chunk belongs to, and which of its parts it is.
+function placeOf(p, index) {
+  let part = index - slices(p);
+  for (const [number, step] of p.template.steps.entries()) {
+    if (part < room(p, step)) return { number, part };
+    part -= room(p, step);
+  }
+  throw new Error('No such chunk');
+}
+
 const researchRunJob = {
-  // One pass over everyone for the cohort, and room for each step to do the same.
-  total: (p) => slices(p) * (p.template.steps.length + 1),
+  // One pass over everyone for the cohort, then room for each step.
+  total: (p) => p.template.steps.reduce((sum, step) => sum + room(p, step), slices(p)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { found: startFeasibility(), current: undefined, results: [] };
-    const n = slices(p);
-    if (index < n) {
+    if (index < slices(p)) {
       await addFeasibility(state.found, db, p, index);
       return state;
     }
     // A cohort that cannot be shown is not analysed (ND-2).
     if (!feasibilityOf(state.found).runnable) return state;
-    const number = Math.floor(index / n) - 1;
+    const { number, part } = placeOf(p, index);
     const { op, slot } = p.template.steps[number];
     const handler = STEPS[op];
     const ids = op === 'coverage' ? state.found.cohort.ids : state.found.holders;
-    const params = { batch: p.batch, patients: ids.length, ids, ...(slot && p.elements[slot]) };
-    const part = index % n;
+    const params = {
+      batch: p.batch, patients: ids.length, ids, windowDays: p.template.parameters.windowDays, ...(slot && p.elements[slot]),
+    };
     const parts = handler.total(params);
     if (part >= parts) return state;
     state.current = await handler.chunk(part, params, state.current, db);
