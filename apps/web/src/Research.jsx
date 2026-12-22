@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Load } from './Load.jsx';
 import ResearchSetup from './ResearchSetup.jsx';
+import { PastRuns, RunView } from './ResearchResult.jsx';
 
 export const MISSIONS = [
   ['describe', 'Describe', 'What is in this population?'],
@@ -39,10 +40,12 @@ export default function Research({ batch }) {
           <p>{picked.question}</p>
           <ul className="quiet">{picked.limits.map((l) => <li key={l}>{l}</li>)}</ul>
           <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (
-            <ResearchSetup key={`${picked.id}.${picked.version}`} batch={batch} template={picked} elements={elements} />
+            <ResearchSetup key={`${picked.id}.${picked.version}`} batch={batch} template={picked} elements={elements} Result={RunView} />
           )}</Load>
         </section>
       )}
+      <h2>Stored runs on this batch</h2>
+      <PastRuns batch={batch} />
     </>
   );
 }

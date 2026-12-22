@@ -5,7 +5,6 @@ counts agree with the tabs. Added by the owner on 2026-12-22. Opened by the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P16.7 | Screen: results by step with criteria, denominators, missing data, limits | S | P16.6 | §17, ND-15 | TODO |
 | P16.8 | Templates: data feasibility and population profile | S | P16.7, P15.10 | §17, ND-6 | TODO |
 | P16.9 | Templates: condition profile and comorbidity | S | P16.7, P12.9 | §17, ND-6 | TODO |
 | P16.10 | Templates: lab research and phenotype exploration | S | P16.7, P13.19, P15.4 | §17, ND-6 | TODO |

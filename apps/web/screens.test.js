@@ -1159,3 +1159,16 @@ test('research setup: the request carries only template fields and the criteria;
   assert.match(html, /9 of 20/);
   assert.match(html, /hidden/);
 });
+
+test('research run: criteria, denominator, steps and limits are shown (row P16.7)', async () => {
+  const result = {
+    batch: 1, template: { id: 'p', version: 1 }, elements: { c: { system: 's', code: '1' } }, parameters: { minFollowUpDays: 90 },
+    cohort: { include: ['c'], exclude: [], dates: { from: '2020-01-01' } }, limits: ['Demo only.'],
+    feasibility: { eligible: 9, of: 20, runnable: true, left: [], coverage: [], followUp: [] },
+    steps: [{ op: 'coverage', result: { patients: 9, gaps: [] } }],
+  };
+  const html = await render('ResearchResult.jsx', 'RunView', { result });
+  for (const text of [/version 1/, /Must have recorded: c/, /9 of 20/, /Step 1: Data coverage/, /Demo only/, /choose who is eligible/]) {
+    assert.match(html, text);
+  }
+});
