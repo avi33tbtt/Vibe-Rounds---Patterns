@@ -64,6 +64,17 @@ test('what comes next: counts agree with the longer pattern, beside base rate, s
     assert.ok(result.tree.other === 0 || result.tree.other >= 5);
     assert.equal(patternBranchesJob.total({ patients: 60 }), 2);
 
+    // Discovery (row P14.6): each listed count is what the pattern made of that chain completes.
+    const discovery = await addJob(db, 'ann', 'pattern-discover', { windowDays: 90, batch, patients: 60 });
+    for (;;) {
+      await runOne(db);
+      if (!['queued', 'running'].includes((await getJob(db, discovery, 'ann')).state)) break;
+    }
+    const { chains } = (await getJob(db, discovery, 'ann')).result;
+    const oneTwo = chains.find((c) => c.steps.map((s) => s.code).join() === '1,2');
+    assert.equal(oneTwo.patients, 60);
+    assert.ok(chains.every((c) => c.patients === null || c.patients >= 5));
+
     // The route starts the job for the batch owner only, and refuses a bad definition.
     let user = 'ann';
     const app = express();

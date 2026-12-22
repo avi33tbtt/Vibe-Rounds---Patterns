@@ -156,6 +156,23 @@ function patternRouter(db) {
     res.status(202).json({ job });
   });
 
+  // The most frequent chains in one batch (row P14.6). The job is the owner's alone and saves no pattern.
+  router.post('/api/pattern-discover', body, async (req, res) => {
+    const windowDays = req.body?.windowDays ?? 90;
+    if (!Number.isInteger(windowDays) || windowDays < 1 || windowDays > 36500) {
+      return void res.status(400).json({ error: 'Days must be a whole number from 1 to 36500' });
+    }
+    const batchId = asId(String(req.body?.batch ?? ''));
+    const batch = batchId ? await getBatch(db, batchId) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such batch' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const job = await addJob(db, res.locals.user, 'pattern-discover', { windowDays, batch: batch.id, patients });
+    res.locals.auditDetail = { batch: batch.id, job };
+    res.status(202).json({ job });
+  });
+
   // The same chain split in groups (row P12.14a): with and without an element, by age band or by sex.
   router.post('/api/pattern-groups', body, async (req, res) => {
     const made = read(req, res);
