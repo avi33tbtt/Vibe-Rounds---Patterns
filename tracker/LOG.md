@@ -368,3 +368,4 @@
 2026-12-22 P10.7a Patients behind an element or pair count, with Population filter; hidden counts open nothing; no ids in audit. Tests and lint pass. Next: P10.7b.
 2026-12-22 P10.7b Element detail lists patients behind the count with page and timeline links; clicked through in Chromium. Tests and lint pass. Next: P10.7c.
 2026-12-22 P18.1 Optional category on templates: outcomes, comparison, pathway, surveillance. P18 opened by the owner. Tests and lint pass. Next: P18.2.
+2026-12-22 P18.2 Library grouped by category, then by mission for the rest; category filter. Tests and lint pass. Next: P18.3.

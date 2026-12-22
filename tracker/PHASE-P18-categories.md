@@ -5,7 +5,6 @@ Goal and exit: `plan/15-research-categories.md`. Added by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P18.2 | Screen: Research library grouped and filtered by category | S | P18.1, P16.5 | §19 | TODO |
 | P18.3 | Outcomes: core definition from picked elements, with follow-up states | S | P16.3 | §19, ND-17 | TODO |
 | P18.4 | Outcomes: template for recorded outcomes and complications by group | S | P18.1, P18.3, P16.7 | §19, ND-1 | TODO |
 | P18.5 | Comparison: core and API, two cohorts on elements, labs, treatments, outcomes | S | P16.2, P18.3 | §19, ND-2 | TODO |

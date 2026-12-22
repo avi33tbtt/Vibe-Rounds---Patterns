@@ -1230,3 +1230,16 @@ test('patients behind a count: links to each page and timeline, and paging', asy
   assert.match(html, /201 patients/);
   assert.match(html, />Next</);
 });
+
+test('research library: grouped and filtered by category (row P18.2)', async () => {
+  const templates = [
+    { id: 'a', version: 1, title: 'Plain', question: 'q', mission: 'describe' },
+    { id: 'b', version: 1, title: 'After', question: 'q', mission: 'describe', category: 'outcomes' },
+  ];
+  const all = await render('Research.jsx', 'Library', { templates });
+  assert.match(all, /<h2>Outcomes research<\/h2>[\s\S]*After[\s\S]*<h2>Describe<\/h2>[\s\S]*Plain/);
+  const one = await render('Research.jsx', 'Library', { templates, only: 'outcomes' });
+  assert.doesNotMatch(one, /Plain/);
+  assert.doesNotMatch(await render('Research.jsx', 'Library', { templates, only: 'none' }), /After/);
+  assert.match(await render('Research.jsx', 'Library', { templates, only: 'pathway' }), /No templates in this category/);
+});
