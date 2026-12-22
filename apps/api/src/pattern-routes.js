@@ -95,6 +95,26 @@ function patternRouter(db) {
     res.status(201).json(rows[0]);
   });
 
+  // Deleted patterns of this owner, and bringing one back with its versions, runs and reviews (row P14.9).
+  router.get('/api/patterns-deleted', async (_req, res) => {
+    const { rows } = await db.query(
+      `SELECT p.id, p.name, p.deleted_at AS "deletedAt", count(v.version)::int AS versions
+       FROM pattern p JOIN pattern_version v ON v.pattern_id = p.id
+       WHERE p.owner = $1 AND p.deleted_at IS NOT NULL GROUP BY p.id ORDER BY p.deleted_at DESC, p.id DESC`,
+      [res.locals.user]);
+    res.json({ patterns: rows });
+  });
+
+  router.post('/api/patterns/:id/restore', async (req, res) => {
+    const id = asId(req.params.id);
+    const { rowCount } = id ? await db.query(
+      'UPDATE pattern SET deleted_at = NULL WHERE id = $1 AND owner = $2 AND deleted_at IS NOT NULL',
+      [id, res.locals.user]) : { rowCount: 0 };
+    if (!rowCount) return void res.status(404).json({ error: 'No such deleted pattern' });
+    res.locals.auditDetail = { pattern: id };
+    res.json({ id });
+  });
+
   router.post('/api/patterns/:id/versions', body, async (req, res) => {
     const id = /^[1-9]\d{0,17}$/.test(req.params.id) ? req.params.id : null;
     const { rows: found } = id

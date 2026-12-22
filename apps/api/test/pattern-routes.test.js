@@ -64,6 +64,13 @@ test('patterns: versioned, never edited, sign-in needed', { skip }, async () => 
     assert.equal((await call(`/api/patterns/${id}/delete`, {})).status, 200);
     assert.ok((await (await call('/api/patterns')).json()).patterns.every((p) => p.id !== id));
     assert.equal((await call(versions, { definition })).status, 404);
+    // It is listed as deleted and comes back once, with its versions (row P14.9).
+    const gone = (await (await call('/api/patterns-deleted')).json()).patterns.find((p) => p.id === id);
+    assert.deepEqual([gone.name, gone.versions], ['renamed', 3]);
+    assert.equal((await call(`/api/patterns/${id}/restore`, {})).status, 200);
+    assert.equal((await call(`/api/patterns/${id}/restore`, {})).status, 404);
+    assert.equal((await (await call('/api/patterns')).json()).patterns.filter((p) => p.id === id).length, 3);
+    await call(`/api/patterns/${id}/delete`, {});
     assert.equal((await db.query('SELECT count(*)::int AS n FROM pattern_version WHERE pattern_id = $1', [id])).rows[0].n, 3);
     await assert.rejects(db.query('UPDATE pattern_version SET hash = hash'), /append only/);
     await assert.rejects(db.query('DELETE FROM pattern_version'), /append only/);

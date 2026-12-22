@@ -66,6 +66,21 @@ export function PatternList({ patterns, batch, onEdit, onDelete, onDuplicate }) 
   ));
 }
 
+export function DeletedList({ patterns, onRestore }) {
+  if (!patterns.length) return <p>No deleted patterns.</p>;
+  return (
+    <div className="scroll"><table>
+      <thead><tr><th>Name</th><th className="num">Versions</th><th>Deleted on</th><th /></tr></thead>
+      <tbody>{patterns.map((p) => (
+        <tr key={p.id}>
+          <td>{p.name}</td><td className="num">{p.versions}</td><td>{p.deletedAt.slice(0, 10)}</td>
+          <td><button type="button" onClick={() => onRestore(p.id)} aria-label={`Restore ${p.name}`}>Restore</button></td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
 // Asks once more before deleting.
 function Delete({ name, onDelete }) {
   const [asked, setAsked] = useState(false);
@@ -221,6 +236,10 @@ export default function Patterns({ batch }) {
     setError('');
     call(`/api/patterns/${id}/duplicate`, {}).then(done, fail);
   };
+  const restore = (id) => {
+    setError('');
+    call(`/api/patterns/${id}/restore`, {}).then(done, fail);
+  };
   const remove = (id) => {
     setError('');
     call(`/api/patterns/${id}/delete`, {}).then(done, fail);
@@ -245,6 +264,10 @@ export default function Patterns({ batch }) {
       <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => (
         <PatternList patterns={patterns} batch={batch} onDelete={remove} onDuplicate={duplicate}
           onEdit={(version) => { setError(''); setEditing(version); window.scrollTo(0, 0); }} />
+      )}</Load>
+      <h2>Deleted patterns</h2>
+      <Load path={`/api/patterns-deleted?saved=${saved}`}>{({ patterns }) => (
+        <DeletedList patterns={patterns} onRestore={restore} />
       )}</Load>
     </>
   );
