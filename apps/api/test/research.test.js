@@ -73,6 +73,16 @@ test('research: feasibility over two chunks, and bad input is refused', { skip }
       const done = await run('run', { template: built, elements: slots });
       assert.deepEqual(done.steps.map((s) => s.op), built.steps.map((s) => s.op), built.id);
     }
+    // Row P16.12: each save is a new version, the latest is listed, and a built-in name is refused.
+    const library = `http://localhost:${server.address().port}/api/research/templates`;
+    const save = (body) => fetch(library, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ template: body }) });
+    assert.equal((await (await save({ ...template, id: 'mine' })).json()).version, 1);
+    assert.equal((await (await save({ ...template, id: 'mine', title: 'Changed' })).json()).version, 2);
+    assert.equal((await save({ ...template, id: BUILT_IN[0].id })).status, 400);
+    const { templates } = await (await fetch(library)).json();
+    assert.deepEqual(templates.filter((t) => t.own).map((t) => [t.id, t.version, t.title]), [['mine', 2, 'Changed']]);
+    await assert.rejects(db.query('UPDATE research_template SET version = 9'), /append only/);
     assert.equal((await post('feasibility', { template, elements: {} })).status, 400);
     assert.equal((await post('feasibility', { template: { ...template, sql: 'x' }, elements })).status, 400);
   } finally {

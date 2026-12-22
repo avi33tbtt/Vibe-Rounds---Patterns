@@ -1,5 +1,6 @@
 import { createContext, useContext, useState } from 'react';
 import { Count } from './Explore.jsx';
+import SaveTemplate from './SaveTemplate.jsx';
 import { codeText } from './words.js';
 
 const SEXES = ['female', 'male', 'other', 'unknown'];
@@ -9,19 +10,26 @@ const REASONS = {
 };
 const Request = createContext(null);
 
-// The template to send: only the fields it defines, with the person's criteria.
-export function requestOf(template, { picks, ageMin, ageMax, sex, from, to, followUp }, elements) {
-  const { own: _, ...base } = template;
+// The person's cohort and parameters, as a template writes them.
+export function criteriaFrom(template, { ageMin, ageMax, sex, from, to, followUp }) {
+  const base = template;
   const cohort = {
     include: base.cohort.include, exclude: base.cohort.exclude,
     ...((ageMin || ageMax) && { age: { ...(ageMin && { min: Number(ageMin) }), ...(ageMax && { max: Number(ageMax) }) } }),
     ...(sex.length && { sex }),
     ...((from || to) && { dates: { ...(from && { from }), ...(to && { to }) } }),
   };
+  return { cohort, parameters: { ...base.parameters, minFollowUpDays: Number(followUp) } };
+}
+
+// The template to send: only the fields it defines, with the person's criteria.
+export function requestOf(template, values, elements) {
+  const { own: _, ...base } = template;
+  const { picks } = values;
   const chosen = base.slots.map((s) => [s.name, elements.find((e) => `${e.system}|${e.code}` === picks[s.name])]);
   if (chosen.some(([, e]) => !e)) return null;
   return {
-    template: { ...base, cohort, parameters: { ...base.parameters, minFollowUpDays: Number(followUp) } },
+    template: { ...base, ...criteriaFrom(base, values) },
     elements: Object.fromEntries(chosen.map(([name, e]) => [name, { system: e.system, code: e.code }])),
   };
 }
@@ -70,7 +78,7 @@ function ThenRun({ result }) {
 
 const Stored = () => <p>The run is stored.</p>;
 
-export default function ResearchSetup({ batch, template, elements, Result = Stored }) {
+export default function ResearchSetup({ batch, template, elements, Result = Stored, onSaved }) {
   const choices = elements.filter((e) => e.code);
   const cohort = template.cohort;
   const [values, setValues] = useState({
@@ -108,6 +116,7 @@ export default function ResearchSetup({ batch, template, elements, Result = Stor
             label="Check feasibility" Result={ThenRun} />
         </Request.Provider>
       ) : <p className="quiet">Pick an element for each slot to check feasibility.</p>}
+      <SaveTemplate template={template} criteria={criteriaFrom(template, values)} onSaved={onSaved} />
     </>
   );
 }

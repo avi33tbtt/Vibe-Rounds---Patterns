@@ -30,17 +30,18 @@ export function Library({ templates, onPick }) {
 
 export default function Research({ batch }) {
   const [picked, setPicked] = useState();
+  const [saved, setSaved] = useState(0);
   return (
     <>
       <p className="quiet">Templates describe and explore these records. They give no clinical evidence.</p>
-      <Load path="/api/research/templates">{({ templates }) => <Library templates={templates} onPick={setPicked} />}</Load>
+      <Load path={`/api/research/templates?saved=${saved}`}>{({ templates }) => <Library templates={templates} onPick={setPicked} />}</Load>
       {picked && (
         <section>
           <h2>{picked.title}</h2>
           <p>{picked.question}</p>
           <ul className="quiet">{picked.limits.map((l) => <li key={l}>{l}</li>)}</ul>
           <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (
-            <ResearchSetup key={`${picked.id}.${picked.version}`} batch={batch} template={picked} elements={elements} Result={RunView} />
+            <ResearchSetup key={`${picked.id}.${picked.version}`} batch={batch} template={picked} elements={elements} Result={RunView} onSaved={() => setSaved((n) => n + 1)} />
           )}</Load>
         </section>
       )}
