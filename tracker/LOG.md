@@ -358,3 +358,4 @@
 2026-12-22 P17.7 Discovery ledger; status by a person, kept. Validated needs same analysis on another batch; numbers not compared. 293 tests, lint pass. Next: P17.8.
 2026-12-22 P17.8 Candidate checks shown one by one, stated ranking rule, every tried operation counted. Cut-offs are demo values. 295 tests, lint pass. Next: P17.9.
 2026-12-22 P17.9 Agentic tab: objective, what is sent, limits, confirm, start; no money estimate (no price list). Clicked through in Chromium. 296 tests, lint pass. Next: P17.10.
+2026-12-22 P17.10 Run progress by step, cancel, resume, run list. Cancel and resume clicked through in Chromium. 297 tests, lint pass. Next: P17.11.

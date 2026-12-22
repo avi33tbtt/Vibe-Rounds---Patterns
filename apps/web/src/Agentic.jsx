@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AgenticRun from './AgenticRun.jsx';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 
@@ -36,14 +37,15 @@ export function AgenticStart({ plan, onStart, starting }) {
 }
 
 export default function Agentic({ batch }) {
-  const [started, setStarted] = useState();
+  const [open, setOpen] = useState();
+  const [made, setMade] = useState(0);
   const [starting, setStarting] = useState(false);
   const [error, setError] = useState('');
   const start = (body) => {
     setStarting(true);
     setError('');
     call(`/api/batches/${batch}/agent-runs`, body)
-      .then((made) => setStarted(made.id), (failure) => setError(failure.message))
+      .then((run) => { setOpen(run.id); setMade((n) => n + 1); }, (failure) => setError(failure.message))
       .finally(() => setStarting(false));
   };
   return (
@@ -52,7 +54,18 @@ export default function Agentic({ batch }) {
         these records. It gives no clinical evidence.</p>
       <Load path={`/api/batches/${batch}/agent-plan`}>{(plan) => <AgenticStart plan={plan} onStart={start} starting={starting} />}</Load>
       {error && <p className="warn" role="alert">{error}</p>}
-      {started && <p className="notice" role="status">Run {started} started.</p>}
+      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (open
+        ? <AgenticRun key={open} id={open} names={new Map(elements.map((e) => [`${e.system}|${e.code}`, e.meaning]))} />
+        : null)}</Load>
+      <h2>Runs on this batch</h2>
+      <Load path={`/api/batches/${batch}/agent-runs?made=${made}`}>{({ runs }) => (runs.length ? (
+        <ul>{runs.map((run) => (
+          <li key={run.id}>
+            <button type="button" aria-pressed={String(open) === String(run.id)} onClick={() => setOpen(run.id)}>Run {run.id}</button>{' '}
+            {run.objective} <small>{run.createdAt.slice(0, 16).replace('T', ' ')}</small>
+          </li>
+        ))}</ul>
+      ) : <p>No runs yet.</p>)}</Load>
     </>
   );
 }

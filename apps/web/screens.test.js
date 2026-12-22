@@ -1185,3 +1185,24 @@ test('agentic start: says what is sent and the limits, and cannot start unconfir
   assert.match(html, /<button class="primary" disabled="">Start run/);
   assert.match(await render('Agentic.jsx', 'AgenticStart', { plan: { ...plan, ready: false } }), /AI is off/);
 });
+
+test('agentic run: steps in plain words, cancel while going, resume after a stop', async () => {
+  const run = {
+    id: '1', objective: 'Look', model: 'demo/model', state: 'running', steps: [
+      { number: 1, operation: 'inspect', outcome: 'done', reason: 'first', calls: 0, view: { population: { patients: 40 } } },
+      { number: 2, operation: 'element', outcome: 'done', reason: 'common', calls: 1, arguments: { element: { system: 's', code: '1' } },
+        view: { runs: [{ withheld: 'This group is too small to analyse' }] } },
+      { number: 3, operation: null, outcome: 'refused', reason: 'That operation is not on the list', calls: 1 },
+    ],
+  };
+  const html = await render('AgenticRun.jsx', 'RunSteps', { run, names: new Map([['s|1', 'Demo']]) });
+  assert.match(html, /40 patients/);
+  assert.match(html, /Demo \(s 1\)/);
+  assert.match(html, /Model’s reason, unverified: <!-- -->common|Model’s reason, unverified: common/);
+  assert.match(html, /nothing ran/);
+  assert.match(html, />Cancel</);
+  assert.doesNotMatch(html, />Resume</);
+  const stopped = await render('AgenticRun.jsx', 'RunSteps', { run: { ...run, state: 'failed' }, names: new Map() });
+  assert.match(stopped, />Resume</);
+  assert.doesNotMatch(stopped, />Cancel</);
+});
