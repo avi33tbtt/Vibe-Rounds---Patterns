@@ -1,3 +1,4 @@
+const { createHash } = require('node:crypto');
 const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
@@ -67,6 +68,14 @@ test('research: feasibility over two chunks, and bad input is refused', { skip }
     const listed = await (await fetch(`http://localhost:${server.address().port}/api/batches/${batch}/research/runs`)).json();
     assert.deepEqual(listed.runs.map((r) => [r.templateId, r.templateVersion, r.result.feasibility.eligible]), [['profile', 1, 60]]);
     await assert.rejects(db.query('DELETE FROM research_run'), /append only/);
+    // Row P16.14: the report's checksum matches its text, and no patient id is in it.
+    const root = `http://localhost:${server.address().port}/api/batches/${batch}/research/runs`;
+    const report = await (await fetch(`${root}/${listed.runs[0].id}/report`)).text();
+    const [body, manifest] = report.split('\n---\n');
+    assert.ok(manifest.includes(createHash('sha256').update(body).digest('hex')));
+    assert.match(body, /Method and limits/);
+    assert.doesNotMatch(body, /\bp\d\d\b/);
+    assert.equal((await fetch(`${root}/999999/report`)).status, 404);
     // Rows P16.8 on: every built-in runs to the end, one result for each step.
     for (const built of BUILT_IN) {
       const slots = Object.fromEntries(built.slots.map((slot) => [slot.name, elements.condition]));

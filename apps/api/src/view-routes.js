@@ -1,4 +1,6 @@
+const { createHash } = require('node:crypto');
 const express = require('express');
+const { reportOf } = require('../../../packages/core/research/report.js');
 const { formatNumber } = require('../../../packages/core/format/number.js');
 const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episodes.js');
 const { nodesOf } = require('../../../packages/core/elements/events.js');
@@ -333,6 +335,21 @@ function viewRouter(db) {
        FROM research_run WHERE owner = $1 AND batch_id = $2 ORDER BY id DESC LIMIT 100`,
       [res.locals.user, req.params.batch]);
     res.json({ runs: rows });
+  });
+
+  // Downloads one of the owner's runs as a masked report (row P16.14). The manifest at the end holds the
+  // checksum of everything above it, and the audit log keeps the same one (ND-22).
+  router.get('/api/batches/:batch/research/runs/:run/report', async (req, res) => {
+    const { batch, run } = req.params;
+    const { rows: [found] } = /^[1-9]\d{0,17}$/.test(run) ? await db.query(
+      `SELECT id, created_at AS "createdAt", template, result FROM research_run
+       WHERE id = $1 AND batch_id = $2 AND owner = $3`, [run, batch, res.locals.user]) : { rows: [] };
+    if (!found) return void res.status(404).json({ error: 'No such run' });
+    const body = reportOf({ ...found, createdAt: found.createdAt.toISOString() });
+    const sha256 = createHash('sha256').update(body).digest('hex');
+    res.locals.auditDetail = { batch, run: found.id, export: 'research-report', sha256 };
+    res.attachment(`research-run-${found.id}.md`).type('text/markdown; charset=utf-8')
+      .send(`${body}\n---\nManifest: research run ${found.id}; SHA-256 of the text above this line: ${sha256}\n`);
   });
 
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).

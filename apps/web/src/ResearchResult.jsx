@@ -71,6 +71,7 @@ export function PastRuns({ batch }) {
     <Load path={`/api/batches/${batch}/research/runs`}>{({ runs }) => (runs.length ? runs.map((run) => (
       <details key={run.id}>
         <summary>{run.templateId} version {run.templateVersion}, {run.createdAt.slice(0, 16).replace('T', ' ')}</summary>
+        <p><a href={`/api/batches/${batch}/research/runs/${run.id}/report`} download>Download report</a></p>
         <RunView result={run.result} />
       </details>
     )) : <p>No stored runs yet.</p>)}</Load>
