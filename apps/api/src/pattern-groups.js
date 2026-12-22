@@ -13,11 +13,12 @@ const GROUPS = {
 // ND-2. A group is shown only when both those who completed and those who did not number 5 or more. The hidden
 // groups together can be worked out by taking the shown ones from the whole, so more are hidden, smallest first,
 // until that remainder has 5 or more on both sides too. A group with no patient is nobody's data and is left out.
-function groupsOf(tallies) {
+// forced: names of groups that must be hidden whatever their own counts.
+function groupsOf(tallies, forced = []) {
   const groups = Object.entries(tallies).filter(([, t]) => t.patients)
     .map(([name, { patients, completed }]) => ({ name, patients, completed }));
   const small = (g) => g.completed < 5 || g.patients - g.completed < 5;
-  const hidden = new Set(groups.filter(small));
+  const hidden = new Set(groups.filter((g) => small(g) || forced.includes(g.name)));
   const unsafe = () => hidden.size > 0 && small([...hidden].reduce(
     (sum, g) => ({ patients: sum.patients + g.patients, completed: sum.completed + g.completed }), { patients: 0, completed: 0 }));
   for (const group of groups.filter((g) => !hidden.has(g)).sort((x, y) => x.patients - y.patients)) {

@@ -254,6 +254,15 @@ function viewRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Starts the count of conditions and findings by age band and sex (row P12.17a). Owner only.
+  router.post('/api/batches/:batch/population/groups', async (req, res) => {
+    const { batch } = req.params;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'population-groups', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the population pair count. Progress, cancel and result are on the job routes, owner only.
   router.post('/api/batches/:batch/population/treatment-pairs', async (req, res) => {
     const { batch } = req.params;

@@ -286,3 +286,4 @@
 2026-12-22 P12.14a API only: POST /api/pattern-groups {definition,batch,by,element}; small groups hidden; 77 tests, lint pass. Next: P12.14b.
 2026-12-22 P12.14b Compare groups on the pattern form, side by side; 77 web tests, lint, build pass; flow checked in jsdom, not a real browser. Next: P12.16.
 2026-12-22 P12.16 Population overview job and screen; age range starts 5th from each end (ND-2); 126 tests, lint, build pass; not browser-checked. Next: P12.17a.
+2026-12-22 P12.17a API only: POST /api/batches/:batch/population/groups; diagnoses and findings by age band and sex, small cells hidden; 50 API tests, lint pass. Next: P12.17b.
