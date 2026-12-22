@@ -926,3 +926,17 @@ test('similar group: chips become a request, and each listed patient says why', 
   }
   assert.match(await render('SimilarGroup.jsx', 'GroupView', { result: { patients: '<5' } }), /Fewer than 5/);
 });
+
+test('similar group comorbidities: group beside batch, counts and combinations, hidden stays hidden (ND-2)', async () => {
+  const other = { system: 's', code: 'b', meaning: 'Other', group: 'diagnosis' };
+  const result = {
+    comorbidities: [{ ...other, patients: 15, share: 0.75, batchPatients: 20, batchShare: 0.5 }],
+    perPatient: [{ name: '0', patients: 12 }, { name: '1', patients: null }],
+    combinations: [{ elements: [other], patients: 12, share: 0.6 }, { elements: [], patients: 8, share: 0.4 }],
+  };
+  const html = await render('SimilarComorbidities.jsx', 'Comorbidities', { result });
+  for (const words of [/Group share/, /75%/, /50%/, /Hidden/, /No other diagnosis recorded/, /60%/]) assert.match(html, words);
+  const none = await render('SimilarComorbidities.jsx', 'Comorbidities', { result: { ...result, comorbidities: [], combinations: [] } });
+  assert.match(none, /Nothing can be listed/);
+  assert.match(none, /No combination can be shown/);
+});

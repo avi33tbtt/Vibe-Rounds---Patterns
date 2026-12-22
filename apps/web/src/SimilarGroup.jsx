@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Count } from './Explore.jsx';
+import { Comorbidities } from './SimilarComorbidities.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -57,12 +58,21 @@ export function GroupPatients({ result: { batch, features, patients, list } }) {
   );
 }
 
+const TABS = { Patients: GroupPatients, Comorbidities };
+
 export function GroupView({ result }) {
+  const [tab, setTab] = useState('Patients');
+  const View = TABS[tab];
   if (result.patients === '<5') return <p>Fewer than 5 patients match, so nothing is shown.</p>;
   return (
     <>
       <p className="totals">{result.patients} of {result.batchPatients} patients match.</p>
-      <GroupPatients result={result} />
+      <p role="group" aria-label="Group views">
+        {Object.keys(TABS).map((label) => (
+          <button key={label} type="button" aria-pressed={tab === label} onClick={() => setTab(label)}>{label}</button>
+        ))}
+      </p>
+      <View result={result} />
       <p className="quiet">A missing record is not a negative. Being alike here does not say patients will do the same.</p>
     </>
   );
