@@ -11,6 +11,7 @@ const { getBatch } = require('./batches.js');
 const { cleanRequest } = require('./similar-group.js');
 const { addJob } = require('./jobs.js');
 const { researchParams } = require('./research.js');
+const { templateRouter } = require('./research-templates.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
 const { countEveryone } = require('./population-coverage.js');
 const { cleanFilter, selectPatients, UNSAFE } = require('./population-filter.js');
@@ -61,6 +62,7 @@ function firstTimes(elements, points) {
 // Read-only views of one batch. Only its owner sees it; anyone else gets "not found".
 function viewRouter(db) {
   const router = express.Router();
+  router.use(templateRouter(db));
 
   router.param('batch', async (req, res, next, id) => {
     const batch = /^[1-9]\d{0,17}$/.test(id) ? await getBatch(db, id) : null;

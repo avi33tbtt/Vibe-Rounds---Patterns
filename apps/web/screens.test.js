@@ -1138,3 +1138,11 @@ test('data coverage: gaps listed, hidden stays hidden (ND-2)', async () => {
   const html = await render('PopulationCoverage.jsx', 'CoverageView', { result });
   for (const text of [/No record with a date/, />hidden</, />9</, /does not mean/]) assert.match(html, text);
 });
+
+test('research library: templates under their mission (row P16.5)', async () => {
+  const templates = [{ id: 'a', version: 2, title: 'Mine', question: 'Who?', mission: 'describe', own: true }];
+  const html = await render('Research.jsx', 'Library', { templates });
+  assert.match(html, /<h2>Describe<\/h2>/);
+  assert.match(html, /yours, version 2/);
+  assert.doesNotMatch(html, /Compare/);
+});

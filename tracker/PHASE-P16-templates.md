@@ -5,7 +5,6 @@ counts agree with the tabs. Added by the owner on 2026-12-22. Opened by the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P16.5 | Screen: Research tab, library by mission, built-in list | S | P16.1 | §17 | TODO |
 | P16.6 | Screen: map elements, set parameters, feasibility before running | S | P16.4, P16.5 | §17 | TODO |
 | P16.7 | Screen: results by step with criteria, denominators, missing data, limits | S | P16.6 | §17, ND-15 | TODO |
 | P16.8 | Templates: data feasibility and population profile | S | P16.7, P15.10 | §17, ND-6 | TODO |

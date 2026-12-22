@@ -19,6 +19,7 @@ import Pairs from './Pairs.jsx';
 import Patterns from './Patterns.jsx';
 import Quality from './Quality.jsx';
 import Registry from './Registry.jsx';
+import Research from './Research.jsx';
 import Timeline from './Timeline.jsx';
 
 function SignIn({ onDone }) {
@@ -70,6 +71,7 @@ const TABS = {
 
 function Page({ batch, route }) {
   if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} parts={route.parts} /></>;
+  if (route.view === 'research') return <><h1>Research</h1><Research batch={batch} /></>;
   if (route.view === 'quality') return <><h1>Data quality</h1><Quality batch={batch} /></>;
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
@@ -102,11 +104,11 @@ function Page({ batch, route }) {
 }
 
 const TITLES = {
-  home: 'Home', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
+  home: 'Home', research: 'Research', data: 'Data', elements: 'Elements', patients: 'Patients', population: 'Population',
   explore: 'Explore', quality: 'Data quality', patterns: 'Patterns', registry: 'Registry', ai: 'AI settings', users: 'Users',
 };
 const ADMIN = ['ai', 'users'];
-const NEEDS_BATCH = ['elements', 'patients', 'population', 'explore', 'quality', 'patterns'];
+const NEEDS_BATCH = ['research', 'elements', 'patients', 'population', 'explore', 'quality', 'patterns'];
 
 function Views({ batches, admin, reload }) {
   const route = useRoute();
