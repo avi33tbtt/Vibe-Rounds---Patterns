@@ -288,3 +288,4 @@
 2026-12-22 P12.16 Population overview job and screen; age range starts 5th from each end (ND-2); 126 tests, lint, build pass; not browser-checked. Next: P12.17a.
 2026-12-22 P12.17a API only: POST /api/batches/:batch/population/groups; diagnoses and findings by age band and sex, small cells hidden; 50 API tests, lint pass. Next: P12.17b.
 2026-12-22 P12.17b Population-groups job now also returns top-20 condition pairs and years, masked; 51 API tests, lint pass. Next: P12.17c.
+2026-12-22 P12.17c Heatmaps screen on Population: age, sex, condition pairs, years; web tests and lint pass. Next: P12.18a.

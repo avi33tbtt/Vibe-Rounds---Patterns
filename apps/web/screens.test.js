@@ -877,3 +877,17 @@ test('population overview: totals, age and sex, hidden stays hidden (ND-2)', asy
   for (const text of [/Patients: 60/, /Range 25 to 76/, />female</, />hidden</]) assert.match(html, text);
   assert.match(await render('PopulationOverview.jsx', 'OverviewView', { result: { patients: '<5' } }), /Fewer than 5/);
 });
+
+test('population heatmaps: shares by group, pairs and years, hidden stays hidden (ND-2)', async () => {
+  const columns = { age: [{ name: '65 and over', patients: 40 }], sex: [{ name: 'female', patients: 20 }, { name: 'male', patients: null }] };
+  const rows = [{ ...element, meaning: 'Placeholder', kind: 'diagnosis', patients: 30,
+    age: [{ name: '65 and over', patients: 30, share: 0.75 }],
+    sex: [{ name: 'female', patients: 10, share: 0.5 }, { name: 'male', patients: null, share: null }] }];
+  const list = [{ ...element, code: 'a', meaning: 'First', patients: 30 }, { ...element, code: 'b', meaning: 'Second', patients: 20 }];
+  const conditions = { list, pairs: [[30, null], [null, 20]], years: { columns: ['2020'], rows: [[30], [null]] } };
+  const html = await render('PopulationHeatmaps.jsx', 'HeatmapsView', { result: { columns, rows, conditions } });
+  for (const words of [/By age band/, /30 \(75%\)/, /By sex/, /male hidden/, /Condition by condition/, /Condition by year/, /Hidden/]) {
+    assert.match(html, words);
+  }
+  assert.match(await render('PopulationHeatmaps.jsx', 'HeatmapsView', { result: { columns: { age: [], sex: [] }, rows: [], conditions: null } }), /Fewer than 5/);
+});
