@@ -10,7 +10,7 @@ const MOST_ANY = 20; // the same, for the elements of one "any of these" step
 // The elements of a step: one, or each of an "any of these" step.
 const elementsOf = (step) => step.anyOf ?? [step];
 // A lab step (row P14.1) also says what the result must be: `is`. Without it, any record of the element counts.
-const LAB_STEPS = ['above', 'below'];
+const LAB_STEPS = ['above', 'below', 'rising', 'falling'];
 const keyOf = ({ system, code, is }) => JSON.stringify([system, code, ...(is ? [is] : [])]);
 
 // One element, or { anyOf: [elements] }, sorted and without repeats so the order given changes nothing.

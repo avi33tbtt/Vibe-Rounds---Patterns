@@ -34,3 +34,20 @@ test('a lab step is part of the pattern and its fingerprint, and the outcome rea
   const b = stepTimes([result('2020-01-15', 5), result('2020-02-01', 7)], 'above');
   assert.equal(outcomeOf({ a: ['2020-01-01'], b, lastSeen: '2020-12-01' }, made.definition), 'B after A');
 });
+
+test('rising and falling are taken at the third of three dated results, unit and date kind apart (row P14.2)', () => {
+  const at = (month, value, extra) => ({ ...result(`2020-0${month}-01`, value, {}), ...extra });
+  const series = [at(1, 5), at(2, 6), at(3, 7), at(4, 8), at(5, 6), at(6, 4)];
+  assert.deepEqual(stepTimes(series, 'rising'), ['2020-03-01', '2020-04-01']);
+  assert.deepEqual(stepTimes(series, 'falling'), ['2020-06-01']);
+  // Another unit or kind of date never fills a gap, and a change within 10% of the median is level.
+  assert.deepEqual(stepTimes([at(1, 5), at(2, 6), at(3, 7, { unit: 'mg' })], 'rising'), []);
+  assert.deepEqual(stepTimes([at(1, 5), at(2, 6), at(3, 7, { timeKind: 'recorded' })], 'rising'), []);
+  assert.deepEqual(stepTimes([at(1, 100), at(2, 101), at(3, 102)], 'rising'), []);
+  assert.deepEqual(stepTimes([at(1, 5), at(2, 6), at(3, 7, { time: null })], 'rising'), [null]);
+
+  const { definition } = definePattern({ steps: [a, { ...lab, is: 'rising' }] });
+  const rule = { ...definition };
+  assert.equal(outcomeOf({ a: ['2020-02-15'], b: stepTimes(series, 'rising'), lastSeen: '2020-12-01' }, rule), 'B after A');
+  assert.equal(outcomeOf({ a: ['2020-01-01'], b: [null], lastSeen: '2020-12-01' }, rule), 'unknown');
+});

@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P14.2 | Core: lab steps, rising or falling | S | P14.1 | §16, ND-5 | TODO |
 | P14.3 | API and screen: choose a lab step in the pattern form | S | P14.2, P12.12c | §16 | TODO |
 | P14.4 | Core: branches, the paths patients took after a step | S | P12.13a | §16, ND-2 | TODO |
 | P14.5 | API and screen: flow picture of branches with counts | S | P14.4 | §16, ND-2 | TODO |
