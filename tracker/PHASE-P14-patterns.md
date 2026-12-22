@@ -6,7 +6,6 @@ Opened by the owner on 2026-12-22.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P14.7 | Screen: discovered chains, open one in the form | S | P14.6 | §16 | TODO |
 | P14.8 | API and screen: duplicate a pattern | S | — | §16, ND-7 | TODO |
 | P14.9 | API and screen: list deleted patterns and restore one | S | — | §16, ND-7 | TODO |
 | P14.10 | API and screen: compare versions and batches side by side | S | P12.10 | §16, ND-2 | TODO |

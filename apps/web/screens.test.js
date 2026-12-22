@@ -1081,3 +1081,15 @@ test('saved views come back as chips, and draft a pattern (row P13.18)', async (
   const html = await render('SimilarSaved.jsx', 'Brief', { result: { patients: '<5' } });
   assert.match(html, /Fewer than 5/);
 });
+
+test('discovered chains: listed with counts, hidden stays hidden, and one opens in the form (ND-2)', async () => {
+  const step = (code) => ({ system: 'http://loinc.org', code, meaning: null });
+  const chains = [{ steps: [step('1'), step('2'), step('3')], patients: 12 }, { steps: [step('2'), step('3')], patients: null }];
+  const html = await render('Discover.jsx', 'ChainList', { result: { chains, windowDays: 30, limits: ['Demo limit'] }, onOpen() {} });
+  for (const text of [/LOINC 1\) then/, />12</, />hidden</, /Open in the form/, /Demo limit/]) assert.match(html, text);
+  const { draftOf } = await vite.ssrLoadModule('/src/Discover.jsx');
+  const draft = draftOf(chains[0], 30);
+  assert.deepEqual([draft.a.code, draft.via.map((v) => v.code), draft.b.code], ['1', ['2'], '3']);
+  const form = await render('Patterns.jsx', 'PatternForm', { elements: [element], onSave() {}, draft });
+  for (const text of [/Then, step 3/, /value="30"/, />Save pattern</]) assert.match(form, text);
+});

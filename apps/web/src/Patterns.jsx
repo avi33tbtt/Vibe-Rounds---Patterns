@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 import { call } from './api.js';
 import Branches from './Branches.jsx';
 import CompareGroups from './CompareGroups.jsx';
+import Discover from './Discover.jsx';
 import { Load } from './Load.jsx';
 import WhatNext from './NextSteps.jsx';
 import PatternRuns from './PatternRuns.jsx';
@@ -78,8 +79,8 @@ function Delete({ name, onDelete }) {
 }
 
 // Steps are chosen from the batch's elements, so a typo cannot make an empty pattern.
-// editing: the latest version of the pattern being changed, or nothing for a new one.
-export function PatternForm({ elements, batch, onSave, error, editing, onCancel }) {
+// editing: the latest version of the pattern being changed, or nothing for a new one. draft: a definition to start from.
+export function PatternForm({ elements, batch, onSave, error, editing, draft, onCancel }) {
   const choices = elements.filter((e) => e.code);
   const next = useRef(0);
   const pick = (value, is = '') => ({ key: next.current++, value, is });
@@ -91,7 +92,10 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
     row(elementsOf(s).map(side), d.stepWindows?.[i - 1] ?? '', false, isOf(s)),
     ...(d.absent ?? []).filter((x) => x.after === i).map((x) => row(elementsOf(x).map(side), '', true)),
   ]);
-  const [steps, setSteps] = useState(() => (editing ? rowsOf(editing.definition) : [row(), row()]));
+  const [steps, setSteps] = useState(() => {
+    const start = editing?.definition ?? draft;
+    return start ? rowsOf(start) : [row(), row()];
+  });
   // Counts up with every edit of the steps or days, so an older "what comes next" answer is put away.
   const [edit, setEdit] = useState({ stamp: 0 });
   const edited = () => setEdit((e) => ({ stamp: e.stamp + 1 }));
@@ -169,7 +173,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, onCancel 
       ))}
       <button type="button" disabled={steps.length >= 50} onClick={() => update([...steps, row()])}>Add a step</button>
       <label>Each step counts within (days after the one before)
-        <input name="windowDays" type="number" min="1" max="36500" defaultValue={editing?.definition.absent?.find((x) => x.within)?.within ?? editing?.definition.windowDays ?? 90} required /></label>
+        <input name="windowDays" type="number" min="1" max="36500" defaultValue={editing?.definition.absent?.find((x) => x.within)?.within ?? editing?.definition.windowDays ?? draft?.windowDays ?? 90} required /></label>
       <label>Follow-up needed to say a step was not recorded (days)
         <input name="minFollowUpDays" type="number" min="1" max="36500"
           defaultValue={editing?.definition.minFollowUpDays ?? 90} required /></label>
@@ -190,7 +194,14 @@ export default function Patterns({ batch }) {
   const [saved, setSaved] = useState(0);
   const [editing, setEditing] = useState();
   const [error, setError] = useState('');
-  const done = () => { setEditing(undefined); setSaved((n) => n + 1); };
+  const [draft, setDraft] = useState({ stamp: 0 }); // a chain opened from the discovered list
+  const done = () => { setEditing(undefined); setDraft((d) => ({ stamp: d.stamp })); setSaved((n) => n + 1); };
+  const open = (definition) => {
+    setError('');
+    setEditing(undefined);
+    setDraft((d) => ({ stamp: d.stamp + 1, definition }));
+    window.scrollTo(0, 0);
+  };
   const fail = (failure) => setError(failure.message);
   const change = async ({ name, definition }) => {
     const base = `/api/patterns/${editing.id}`;
@@ -220,9 +231,11 @@ export default function Patterns({ batch }) {
       </p>
       <h2>{editing ? `Edit “${editing.name}”` : 'Define a pattern'}</h2>
       <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (
-        <PatternForm key={editing ? `${editing.id}.${editing.version}` : `new.${saved}`} elements={elements} batch={batch}
-          editing={editing} onSave={save} onCancel={() => setEditing(undefined)} error={error} />
+        <PatternForm key={editing ? `${editing.id}.${editing.version}` : `new.${saved}.${draft.stamp}`} elements={elements} batch={batch}
+          editing={editing} draft={draft.definition} onSave={save} onCancel={() => setEditing(undefined)} error={error} />
       )}</Load>
+      <h2>Frequent chains in this batch</h2>
+      <Discover batch={batch} onOpen={open} />
       <h2>Your patterns</h2>
       <Load path={`/api/patterns?saved=${saved}`}>{({ patterns }) => (
         <PatternList patterns={patterns} batch={batch} onDelete={remove}

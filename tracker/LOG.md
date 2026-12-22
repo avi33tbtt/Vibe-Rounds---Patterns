@@ -319,3 +319,4 @@
 2026-12-22 P14.4 Core branches: up to 3 later days within the window (demo), end states, small parts pooled (ND-2); 260 tests, lint, build pass. Next: P14.5.
 2026-12-22 P14.5 Branches job, route and flow picture after a chosen step; lab results left out of paths; 260 tests, lint, build pass; not browser-checked. Next: P14.6.
 2026-12-22 P14.6 Discover chains of 2-4 steps as a job, counted like a saved pattern; labs left out; small counts hidden; 261 tests, lint, build pass. Next: P14.7.
+2026-12-22 P14.7 Frequent chains list on the Patterns tab, cancel, open one in the form; 262 tests, lint, build pass; not browser-checked. Next: P14.8.
