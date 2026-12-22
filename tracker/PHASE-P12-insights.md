@@ -7,7 +7,6 @@ Opened by the owner on 2026-12-21.
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P12.17 | Population: heatmaps by age, sex, condition, year | M | P12.15 | §16, ND-2 | SPLIT |
-| P12.17b | Core and API: condition by condition and condition by year | S | P12.15 | §16, ND-2 | TODO |
 | P12.17c | Screen: heatmaps | S | P12.17a, P12.17b | §16, ND-2 | TODO |
 | P12.18 | Population: element detail view | M | P12.15 | §16, ND-2 | SPLIT |
 | P12.18a | Core and API: element detail, patients, age, sex, goes with, per year | S | P12.15 | §16, ND-2 | TODO |

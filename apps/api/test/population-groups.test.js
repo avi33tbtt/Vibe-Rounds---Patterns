@@ -8,9 +8,23 @@ const { getJob } = require('../src/jobs.js');
 const { runOne } = require('../src/runner.js');
 const { storeResources } = require('../src/batches.js');
 const { viewRouter } = require('../src/view-routes.js');
+const { conditionsOf } = require('../src/population-conditions.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
+
+test('condition pairs and years: nothing under 5 can be worked out (ND-2)', () => {
+  const row = (code, patients) => ({ system: 's', code, kind: 'diagnosis', meaning: null, patients });
+  const pair = (a, b) => JSON.stringify([`s|${a}`, `s|${b}`]);
+  const made = conditionsOf({
+    pairs: { [pair('a', 'b')]: 10, [pair('a', 'c')]: 18 },
+    years: { 's|a': { 2019: 27, 2020: 3 }, 's|b': { 2019: 15, 2020: 8, 2021: 7 }, 's|c': { 2020: 20 } },
+  }, [row('a', 40), row('b', 30), row('c', 20)], 100);
+  // c without a would be 2 patients; b and c is never recorded.
+  assert.deepEqual(made.pairs, [[40, 10, null], [10, 30, null], [null, null, 20]]);
+  assert.deepEqual(made.years.columns, ['2019', '2020', '2021']);
+  assert.deepEqual(made.years.rows, [[null, null, 0], [15, 8, 7], [0, 20, 0]]);
+});
 
 test('conditions and findings by sex and age: counts over two chunks, small cells hidden (ND-2)', { skip }, async () => {
   assert.ok(url, 'TEST_DATABASE_URL is not set');
@@ -56,6 +70,8 @@ test('conditions and findings by sex and age: counts over two chunks, small cell
     assert.deepEqual(result.rows[0].sex, [
       { name: 'female', patients: 20, share: 20 / 30 }, { name: 'male', patients: 10, share: 10 / 30 }]);
     assert.deepEqual(result.rows[0].age, [{ name: '65 and over', patients: 30, share: 0.5 }]);
+    assert.deepEqual(result.conditions.pairs, [[30]]);
+    assert.deepEqual(result.conditions.years, { columns: ['2020'], rows: [[30]] });
   } finally {
     server?.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);

@@ -6,11 +6,13 @@ const PER_CHUNK = 50;
 const SMALL = 5;
 
 // ND-2: counts under 5 are hidden, and more with them until what is left after the shown ones is 5 or more, so
-// that none can be worked out by subtraction. A count of 0 is nobody's data and is left out.
-function splitOf(counts) {
+// that none can be worked out by subtraction.
+// forced: names to hide whatever their count. A count of 0 is nobody's data and is left out.
+function splitOf(counts, forced = []) {
   const found = Object.entries(counts).filter(([, n]) => n);
-  const hidden = new Set(found.filter(([, n]) => n < SMALL).map(([name]) => name));
-  const unsafe = () => hidden.size && found.reduce((sum, [name, n]) => sum + (hidden.has(name) ? n : 0), 0) < SMALL;
+  const hidden = new Set(found.filter(([name, n]) => n < SMALL || forced.includes(name)).map(([name]) => name));
+  const unsafe = () => hidden.size && (hidden.size < 2
+    || found.reduce((sum, [name, n]) => sum + (hidden.has(name) ? n : 0), 0) < SMALL);
   for (const [name] of found.filter(([name]) => !hidden.has(name)).sort((x, y) => x[1] - y[1])) {
     if (!unsafe()) break;
     hidden.add(name);

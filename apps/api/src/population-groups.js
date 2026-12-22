@@ -2,6 +2,7 @@
 const { readDemographics, readElements } = require('./elements.js');
 const { GROUPS, groupsOf } = require('./pattern-groups.js');
 const { splitOf } = require('./population-overview.js');
+const { addConditions, conditionsOf } = require('./population-conditions.js');
 
 const PER_CHUNK = 50;
 const SMALL = 5;
@@ -44,7 +45,7 @@ const zeroes = (by) => Object.fromEntries(GROUPS[by].map((name) => [name, 0]));
 const populationGroupsJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
-    const state = soFar ?? { sizes: { age: zeroes('age'), sex: zeroes('sex') }, found: {} };
+    const state = soFar ?? { sizes: { age: zeroes('age'), sex: zeroes('sex') }, found: {}, pairs: {}, years: {} };
     const { rows } = await db.query(
       'SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3',
       [p.batch, PER_CHUNK, index * PER_CHUNK]);
@@ -56,15 +57,18 @@ const populationGroupsJob = {
       row.patients += 1;
       for (const by of BY) add(row.cells[by], people.get(id)[fieldOf[by]]);
     }
+    await addConditions(state, db, p.batch, ids);
     // Names come from the one meaning layer (ND-13), once, at the end.
     if (index === populationGroupsJob.total(p) - 1) {
       state.names = (await readElements(db, p.batch)).map((e) => [`${e.system}|${e.code}`, e.meaning]);
     }
     return state;
   },
-  result: (state, p) => ({
-    batch: p.batch, ...(p.patients < SMALL ? { columns: { age: [], sex: [] }, rows: [] } : tableOf(state, new Map(state.names))),
-  }),
+  result: (state, p) => {
+    if (p.patients < SMALL) return { batch: p.batch, columns: { age: [], sex: [] }, rows: [], conditions: null };
+    const table = tableOf(state, new Map(state.names));
+    return { batch: p.batch, ...table, conditions: conditionsOf(state, table.rows, p.patients) };
+  },
 };
 
 module.exports = { populationGroupsJob, tableOf };
