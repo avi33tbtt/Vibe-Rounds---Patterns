@@ -963,3 +963,18 @@ test('lab chips become features, and the Labs tab shows the group (row P13.9)', 
     assert.match(html, words);
   }
 });
+
+test('trend and crossing chips, trend mix and lines with a median (row P13.11)', async () => {
+  const { labFeature, labText } = await vite.ssrLoadModule('/src/SimilarLabs.jsx');
+  const labs = [{ system: 's', code: 'n', meaning: 'Sample' }];
+  const form = { chosen: ['s|n'], unit: 'mg', trend: 'rising', to: 'back', min: '', max: '' };
+  assert.equal(labText(labFeature(labs, { ...form, lens: 'labTrend' })), 'Sample rising (mg)');
+  assert.equal(labText(labFeature(labs, { ...form, lens: 'labCrossing' })), 'Sample came back into range');
+  const lab = {
+    ...labs[0], patients: 5, units: [], hiddenUnits: 0, range: null,
+    trends: [{ unit: 'mg', judged: 5, rising: 5, falling: 0, steady: 0, swinging: null }],
+    charts: [{ unit: 'mg', timeKind: 'effective', medians: [[2020, 1], [2021, 3]], lines: [[[2020, 1], [2021, 3]]] }],
+  };
+  const html = (await render('SimilarLabs.jsx', 'Labs', { result: { labs: [lab] } })).replaceAll('<!-- -->', '');
+  for (const words of [/rising 5/, /swinging hidden/, /effective dates, mg/, /points="0,100 600,0"/]) assert.match(html, words);
+});

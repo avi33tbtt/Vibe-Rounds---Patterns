@@ -6,8 +6,36 @@ const { TRENDS, trendOf } = require('./labs.js');
 
 const SMALL = 5;
 const MOST = 30; // labs listed, a demo value (ND-6)
+const LINES = 30; // patient lines drawn for one unit, a demo value (ND-6)
 
 const startGroupLabs = () => ({});
+
+const median = (values) => [...values].sort((a, b) => a - b)[Math.ceil(values.length / 2) - 1];
+
+// One patient's median per year, per unit and kind of time, which are never drawn together (ND-5, ND-6).
+function addSeries(series, rows) {
+  const dated = rows.filter((r) => Number.isFinite(r.value) && r.time?.length >= 4);
+  for (const [id, mine] of Map.groupBy(dated, (r) => JSON.stringify([r.unit ?? '', r.timeKind]))) {
+    const found = series[id] ??= { patients: 0, years: {}, lines: [] };
+    const line = [...Map.groupBy(mine, (r) => r.time.slice(0, 4))].sort(([a], [b]) => a.localeCompare(b))
+      .map(([year, inYear]) => [Number(year), median(inYear.map((r) => r.value))]);
+    for (const [year, value] of line) (found.years[year] ??= []).push(value);
+    found.patients += 1;
+    if (line.length > 1 && found.lines.length < LINES) found.lines.push(line);
+  }
+}
+
+// A median is given for a year with 5 or more patients, and a chart only with 2 or more such years. The lines
+// carry no ids and are for the owner's own session (ND-36).
+function chartsOf(series) {
+  return Object.entries(series).sort(([a], [b]) => a.localeCompare(b)).flatMap(([id, { patients, years, lines }]) => {
+    const medians = Object.entries(years).filter(([, v]) => v.length >= SMALL)
+      .map(([year, v]) => [Number(year), median(v)]);
+    if (patients < SMALL || medians.length < 2) return [];
+    const [unit, timeKind] = JSON.parse(id);
+    return [{ unit: unit || null, timeKind, medians, lines }];
+  });
+}
 
 // members: each group patient's results, as labs.js takes them.
 function addGroupLabs(state, members) {
@@ -16,6 +44,7 @@ function addGroupLabs(state, members) {
       const { system, code } = rows[0];
       const lab = state[key] ??= { system, code, patients: 0, values: startValues() };
       lab.patients += 1;
+      addSeries(lab.series ??= {}, rows);
       for (const [unit, mine] of Map.groupBy(rows, (r) => r.unit ?? '')) {
         const trend = trendOf(mine);
         if (!trend) continue;
@@ -45,11 +74,12 @@ function finishGroupLabs(state, size, matched = []) {
   const chosen = new Set(matched.map((e) => JSON.stringify([e.system, e.code])));
   return Object.entries(state).filter(([, lab]) => lab.patients >= SMALL)
     .sort(([a, x], [b, y]) => y.patients - x.patients || a.localeCompare(b)).slice(0, MOST)
-    .map(([key, { system, code, patients, values, trends = {} }]) => {
+    .map(([key, { system, code, patients, values, trends = {}, series = {} }]) => {
       const mix = mixOf(trends, patients, size);
+      const charts = chartsOf(series);
       return {
         system, code, patients: size - patients > 0 && size - patients < SMALL ? null : patients,
-        matchedOn: chosen.has(key), ...finishValues(values, patients), ...(mix.length && { trends: mix }),
+        matchedOn: chosen.has(key), ...finishValues(values, patients), ...(mix.length && { trends: mix }), ...(charts.length && { charts }),
       };
     });
 }

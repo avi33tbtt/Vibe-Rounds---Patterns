@@ -88,3 +88,18 @@ test('trend and crossing lenses, and the group trend mix (row P13.10)', () => {
   // One patient without a trend could be singled out, so no mix is given.
   assert.equal(mix([...rising, people[4]]), undefined);
 });
+
+test('lines by year with a median, only with 5 patients in 2 or more years (row P13.11)', () => {
+  const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('./group-labs.js');
+  const member = (i, years) => years.map((year) => ({
+    system: 's', code: 'n', unit: 'mg', value: i, time: `${year}-01-01`, timeKind: 'effective', flag: {},
+  }));
+  const charts = (n, years) => finishGroupLabs(
+    addGroupLabs(startGroupLabs(), Array.from({ length: n }, (_, i) => member(i + 1, years))), n)[0]?.charts;
+  const [chart] = charts(5, [2020, 2021]);
+  assert.deepEqual(chart.medians, [[2020, 3], [2021, 3]]);
+  assert.equal(chart.lines.length, 5);
+  assert.equal(charts(40, [2020, 2021])[0].lines.length, 30);
+  assert.equal(charts(5, [2020]), undefined);
+  assert.equal(charts(4, [2020, 2021]), undefined);
+});
