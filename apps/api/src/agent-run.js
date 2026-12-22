@@ -6,12 +6,12 @@ const { addJob, cancelJob, getJob } = require('./jobs.js');
 // The inspection, one step for each of at most 15 model calls, and the closing step (demo values, ND-6).
 const MOST_STEPS = 17;
 
-async function createRun(db, owner, batch, objective, { provider = null, model = null } = {}, follow = null) {
+async function createRun(db, owner, batch, objective, { provider = null, model = null } = {}, follow = null, one = false) {
   const { rows: [{ id }] } = await db.query(
     `INSERT INTO agent_run (owner, batch_id, objective, provider, model, follow_run, follow_number)
      VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
     [owner, batch, objective, provider, model, follow?.run ?? null, follow?.number ?? null]);
-  const job = await addJob(db, owner, 'agent-run', { batch, run: id });
+  const job = await addJob(db, owner, 'agent-run', { batch, run: id, ...(one && { one }) });
   await db.query('UPDATE agent_run SET job_id = $2 WHERE id = $1', [id, job]);
   return { id, job };
 }
@@ -22,10 +22,13 @@ const readSteps = async (db, run) => (await db.query(
 
 const over = (steps) => steps.length >= MOST_STEPS || steps.some((s) => s.outcome === 'finished');
 
+// A job that ended before the run did (one step was asked for) leaves the run paused.
+const stateOf = (job, steps) => (job?.state === 'done' && !over(steps) ? 'paused' : job?.state ?? null);
+
 // takeStep(run, steps, db) returns the next step: { outcome, operation, arguments, reason, view, calls }.
-// One chunk is one step. params: { batch, run }.
+// One chunk is one step. params: { batch, run, one? }; with one the job takes a single step.
 const agentRunJob = (takeStep) => ({
-  total: () => MOST_STEPS,
+  total: (p) => (p?.one ? 1 : MOST_STEPS),
   chunk: async (_index, p, _soFar, db) => {
     const { rows: [run] } = await db.query(
       `SELECT id, owner, batch_id AS batch, objective, provider, model, follow_run AS "followRun",
@@ -58,7 +61,7 @@ function agentRunRouter(db) {
       ? await db.query(`${RUN} WHERE id = $1 AND owner = $2 AND deleted_at IS NULL`, [id, res.locals.user]) : { rows: [] };
     if (!run) return void res.status(404).json({ error: 'No such run' });
     res.locals.auditDetail = { batch: run.batch, agentRun: run.id };
-    return { ...run, state: (await getJob(db, run.job, res.locals.user))?.state ?? null };
+    return { ...run, state: stateOf(await getJob(db, run.job, res.locals.user), await readSteps(db, run.id)) };
   }
 
   router.get('/api/batches/:batch/agent-runs', async (req, res) => {
@@ -90,16 +93,17 @@ function agentRunRouter(db) {
     res.json({ ok: true });
   });
 
-  // Only a cancelled or failed run, on a batch that is still there.
-  router.post('/api/agent-runs/:id/resume', async (req, res) => {
+  // Only a paused, cancelled or failed run, on a batch that is still there. Body { step: true } takes one step.
+  router.post('/api/agent-runs/:id/resume', express.json({ limit: '1kb' }), async (req, res) => {
     const run = await load(req, res);
     if (!run) return;
     const { rows: there } = await db.query(
       `SELECT 1 FROM batch WHERE id = $1 AND owner = $2 AND state = 'complete'`, [run.batch, res.locals.user]);
-    if (!there.length || !['cancelled', 'failed'].includes(run.state) || over(await readSteps(db, run.id))) {
+    if (!there.length || !['paused', 'cancelled', 'failed'].includes(run.state) || over(await readSteps(db, run.id))) {
       return void res.status(409).json({ error: 'This run cannot be resumed' });
     }
-    const job = await addJob(db, res.locals.user, 'agent-run', { batch: run.batch, run: run.id });
+    const job = await addJob(db, res.locals.user, 'agent-run', { batch: run.batch, run: run.id,
+      ...(req.body?.step === true && { one: true }) });
     // Two resumes at once: only one job takes the run, the other is cancelled before it starts.
     const { rowCount } = await db.query('UPDATE agent_run SET job_id = $2 WHERE id = $1 AND job_id = $3', [run.id, job, run.job]);
     if (!rowCount) {
@@ -112,4 +116,4 @@ function agentRunRouter(db) {
   return router;
 }
 
-module.exports = { agentRunRouter, agentRunJob, createRun, readSteps, MOST_STEPS };
+module.exports = { agentRunRouter, agentRunJob, createRun, readSteps, stateOf, MOST_STEPS };

@@ -1186,7 +1186,7 @@ test('agentic start: says what is sent and the limits, and cannot start unconfir
   assert.match(await render('Agentic.jsx', 'AgenticStart', { plan: { ...plan, ready: false } }), /AI is off/);
 });
 
-test('agentic run: steps in plain words, cancel while going, resume after a stop', async () => {
+test('agentic run: steps in plain words, cancel while going, next step or auto when stopped', async () => {
   const run = {
     id: '1', objective: 'Look', model: 'demo/model', state: 'running', steps: [
       { number: 1, operation: 'inspect', outcome: 'done', reason: 'first', calls: 0, view: { population: { patients: 40 } } },
@@ -1200,15 +1200,17 @@ test('agentic run: steps in plain words, cancel while going, resume after a stop
   assert.match(html, /Demo \(s 1\)/);
   assert.match(html, /Model’s reason, unverified: <!-- -->common|Model’s reason, unverified: common/);
   assert.match(html, /nothing ran/);
-  assert.match(html, />Cancel</);
-  assert.doesNotMatch(html, />Resume</);
+  assert.match(html, />Stop</);
+  assert.doesNotMatch(html, />Next step</);
   assert.match(html, /1\. Plan[\s\S]*2\. Run steps[\s\S]*3\. Output[\s\S]*4\. Conclusion/);
   const done = await render('AgenticRun.jsx', 'RunSteps', { names: new Map(), run: { ...run, state: 'done',
     steps: [...run.steps, { number: 4, outcome: 'finished', reason: 'Nothing stands out', calls: 1 }] } });
   assert.match(done, /Model’s conclusion, unverified[\s\S]*Nothing stands out/);
   const stopped = await render('AgenticRun.jsx', 'RunSteps', { run: { ...run, state: 'failed' }, names: new Map() });
-  assert.match(stopped, />Resume</);
-  assert.doesNotMatch(stopped, />Cancel</);
+  assert.match(stopped, />Next step</);
+  assert.doesNotMatch(stopped, />Stop</);
+  const paused = await render('AgenticRun.jsx', 'RunSteps', { run: { ...run, state: 'paused' }, names: new Map() });
+  assert.match(paused, /Paused[\s\S]*>Next step<[\s\S]*>Run the rest automatically</);
 });
 
 test('agentic ledger: evidence, checks, limits, ways into the tabs and a draft pattern', async () => {

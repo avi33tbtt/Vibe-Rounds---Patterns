@@ -378,3 +378,4 @@
 2026-12-22 P18.9 Surveillance job and route: patients by year beside all recorded, sex and age only when safe. Tests and lint pass. Next: P18.10.
 2026-12-22 P18.10 Trend template, run step, view and change between years. Tests, lint, build pass; not browser-checked. Next: P18.11.
 2026-12-22 P18.11 Exit check: four category templates agree with tabs, reports masked; P18 archived. Tests, lint, build pass; screens not browser-checked. Next: P10.7c.
+2026-12-22 ND-50 Agentic step mode: Next step or automatic, questions asked once. Not browser-checked. Next: P10.7c.

@@ -5,7 +5,7 @@ const express = require('express');
 const { rank, tried, RANKING } = require('../../../packages/core/agent/checks.js');
 const { agentReportOf } = require('../../../packages/core/agent/report.js');
 const { getJob } = require('./jobs.js');
-const { readSteps } = require('./agent-run.js');
+const { readSteps, stateOf } = require('./agent-run.js');
 
 const STATUSES = ['candidate', 'needs review', 'rejected', 'validated'];
 const LIMITS = [
@@ -61,10 +61,11 @@ function agentLedgerRouter(db) {
       [run, res.locals.user]) : { rows: [] };
     if (!found) return void res.status(404).json({ error: 'No such run' });
     const { rows } = await db.query(`${SAVED} AND a.id = $2 ORDER BY s.number`, [res.locals.user, found.id]);
+    const steps = await readSteps(db, found.id);
     const body = agentReportOf({
       run: { ...found, createdAt: found.createdAt.toISOString() },
-      state: (await getJob(db, found.job, res.locals.user))?.state,
-      steps: await readSteps(db, found.id), discoveries: rows,
+      state: stateOf(await getJob(db, found.job, res.locals.user), steps),
+      steps, discoveries: rows,
     });
     const sha256 = createHash('sha256').update(body).digest('hex');
     res.locals.auditDetail = { batch: found.batch, agentRun: found.id, export: 'agent-report', sha256 };

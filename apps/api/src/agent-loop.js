@@ -75,7 +75,8 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
   if (!isReady(settings) || settings.provider !== run.provider || settings.model !== run.model) {
     throw new Error('AI is off, or is no longer the provider and model confirmed for this run');
   }
-  const proposing = !steps.some((s) => s.operation === 'propose' && s.outcome === 'done');
+  // Questions are optional and asked for once: an unusable reply must not use up the run.
+  const proposing = !steps.some((s) => s.operation === 'propose');
   // The call is written down before it is made: no line, no call.
   const record = (outcome, status) => writeAudit(db, { user: run.owner, method: 'CALL', route: 'agent-step', status,
     address: null, detail: { agentRun: run.id, step: steps.length + 1, provider: run.provider, model: run.model, outcome } });
@@ -105,7 +106,7 @@ const agentStep = (fetchImpl) => async (run, steps, db) => {
   return step;
 };
 
-// Body to start: { objective?, followUp?: { run, number }, confirm: { provider, model } }, the two as the plan
+// Body to start: { objective?, mode?: 'step' | 'auto', followUp?: { run, number }, confirm: { provider, model } }, the two as the plan
 // showed them. followUp names one of the owner's saved discoveries on this batch; the same limits apply.
 function agentStartRouter(db) {
   const router = express.Router();
@@ -138,7 +139,8 @@ function agentStartRouter(db) {
     if (!batch) return;
     const settings = await readSettings(db);
     if (!isReady(settings)) return void res.status(409).json({ error: 'AI is off or not set up' });
-    const { objective = DEFAULT_OBJECTIVE, confirm, followUp } = req.body ?? {};
+    const { objective = DEFAULT_OBJECTIVE, confirm, followUp, mode = 'auto' } = req.body ?? {};
+    if (!['step', 'auto'].includes(mode)) return void res.status(400).json({ error: 'Mode is step or auto' });
     if (typeof objective !== 'string' || !objective.trim() || objective.length > 500) {
       return void res.status(400).json({ error: 'The objective needs 1 to 500 characters' });
     }
@@ -155,7 +157,7 @@ function agentStartRouter(db) {
       if (!rows.length) return void res.status(404).json({ error: 'No such discovery' });
       follow = { run: followUp.run, number: followUp.number };
     }
-    const made = await createRun(db, res.locals.user, batch, objective.trim(), settings, follow);
+    const made = await createRun(db, res.locals.user, batch, objective.trim(), settings, follow, mode === 'step');
     res.locals.auditDetail = { batch, agentRun: made.id, job: made.job,
       ...(follow && { follows: `${follow.run}.${follow.number}` }) };
     res.status(202).json(made);

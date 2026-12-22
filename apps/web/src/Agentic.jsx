@@ -9,12 +9,13 @@ import { Load } from './Load.jsx';
 export function AgenticStart({ plan, onStart, starting, follow, onDrop }) {
   const [objective, setObjective] = useState(follow ? `Follow up: ${follow.question}`.slice(0, 500) : plan.objective);
   const [agreed, setAgreed] = useState(false);
+  const [mode, setMode] = useState('step');
   if (!plan.ready) {
     return <section><h2>AI is off or not set up</h2><p>An admin can change this under AI settings. Nothing is sent while it is off.</p></section>;
   }
   const submit = (event) => {
     event.preventDefault();
-    onStart({ objective: objective.trim(), confirm: { provider: plan.provider, model: plan.model },
+    onStart({ objective: objective.trim(), mode, confirm: { provider: plan.provider, model: plan.model },
       ...(follow && { followUp: { run: follow.run, number: follow.number } }) });
     setAgreed(false);
   };
@@ -35,6 +36,12 @@ export function AgenticStart({ plan, onStart, starting, follow, onDrop }) {
         <h3>Limits and cost</h3>
         <p>At most {plan.limits.calls} model calls and {plan.limits.operations} operations. Each reply is at most
           1,500 tokens. Your provider bills the calls; the app has no price list, so it shows no amount.</p>
+        <h3>How to run</h3>
+        {[['step', 'Step by step: it stops after each step, and you press Next step'],
+          ['auto', 'Automatic: it runs to the end by itself']].map(([value, text]) => (
+          <p key={value}><label><input type="radio" name="mode" value={value} checked={mode === value}
+            onChange={() => setMode(value)} />{' '}{text}</label></p>
+        ))}
         <p><label><input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />{' '}
           I confirm this run: the model picks each next step itself, within these limits.</label></p>
         <button className="primary" disabled={!agreed || starting || !objective.trim()}>{starting ? 'Starting…' : 'Start run'}</button>

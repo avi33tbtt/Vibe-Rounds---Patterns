@@ -16,6 +16,9 @@ and picks the next step.** It is not a chat box and not a second analytics engin
 4. Check each candidate: denominator, base rate, age and sex strata, time window, missing data.
 5. Rank, save discoveries, write a report.
 
+A run is **step by step** (it pauses after each step; **Next step** takes one more) or **automatic**
+(ND-50). Either can switch to the other. Questions are asked for once and are optional.
+
 ## Allowed operations
 
 A fixed list, shared with research templates (§17, ND-46): population summary, list elements,

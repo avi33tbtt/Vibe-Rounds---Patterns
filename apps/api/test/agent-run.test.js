@@ -62,6 +62,17 @@ test('agent run: steps are kept, a cancelled run resumes after them, and only th
     assert.equal((await call(`agent-runs/${gone.id}/delete`, 'POST')).status, 404);
     assert.equal((await call(`batches/${batch}/agent-runs`)).body.runs.length, 1);
 
+    // Step by step: each job takes one step and leaves the run paused until asked again.
+    const slow = await createRun(db, 'ann', batch, 'Step by step', {}, null, true);
+    const next = () => fetch(`http://localhost:${server.address().port}/api/agent-runs/${slow.id}/resume`,
+      { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"step":true}' });
+    for (const [steps, state] of [[1, 'paused'], [2, 'paused'], [3, 'paused'], [4, 'done']]) {
+      await runOne(db, kinds);
+      const now = (await call(`agent-runs/${slow.id}`)).body;
+      assert.deepEqual([now.steps.length, now.state], [steps, state]);
+      assert.equal((await next()).status, state === 'paused' ? 202 : 409);
+    }
+
     user = 'ben';
     for (const [path, method] of [[`agent-runs/${made.id}`], [`agent-runs/${made.id}/resume`, 'POST']]) {
       assert.equal((await call(path, method)).status, 404);
