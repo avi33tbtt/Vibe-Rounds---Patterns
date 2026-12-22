@@ -125,7 +125,7 @@ export function PatternForm({ elements, batch, onSave, error, editing, draft, on
   const saved = editing ? [...stepsOf(editing.definition), ...(editing.definition.absent ?? [])].flatMap(elementsOf) : [];
   const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
   // Only a lab (a numeric element), or a saved lab step, can be given a condition.
-  const labs = new Set([...choices.filter((e) => e.numeric), ...saved.filter((e) => e.is)].map(side));
+  const labs = new Set([...choices.filter((e) => e.numeric || e.kind === 'investigation'), ...saved.filter((e) => e.is)].map(side));
   const chosenSide = (p) => p.value ?? '';
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
   const read = () => {

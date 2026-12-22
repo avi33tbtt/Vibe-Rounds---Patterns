@@ -1,13 +1,38 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { definitionFrom } from './Patterns.jsx';
 import { RunResult } from './PatternRuns.jsx';
-import { termText } from './words.js';
+import { LAB_IS, stepText, termText } from './words.js';
 
 const key = (e) => `${e.system}|${e.code}`;
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
-const question = ({ a, b, windowDays }) => `After ${termText(a)}, was ${termText(b)} recorded within ${windowDays} days?`;
+
+// The questions offered. Each step is one or more picks; `lab` also asks what the result was, `absent` must not be recorded.
+const one = (label, extra) => ({ labels: [label], ...extra });
+const FIRST = one('For patients with');
+export const QUESTIONS = [
+  { id: 'next', title: 'Was B recorded after A?', steps: [FIRST, one('was this recorded next')] },
+  { id: 'either', title: 'Was either of two things recorded after A?', steps: [FIRST, { labels: ['was this recorded next', 'or this'] }] },
+  { id: 'chain', title: 'Did A lead to B, then C?', steps: [FIRST, one('was this recorded next'), one('and after that, this')] },
+  { id: 'without', title: 'Without X in between, was B still recorded after A?',
+    steps: [FIRST, one('and without this in between', { absent: true }), one('was this recorded next')] },
+  { id: 'start-either', title: 'After either of two starting points, was B recorded?',
+    steps: [{ labels: ['For patients with', 'or with'] }, one('was this recorded next')] },
+  { id: 'lab-next', title: 'After A, was a test result high, low, rising or falling?',
+    steps: [FIRST, one('was this test result recorded next', { lab: true })] },
+  { id: 'lab-first', title: 'After a high, low, rising or falling test result, was B recorded?',
+    steps: [one('For patients with this test result', { lab: true }), one('was this recorded next')] },
+  { id: 'lab-lab', title: 'Was one test result followed by another?',
+    steps: [one('For patients with this test result', { lab: true }), one('was this test result recorded next', { lab: true })] },
+];
+
+// The heading of a report, in words, from the stored definition.
+const question = ({ a, b, via = [], absent = [], windowDays }) => {
+  const without = absent.length ? `, with no ${absent.map(stepText).join(' or ')} in between,` : '';
+  const later = [...via, b].map(stepText).join(', then ');
+  return `After ${stepText(a)}${without} was ${later} recorded within ${windowDays} days${via.length ? ' at each step' : ''}?`;
+};
 
 async function finish(job) {
   for (;;) {
@@ -20,18 +45,30 @@ async function finish(job) {
 
 // Saves the question as a pattern, runs it, then shows its report. The report has its own address.
 export function Question({ batch, elements }) {
+  const [chosen, setChosen] = useState(QUESTIONS[0].id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const coded = elements.filter((e) => e.code);
+  const labs = coded.filter((e) => e.kind === 'investigation');
+  const offered = QUESTIONS.filter((q) => labs.length || !q.steps.some((x) => x.lab));
+  const { steps } = offered.find((q) => q.id === chosen) ?? offered[0];
   const submit = async (event) => {
     event.preventDefault();
     const form = new window.FormData(event.target);
     const days = form.get('days');
-    const picked = [form.get('a'), form.get('b')];
-    const definition = definitionFrom(picked.map((value) => ({ picks: [value], window: '' })), days, days);
+    const rows = steps.map((step, i) => ({
+      picks: step.labels.map((_, j) => form.get(`e-${i}-${j}`)),
+      is: step.lab ? [form.get(`is-${i}`)] : [],
+      absent: step.absent, window: '',
+    }));
     setBusy(true);
     setError('');
     try {
-      const name = [...event.target.querySelectorAll('select')].map((s) => s.selectedOptions[0].text).join(' then ');
+      const name = rows.map((r) => `${r.absent ? 'no ' : ''}${r.picks.map((value) => {
+        const found = coded.find((e) => key(e) === value);
+        return found ? termText(found) : value;
+      }).join(' or ')}${r.is[0] ? ` ${LAB_IS[r.is[0]]}` : ''}`).join(' then ');
+      const definition = definitionFrom(rows, days, days);
       const { id, version } = await call('/api/patterns', { name: name.slice(0, 120), definition });
       const { job } = await call(`/api/patterns/${id}/versions/${version}/runs`, { batch });
       await finish(job);
@@ -41,20 +78,34 @@ export function Question({ batch, elements }) {
       setBusy(false);
     }
   };
-  const pick = (name, text) => (
-    <label>{text}
-      <select name={name} defaultValue="" required>
-        <option value="">Choose a condition, medicine or test</option>
-        {elements.filter((e) => e.code).map((e) => <option key={key(e)} value={key(e)}>{termText(e)}</option>)}
-      </select>
-    </label>
-  );
   return (
     <form className="sign-in card" onSubmit={submit}>
       <h2>1. Ask your question</h2>
-      {pick('a', 'For patients with')}
-      {pick('b', 'was this recorded next')}
-      <label>within how many days?<input name="days" type="number" min="1" max="36500" defaultValue="90" required /></label>
+      <label>Kind of question
+        <select value={chosen} onChange={(e) => setChosen(e.target.value)}>
+          {offered.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
+        </select>
+      </label>
+      <div key={chosen}>
+        {steps.map((step, i) => step.labels.map((text, j) => (
+          <Fragment key={`${i}-${j}`}>
+            <label>{text}
+              <select name={`e-${i}-${j}`} defaultValue="" required>
+                <option value="">{step.lab ? 'Choose a test' : 'Choose a condition, medicine or test'}</option>
+                {(step.lab ? labs : coded).map((e) => <option key={key(e)} value={key(e)}>{termText(e)}</option>)}
+              </select>
+            </label>
+            {step.lab && (
+              <label>with the result
+                <select name={`is-${i}`}>
+                  {Object.entries(LAB_IS).map(([value, words]) => <option key={value} value={value}>{words}</option>)}
+                </select>
+              </label>
+            )}
+          </Fragment>
+        )))}
+      </div>
+      <label>within how many days{steps.filter((x) => !x.absent).length > 2 ? ' at each step' : ''}?<input name="days" type="number" min="1" max="36500" defaultValue="90" required /></label>
       <p className="quiet">“Not recorded” is only said for patients followed at least this long.</p>
       <button disabled={busy}>{busy ? 'Running…' : 'Get the answer'}</button>
       {error && <p className="warn" role="alert">{error}</p>}
@@ -74,7 +125,7 @@ export function Report({ batch, history }) {
       <section className="card">
         <h2>{question(d)}</h2>
         <p className="totals">{result.share === null ? 'The share is hidden because a group is under 5.'
-          : `${percent(result.share)} of patients with the first had it recorded next (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
+          : `${percent(result.share)} of patients with the first step went on to match the question (95% interval ${percent(result.interval.low)} to ${percent(result.interval.high)}).`}</p>
         <p className="quiet">Synthetic data only. Not for clinical use.</p>
       </section>
       <RunResult run={run} />

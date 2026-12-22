@@ -1322,3 +1322,10 @@ test('guided report gives the question, the answer, the limits and the review st
   const html = await render('Guide.jsx', 'Report', { batch: 1, history });
   for (const text of ['within 90 days?', '60.0%', 'A limit.', 'No review of this result yet']) assert.ok(html.includes(text), text);
 });
+
+test('ask a question offers several kinds of question', async () => {
+  const elements = [{ system: 's', code: '1', meaning: 'One', kind: 'investigation' }];
+  const html = await render('Guide.jsx', 'Question', { batch: 1, elements });
+  assert.match(html, /Did A lead to B, then C\?/);
+  assert.match(html, /Was one test result followed by another\?/);
+});
