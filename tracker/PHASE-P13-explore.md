@@ -5,6 +5,5 @@ it varies, with the same group size everywhere. Opened by the owner on 2026-12-2
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P13.17 | Heatmap of patients by elements | S | P13.6 | §15, ND-7 | TODO |
 | P13.18 | Save a view, compare two saved groups, draft a pattern | S | P13.15 | §15, ND-38 | TODO |
 | P13.19 | Exit check: group sizes and shares agree across tabs | S | P13.11, P13.12, P13.14, P13.16, P13.17, P13.18 | §15, ND-15 | TODO |

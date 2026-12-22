@@ -1053,3 +1053,9 @@ test('starting from a patient takes their diagnoses and findings, not their labs
     { elements: [item('n', 'investigation'), item('f', 'finding')] });
   assert.deepEqual(found.map((e) => e.code), ['a', 'b', 'f']);
 });
+
+test('heatmap: a square for each recorded element, with its name (row P13.17)', async () => {
+  const heatmap = { elements: [{ system: 's', code: 'a', meaning: 'Alpha' }], patients: [{ id: 'p 1', has: [0] }, { id: 'p2', has: [] }] };
+  const html = (await render('SimilarHeatmap.jsx', 'Heatmap', { result: { batch: 2, patients: 9, heatmap } })).replaceAll('<!-- -->', '');
+  for (const words of [/Alpha recorded/, /No record of Alpha/, /#\/2\/patients\/p%201/, /first 2 of 9/]) assert.match(html, words);
+});

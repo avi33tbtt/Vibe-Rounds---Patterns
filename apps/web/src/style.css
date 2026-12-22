@@ -55,3 +55,5 @@ button[aria-pressed="true"] { font-weight: 700; text-decoration: underline; }
 .small-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .75rem; }
 .small-charts figure { margin: 0; }
 .one-chart { max-width: 36rem; }
+.heat td, .heat thead th { text-align: center; padding: 0 .25rem; min-width: 1.4rem; }
+.heat td.on { color: var(--accent); background: currentColor; }

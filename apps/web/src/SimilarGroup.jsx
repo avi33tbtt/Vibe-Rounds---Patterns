@@ -8,6 +8,7 @@ import { LabPicker, Labs, labText } from './SimilarLabs.jsx';
 import { AgeSex, AgeSexPicker, ageSexText } from './SimilarAge.jsx';
 import { EventPicker, Treatments, eventText } from './SimilarTreatments.jsx';
 import { SplitPicker, SplitView, splitOfValue } from './SimilarSplit.jsx';
+import { Heatmap } from './SimilarHeatmap.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
@@ -81,7 +82,7 @@ export function GroupPatients({ result: { batch, features, patients, list } }) {
   );
 }
 
-const TABS = { Patients: GroupPatients, Comorbidities, Labs, Treatments, 'Age and sex': AgeSex };
+const TABS = { Patients: GroupPatients, Comorbidities, Labs, Treatments, 'Age and sex': AgeSex, Heatmap };
 
 export function GroupView({ result }) {
   const actions = useContext(GroupActions);

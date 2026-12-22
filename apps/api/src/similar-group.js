@@ -3,6 +3,7 @@
 const { matchGroup, overlapOf, codesOf, keyOf } = require('../../../packages/core/similar/match.js');
 const { variationOf, demographicsOf } = require('../../../packages/core/similar/variation.js');
 const { cleanSplit, sideOf, splitViewOf } = require('../../../packages/core/similar/split.js');
+const { heatmapOf } = require('../../../packages/core/similar/heatmap.js');
 const { startGroupLabs, addGroupLabs, finishGroupLabs } = require('../../../packages/core/similar/group-labs.js');
 const { addJourneys, finishJourneys, startJourneys } = require('../../../packages/core/elements/medications.js');
 const { isIntervention } = require('../../../packages/core/elements/classify.js');
@@ -80,17 +81,20 @@ function resultOf({ people, group, labs, names, journeys, sides }, { batch, requ
   const profile = request.features.find((f) => f.lens === 'profile' && !f.exclude);
   const byId = new Map(people.map((p) => [p.id, p]));
   const view = request.split && splitViewOf(group.map((p) => ({ ...byId.get(p.id), side: sides[p.id] })), request.split);
+  const treatments = treatmentsOf(people, group.map((p) => p.id), journeys, named);
+  const listed = group.slice(0, LISTED);
   return {
     ...asked,
+    heatmap: heatmapOf(listed.map((p) => byId.get(p.id)), [...variation.comorbidities.map(named), ...treatments.given]),
     ...(view && { split: { ...view, ...(request.split.code && { element: named(request.split) }), rows: view.rows.map(named) } }),
     patients: variation.patients,
     batchPatients: variation.batchPatients,
-    list: group.slice(0, LISTED).map((p) => ({
+    list: listed.map((p) => ({
       ...p, ...(profile && { overlap: overlapOf(codesOf(byId.get(p.id)), profile.elements) }),
     })),
     demographics: demographicsOf(people, group.map((p) => p.id)),
     comorbidities: variation.comorbidities.map(named),
-    treatments: treatmentsOf(people, group.map((p) => p.id), journeys, named),
+    treatments,
     perPatient: variation.perPatient,
     combinations: variation.combinations.map((c) => ({ ...c, elements: c.elements.map(named) })),
     labs: finishGroupLabs(labs, variation.patients, request.features.filter((f) => !f.exclude)

@@ -59,6 +59,8 @@ test('similar group over two chunks: who and why, group beside batch, small grou
     assert.deepEqual(result.list[0], { id: 'p00', matched: [0] });
     assert.deepEqual(result.comorbidities.map((c) => [c.code, c.patients, c.batchPatients]), [['b', 20, 20]]);
 
+    assert.deepEqual([result.heatmap.elements.map((e) => e.code), result.heatmap.patients[0]], [['b'], { id: 'p00', has: [0] }]);
+
     // A profile keeps its own elements in the variation and says how much each patient overlaps.
     const elements = ['a', 'b'].map((code) => ({ system: 's', code }));
     const profile = (await run({ mode: 'all', features: [{ lens: 'profile', elements, overlap: 0.5 }] })).result;
