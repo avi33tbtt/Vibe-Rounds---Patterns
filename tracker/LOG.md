@@ -270,3 +270,4 @@
 2026-12-22 P12.10 Funnel in evidence runs and on Patterns, small drops hidden; 195 tests (DB too), lint, build pass; not browser-checked. Next: P12.11.
 2026-12-22 P12.11 Median and middle half of days between steps, in evidence runs; 196 tests (DB too), lint, build pass; not browser-checked. Next: P12.12a.
 2026-12-22 P12.12a Per-step windows in core; API takes stepWindows, screens show only the longest until P12.12c; 197 tests (DB too), lint pass. Next: P12.12b.
+2026-12-22 P12.12b was bigger than S: split, absent steps now P12.12d (BLOCKED on ND-49, PROPOSED), its screen P12.12e. Tracker only. Next: P12.12b.
