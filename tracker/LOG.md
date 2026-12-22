@@ -278,3 +278,4 @@
 2026-12-22 P12.12f Excluded state counted and masked for absent patterns only; 199 tests (DB too), lint pass. Next: P12.12g.
 2026-12-22 P12.12g Absent steps saved and run via API; AI payload refuses them; screens omit them until P12.12e; 199 tests (DB too), lint pass. Next: P12.12c.
 2026-12-22 P12.12c Form sets per-step windows and any-of, shown on Patterns, Registry, funnel; AI refuses both; 200 tests (DB too), lint, build pass; not browser-checked. Next: P12.12e.
+2026-12-22 P12.12e Absent steps set and shown; fixed trailing absent window; 200 tests, lint, build pass; form checked in jsdom, not a real browser. Next: P12.13a.

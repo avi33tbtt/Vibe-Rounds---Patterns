@@ -150,6 +150,10 @@ test('evidence job: chunks add up, cancel and other owners store nothing, a reru
     const merged = definePattern({ steps: [first, { absent: x }, { absent: x }, second] });
     assert.equal(merged.hash, none.hash);
     const after = definePattern({ steps: [first, second, { absent: x }] });
+    // After differing step windows, an absent step at the end still gets the common window.
+    const tail = definePattern({ steps: [first, second, { ...first, code: '3' }, { absent: x }], stepWindows: [10, 60], windowDays: 90 });
+    assert.deepEqual([tail.definition.windowDays, tail.definition.absent[0].within], [60, 90]);
+    assert.equal('within' in after.definition.absent[0], false);
     const without = await newBatch('without');
     const group = (name, size, records) => Array.from({ length: size }, (_, i) => [
       ...records.map(([code, date]) => rec(`${name}${i}`, code, date)), seen(`${name}${i}`, '2021-01-01'),

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import PatternRuns from './PatternRuns.jsx';
-import { ABSENT_NOTE, codeText, stepText, windowText } from './words.js';
+import { codeText, patternSteps, windowText } from './words.js';
 
 const label = (e) => `${e.meaning ?? 'No name loaded'} (${codeText(e)})`;
 const side = (s) => `${s.system}|${s.code}`;
@@ -10,13 +10,14 @@ const side = (s) => `${s.system}|${s.code}`;
 const stepsOf = (d) => [d.a, ...(d.via ?? []), d.b];
 const elementsOf = (step) => step.anyOf ?? [step];
 
-// What the form holds, as a definition. rows: per step { picks: ["system|code"], window: "" or days }. A step with
-// several picks is "any of these"; a blank window takes the common one, and all blank sends none.
+// What the form holds, as a definition. rows: per step { picks: ["system|code"], window: "" or days, absent }.
+// Several picks are "any of these"; a blank window takes the common one, and all blank sends none.
 export function definitionFrom(rows, windowDays, minFollowUpDays) {
   const element = (value) => { const [system, ...code] = value.split('|'); return { system, code: code.join('|') }; };
-  const later = rows.slice(1);
+  const chosen = (picks) => (picks.length > 1 ? { anyOf: picks.map(element) } : element(picks[0]));
+  const later = rows.slice(1).filter((r) => !r.absent);
   return {
-    steps: rows.map(({ picks }) => (picks.length > 1 ? { anyOf: picks.map(element) } : element(picks[0]))),
+    steps: rows.map(({ picks, absent }) => (absent ? { absent: chosen(picks) } : chosen(picks))),
     windowDays: Number(windowDays), minFollowUpDays: Number(minFollowUpDays),
     ...(later.some((r) => r.window) && { stepWindows: later.map((r) => Number(r.window || windowDays)) }),
   };
@@ -37,7 +38,7 @@ export function PatternList({ patterns, batch, onEdit, onDelete }) {
         <tbody>{versions.map((v) => (
           <tr key={v.version}>
             <td>{v.version}</td>
-            <td>{stepsOf(v.definition).map(stepText).join(' then ')}{v.definition.absent && <p className="quiet">{ABSENT_NOTE}</p>}</td>
+            <td>{patternSteps(v.definition).join(' then ')}</td>
             <td className="num">{windowText(v.definition)}</td><td className="num">{v.definition.minFollowUpDays}</td>
             <td><small>{v.hash.slice(0, 12)}</small></td>
           </tr>
@@ -45,9 +46,7 @@ export function PatternList({ patterns, batch, onEdit, onDelete }) {
       </table></div>
       {onEdit && (
         <p>
-          {versions.at(-1).definition.absent
-            ? <span className="quiet">Editing is off for a pattern with an absent step. </span>
-            : <><button type="button" onClick={() => onEdit(versions.at(-1))}>Edit</button>{' '}</>}
+          <button type="button" onClick={() => onEdit(versions.at(-1))}>Edit</button>{' '}
           <Delete name={versions[0].name} onDelete={() => onDelete(id)} />
         </p>
       )}
@@ -75,20 +74,25 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
   const choices = elements.filter((e) => e.code);
   const next = useRef(0);
   const pick = (value) => ({ key: next.current++, value });
-  const row = (values = [undefined], window = '') => ({ key: next.current++, picks: values.map(pick), window });
-  const [steps, setSteps] = useState(() => (editing
-    ? stepsOf(editing.definition).map((s, i) => row(elementsOf(s).map(side), editing.definition.stepWindows?.[i - 1] ?? ''))
-    : [row(), row()]));
+  const row = (values = [undefined], window = '', absent = false) => (
+    { key: next.current++, picks: values.map(pick), window, absent });
+  // A saved definition back as rows: each recorded step, then what must be absent after it.
+  const rowsOf = (d) => stepsOf(d).flatMap((s, i) => [
+    row(elementsOf(s).map(side), d.stepWindows?.[i - 1] ?? ''),
+    ...(d.absent ?? []).filter((x) => x.after === i).map((x) => row(elementsOf(x).map(side), '', true)),
+  ]);
+  const [steps, setSteps] = useState(() => (editing ? rowsOf(editing.definition) : [row(), row()]));
   const change = (step, picks) => setSteps(steps.map((s) => (s === step ? { ...s, picks } : s)));
   // A saved step may be missing from this batch; it stays selectable so editing does not change it.
   const known = new Set(choices.map(side));
-  const saved = editing ? stepsOf(editing.definition).flatMap(elementsOf) : [];
+  const saved = editing ? [...stepsOf(editing.definition), ...(editing.definition.absent ?? [])].flatMap(elementsOf) : [];
   const missing = [...new Map(saved.map((s) => [side(s), s])).values()].filter((s) => !known.has(side(s)));
   const options = [...choices, ...missing].map((e) => <option key={side(e)} value={side(e)}>{label(e)}</option>);
   const submit = (event) => {
     event.preventDefault();
     const form = new window.FormData(event.target);
-    const rows = steps.map((s) => ({ picks: form.getAll(`step-${s.key}`), window: form.get(`window-${s.key}`) }));
+    const rows = steps.map((s) => (
+      { picks: form.getAll(`step-${s.key}`), window: form.get(`window-${s.key}`), absent: s.absent }));
     onSave({ name: form.get('name'), definition: definitionFrom(rows, form.get('windowDays'), form.get('minFollowUpDays')) });
   };
   return (
@@ -98,7 +102,7 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
         <div key={step.key}>
           {step.picks.map((p, j) => (
             <div key={p.key}>
-              <label>{j ? `Or, at step ${i + 1}` : i ? `Then, step ${i + 1}` : 'First, step 1'}
+              <label>{j ? `Or, at step ${i + 1}` : i ? `${step.absent ? 'Then not' : 'Then'}, step ${i + 1}` : 'First, step 1'}
                 <select name={`step-${step.key}`} defaultValue={p.value} required>{options}</select></label>
               {j > 0 && (
                 <button type="button" onClick={() => change(step, step.picks.filter((x) => x !== p))}>
@@ -108,7 +112,14 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
           ))}
           <button type="button" disabled={step.picks.length >= 20} onClick={() => change(step, [...step.picks, pick()])}>
             Add an “or” choice to step {i + 1}</button>
-          {i > 0 && (
+          {(i > 0 || step.absent) && (
+            <label>
+              <input type="checkbox" checked={step.absent}
+                onChange={(e) => setSteps(steps.map((x) => (x === step ? { ...x, absent: e.target.checked } : x)))} />
+              {' '}Step {i + 1} must not be recorded
+            </label>
+          )}
+          {i > 0 && !step.absent && (
             <label>Step {i + 1} within (days), if different
               <input name={`window-${step.key}`} type="number" min="1" max="36500" defaultValue={step.window} /></label>
           )}
@@ -119,7 +130,7 @@ export function PatternForm({ elements, onSave, error, editing, onCancel }) {
       ))}
       <button type="button" disabled={steps.length >= 50} onClick={() => setSteps([...steps, row()])}>Add a step</button>
       <label>Each step counts within (days after the one before)
-        <input name="windowDays" type="number" min="1" max="36500" defaultValue={editing?.definition.windowDays ?? 90} required /></label>
+        <input name="windowDays" type="number" min="1" max="36500" defaultValue={editing?.definition.absent?.find((x) => x.within)?.within ?? editing?.definition.windowDays ?? 90} required /></label>
       <label>Follow-up needed to say a step was not recorded (days)
         <input name="minFollowUpDays" type="number" min="1" max="36500"
           defaultValue={editing?.definition.minFollowUpDays ?? 90} required /></label>
@@ -158,7 +169,8 @@ export default function Patterns({ batch }) {
       <p className="quiet">
         A then B then C means each step is recorded within the chosen days after the one before. It shows timing in
         these records, not a cause. Day counts are demo values, not clinically reviewed. Editing makes a new version
-        and keeps the old ones.
+        and keeps the old ones. “Must not be recorded” means none is in these records,
+        not proof it did not happen; at the end of a pattern it is looked for within the common window.
       </p>
       <h2>{editing ? `Edit “${editing.name}”` : 'Define a pattern'}</h2>
       <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => (

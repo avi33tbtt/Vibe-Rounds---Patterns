@@ -823,9 +823,14 @@ test('any-of steps and per-step windows are set in the form and shown (ND-49)', 
   for (const text of [/\(LOINC 1 or LOINC 2\)/, /10, then 60/, />Edit</]) assert.match(list, text);
   const form = await render('Patterns.jsx', 'PatternForm', { elements: [element], onSave() {}, editing: version });
   for (const text of [/Or, at step 2/, /value="10"/, /value="60"/]) assert.match(form, text);
-  // Saving the form would drop an absent step, so it cannot be edited here.
+  // Absent steps are set, shown and kept when editing.
+  const not = { picks: ['s|9'], window: '', absent: true };
+  assert.deepEqual(definitionFrom([rows[0], not, rows[2]], '90', '30').steps[1], { absent: { system: 's', code: '9' } });
   const absent = { ...version, definition: { ...definition, absent: [{ after: 0, ...two }] } };
-  const off = await render('Patterns.jsx', 'PatternList', { patterns: [absent], onEdit() {} });
-  assert.match(off, /Editing is off/);
-  assert.doesNotMatch(off, />Edit</);
+  const shown = await render('Patterns.jsx', 'PatternList', { patterns: [absent], onEdit() {} });
+  assert.match(shown, /LOINC 1 then no LOINC 2 then/);
+  assert.match(shown, />Edit</);
+  const kept = await render('Patterns.jsx', 'PatternForm', { elements: [element], onSave() {}, editing: absent });
+  assert.match(kept, /Then not, step 2/);
+  assert.match(kept, /checked=""/);
 });

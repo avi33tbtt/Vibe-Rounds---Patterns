@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Load } from './Load.jsx';
 import Assessment from './Assessment.jsx';
 import Review, { ReviewList } from './Review.jsx';
-import { ABSENT_NOTE, stepText, windowText } from './words.js';
+import { windowText, patternSteps } from './words.js';
 
 const day = (at) => String(at).slice(0, 10);
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
@@ -54,8 +54,8 @@ export function RegistryEntry({ pattern, history, canReview, onSaved }) {
           <div key={v.version}>
             <h3>Version {v.version}: <span className={label === 'revalidation required' ? 'warn' : undefined}>{label}</span></h3>
             <p>
-              {[v.definition.a, ...(v.definition.via ?? []), v.definition.b].map(stepText).join(' then ')}, each step within{' '}
-              {windowText(v.definition)} days. {v.definition.absent && `${ABSENT_NOTE} `}
+              {patternSteps(v.definition).join(' then ')}, each step within{' '}
+              {windowText(v.definition)} days.
               Follow-up needed: {v.definition.minFollowUpDays} days. <small>Fingerprint {v.hash.slice(0, 12)}</small>
             </p>
             {runs.length > 0 && <Replication runs={runs} />}

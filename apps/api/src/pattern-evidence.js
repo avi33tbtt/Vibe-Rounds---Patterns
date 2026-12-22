@@ -79,7 +79,7 @@ async function readTimes(db, batch, definition, offset, limit) {
     const [a, b, ...rest] = times.slice(0, steps.length);
     return {
       a, b, rest, lastSeen,
-      ...(absent.length && { absent: absent.map(({ after }, j) => ({ after, times: times[steps.length + j] })) }),
+      ...(absent.length && { absent: absent.map(({ after, within }, j) => ({ after, within, times: times[steps.length + j] })) }),
     };
   });
 }

@@ -64,11 +64,15 @@ function definePattern({ a, b, steps = [a, b], windowDays = 90, stepWindows, min
   // Equal windows mean the same as one window, so they keep that form and its fingerprint. When they differ,
   // windowDays is the longest of them.
   const differ = stepWindows?.some((w) => w !== stepWindows[0]);
+  const longest = differ ? Math.max(...stepWindows) : stepWindows?.[0] ?? windowDays;
+  // An absent step after the last one has no step window, so it keeps the common window when that would be lost.
+  const trailing = absent.find((x) => x.after === clean.length - 1);
+  if (trailing && longest !== windowDays) trailing.within = windowDays;
   // Keys in a fixed order: this is the canonical form. In a chain, b is the last step.
   const definition = {
     a: clean[0], ...(absent.length && { absent }), b: clean.at(-1), minFollowUpDays, ...(differ && { stepWindows: [...stepWindows] }),
     type: clean.length > 2 ? 'chain' : 'a-then-b', ...(clean.length > 2 && { via: clean.slice(1, -1) }),
-    windowDays: differ ? Math.max(...stepWindows) : stepWindows?.[0] ?? windowDays,
+    windowDays: longest,
   };
   return { definition, hash: createHash('sha256').update(JSON.stringify(definition)).digest('hex') };
 }

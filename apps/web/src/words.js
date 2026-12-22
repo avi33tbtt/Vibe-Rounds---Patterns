@@ -9,6 +9,12 @@ export const codeText = ({ system, code }) => (code ? `${SYSTEMS[system] ?? syst
 
 // A pattern step: one element, or "any of these".
 export const stepText = (step) => (step.anyOf ? `(${step.anyOf.map(codeText).join(' or ')})` : codeText(step));
+// Every step of a definition in order, absent ones as "no X".
+export const patternSteps = ({ a, b, via = [], absent = [] }) => [a, ...via, b].flatMap((step, i) => [
+  stepText(step), ...absent.filter((x) => x.after === i).map((x) => `no ${stepText(x)}`),
+]);
 // The window of every step after the first: one number, or one for each when they differ.
-export const windowText = ({ windowDays, stepWindows }) => stepWindows?.join(', then ') ?? windowDays;
-export const ABSENT_NOTE = 'It also has an absent step, which is not shown here yet.';
+export const windowText = ({ windowDays, stepWindows, absent = [] }) => {
+  const trailing = absent.find((x) => x.within);
+  return `${stepWindows?.join(', then ') ?? windowDays}${trailing ? `; absent after the last step: ${trailing.within}` : ''}`;
+};
