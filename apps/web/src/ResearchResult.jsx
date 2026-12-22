@@ -40,6 +40,7 @@ export function RunView({ result }) {
   return (
     <>
       <p>Template {template.id}, version {template.version}. Batch {result.batch}.</p>
+      {result.includes?.length > 0 && <p>Includes: {result.includes.map((i) => `${i.id} v${i.version}`).join(', ')}.</p>}
       <h3>Cohort criteria</h3>
       <ul>{criteriaOf(result).map((line) => <li key={line}>{line}</li>)}</ul>
       <h3>Who is counted, and what is missing</h3>

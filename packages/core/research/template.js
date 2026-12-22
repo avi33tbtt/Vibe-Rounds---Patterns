@@ -6,6 +6,7 @@ const MISSIONS = ['describe', 'characterize', 'compare', 'discover', 'investigat
 const OPERATIONS = {
   coverage: false, overview: false, burden: false, labs: false, heatmaps: false, element: true,
   sequences: false, pairs: false, journey: false,
+  template: false, // another template, by id and version: a pathway
 };
 
 const SEXES = ['female', 'male', 'other', 'unknown'];
@@ -77,8 +78,13 @@ function cleanTemplate(template) {
   if (new Set(names).size !== names.length) fail('Slot names must differ');
   const { minFollowUpDays = 90, windowDays = 90 } = only(t.parameters ?? {}, ['minFollowUpDays', 'windowDays'], 'parameters');
   const steps = list(t.steps, MOST_STEPS, 'steps').map((step) => {
-    const { op, slot } = only(step, ['op', 'slot'], 'step');
+    const { op, slot, id, version } = only(step, ['op', 'slot', 'id', 'version'], 'step');
     if (!Object.hasOwn(OPERATIONS, op)) fail('Unknown operation');
+    if (op === 'template') {
+      if (slot !== undefined || typeof id !== 'string' || !/^[a-z0-9-]{1,60}$/.test(id)) fail('A template step names an id');
+      return { op, id, version: whole(version, 1, 1e6, 'step version') };
+    }
+    if (id !== undefined || version !== undefined) fail(`${op} takes no id or version`);
     if (!OPERATIONS[op]) return slot === undefined ? { op } : fail(`${op} takes no slot`);
     return names.includes(slot) ? { op, slot } : fail(`${op} needs a defined slot`);
   });

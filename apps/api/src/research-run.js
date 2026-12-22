@@ -60,7 +60,7 @@ const researchRunJob = {
     return state;
   },
   result: (state, p) => ({
-    batch: p.batch, template: { id: p.template.id, version: p.template.version },
+    batch: p.batch, template: { id: p.template.id, version: p.template.version }, includes: p.includes,
     parameters: p.template.parameters, cohort: p.template.cohort, elements: p.elements, limits: p.template.limits,
     feasibility: feasibilityOf(state.found), steps: state.results,
   }),

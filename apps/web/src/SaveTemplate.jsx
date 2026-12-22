@@ -25,7 +25,7 @@ export default function SaveTemplate({ template, criteria, onSaved }) {
       <p><label>Question{' '}<input value={question} maxLength="300" size="50" onChange={(e) => setQuestion(e.target.value)} /></label></p>
       <fieldset><legend>Steps to keep</legend>{template.steps.map((step, i) => (
         <label key={i}><input type="checkbox" checked={keep[i]}
-          onChange={(e) => setKeep(keep.map((k, j) => (j === i ? e.target.checked : k)))} /> {step.op}{' '}</label>
+          onChange={(e) => setKeep(keep.map((k, j) => (j === i ? e.target.checked : k)))} /> {step.op === 'template' ? `${step.id} v${step.version}` : step.op}{' '}</label>
       ))}</fieldset>
       <p className="quiet">The criteria set above are saved too. Element choices are made each time it is used.</p>
       <p><button type="button" disabled={!title.trim() || !keep.some(Boolean)} onClick={save}>Save</button></p>

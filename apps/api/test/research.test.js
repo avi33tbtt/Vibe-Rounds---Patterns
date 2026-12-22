@@ -71,7 +71,8 @@ test('research: feasibility over two chunks, and bad input is refused', { skip }
     for (const built of BUILT_IN) {
       const slots = Object.fromEntries(built.slots.map((slot) => [slot.name, elements.condition]));
       const done = await run('run', { template: built, elements: slots });
-      assert.deepEqual(done.steps.map((s) => s.op), built.steps.map((s) => s.op), built.id);
+      if (built.id !== 'condition-pathway') assert.deepEqual(done.steps.map((s) => s.op), built.steps.map((s) => s.op), built.id);
+      else assert.deepEqual([done.steps.length, done.includes.length], [4, 2]);
     }
     // Row P16.12: each save is a new version, the latest is listed, and a built-in name is refused.
     const library = `http://localhost:${server.address().port}/api/research/templates`;

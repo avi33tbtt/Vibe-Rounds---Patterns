@@ -26,6 +26,11 @@ const BUILT_IN = [
   template('sequence-discovery', 'discover', 'Sequence discovery', 'Which chains of records are most frequent?', ['sequences']),
   template('treatment-patterns', 'discover', 'Treatment patterns', 'Which treatments are recorded after which diagnoses?',
     ['pairs', 'journey'], { limits: ['A treatment recorded after a diagnosis is not proof it was given for it.'] }),
+  {
+    ...template('condition-pathway', 'characterize', 'Condition pathway', 'What is this condition like, and what goes with it?',
+      [], { slots: [CONDITION] }),
+    steps: [{ op: 'template', id: 'condition-profile', version: 1 }, { op: 'template', id: 'comorbidity', version: 1 }],
+  },
 ];
 
 module.exports = { BUILT_IN };

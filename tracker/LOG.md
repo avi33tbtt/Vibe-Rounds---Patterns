@@ -346,3 +346,4 @@
 2026-12-22 P16.8 Built-ins: data feasibility and population profile; code went in the P16.9 commit. 280 tests, lint, build pass. Next: P16.11.
 2026-12-22 P16.11 Ops and built-ins for frequent chains, treatment pairs and medication journey, over the cohort. 280 tests, lint, build pass. Next: P16.12.
 2026-12-22 P16.12 Copy a template, change name, question, steps and criteria; each save is a new version. Not browser-checked. 280 tests, lint, build pass. Next: P16.13.
+2026-12-22 P16.13 Pathways include other templates by id and version; criteria that would be dropped are refused. Built-in condition pathway. 282 tests, lint, build pass. Next: P16.14.

@@ -315,7 +315,7 @@ function viewRouter(db) {
       const { batch } = req.params;
       let params;
       try {
-        params = await researchParams(db, batch, req.body);
+        params = await researchParams(db, batch, req.body, res.locals.user);
       } catch (error) {
         return void res.status(400).json({ error: error.message });
       }

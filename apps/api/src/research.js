@@ -1,5 +1,7 @@
 // Feasibility of a research template on one batch (row P16.3): eligible patients, coverage and follow-up.
 const { startCohort, addToCohort, followUpOf } = require('../../../packages/core/research/cohort.js');
+const { expandPathway } = require('../../../packages/core/research/pathway.js');
+const { templateFinder } = require('./research-templates.js');
 const { cleanTemplate } = require('../../../packages/core/research/template.js');
 const { readDemographics, readElements } = require('./elements.js');
 const { countEveryone, coverageOf } = require('./population-coverage.js');
@@ -10,8 +12,8 @@ const SMALL = 5;
 const total = (p) => Math.max(1, Math.ceil(p.everyone.length / PER_CHUNK));
 
 // The job params for a request, or throws with what is wrong. elements: { slot: { system, code } }, every slot.
-async function researchParams(db, batch, body) {
-  const template = cleanTemplate(body?.template);
+async function researchParams(db, batch, body, owner) {
+  const { template, includes } = expandPathway(cleanTemplate(body?.template), await templateFinder(db, owner));
   const known = await readElements(db, batch);
   const elements = Object.fromEntries(template.slots.map(({ name }) => {
     const { system, code } = body.elements?.[name] ?? {};
@@ -20,7 +22,7 @@ async function researchParams(db, batch, body) {
     }
     return [name, { system, code }];
   }));
-  return { batch, template, elements, everyone: await countEveryone(db, batch, true) };
+  return { batch, template, includes, elements, everyone: await countEveryone(db, batch, true) };
 }
 
 const startFeasibility = () => ({

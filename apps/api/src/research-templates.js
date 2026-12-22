@@ -5,6 +5,18 @@ const { cleanTemplate } = require('../../../packages/core/research/template.js')
 
 const builtIn = () => BUILT_IN.map((t) => ({ ...cleanTemplate(t), own: false }));
 
+// A built-in or one of the owner's own, by id and version.
+async function templateFinder(db, owner) {
+  const { rows } = await db.query('SELECT template FROM research_template WHERE owner = $1', [owner]);
+  const all = [...builtIn(), ...rows.map((r) => r.template)];
+  return (id, version) => {
+    const found = all.find((t) => t.id === id && t.version === version);
+    if (!found) return undefined;
+    const { own: _, ...template } = found;
+    return template;
+  };
+}
+
 function templateRouter(db) {
   const router = express.Router();
 
@@ -40,4 +52,4 @@ function templateRouter(db) {
   return router;
 }
 
-module.exports = { templateRouter };
+module.exports = { templateRouter, templateFinder };
