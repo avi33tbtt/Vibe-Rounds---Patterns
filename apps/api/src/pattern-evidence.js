@@ -75,12 +75,13 @@ function timesOf(hits) {
 
 // Every start time of each step, and the latest record time, for one slice of patients (ND-17).
 // A time that is not written down comes back as null and is never skipped. COLLATE "C" makes dates sort as dates.
-async function readTimes(db, batch, definition, offset, limit) {
+async function readTimes(db, batch, definition, offset, limit, patient = null) {
   const steps = stepsOf(definition);
   const absent = definition.absent ?? [];
   const wanted = [...steps, ...absent]; // the recorded steps first, then what must be absent
   const { rows } = await db.query(
-    `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3),
+    `WITH slice AS (SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 AND ($5::text IS NULL OR patient_id = $5)
+       ORDER BY patient_id LIMIT $2 OFFSET $3),
      step AS (SELECT * FROM jsonb_to_recordset($4) AS s(i int, system text, code text, "is" text))
      SELECT r.patient_id,
        coalesce(jsonb_agg(jsonb_build_array(s.i, r.time_start, s.system, s.code, s."is", CASE WHEN s."is" IS NOT NULL THEN
@@ -90,7 +91,7 @@ async function readTimes(db, batch, definition, offset, limit) {
        GREATEST(max(r.time_start COLLATE "C"), max(r.time_end COLLATE "C")) AS "lastSeen"
      FROM element_record r JOIN slice USING (patient_id) LEFT JOIN step s ON s.system = r.system AND s.code = r.code
      WHERE r.batch_id = $1 GROUP BY r.patient_id ORDER BY r.patient_id`,
-    [batch, limit, offset, JSON.stringify(wanted.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element }))))]);
+    [batch, limit, offset, JSON.stringify(wanted.flatMap((step, i) => elementsOf(step).map((element) => ({ i, ...element })))), patient]);
   return rows.map(({ patient_id: id, hits, lastSeen }) => {
     const times = wanted.map((_, i) => timesOf(hits.filter(([at]) => at === i)));
     const [a, b, ...rest] = times.slice(0, steps.length);

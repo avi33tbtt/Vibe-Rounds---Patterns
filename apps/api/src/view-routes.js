@@ -8,6 +8,8 @@ const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { patientGraph } = require('../../../packages/core/elements/patient-graph.js');
 const { trajectoryOf } = require('../../../packages/core/elements/trajectory.js');
+const { patientSteps } = require('../../../packages/core/patterns/patient-steps.js');
+const { readTimes } = require('./pattern-evidence.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
@@ -284,6 +286,20 @@ function viewRouter(db) {
       return void res.status(404).json({ error: 'No such patient' });
     }
     res.json(trajectoryOf(await readElements(db, batch, { patient }), await readPoints(db, batch, patient)));
+  });
+
+  // One patient against the steps of one of the owner's patterns (row P19.12a).
+  router.get('/api/batches/:batch/patients/:patient/patterns/:pattern/versions/:version', async (req, res) => {
+    const { batch, patient, pattern, version } = req.params;
+    res.locals.auditDetail = { batch, patient, pattern, version };
+    const { rows: [found] } = /^[1-9]\d{0,17}$/.test(pattern) && /^[1-9]\d{0,8}$/.test(version) ? await db.query(
+      `SELECT v.definition FROM pattern p JOIN pattern_version v ON v.pattern_id = p.id
+       WHERE p.id = $1 AND v.version = $2 AND p.owner = $3 AND p.deleted_at IS NULL`,
+      [pattern, version, res.locals.user]) : { rows: [] };
+    if (!found) return void res.status(404).json({ error: 'No such pattern version' });
+    const [times] = await readTimes(db, batch, found.definition, 0, 1, patient);
+    if (!times) return void res.status(404).json({ error: 'No such patient' });
+    res.json(patientSteps(times, found.definition));
   });
 
   // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).
