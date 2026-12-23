@@ -69,3 +69,4 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
   th, td { padding: .15rem .5rem .15rem 0; }
   .card, main section { box-shadow: none; padding: .4rem .6rem; margin-bottom: .4rem; }
 }
+@media print { .revealed { font-size: 0; } .revealed > small { display: none; } .revealed::after { content: attr(data-masked); font-size: 15px; } }

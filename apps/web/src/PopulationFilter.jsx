@@ -53,11 +53,11 @@ function describe(filter, elements) {
 }
 
 // The condition, treatment and observation tables under a filter; codes go in the body, not the address.
-export function FilteredTables({ batch, filter, children }) {
+export function FilteredTables({ batch, filter, reveal, children }) {
   const [state, setState] = useState({});
   useEffect(() => {
     let current = true;
-    call(`/api/batches/${batch}/population/conditions-treatments`, { filter }).then(
+    call(`/api/batches/${batch}/population/conditions-treatments`, { filter, reveal }).then(
       (data) => current && setState({ data }), (error) => current && setState({ error }));
     return () => { current = false; };
   }, []);

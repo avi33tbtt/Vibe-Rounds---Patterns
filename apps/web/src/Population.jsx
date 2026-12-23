@@ -30,6 +30,11 @@ export function BatchViews({ batch, elements, filter }) {
   );
 }
 
+// A count the owner asked to see (ND-57). On paper it prints as the masked value.
+const shown = (e, value, masked) => (e.small
+  ? <span className="revealed" data-masked={masked}>{value} <small className="warn">under 5, do not share</small></span>
+  : value);
+
 export function PopulationGroups({ groups, empty }) {
   if (!groups.length) return <p>{empty}</p>;
   return groups.map((group) => (
@@ -42,7 +47,8 @@ export function PopulationGroups({ groups, empty }) {
         <tbody>{group.elements.map((e) => (
           <tr key={`${e.system}|${e.code}`}>
             <td>{e.meaning ? <ElementName element={e} /> : <span className="warn">No name loaded</span>}<br /><small>{codeText(e)}</small></td>
-            <td className="num">{e.patients}</td><td className="num">{e.dataPoints ?? 'Hidden'}</td>
+            <td className="num">{shown(e, e.patients, '<5')}</td>
+            <td className="num">{shown(e, e.dataPoints ?? 'Hidden', 'Hidden')}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -59,7 +65,7 @@ const COUNTS = [
 ];
 
 // Everything below the filter. It is made again when the filter changes, so no earlier count stays on screen.
-function Views({ batch, elements, filter }) {
+function Views({ batch, elements, filter, reveal, onReveal }) {
   const [chosen, setChosen] = useState('');
   const open = (e) => {
     setChosen(`${e.system}|${e.code}`);
@@ -67,7 +73,8 @@ function Views({ batch, elements, filter }) {
   };
   const tables = ({ conditions, treatments, observations }) => (
     <>
-      <p className="quiet">Counts for groups of fewer than 5 patients are hidden.</p>
+      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below only, and each use is audited.'
+        : 'Counts for groups of fewer than 5 patients are hidden.'}</p>
       <h2>Conditions</h2>
       <PopulationGroups groups={conditions} empty="No conditions recorded." />
       <h2>Treatments</h2>
@@ -85,8 +92,11 @@ function Views({ batch, elements, filter }) {
           <Count batch={batch} element={{}} extra={{ filter }} kind={`population/${name}`} label={label} Result={Result} />
         </section>
       ))}
-      {filter ? <FilteredTables batch={batch} filter={filter}>{tables}</FilteredTables>
-        : <Load path={`/api/batches/${batch}/population/conditions-treatments`}>{tables}</Load>}
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => onReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {filter ? <FilteredTables key={String(reveal)} batch={batch} filter={filter} reveal={reveal}>{tables}</FilteredTables>
+        : <Load path={`/api/batches/${batch}/population/conditions-treatments${reveal ? '?reveal=1' : ''}`}>{tables}</Load>}
       <ElementDetail batch={batch} elements={elements} filter={filter} chosen={chosen} onChoose={setChosen} />
       <BatchViews batch={batch} elements={elements} filter={filter} />
     </OpenElement.Provider>
@@ -95,12 +105,15 @@ function Views({ batch, elements, filter }) {
 
 export default function Population({ batch }) {
   const [filter, setFilter] = useState(null);
+  // Held by batch and in memory only, so it is off again for another batch or after a reload.
+  const [shownFor, setShownFor] = useState(null);
   return (
     <Load path={`/api/batches/${batch}/elements`}>
       {({ elements }) => (
         <>
           <FilterBar elements={elements.filter((e) => e.code)} filter={filter} onApply={setFilter} />
-          <Views key={JSON.stringify([batch, filter])} batch={batch} elements={elements} filter={filter} />
+          <Views key={JSON.stringify([batch, filter])} batch={batch} elements={elements} filter={filter}
+            reveal={shownFor === batch} onReveal={(on) => setShownFor(on ? batch : null)} />
         </>
       )}
     </Load>

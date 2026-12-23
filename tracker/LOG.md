@@ -420,3 +420,4 @@
 2026-12-23 P21.3 Suggest a question fills the form, unverified, person runs it. Tests, lint, build pass; browser-checked (fake model). Next: P21.4.
 2026-12-23 P21.4 Listed masked places (plan 22); P21.5-6 cover condition and treatment tables, rest split into P21.10-17. Tracker only. Next: P21.5.
 2026-12-23 P21.5 Owner-only, audited reveal flag for Population condition and treatment tables; off by default. View and filter tests, lint pass. Next: P21.6.
+2026-12-23 P21.6 Web: Show hidden values switch on condition and treatment tables, marked, masked in print. Lint, build, view tests pass; browser-checked. Next: P21.7.
