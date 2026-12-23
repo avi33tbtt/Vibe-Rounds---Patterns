@@ -1,3 +1,4 @@
+import { PairLink } from './PopulationPairs.jsx';
 import { Sankey } from './Sequences.jsx';
 import { codeText } from './words.js';
 
@@ -24,7 +25,16 @@ export function JourneyView({ result: { any, paths, unordered, hidden } }) {
           {BANDS.map(([id, text]) => <th key={id} className="num">{text}</th>)}</tr></thead>
         <tbody>{paths.map((p) => (
           <tr key={JSON.stringify([p.first, p.next])}>
-            <td>{stepText(p.first)}</td><td>{p.next ? stepText(p.next) : NONE}</td><td className="num">{p.patients}</td>
+            <td>{stepText(p.first)}</td>
+            <td>{p.next ? stepText(p.next) : NONE}
+              {/* One link for each first and next medication of the row; a shown row has 5 patients or more. */}
+              {p.next?.flatMap((to) => p.first.map((from) => (
+                <div key={`${from.system}|${from.code} ${to.system}|${to.code}`}>
+                  <PairLink from={from} to={to} text={p.first.length + p.next.length > 2
+                    ? `Investigate ${from.meaning ?? codeText(from)}, then ${to.meaning ?? codeText(to)}` : 'Investigate'} />
+                </div>
+              )))}
+            </td><td className="num">{p.patients}</td>
             {BANDS.map(([id]) => <td key={id} className="num">{p.next ? p.gaps?.[id] ?? 'Hidden' : '–'}</td>)}
           </tr>
         ))}</tbody>
