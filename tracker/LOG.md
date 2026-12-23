@@ -413,3 +413,4 @@
 2026-12-23 P20.2 Graph tab: line weight by level, level and window filters, hidden count. 347 tests, lint, build pass; browser-checked. Next: P20.3.
 2026-12-23 P20.3 Focus view: picked element and neighbours only, near in time on; trail back. 348 tests, lint, build pass; browser-checked. Next: P20.4.
 2026-12-23 Owner asked to remove the patient context graph: tab, route, core and tests deleted. P20.4-P20.10 SKIPPED. Next: none.
+2026-12-23 P21 planned: suggested questions, show hidden values, patient summary (plan 22; ND-58 proposed); dead P20 index row removed. Tracker only. Next: P21.1.

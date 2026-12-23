@@ -119,3 +119,10 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ND-54 | Link strength | Patient graph links have ordered levels by how they are known: recorded reason, monitoring list, same encounter, near in time, far in time. No blended score. The 30 day window is a demo value (ND-6). A level is not importance or cause (ND-1). The overview shows the first three. | ACCEPTED 2026-12-23 |
 | ND-55 | Batch support on a patient link | The patient graph may show, beside a link, the masked batch count and base rate for the two elements (ND-2). It is kept apart from the level and never makes one patient a population finding (ND-19). | ACCEPTED 2026-12-23 |
 | ND-56 | Focus view and date order | The graph may draw one element's neighbourhood with earlier to the left. This changes the section 20 rule that position means nothing, for horizontal order only. Lifts ND-41 for phase P20. | ACCEPTED 2026-12-23 |
+
+## ND-57 and ND-58 (plan section 22)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-57 | Show hidden values | In the owner's own session, on a batch they own, a switch (off by default) shows counts that ND-2 masks. Each use is audited. Exports, prints, reports, model payloads and other accounts stay masked. Asked for by the owner 2026-12-23. | ACCEPTED 2026-12-23 |
+| ND-58 | Patient narrative summary | Would change ND-21 and ND-32 for this feature only: on a confirmed request, the model gets one synthetic patient's coded events, without patient id, name, birth date or calendar dates. Every sentence cites sent events; output is unverified, not stored, not exported. Synthetic data only; real data needs a new decision. | PROPOSED 2026-12-23 |
