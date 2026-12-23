@@ -33,3 +33,18 @@ Source: owner, 2026-12-23. Decisions: ND-57, ND-58. Rows: `tracker/PHASE-P21-ask
 ## Exit
 On the fixture: a bad model reply fills nothing; hidden values never appear in an export or model payload;
 a summary sentence with an unknown citation is refused. Tests use a fake model.
+
+## Masked places (row P21.4)
+| Screen | Masked by (`apps/api/src`, `packages/core`) | Row |
+|--------|----------------------------------------------|-----|
+| Population condition and treatment tables | `view-routes` with `elements/small-cells` | P21.5, P21.6 |
+| Population labs table, pair counts, element detail | `view-routes`, `population-pairs`, `population-element` | P21.10 |
+| Population overview, coverage, burden | `population-overview`, `-coverage`, `population/burden` | P21.11 |
+| Lab summary, heatmaps, lab detail | `population/lab-summary`, `values`, `-conditions`, `-ages`, `labs/` | P21.12 |
+| Linked elements, medication journey, encounters | `elements/co-occurrence`, `compare`, `timing`, `sequences`, `medications`, `recurrence`, `encounters` | P21.13 |
+| Survival, strata, stability, link checks | `elements/survival`, `strata`, `stability`, `link-checks` | P21.14 |
+| Pattern runs, paths, discovery (stored: count again) | `patterns/`, `pattern-*` | P21.15 |
+| Similar patients | `similar/`, `similar-group` | P21.16 |
+| Research and agentic results (stored: count again) | `research/`, `count-patients` | P21.17 |
+
+Always masked: exports, printed reports, shared tables, model payloads and the agent's views.
