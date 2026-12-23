@@ -4,7 +4,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P21.7 | Core: one patient's de-identified events, and summary reply check with citations | S | - | §22, ND-58 | TODO |
 | P21.8 | API: patient summary and timeline on request, not stored, audited | S | P21.7 | §22, ND-58 | TODO |
 | P21.9 | Patient view: confirm what is sent; summary and timeline with links to source records | S | P21.8 | §22, ND-58 | TODO |
 | P21.10 | Show hidden values: Population labs table, pair counts, element detail (split again if over rule 4) | S | P21.6 | §22, ND-57 | TODO |
