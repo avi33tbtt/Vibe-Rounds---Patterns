@@ -387,3 +387,4 @@
 2026-12-23 P19.1 Network lines open the Evidence lens for their two elements, by mouse or keys. Tests, lint, build pass; not browser-checked. Next: P19.2.
 2026-12-23 P19.2 Evidence: batch years and patients with no date, small ones hidden. Tests (Postgres 16), lint, build pass; not browser-checked. Next: P19.3.
 2026-12-23 P19.3 Audited, owner-only route: a patient's records of one element, dates with kinds. Tests (Postgres 16) and lint pass. Next: P19.4.
+2026-12-23 P19.4 Pure core: same day, before, background treatment; full days only, kind named. Tests and lint pass. Next: P19.5.

@@ -4,7 +4,6 @@ Goal, rules and exit: `plan/16-context-graph.md`. Opened by the owner 2026-12-23
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P19.4 | Core: patient graph from dates: same day, before, background | S | | §20, ND-20 | TODO |
 | P19.5 | Route: patient graph, class filter, audited | S | P19.4 | §20, ND-7 | TODO |
 | P19.6 | Patient "Context graph" tab: drawing and matching table | S | P19.5 | §20 | TODO |
 | P19.7 | Pick a node: its connections, records and timeline lane | S | P19.3, P19.6 | §20 | TODO |
