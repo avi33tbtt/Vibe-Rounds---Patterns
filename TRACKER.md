@@ -26,9 +26,9 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 ## SNAPSHOT
 
 - Last delivered: P21.2.
-- **Next row: P21.3**. P21.7-9 need ND-58. Real data waits on P1.11, P1.13.
+- **Next row: P21.3**. Real data waits on P1.11, P1.13.
 - Build order: table order.
-- ACCEPTED: ND-1 to ND-26, ND-33 to ND-57; ND-58 PROPOSED. P21, P11, P10 OPEN.
+- ACCEPTED: ND-1 to ND-26, ND-33 to ND-58. P21, P11, P10 OPEN.
 
 ## PHASES (release order)
 
