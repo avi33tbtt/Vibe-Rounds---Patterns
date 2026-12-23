@@ -2,6 +2,7 @@ const { setImmediate: yieldTurn } = require('node:timers/promises');
 const { agentStep } = require('./agent-loop.js');
 const { agentRunJob } = require('./agent-run.js');
 const { aiAssessmentJob } = require('./ai-assess.js');
+const { aiQuestionJob } = require('./ai-question.js');
 const { aiTriageJob } = require('./ai-triage.js');
 const { aiTestJob } = require('./ai-settings.js');
 const { carePathJob } = require('./care-path.js');
@@ -55,6 +56,7 @@ const handlers = {
   'ai-test': aiTestJob(),
   'ai-assessment': aiAssessmentJob(),
   'ai-triage': aiTriageJob(),
+  'ai-question': aiQuestionJob(),
 };
 
 // Runs one queued job to its end. False if there was none.

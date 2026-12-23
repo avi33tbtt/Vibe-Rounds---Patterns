@@ -1,6 +1,7 @@
 const express = require('express');
 const { join } = require('node:path');
 const { assessRouter } = require('./ai-assess.js');
+const { questionRouter } = require('./ai-question.js');
 const { agentLedgerRouter } = require('./agent-ledger.js');
 const { agentStartRouter } = require('./agent-loop.js');
 const { agentRunRouter } = require('./agent-run.js');
@@ -40,6 +41,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(setupRouter(auth.db, auth.username));
   app.use(assessRouter(auth.db));
   app.use(triageRouter(auth.db));
+  app.use(questionRouter(auth.db));
   app.use(agentRunRouter(auth.db));
   app.use(agentStartRouter(auth.db));
   app.use(agentLedgerRouter(auth.db));

@@ -415,3 +415,4 @@
 2026-12-23 Owner asked to remove the patient context graph: tab, route, core and tests deleted. P20.4-P20.10 SKIPPED. Next: none.
 2026-12-23 P21 planned: suggested questions, show hidden values, patient summary (plan 22; ND-58 proposed); dead P20 index row removed. Tracker only. Next: P21.1.
 2026-12-23 P21.1 Core question payload and reply check. 3 new tests and lint pass. Next: P21.2.
+2026-12-23 P21.2 API: suggest-a-question job, owner only, audited. 341 tests (Postgres 16) and lint pass. Next: P21.3.
