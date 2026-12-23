@@ -391,3 +391,4 @@
 2026-12-23 P19.5 Audited, owner-only patient graph route with class filter. Tests (Postgres 16) and lint pass. Next: P19.6.
 2026-12-23 P19.6 Patient Context graph tab: drawing and matching table, unknowns apart. Tests, lint, build pass; browser-checked. Next: P19.7.
 2026-12-23 P19.7 Pick a graph element: its connections, records and timeline lane. Tests, lint, build pass; browser-checked. Next: P19.8a.
+2026-12-23 P19.8a Import resolves reason and encounter references of the same patient, within one file. Tests and lint pass. Next: P19.8b.

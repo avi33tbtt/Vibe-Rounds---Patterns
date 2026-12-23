@@ -55,6 +55,19 @@ function normalise(input) {
     }
     kept.set(`${type}/${out.id}`, out);
   }
+  // Why something was done, and in which encounter (row P19.8a, ND-51). Once every record has its id, a
+  // reference to one of the same patient's records becomes "Type/id". Any other is left as the source wrote it.
+  for (const out of kept.values()) {
+    if (out.resourceType === 'Patient') continue;
+    const local = (value) => {
+      const target = byUrl.get(value?.reference);
+      const found = target && kept.get(`${target.resource.resourceType}/${idOf(target)}`);
+      return found?.subject?.reference === out.subject.reference
+        ? { ...value, reference: `${found.resourceType}/${found.id}` } : value;
+    };
+    for (const field of ['encounter', 'context']) if (out[field]?.reference) out[field] = local(out[field]);
+    if (Array.isArray(out.reasonReference)) out.reasonReference = out.reasonReference.map(local);
+  }
   return { resources: [...kept.values()], skipped };
 }
 

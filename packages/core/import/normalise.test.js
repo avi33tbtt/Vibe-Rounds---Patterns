@@ -32,3 +32,24 @@ test('a list or a single resource works; a repeat replaces the earlier one', () 
   assert.equal(normalise(patient).resources.length, 1);
   assert.equal(normalise({ hello: 1 }).resources.length, 0);
 });
+
+test('reason and encounter references resolve within one patient; others stay as written', () => {
+  const subject = { reference: 'Patient/p1' };
+  const entry = [
+    { resource: { resourceType: 'Patient', id: 'p1' } },
+    { resource: { resourceType: 'Patient', id: 'p2' } },
+    { fullUrl: 'urn:uuid:visit', resource: { resourceType: 'Encounter', id: 'e1', subject } },
+    { fullUrl: 'urn:uuid:why', resource: { resourceType: 'Condition', id: 'c1', subject } },
+    { fullUrl: 'urn:uuid:theirs', resource: { resourceType: 'Condition', id: 'c2', subject: { reference: 'Patient/p2' } } },
+    { resource: {
+      resourceType: 'Procedure', id: 'pr', subject, encounter: { reference: 'urn:uuid:visit' },
+      reasonReference: [{ reference: 'urn:uuid:why' }, { reference: 'urn:uuid:theirs' }, { reference: 'urn:uuid:gone' }],
+    } },
+    { resource: { resourceType: 'MedicationStatement', id: 'ms', subject, context: { reference: 'urn:uuid:visit' } } },
+  ];
+  const { resources } = normalise({ resourceType: 'Bundle', entry });
+  const by = (id) => resources.find((r) => r.id === id);
+  assert.equal(by('pr').encounter.reference, 'Encounter/e1');
+  assert.equal(by('ms').context.reference, 'Encounter/e1');
+  assert.deepEqual(by('pr').reasonReference.map((r) => r.reference), ['Condition/c1', 'urn:uuid:theirs', 'urn:uuid:gone']);
+});
