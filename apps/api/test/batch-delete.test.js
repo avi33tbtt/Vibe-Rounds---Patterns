@@ -31,6 +31,8 @@ test('source names are kept, old ones backfilled, and a batch is deleted only af
       { resource: { resourceType: 'Patient', id: 'p1' } },
       { resource: { resourceType: 'Condition', id: 'c1', subject: { reference: 'Patient/p1' },
         code: { coding: [{ system: 's', code: 'A', display: 'Alpha from file' }] }, onsetDateTime: '2020-01-01' } },
+      { resource: { resourceType: 'Procedure', id: 'pr', subject: { reference: 'Patient/p1' },
+        reasonReference: [{ reference: 'Condition/c1' }] } },
     ] };
     const upload = async () => {
       const sent = await (await call('/api/batches', { dataKind: 'synthetic', batchName: 'gone', bundle })).json();
@@ -45,12 +47,15 @@ test('source names are kept, old ones backfilled, and a batch is deleted only af
     assert.equal(await name(), 'Alpha from file');
 
     assert.deepEqual(await (await call(`/api/batches/${batch}/delete-plan`)).json(),
-      { name: 'gone', patients: 1, records: 1, evidenceKept: 0 });
+      { name: 'gone', patients: 1, records: 2, evidenceKept: 0 });
+    const links = async () => (await db.query('SELECT count(*)::int AS n FROM record_link')).rows[0].n;
+    assert.equal(await links(), 1);
     assert.equal((await call(`/api/batches/${batch}/delete`, { confirm: 'wrong' })).status, 400);
     assert.equal((await call(`/api/batches/${batch}/delete`, { confirm: 'gone' })).status, 200);
     assert.deepEqual((await (await call('/api/batches')).json()).batches, []);
     const left = await db.query("SELECT to_regclass('fhir_patient_gone') AS t, (SELECT count(*)::int FROM element_record) AS n");
     assert.deepEqual(left.rows[0], { t: null, n: 0 });
+    assert.equal(await links(), 0);
     const { rows: [tomb] } = await db.query('SELECT name, state, deleted_by FROM batch WHERE id = $1', [batch]);
     assert.deepEqual(tomb, { name: 'gone', state: 'deleted', deleted_by: 'tester' });
     // The name is free again.
