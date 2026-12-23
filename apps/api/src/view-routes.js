@@ -7,6 +7,7 @@ const { nodesOf } = require('../../../packages/core/elements/events.js');
 const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { patientGraph } = require('../../../packages/core/elements/patient-graph.js');
+const { trajectoryOf } = require('../../../packages/core/elements/trajectory.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
@@ -273,6 +274,16 @@ function viewRouter(db) {
          AND t.resource_id = l.target_id AND t.patient_id = l.patient_id
        WHERE l.batch_id = $1 AND l.patient_id = $2 AND s.code IS NOT NULL`, [batch, patient]);
     res.json(patientGraph(elements, await readPoints(db, batch, patient), links));
+  });
+
+  // The patient's documented changes in date order (row P19.10).
+  router.get('/api/batches/:batch/patients/:patient/trajectory', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    res.json(trajectoryOf(await readElements(db, batch, { patient }), await readPoints(db, batch, patient)));
   });
 
   // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).
