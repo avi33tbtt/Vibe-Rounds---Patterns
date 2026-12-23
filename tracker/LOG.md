@@ -402,3 +402,4 @@
 2026-12-23 P19.12a Route: one patient against a pattern's steps, by the outcome rule; readTimes can take one patient. Tests (Postgres 16) and lint pass. Next: P19.12b.
 2026-12-23 P19.12b Trajectory tab: pick a pattern, each step recorded, not recorded or unknown. Tests, lint, build pass; browser-checked. Next: P19.13.
 2026-12-23 P19.13 Population treatment pairs and medication transitions open their Explore evidence, 5+ patients only. Tests, lint, build pass; browser-checked. Next: P19.16.
+2026-12-23 P19.16 Exit check on the fixture passes (copies, planted reason link and undated record). Network line to evidence browser-checked. Lint passes. Next: P10.7c.
