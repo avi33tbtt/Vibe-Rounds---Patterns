@@ -62,8 +62,26 @@ export function Network({ element, links, added = [] }) {
       shared.pick(e);
     },
   };
+  // A line can be picked too: it opens the evidence for the two elements it joins (row P19.1). A wider unseen
+  // line over it is easier to hit.
+  const Line = ({ from, to, share, baseRate, ...at }) => (
+    <>
+      <line {...at} stroke="currentColor" strokeOpacity="0.5" strokeWidth={1 + share * 6}
+        strokeDasharray={share < baseRate ? '6 4' : undefined} />
+      {shared?.open && (
+        <line {...at} stroke="transparent" strokeWidth="14" role="button" tabIndex={0} style={{ cursor: 'pointer' }}
+          aria-label={`Evidence for ${name(from)} and ${name(to)}`} onClick={() => shared.open(from, to)}
+          onKeyDown={(event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            shared.open(from, to);
+          }} />
+      )}
+    </>
+  );
   // Added neighbours fan out beyond the node they were added from.
   const places = new Map(shown.map((e, i) => [key(e), spot(i)]));
+  const known = new Map(shown.map((e) => [key(e), e]));
   const extra = [];
   for (const { from, links: more } of added) {
     const parent = places.get(from);
@@ -73,7 +91,8 @@ export function Network({ element, links, added = [] }) {
       const angle = out + (i - (more.length - 1) / 2) * 0.55;
       const at = { x: parent.x + 170 * Math.cos(angle), y: parent.y + 130 * Math.sin(angle) };
       places.set(key(e), at);
-      extra.push({ e, at, parent });
+      known.set(key(e), e);
+      extra.push({ e, at, parent, from: known.get(from) });
     });
   }
   const xs = [0, 640, ...extra.flatMap(({ at }) => [at.x - 110, at.x + 110])];
@@ -83,12 +102,13 @@ export function Network({ element, links, added = [] }) {
     <details>
       <summary>Neighbour network</summary>
       <p className="quiet">Showing {shown.length} of {links.length} Signal links. A thicker line is a larger share; a
-        dashed line is a share below that of all patients. Position and length mean nothing. Not cause.</p>
+        dashed line is a share below that of all patients. Position and length mean nothing. Not cause.
+        {shared?.open && ' Pick a line to see its evidence.'}</p>
       <svg viewBox={`${box[0]} ${box[1]} ${Math.max(...xs) - box[0]} ${Math.max(...ys) - box[1]}`} width="100%" role={shared?.pick ? 'group' : 'img'}
         aria-label={`Links of ${name(element)}`} fill="currentColor">
         {shown.map((e, i) => (
-          <line key={key(e)} x1="320" y1="220" x2={spot(i).x} y2={spot(i).y} stroke="currentColor" strokeOpacity="0.5"
-            strokeWidth={1 + e.share * 6} strokeDasharray={e.share < e.baseRate ? '6 4' : undefined} />
+          <Line key={key(e)} x1="320" y1="220" x2={spot(i).x} y2={spot(i).y} from={element} to={e}
+            share={e.share} baseRate={e.baseRate} />
         ))}
         {shown.map((e, i) => (
           <g key={key(e)} transform={`translate(${spot(i).x} ${spot(i).y})`} {...pickable(e)}>
@@ -97,10 +117,10 @@ export function Network({ element, links, added = [] }) {
               textDecoration={shared?.linked === key(e) ? 'underline' : undefined}>{name(e).slice(0, 28)} {percent(e.share)}</text>
           </g>
         ))}
-        {extra.map(({ e, at, parent }) => (
+        {extra.map(({ e, at, parent, from }) => (
           <g key={`added ${key(e)}`}>
-            <line x1={parent.x} y1={parent.y} x2={at.x} y2={at.y} stroke="currentColor" strokeOpacity="0.5"
-              strokeWidth={1 + e.share * 6} strokeDasharray={e.share < e.baseRate ? '6 4' : undefined} />
+            <Line x1={parent.x} y1={parent.y} x2={at.x} y2={at.y} from={from} to={e}
+              share={e.share} baseRate={e.baseRate} />
             <g transform={`translate(${at.x} ${at.y})`} {...pickable(e)}>
               <circle r={shared?.linked === key(e) ? 10 : 6} />
               <text y="20" textAnchor="middle" fontSize="12">{name(e).slice(0, 28)} {percent(e.share)}</text>

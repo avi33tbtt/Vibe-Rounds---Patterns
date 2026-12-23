@@ -485,6 +485,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
     <Mode.Provider value={onChange ? {
       mode, setMode: (next) => change({ mode: next }),
       linked: other ? key(other) : '', pick: (next) => change({ linked: key(next) }),
+      open: (from, to) => change({ element: key(from), linked: key(to), lens: 'evidence' }),
     } : null}>
       <p><label>Element{' '}
         <select value={key(element)} onChange={(e) => change({ element: e.target.value })}>{named.map(option)}</select>

@@ -1329,3 +1329,17 @@ test('ask a question offers several kinds of question', async () => {
   assert.match(html, /Did A lead to B, then C\?/);
   assert.match(html, /Was one test result followed by another\?/);
 });
+
+test('a network line opens evidence for the two elements it joins, only inside an investigation', async () => {
+  const { Network } = await vite.ssrLoadModule('/src/Pictures.jsx');
+  const { Mode } = await vite.ssrLoadModule('/src/investigation.js');
+  const link = (code, meaning) => ({ system: 's', code, meaning, share: 0.5, baseRate: 0.2 });
+  const props = {
+    element: link('A', 'Alpha'), links: [link('B', 'Beta')], added: [{ from: 's|B', links: [link('C', 'Gamma')] }],
+  };
+  const draw = (value) => renderToStaticMarkup(createElement(Mode.Provider, { value }, createElement(Network, props)));
+  const html = draw({ linked: '', pick: () => {}, open: () => {} });
+  assert.match(html, /aria-label="Evidence for Alpha and Beta"/);
+  assert.match(html, /aria-label="Evidence for Beta and Gamma"/);
+  assert.doesNotMatch(draw(null), /Evidence for/);
+});
