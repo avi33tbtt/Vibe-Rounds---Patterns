@@ -403,3 +403,4 @@
 2026-12-23 P19.12b Trajectory tab: pick a pattern, each step recorded, not recorded or unknown. Tests, lint, build pass; browser-checked. Next: P19.13.
 2026-12-23 P19.13 Population treatment pairs and medication transitions open their Explore evidence, 5+ patients only. Tests, lint, build pass; browser-checked. Next: P19.16.
 2026-12-23 P19.16 Exit check on the fixture passes (copies, planted reason link and undated record). Network line to evidence browser-checked. Lint passes. Next: P10.7c.
+2026-12-23 P19.14 Owner accepted the recommended monitoring list (ND-53, demo, not clinically reviewed). Next: P19.15.

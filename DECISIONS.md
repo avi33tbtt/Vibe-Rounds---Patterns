@@ -105,3 +105,9 @@ Source decisions are in `docs/old-decisions-review.md`.
 |----|-------|----------|--------|
 | ND-51 | Context graph edges | The graph is derived from the element records, not stored as a second clinical truth. Every edge has a type and a source: computed from dates, recorded in the source file, or an owner-approved mapping. No model adds an edge. Connection and order are never shown as cause (ND-1). The import may keep reason and encounter references for this. | ACCEPTED 2026-12-23 |
 | ND-52 | Graph phase and ND-41 | ND-41 is lifted for the rows of phase P19 (patient graph and trajectory views). The patient graph is patient-only, audited and never exported (ND-19). | ACCEPTED 2026-12-23 |
+
+## ND-53 (monitoring list, plan section 20; ACCEPTED by the owner 2026-12-23, "accept recommended decisions")
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-53 | Which tests monitor which conditions | Demo list, drafted by Claude and accepted as recommended (row P19.14); not clinically reviewed (ND-6). SNOMED CT condition: LOINC tests. Type 2 diabetes 44054006 and type 1 46635009: 4548-4. Hyperlipidemia 55822004: 18262-6, 13457-7. Anemia 271737000: 718-7. Chronic kidney disease 709044004: 2160-0. Exact codes only. An edge says the list names the test for the condition, never that a recorded test was done for that reason. A change needs a new decision. | ACCEPTED 2026-12-23 |
