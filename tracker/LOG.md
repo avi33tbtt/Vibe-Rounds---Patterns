@@ -422,3 +422,4 @@
 2026-12-23 P21.5 Owner-only, audited reveal flag for Population condition and treatment tables; off by default. View and filter tests, lint pass. Next: P21.6.
 2026-12-23 P21.6 Web: Show hidden values switch on condition and treatment tables, marked, masked in print. Lint, build, view tests pass; browser-checked. Next: P21.7.
 2026-12-23 P21.7 Core: patient event payload (no ids or dates) and cited-reply check. 2 new tests and lint pass. Next: P21.8.
+2026-12-23 P21.8 API: patient summary on confirmed request, synthetic owner only; reply held in memory, read once, not stored; audited. New and audit tests, lint pass. Next: P21.9.
