@@ -23,6 +23,7 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §18 agentic research | `plan/14-agentic.md` |
 | §19 research categories | `plan/15-research-categories.md` |
 | §20 context graph and trajectory | `plan/16-context-graph.md` |
+| §21 useful context graph | `plan/17-graph-evidence.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.

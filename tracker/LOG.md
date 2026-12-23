@@ -407,3 +407,4 @@
 2026-12-23 P19.15 Monitored by edges from the ND-53 list, on screen with their limits. P19 closed. Tests, lint, build pass; browser-checked. Next: P10.7c.
 2026-12-23 P10.7c Explore: a shown pair count lists its patients; hidden counts open nothing. Tests, lint, build pass; browser-checked. Next: P10.7d.
 2026-12-23 Split P10.7d, too big for S: 7d cohort patients API, 7e Research screen, 7f Agentic screen. Tracker only. Next: P10.7d.
+2026-12-23 P20 planned: useful context graph (link levels, focus, batch support), plan section 21, ND-54-56 proposed. Phase LOCKED. Next: P10.7d.
