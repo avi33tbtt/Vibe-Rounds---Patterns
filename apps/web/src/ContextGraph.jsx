@@ -1,0 +1,108 @@
+// One patient's context graph (plan section 20): a drawing, and tables with the same content.
+import { useState } from 'react';
+import { Load } from './Load.jsx';
+import { codeText, count } from './words.js';
+
+const MOST = 12; // nodes drawn in each column, a demo value (ND-6)
+const ROWS = 100;
+const nameOf = (n) => n.meaning ?? codeText(n);
+const when = (n) => (n.day ? `${n.day} (${n.timeKind} date)` : 'no full date');
+const WORDS = { 'same day': 'recorded on the same day as', before: 'first recorded before' };
+
+// Conditions on the left, everything else on the right, each oldest first. Only connected nodes are drawn.
+function Drawing({ nodes, edges }) {
+  const joined = new Set(edges.flatMap((e) => [e.from, e.to]));
+  const column = (condition) => nodes.filter((n) => n.condition === condition && joined.has(n.id)).slice(0, MOST);
+  const columns = [column(true), column(false)];
+  const places = new Map(columns.flatMap((list, c) => list.map((n, i) => [n.id, { x: c ? 440 : 200, y: 30 + i * 46 }])));
+  const lines = edges.filter((e) => places.has(e.from) && places.has(e.to));
+  const height = 40 + 46 * Math.max(...columns.map((l) => l.length), 1);
+  return (
+    <>
+      <p className="quiet">Drawing {places.size} of {joined.size} connected elements. Conditions are on the left,
+        others on the right, oldest at the top. A dashed line is the same day; an arrow runs from the earlier
+        first record to the later one. Position and length mean nothing. Order is not cause.</p>
+      <div className="scroll"><svg viewBox={`0 0 640 ${height}`} width="100%" style={{ minWidth: 480 }} role="img"
+        aria-label="Connections between this patient’s elements" fill="currentColor">
+        <defs>
+          <marker id="later" viewBox="0 0 8 8" refX="14" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+            <path d="M0 0L8 4L0 8z" />
+          </marker>
+        </defs>
+        {lines.map((e) => {
+          const a = places.get(e.from);
+          const b = places.get(e.to);
+          // Two nodes of one column are joined by a curve beside it, so the line does not run through others.
+          const bend = a.x === b.x ? (a.x < 320 ? -70 : 70) : 0;
+          return (
+            <path key={`${e.from} ${e.to}`} fill="none" stroke="currentColor" strokeOpacity="0.4"
+              d={`M${a.x} ${a.y}Q${(a.x + b.x) / 2 + bend} ${(a.y + b.y) / 2} ${b.x} ${b.y}`}
+              strokeDasharray={e.type === 'same day' ? '5 4' : undefined}
+              markerEnd={e.type === 'before' ? 'url(#later)' : undefined} />
+          );
+        })}
+        {columns.flat().map((n) => {
+          const { x, y } = places.get(n.id);
+          const left = x < 320;
+          return (
+            <g key={n.id}>
+              <circle cx={x} cy={y} r="6" />
+              <text x={left ? x - 12 : x + 12} y={y + 4} fontSize="12" textAnchor={left ? 'end' : 'start'}>
+                {nameOf(n).slice(0, 26)}
+              </text>
+            </g>
+          );
+        })}
+      </svg></div>
+    </>
+  );
+}
+
+export function GraphView({ graph: { nodes, edges, undated } }) {
+  const [all, setAll] = useState(false);
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const background = nodes.filter((n) => n.background);
+  const unnamed = nodes.filter((n) => !n.identified).length;
+  return (
+    <>
+      <p>{count(nodes.length, 'elements')}, {edges.length} connections.
+        {undated > 0 && ` ${undated} with no full date, so not connected: their order is unknown.`}
+        {unnamed > 0 && ` ${unnamed} with no name loaded, so not connected.`}</p>
+      {edges.length ? <Drawing nodes={nodes} edges={edges} />
+        : <p>No connection can be computed. That does not mean the elements are unrelated.</p>}
+      {background.length > 0 && (
+        <p>Treatments already recorded before a condition (background, not joined to that condition):
+          {' '}{background.map(nameOf).join(', ')}.</p>
+      )}
+      {edges.length > 0 && (
+        <div className="scroll"><table>
+          <caption>Connections, each computed from dates</caption>
+          <thead><tr><th>Element</th><th>Relationship</th><th>Element</th></tr></thead>
+          <tbody>{edges.slice(0, all ? edges.length : ROWS).map((e) => (
+            <tr key={`${e.from} ${e.to}`}>
+              <td>{nameOf(byId.get(e.from))}, {when(byId.get(e.from))}</td>
+              <td>{WORDS[e.type]}</td>
+              <td>{nameOf(byId.get(e.to))}, {when(byId.get(e.to))}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      )}
+      {!all && edges.length > ROWS && (
+        <p>Showing {ROWS} of {edges.length}. <button type="button" onClick={() => setAll(true)}>Show all</button></p>
+      )}
+    </>
+  );
+}
+
+export default function ContextGraph({ batch, patient }) {
+  const [every, setEvery] = useState(false);
+  const path = `/api/batches/${batch}/patients/${encodeURIComponent(patient)}/graph${every ? '?class=all' : ''}`;
+  return (
+    <>
+      <h2>Context graph</h2>
+      <p><label><input type="checkbox" checked={every} onChange={(e) => setEvery(e.target.checked)} />{' '}
+        Include social, workflow and other finding classes</label></p>
+      <Load key={path} path={path}>{(graph) => <GraphView graph={graph} />}</Load>
+    </>
+  );
+}

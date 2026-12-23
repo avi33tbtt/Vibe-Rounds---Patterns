@@ -1343,3 +1343,23 @@ test('a network line opens evidence for the two elements it joins, only inside a
   assert.match(html, /aria-label="Evidence for Beta and Gamma"/);
   assert.doesNotMatch(draw(null), /Evidence for/);
 });
+
+test('patient context graph draws connections, tables the same ones and keeps unknowns apart', async () => {
+  const node = (id, condition, more = {}) => ({
+    id, system: 's', code: id, meaning: `Name ${id}`, condition, identified: true, day: '2020-01-01',
+    timeKind: 'onset', background: false, ...more,
+  });
+  const graph = {
+    nodes: [node('a', true), node('b', false), node('c', false, { background: true }),
+      node('d', true, { day: null, timeKind: null })],
+    edges: [{ from: 'a', to: 'b', type: 'same day', source: 'computed from dates' }], undated: 1,
+  };
+  const html = (await render('ContextGraph.jsx', 'GraphView', { graph })).replaceAll('<!-- -->', '');
+  assert.match(html, /recorded on the same day as/);
+  assert.match(html, /Name a, 2020-01-01 \(onset date\)/);
+  assert.match(html, /1 with no full date/);
+  assert.match(html, /background, not joined to that condition\): Name c/);
+  assert.match(html, /Order is not cause/);
+  const none = await render('ContextGraph.jsx', 'GraphView', { graph: { nodes: [], edges: [], undated: 0 } });
+  assert.match(none, /does not mean the elements are unrelated/);
+});
