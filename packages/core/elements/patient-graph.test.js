@@ -47,10 +47,24 @@ test('monitored by: only pairs on the approved list, only where both are recorde
     diabetes, element(sct, '59621000', 'clinical condition'), element(loinc, '4548-4', 'other finding', 'investigation'),
     element(loinc, '718-7', 'other finding', 'investigation'),
   ], []); // no dates at all
-  assert.deepEqual(found.edges, [
-    { from: `${sct}|44054006`, to: `${loinc}|4548-4`, type: 'monitored by', source: 'owner-approved list (demo)' },
-  ]);
+  const link = { from: `${sct}|44054006`, to: `${loinc}|4548-4`, type: 'monitored by', source: 'owner-approved list (demo)' };
+  assert.deepEqual(found.edges, [{ ...link, level: 2, gap: null, sources: [link] }]);
   assert.deepEqual(patientGraph([diabetes], []).edges, []);
   const unnamed = { ...diabetes, identified: false };
   assert.deepEqual(patientGraph([unnamed, element(loinc, '4548-4', 'other finding', 'investigation')], []).edges, []);
+});
+
+test('one line per pair: strongest level first, all sources kept, gap in days, near and far', () => {
+  const graph = patientGraph([
+    element('dm', 'clinical condition'), element('near', 'other finding', 'treatment'), element('far', 'other finding', 'treatment'),
+    element('visit', 'other finding', 'investigation'),
+  ], [point('dm', '2020-01-01'), point('near', '2020-01-31'), point('far', '2020-02-01'), point('visit', '2020-03-01')], [
+    { type: 'reason', from: 's|far', to: 's|dm' },
+    { type: 'encounter', from: 's|dm', encounter: 'e1' }, { type: 'encounter', from: 's|visit', encounter: 'e1' },
+  ]);
+  assert.deepEqual(graph.edges.map((e) => [e.from, e.to, e.level, e.gap, e.sources.map((x) => x.type)]), [
+    ['s|far', 's|dm', 1, 31, ['reason', 'before']],
+    ['s|dm', 's|visit', 3, 60, ['same encounter', 'before']],
+    ['s|dm', 's|near', 4, 30, ['before']],
+  ]);
 });

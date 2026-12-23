@@ -112,10 +112,10 @@ Source decisions are in `docs/old-decisions-review.md`.
 |----|-------|----------|--------|
 | ND-53 | Which tests monitor which conditions | Demo list, drafted by Claude and accepted as recommended (row P19.14); not clinically reviewed (ND-6). SNOMED CT condition: LOINC tests. Type 2 diabetes 44054006 and type 1 46635009: 4548-4. Hyperlipidemia 55822004: 18262-6, 13457-7. Anemia 271737000: 718-7. Chronic kidney disease 709044004: 2160-0. Exact codes only. An edge says the list names the test for the condition, never that a recorded test was done for that reason. A change needs a new decision. | ACCEPTED 2026-12-23 |
 
-## ND-54 to ND-56 (useful context graph, plan section 21; PROPOSED 2026-12-23)
+## ND-54 to ND-56 (useful context graph, plan section 21; ACCEPTED by the owner 2026-12-23)
 
 | ID | Topic | Decision | Status |
 |----|-------|----------|--------|
-| ND-54 | Link strength | Patient graph links have ordered levels by how they are known: recorded reason, monitoring list, same encounter, near in time, far in time. No blended score. The 30 day window is a demo value (ND-6). A level is not importance or cause (ND-1). The overview shows the first three. | PROPOSED |
-| ND-55 | Batch support on a patient link | The patient graph may show, beside a link, the masked batch count and base rate for the two elements (ND-2). It is kept apart from the level and never makes one patient a population finding (ND-19). | PROPOSED |
-| ND-56 | Focus view and date order | The graph may draw one element's neighbourhood with earlier to the left. This changes the section 20 rule that position means nothing, for horizontal order only. Lifts ND-41 for phase P20. | PROPOSED |
+| ND-54 | Link strength | Patient graph links have ordered levels by how they are known: recorded reason, monitoring list, same encounter, near in time, far in time. No blended score. The 30 day window is a demo value (ND-6). A level is not importance or cause (ND-1). The overview shows the first three. | ACCEPTED 2026-12-23 |
+| ND-55 | Batch support on a patient link | The patient graph may show, beside a link, the masked batch count and base rate for the two elements (ND-2). It is kept apart from the level and never makes one patient a population finding (ND-19). | ACCEPTED 2026-12-23 |
+| ND-56 | Focus view and date order | The graph may draw one element's neighbourhood with earlier to the left. This changes the section 20 rule that position means nothing, for horizontal order only. Lifts ND-41 for phase P20. | ACCEPTED 2026-12-23 |

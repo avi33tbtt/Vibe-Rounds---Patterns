@@ -24,6 +24,26 @@ function monitoredEdges(nodes) {
       .map((to) => ({ from: n.id, to, type: 'monitored by', source: 'owner-approved list (demo)' })));
 }
 
+// How a link is known, strongest first (ND-54): 1 recorded reason, 2 monitoring list, 3 same encounter, 4 first
+// records within the window, 5 further apart. A level is not importance or cause. The window is a demo value (ND-6).
+const LEVELS = { reason: 1, 'monitored by': 2, 'same encounter': 3 };
+const WINDOW_DAYS = 30;
+
+// One line per pair: its strongest link, with every link of the pair in sources and the days between first records.
+function onePerPair(nodes, edges) {
+  const byId = new Map(nodes.map((n) => [n.id, n]));
+  const between = ({ from, to }) => {
+    const [a, b] = [byId.get(from).day, byId.get(to).day];
+    return a && b ? Math.abs(Date.parse(b) - Date.parse(a)) / 86400000 : null;
+  };
+  return [...Map.groupBy(edges, (e) => JSON.stringify([e.from, e.to].sort())).values()].map((mine) => {
+    const gap = between(mine[0]);
+    const levelOf = (e) => LEVELS[e.type] ?? (gap <= WINDOW_DAYS ? 4 : 5);
+    const sources = mine.toSorted((a, b) => levelOf(a) - levelOf(b));
+    return { ...sources[0], level: levelOf(sources[0]), gap, sources };
+  }).sort((a, b) => a.level - b.level);
+}
+
 // The first full day of one element. A month or a year cannot be ordered by day, so it is not used (ND-17).
 function firstDay(points) {
   const dated = points.filter((p) => p.time_start?.length >= 10).sort((a, b) => a.time_start.localeCompare(b.time_start));
@@ -57,7 +77,7 @@ function patientGraph(elements, points, links = []) {
   });
   const recorded = recordedEdges(new Map(nodes.filter((n) => n.identified).map((n) => [n.id, n])), links);
   return {
-    nodes, edges: [...edges, ...recorded.edges, ...monitoredEdges(nodes)], undated: nodes.filter((n) => !n.day).length,
+    nodes, edges: onePerPair(nodes, [...edges, ...recorded.edges, ...monitoredEdges(nodes)]), undated: nodes.filter((n) => !n.day).length,
     reasonsNotShown: recorded.notShown,
   };
 }
