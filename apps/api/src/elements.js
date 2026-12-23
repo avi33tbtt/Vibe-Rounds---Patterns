@@ -51,6 +51,21 @@ async function keepNames(db, resources) {
      ON CONFLICT (system, code) DO NOTHING`, [JSON.stringify([...names.values()])]);
 }
 
+// The reason and encounter links one record states. Only "Type/id" references to types this app keeps.
+function linksOf(r, patient) {
+  const to = (linkType, value, types) => {
+    const [, type, id] = /^([A-Za-z]+)\/([^/]+)$/.exec(value?.reference ?? '') ?? [];
+    return types.includes(type) ? [{ link_type: linkType, target_type: type, target_id: id, system: '', code: '' }] : [];
+  };
+  const list = (value) => (Array.isArray(value) ? value : []);
+  const codes = list(r.reasonCode).flatMap((c) => list(c?.coding)).filter((c) => c?.system && c?.code)
+    .map((c) => ({ link_type: 'reason', target_type: '', target_id: '', system: c.system, code: c.code }));
+  return [
+    ...list(r.reasonReference).flatMap((v) => to('reason', v, Object.keys(SOURCES))), ...codes,
+    ...to('encounter', r.encounter ?? r.context, ['Encounter']),
+  ].map((link) => ({ resource_type: r.resourceType, resource_id: r.id, patient_id: patient, ...link }));
+}
+
 // Writes the records of one uploaded part in one statement. Safe to run again.
 // Encounters and allergies are not elements. Encounter class and dates are kept in their own table.
 async function buildElements(db, batch, resources) {
@@ -63,6 +78,15 @@ async function buildElements(db, batch, resources) {
        system text, code text, time_kind text, time_start text, time_end text, content jsonb, flag jsonb)
      ON CONFLICT DO NOTHING`,
     [batch.id, JSON.stringify(records)]);
+
+  const links = resources.filter((r) => Object.hasOwn(SOURCES, r.resourceType))
+    .flatMap((r) => linksOf(r, r.subject.reference.replace(/^Patient\//, '')));
+  await db.query(
+    `INSERT INTO record_link
+     SELECT $1, x.* FROM jsonb_to_recordset($2) AS x(resource_type text, resource_id text, patient_id text,
+       link_type text, target_type text, target_id text, system text, code text)
+     ON CONFLICT DO NOTHING`,
+    [batch.id, JSON.stringify(links)]);
 
   const encounters = resources.filter((r) => r.resourceType === 'Encounter').map((r) => ({
     resource_id: r.id, patient_id: r.subject.reference.replace(/^Patient\//, ''), class: r.class?.code,

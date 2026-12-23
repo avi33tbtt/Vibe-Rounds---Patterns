@@ -95,3 +95,40 @@ test('import keeps encounter class and dates apart from element records', { skip
     await db.end();
   }
 });
+
+test('import keeps stated reason and encounter links, once, and they go with an unfinished batch', { skip: !process.env.TEST_DATABASE_URL && !process.env.CI ? 'set TEST_DATABASE_URL' : false }, async () => {
+  const pg = require('pg');
+  const { pathToFileURL } = require('node:url');
+  const { loadMigrations, migrate } = require('../../../db/migrate.js');
+  const { buildElements } = require('../src/elements.js');
+  const db = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL });
+  await db.connect();
+  const schema = `record_link_test_${process.pid}_${Date.now()}`;
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
+    const { rows: [batch] } = await db.query(
+      "INSERT INTO batch (owner, data_kind, name, suffix, resource_count) VALUES ('t', 'synthetic', 'l', 'l', 2) RETURNING id");
+    const subject = { reference: 'Patient/p' };
+    const resources = [{
+      resourceType: 'Procedure', id: 'pr', subject, encounter: { reference: 'Encounter/e' },
+      reasonReference: [{ reference: 'Condition/c' }, { reference: 'urn:uuid:gone' }, { reference: 'DiagnosticReport/d' }],
+      reasonCode: [{ coding: [{ system: 's', code: '1' }, { display: 'no code' }] }],
+    }, { resourceType: 'Condition', id: 'c', subject }];
+    await buildElements(db, batch, resources);
+    await buildElements(db, batch, resources);
+    const { rows } = await db.query(
+      'SELECT link_type, target_type, target_id, system, code FROM record_link ORDER BY link_type, target_type');
+    assert.deepEqual(rows.map((r) => Object.values(r)), [
+      ['encounter', 'Encounter', 'e', '', ''], ['reason', '', '', 's', '1'], ['reason', 'Condition', 'c', '', ''],
+    ]);
+    await db.query('DELETE FROM element_record');
+    await db.query('DELETE FROM encounter_record');
+    await db.query('DELETE FROM batch');
+    assert.equal((await db.query('SELECT 1 FROM record_link')).rowCount, 0);
+  } finally {
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});
