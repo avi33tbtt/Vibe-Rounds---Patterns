@@ -4,8 +4,6 @@ Goal, rules and exit: `plan/16-context-graph.md`. Opened by the owner 2026-12-23
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P19.12 | Compare a patient with a chosen pattern's steps: recorded, not recorded, unknown | M | P19.11 | §20, ND-49 | SPLIT |
-| P19.12b | Trajectory tab: pick a pattern, see each step | S | P19.12a | §20, ND-49 | TODO |
 | P19.13 | Population: a pair or transition opens its Explore investigation | S | P19.1 | §20, ND-2 | TODO |
 | P19.14 | (YOU) Approve which tests monitor which conditions | S | | §20, ND-6 | TODO |
 | P19.15 | "Monitored by" edges from the approved list only | S | P19.6, P19.14 | §20, ND-6 | TODO |
