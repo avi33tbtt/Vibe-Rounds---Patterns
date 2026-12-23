@@ -1,6 +1,7 @@
 // One patient's context graph (plan section 20): a drawing, and tables with the same content.
 import { useState } from 'react';
 import { Load } from './Load.jsx';
+import { Lanes } from './Timeline.jsx';
 import { codeText, count } from './words.js';
 
 const MOST = 12; // nodes drawn in each column, a demo value (ND-6)
@@ -9,8 +10,44 @@ const nameOf = (n) => n.meaning ?? codeText(n);
 const when = (n) => (n.day ? `${n.day} (${n.timeKind} date)` : 'no full date');
 const WORDS = { 'same day': 'recorded on the same day as', before: 'first recorded before' };
 
+// The picked element: its records (row P19.3) and its lane of the timeline.
+function Picked({ batch, patient, node }) {
+  const base = `/api/batches/${batch}/patients/${encodeURIComponent(patient)}`;
+  return (
+    <>
+      <h4>Records</h4>
+      <Load key={`records ${node.id}`}
+        path={`${base}/records?system=${encodeURIComponent(node.system)}&code=${encodeURIComponent(node.code)}`}>
+        {({ total, records }) => <Records total={total} records={records} />}
+      </Load>
+      <h4>Timeline</h4>
+      <Load key={`lane ${node.id}`} path={`${base}/timeline`}>{({ lanes }) => {
+        const mine = lanes.filter((l) => l.system === node.system && l.code === node.code);
+        return mine.length ? <Lanes lanes={mine} />
+          : <p className="quiet">The timeline has lanes for conditions, treatments and procedures only.</p>;
+      }}</Load>
+    </>
+  );
+}
+
+export function Records({ total, records }) {
+  return (
+    <div className="scroll"><table>
+      <caption>{records.length < total && `First ${records.length} of `}{count(total, 'data points')}</caption>
+      <thead><tr><th>Date</th><th>Kind of date</th><th>Record type</th><th>Value</th><th>Status</th></tr></thead>
+      <tbody>{records.map((r, i) => (
+        <tr key={i}>
+          <td>{r.start ? r.start.slice(0, 10) : 'no date'}{r.end && ` to ${r.end.slice(0, 10)}`}</td>
+          <td>{r.timeKind}</td><td>{r.resourceType}</td>
+          <td>{r.value !== null && `${r.value} ${r.unit ?? ''}`}</td><td>{r.status}</td>
+        </tr>
+      ))}</tbody>
+    </table></div>
+  );
+}
+
 // Conditions on the left, everything else on the right, each oldest first. Only connected nodes are drawn.
-function Drawing({ nodes, edges }) {
+function Drawing({ nodes, edges, picked, pick }) {
   const joined = new Set(edges.flatMap((e) => [e.from, e.to]));
   const column = (condition) => nodes.filter((n) => n.condition === condition && joined.has(n.id)).slice(0, MOST);
   const columns = [column(true), column(false)];
@@ -45,9 +82,10 @@ function Drawing({ nodes, edges }) {
           const { x, y } = places.get(n.id);
           const left = x < 320;
           return (
-            <g key={n.id}>
-              <circle cx={x} cy={y} r="6" />
-              <text x={left ? x - 12 : x + 12} y={y + 4} fontSize="12" textAnchor={left ? 'end' : 'start'}>
+            <g key={n.id} style={{ cursor: 'pointer' }} onClick={() => pick(n.id)}>
+              <circle cx={x} cy={y} r={n.id === picked ? 10 : 6} />
+              <text x={left ? x - 12 : x + 12} y={y + 4} fontSize="12" textAnchor={left ? 'end' : 'start'}
+                textDecoration={n.id === picked ? 'underline' : undefined}>
                 {nameOf(n).slice(0, 26)}
               </text>
             </g>
@@ -58,9 +96,12 @@ function Drawing({ nodes, edges }) {
   );
 }
 
-export function GraphView({ graph: { nodes, edges, undated } }) {
+export function GraphView({ graph: { nodes, edges, undated }, batch, patient, initial = '' }) {
   const [all, setAll] = useState(false);
+  const [picked, setPicked] = useState(initial);
   const byId = new Map(nodes.map((n) => [n.id, n]));
+  const node = byId.get(picked);
+  const shown = node ? edges.filter((e) => e.from === picked || e.to === picked) : edges;
   const background = nodes.filter((n) => n.background);
   const unnamed = nodes.filter((n) => !n.identified).length;
   return (
@@ -68,17 +109,25 @@ export function GraphView({ graph: { nodes, edges, undated } }) {
       <p>{count(nodes.length, 'elements')}, {edges.length} connections.
         {undated > 0 && ` ${undated} with no full date, so not connected: their order is unknown.`}
         {unnamed > 0 && ` ${unnamed} with no name loaded, so not connected.`}</p>
-      {edges.length ? <Drawing nodes={nodes} edges={edges} />
+      {/* The list reaches every element by keyboard, also those the drawing leaves out. */}
+      <p><label>Element{' '}
+        <select value={node ? picked : ''} onChange={(e) => setPicked(e.target.value)}>
+          <option value="">All elements</option>
+          {nodes.map((n) => <option key={n.id} value={n.id}>{nameOf(n)} ({codeText(n)})</option>)}
+        </select>
+      </label></p>
+      {edges.length ? <Drawing nodes={nodes} edges={edges} picked={picked} pick={setPicked} />
         : <p>No connection can be computed. That does not mean the elements are unrelated.</p>}
       {background.length > 0 && (
         <p>Treatments already recorded before a condition (background, not joined to that condition):
           {' '}{background.map(nameOf).join(', ')}.</p>
       )}
-      {edges.length > 0 && (
+      {node && <h3>{nameOf(node)}: {count(shown.length, 'connections')}</h3>}
+      {shown.length > 0 && (
         <div className="scroll"><table>
           <caption>Connections, each computed from dates</caption>
           <thead><tr><th>Element</th><th>Relationship</th><th>Element</th></tr></thead>
-          <tbody>{edges.slice(0, all ? edges.length : ROWS).map((e) => (
+          <tbody>{shown.slice(0, all ? shown.length : ROWS).map((e) => (
             <tr key={`${e.from} ${e.to}`}>
               <td>{nameOf(byId.get(e.from))}, {when(byId.get(e.from))}</td>
               <td>{WORDS[e.type]}</td>
@@ -87,9 +136,10 @@ export function GraphView({ graph: { nodes, edges, undated } }) {
           ))}</tbody>
         </table></div>
       )}
-      {!all && edges.length > ROWS && (
-        <p>Showing {ROWS} of {edges.length}. <button type="button" onClick={() => setAll(true)}>Show all</button></p>
+      {!all && shown.length > ROWS && (
+        <p>Showing {ROWS} of {shown.length}. <button type="button" onClick={() => setAll(true)}>Show all</button></p>
       )}
+      {node && batch && <Picked batch={batch} patient={patient} node={node} />}
     </>
   );
 }
@@ -102,7 +152,7 @@ export default function ContextGraph({ batch, patient }) {
       <h2>Context graph</h2>
       <p><label><input type="checkbox" checked={every} onChange={(e) => setEvery(e.target.checked)} />{' '}
         Include social, workflow and other finding classes</label></p>
-      <Load key={path} path={path}>{(graph) => <GraphView graph={graph} />}</Load>
+      <Load key={path} path={path}>{(graph) => <GraphView graph={graph} batch={batch} patient={patient} />}</Load>
     </>
   );
 }

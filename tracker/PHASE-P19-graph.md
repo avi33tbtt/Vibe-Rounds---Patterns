@@ -4,7 +4,6 @@ Goal, rules and exit: `plan/16-context-graph.md`. Opened by the owner 2026-12-23
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P19.7 | Pick a node: its connections, records and timeline lane | S | P19.3, P19.6 | §20 | TODO |
 | P19.8a | Import: resolve reason and encounter references | S | | §20 | TODO |
 | P19.8b | Migration and write of recorded links | S | P19.8a | §20 | TODO |
 | P19.8c | Batch delete removes recorded links | S | P19.8b | §20, ND-23 | TODO |

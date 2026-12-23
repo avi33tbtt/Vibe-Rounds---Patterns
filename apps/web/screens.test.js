@@ -1363,3 +1363,17 @@ test('patient context graph draws connections, tables the same ones and keeps un
   const none = await render('ContextGraph.jsx', 'GraphView', { graph: { nodes: [], edges: [], undated: 0 } });
   assert.match(none, /does not mean the elements are unrelated/);
 });
+
+test('picking a graph element keeps only its connections; its records name the kind of date', async () => {
+  const node = (id) => ({
+    id, system: 's', code: id, meaning: `Name ${id}`, condition: true, identified: true, day: '2020-01-01',
+    timeKind: 'onset', background: false,
+  });
+  const edge = (from, to) => ({ from, to, type: 'before', source: 'computed from dates' });
+  const graph = { nodes: ['a', 'b', 'c'].map(node), edges: [edge('a', 'b'), edge('b', 'c')], undated: 0 };
+  const html = (await render('ContextGraph.jsx', 'GraphView', { graph, initial: 'a' })).replaceAll('<!-- -->', '');
+  assert.match(html, /<h3>Name a: 1 connection<\/h3>/);
+  assert.equal(html.match(/<tbody><tr>.*<\/tbody>/s)[0].match(/<tr>/g).length, 1);
+  const records = [{ start: null, end: null, timeKind: null, resourceType: 'Condition', value: null, unit: null, status: 'active' }];
+  assert.match(await render('ContextGraph.jsx', 'Records', { total: 1, records }), /no date/);
+});
