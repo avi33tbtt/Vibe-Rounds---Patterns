@@ -4,7 +4,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. P21.7 to P21.9 wait for the owne
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P21.1 | Core: question suggestion payload and reply check (kind, elements, lab result, days, reason) | S | - | §22, ND-21 | TODO |
 | P21.2 | API: suggest a question, when AI is on, permission-checked and audited | S | P21.1 | §22, ND-32 | TODO |
 | P21.3 | Ask a question: "Suggest a question" fills the form; reason and unverified label; person runs it | S | P21.2 | §22, ND-37 | TODO |
 | P21.4 | Hidden values: list each masked place and split the screen work into S rows (tracker only) | S | - | §22, ND-57 | TODO |
