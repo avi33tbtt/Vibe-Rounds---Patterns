@@ -25,6 +25,7 @@ import Quality from './Quality.jsx';
 import Registry from './Registry.jsx';
 import Research from './Research.jsx';
 import Timeline from './Timeline.jsx';
+import Trajectory from './Trajectory.jsx';
 
 function SignIn({ onDone }) {
   const [error, setError] = useState('');
@@ -71,6 +72,7 @@ const TABS = {
   pairs: ['Treatment pairs', Pairs],
   timeline: ['Timeline', Timeline],
   graph: ['Context graph', ContextGraph],
+  trajectory: ['Trajectory', Trajectory],
   similar: ['Similar', Similar],
 };
 

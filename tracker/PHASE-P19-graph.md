@@ -4,7 +4,6 @@ Goal, rules and exit: `plan/16-context-graph.md`. Opened by the owner 2026-12-23
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P19.11 | Patient "Trajectory" tab, unknown dates apart | S | P19.10 | §20 | TODO |
 | P19.12 | Compare a patient with a chosen pattern's steps: recorded, not recorded, unknown | M | P19.11 | §20, ND-49 | SPLIT |
 | P19.12a | Core and route: one patient against a pattern's steps | S | P19.11 | §20, ND-49 | TODO |
 | P19.12b | Trajectory tab: pick a pattern, see each step | S | P19.12a | §20, ND-49 | TODO |

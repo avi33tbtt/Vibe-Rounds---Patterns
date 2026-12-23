@@ -398,3 +398,4 @@
 2026-12-23 P19.9a Recorded reason and encounter edges, same patient only; planted test passes. Tests (Postgres 16) and lint pass. Next: P19.9b.
 2026-12-23 P19.9b Context graph tab shows recorded edges and their source. Tests, lint, build pass; browser-checked. Next: P19.10.
 2026-12-23 P19.10 Audited, owner-only patient trajectory: recorded, ended, first treatment, source flag changes. Tests and lint pass. Next: P19.11.
+2026-12-23 P19.11 Patient Trajectory tab, unknown dates apart. Tests, lint, build pass; browser-checked. Next: P19.12a.
