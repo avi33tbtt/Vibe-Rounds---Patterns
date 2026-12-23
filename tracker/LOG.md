@@ -385,3 +385,4 @@
 2026-12-23 P19 planned from the owner's context graph note: plan section 20, 19 rows, ND-51/52 proposed. Phase LOCKED. Next: P10.7c.
 2026-12-23 Owner accepted ND-51 and ND-52 and started phase P19, ahead of P10. Next: P19.1.
 2026-12-23 P19.1 Network lines open the Evidence lens for their two elements, by mouse or keys. Tests, lint, build pass; not browser-checked. Next: P19.2.
+2026-12-23 P19.2 Evidence: batch years and patients with no date, small ones hidden. Tests (Postgres 16), lint, build pass; not browser-checked. Next: P19.3.

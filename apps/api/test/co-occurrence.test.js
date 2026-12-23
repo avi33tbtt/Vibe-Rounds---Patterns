@@ -52,11 +52,23 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     await runOne(db);
     assert.deepEqual((await (await call(`/api/jobs/${job}`)).json()).result, {
       batch, element: { system: 's', code: 'A', meaning: 'Alpha' }, total: 12, selected: 8, compared: 2,
-      elements: [{ system: 's', code: 'B', patients: 6, both: 6, share: 0.75, baseRate: 0.5, meaning: 'Beta' },
-        { system: 's', code: 'L', patients: 12, both: 8, share: 1, baseRate: 1, meaning: 'Lab' }],
+      period: { from: '2020', to: '2020' }, undated: 0,
+      elements: [{ system: 's', code: 'B', patients: 6, both: 6, share: 0.75, baseRate: 0.5, meaning: 'Beta', undated: 0 },
+        { system: 's', code: 'L', patients: 12, both: 8, share: 1, baseRate: 1, meaning: 'Lab', undated: 0 }],
     });
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(rows[0].n >= 1);
+
+    // Undated records are counted apart; a count that would leave 1 to 4 dated patients is hidden.
+    const undatedOfB = async (ids) => {
+      await db.query("UPDATE element_record SET time_start = NULL WHERE code = 'B' AND patient_id = ANY($1)", [ids]);
+      const again = await (await call(path, { system: 's', code: 'A' })).json();
+      await runOne(db);
+      return (await (await call(`/api/jobs/${again.job}`)).json()).result.elements.find((e) => e.code === 'B').undated;
+    };
+    assert.equal(await undatedOfB(['p0', 'p1']), '<5');
+    assert.equal(await undatedOfB(['p2', 'p3', 'p4', 'p5']), 6);
+    await db.query("UPDATE element_record SET time_start = '2020-02-01' WHERE code = 'B'");
 
     assert.equal((await call(`/api/batches/${batch}/timing`, { system: 's', code: 'unnamed' })).status, 404);
     const timed = await (await call(`/api/batches/${batch}/timing`, { system: 's', code: 'A' })).json();

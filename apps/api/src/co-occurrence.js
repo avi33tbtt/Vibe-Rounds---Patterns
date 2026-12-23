@@ -15,6 +15,8 @@ const { readElements, readFirstTimes, readPatientResources } = require('./elemen
 
 const { sliceOf } = require('./population-slice.js');
 
+const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
+
 const PER_CHUNK = 50;
 const key = (e) => `${e.system}|${e.code}`;
 
@@ -26,20 +28,40 @@ const coOccurrenceJob = {
     const state = soFar ?? {
       names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning])),
       counts: startCounts(),
+      // Years only: a full first or last date would be one patient's.
+      period: (await db.query(`SELECT min(left(time_start, 4)) AS "from", max(left(time_start, 4)) AS "to"
+        FROM element_record WHERE batch_id = $1`, [p.batch])).rows[0],
+      undated: new Map(),
     };
     const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
     const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
     addPatients(state.counts, named, p);
+    for (const rows of named.values()) {
+      for (const [id, mine] of Map.groupBy(rows, key)) {
+        if (mine.every((r) => !r.start)) state.undated.set(id, (state.undated.get(id) ?? 0) + 1);
+      }
+    }
     return state;
   },
   result: (state, p) => {
     const found = finishCounts(state.counts, p.patients);
     const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+    // Patients whose records of an element have no date at all (ND-17). Hidden when it, or the rest of the
+    // element's patients, would be 1 to 4 (ND-2).
+    const undated = (e) => {
+      const without = state.undated.get(key(e)) ?? 0;
+      const all = state.counts.selected && key(e) === key(p) ? state.counts.selected : state.counts.others.get(key(e))?.patients;
+      const rest = all - without;
+      if (!without) return 0;
+      return rest > 0 && rest < 5 ? '<5' : maskSmall({ patients: without }).patients;
+    };
     return {
       batch: p.batch,
       element: withName({ system: p.system, code: p.code }),
       ...found,
-      elements: found.elements.map(withName),
+      period: state.period,
+      undated: undated(p),
+      elements: found.elements.map((e) => ({ ...withName(e), undated: undated(e) })),
     };
   },
 };

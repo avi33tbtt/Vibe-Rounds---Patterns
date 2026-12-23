@@ -4,7 +4,6 @@ Goal, rules and exit: `plan/16-context-graph.md`. Opened by the owner 2026-12-23
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P19.2 | Evidence lens: observation period and undated records beside the counts | S | | §20, ND-17 | TODO |
 | P19.3 | Route: one patient's records of one element, with time kinds, audited | S | | §20, ND-7 | TODO |
 | P19.4 | Core: patient graph from dates: same day, before, background | S | | §20, ND-20 | TODO |
 | P19.5 | Route: patient graph, class filter, audited | S | P19.4 | §20, ND-7 | TODO |

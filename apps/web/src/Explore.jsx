@@ -429,12 +429,20 @@ function SequencePick({ batch, element, others }) {
 export function Evidence({ batch, element, other }) {
   const side = { other: { system: other.system, code: other.code } };
   const same = (e) => key(e) === key(other);
-  const BaseRate = ({ result: { selected, elements } }) => {
+  const BaseRate = ({ result: { selected, elements, period, undated } }) => {
     const link = elements.find(same);
-    return link
-      ? <p>Patients with both: {link.both}. Share of the {selected} with {name(element)}: {percent(link.share)}. Share
-        of all patients: {percent(link.baseRate)}.</p>
-      : <p>No patient is listed with both.</p>;
+    return (
+      <>
+        {link
+          ? <p>Patients with both: {link.both}. Share of the {selected} with {name(element)}: {percent(link.share)}. Share
+            of all patients: {percent(link.baseRate)}.</p>
+          : <p>No patient is listed with both.</p>}
+        {period && <p>Observation period: {period.from ? `${period.from} to ${period.to}` : 'no dated record'}, all
+          records in this batch. No time window: recorded together at any time.</p>}
+        {link && undated !== undefined && <p>Patients with no date on any record of {name(element)}: {undated}. Of
+          {' '}{name(other)}: {link.undated}. Their order cannot be known.</p>}
+      </>
+    );
   };
   const Timing = ({ result }) => {
     const rows = result.rows.filter(same);
