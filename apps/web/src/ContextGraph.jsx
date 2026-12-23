@@ -68,7 +68,9 @@ export function Records({ total, records }) {
 // Conditions on the left, everything else on the right, each oldest first. Only connected nodes are drawn.
 function Drawing({ nodes, edges, picked, pick }) {
   const joined = new Set(edges.flatMap((e) => [e.from, e.to]));
-  const column = (condition) => nodes.filter((n) => n.condition === condition && joined.has(n.id)).slice(0, MOST);
+  // The picked element goes first, so the limit on a column never leaves it out.
+  const column = (condition) => nodes.filter((n) => n.condition === condition && joined.has(n.id))
+    .toSorted((a, b) => (b.id === picked) - (a.id === picked)).slice(0, MOST);
   const columns = [column(true), column(false)];
   const places = new Map(columns.flatMap((list, c) => list.map((n, i) => [n.id, { x: c ? 440 : 200, y: 30 + i * 46 }])));
   const lines = edges.filter((e) => places.has(e.from) && places.has(e.to));
@@ -124,9 +126,21 @@ export function GraphView({ graph: { nodes, edges, undated, reasonsNotShown = 0 
   const [picked, setPicked] = useState(initial);
   const [choice, setChoice] = useState({});
   const [window, setWindow] = useState('30');
+  const [trail, setTrail] = useState([]); // elements focused before this one
+  const go = (id) => {
+    if (id === picked) return;
+    setTrail(id && picked ? [...trail, picked] : []);
+    setPicked(id);
+    setAll(false);
+  };
+  const back = () => {
+    setPicked(trail.at(-1));
+    setTrail(trail.slice(0, -1));
+  };
   const byId = new Map(nodes.map((n) => [n.id, n]));
   const node = byId.get(picked);
-  const on = (level) => choice[level] ?? level <= 3;
+  // The overview shows documented links; a focused element also shows those near in time (ND-54, ND-56).
+  const on = (level) => choice[level] ?? level <= (byId.has(picked) ? 4 : 3);
   const leveled = edges.map((e) => ({ ...e, level: levelIn(e, window) }));
   const lines = leveled.filter((e) => on(e.level));
   const mine = (e) => e.from === picked || e.to === picked;
@@ -151,21 +165,26 @@ export function GraphView({ graph: { nodes, edges, undated, reasonsNotShown = 0 
         a condition is not monitored.</p>
       {/* The list reaches every element by keyboard, also those the drawing leaves out. */}
       <p><label>Element{' '}
-        <select value={node ? picked : ''} onChange={(e) => setPicked(e.target.value)}>
+        <select value={node ? picked : ''} onChange={(e) => go(e.target.value)}>
           <option value="">All elements</option>
           {nodes.map((n) => <option key={n.id} value={n.id}>{nameOf(n)} ({codeText(n)})</option>)}
         </select>
       </label></p>
-      <fieldset>
+      {node && (
+        <p>Focus: only {nameOf(node)} and what is linked to it. Pick a neighbour to move to it.{' '}
+          {trail.length > 0 && <button type="button" onClick={back}>Back to {nameOf(byId.get(trail.at(-1)))}</button>}{' '}
+          <button type="button" onClick={() => go('')}>Show all elements</button></p>
+      )}
+      <fieldset style={{ minWidth: 0 }}>
         <legend>Lines shown</legend>
         {Object.entries(LEVEL).map(([level, [name]]) => (
           <label key={level} style={{ marginRight: '1rem', whiteSpace: 'nowrap' }}>
             <input type="checkbox" checked={on(Number(level))}
               onChange={(e) => setChoice({ ...choice, [level]: e.target.checked })} />{' '}
-            {name} ({leveled.filter((e) => e.level === Number(level)).length})
+            {name} ({(node ? leveled.filter(mine) : leveled).filter((e) => e.level === Number(level)).length})
           </label>
         ))}
-        <label style={{ whiteSpace: 'nowrap' }}>Near means within{' '}
+        <label style={{ display: 'inline-block' }}>Near means within{' '}
           <select value={window} onChange={(e) => setWindow(e.target.value)}>
             {WINDOWS.map((days) => <option key={days} value={days}>{days} days</option>)}
             <option value="any">any time</option>
@@ -177,8 +196,9 @@ export function GraphView({ graph: { nodes, edges, undated, reasonsNotShown = 0 
       {hidden > 0 && <p>{count(hidden, 'connections')} hidden by these choices.</p>}
       {!edges.length && <p>No connection can be computed. That does not mean the elements are unrelated.</p>}
       {edges.length > 0 && !lines.length && <p>No line at the levels shown. Tick another level to see more.</p>}
-      {lines.length > 0 && <Drawing nodes={nodes} edges={lines} picked={picked} pick={setPicked} />}
-      {edges.length > 0 && alone.length > 0 && (
+      {node && lines.length > 0 && !shown.length && <p>No line from this element at the levels shown.</p>}
+      {shown.length > 0 && <Drawing nodes={nodes} edges={shown} picked={picked} pick={go} />}
+      {!node && edges.length > 0 && alone.length > 0 && (
         <details><summary>{count(alone.length, 'elements')} with no line shown</summary>
           <p>{alone.map(nameOf).join(', ')}</p></details>
       )}

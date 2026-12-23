@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P20.2.
-- **Next row: P20.3**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
+- Last delivered: P20.3.
+- **Next row: P20.4**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
 - Build order: table order.
 - ACCEPTED: ND-1 to ND-26, ND-33 to ND-56. P11, P10 OPEN. P19 closed.
 
@@ -53,7 +53,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P17 | Agentic research | `docs/archive/PHASE-P17-agentic.md` | DONE | 0 | 0 |
 | P18 | Research categories | `docs/archive/PHASE-P18-categories.md` | DONE | 0 | 0 |
 | P19 | Context graph and trajectory | `docs/archive/PHASE-P19-graph.md` | DONE | 0 | 2 |
-| P20 | A useful context graph | `tracker/PHASE-P20-graph-useful.md` | OPEN | 8 | 0 |
+| P20 | A useful context graph | `tracker/PHASE-P20-graph-useful.md` | OPEN | 7 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 19 | 13 |
 
 P5 to P7 drafts: `docs/roadmap-next.md`.

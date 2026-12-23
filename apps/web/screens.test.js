@@ -1373,6 +1373,22 @@ test('context graph hides date-only links by default, counts them and lists what
   assert.match(html, /Far in time \(1\)/);
 });
 
+test('a focused element draws only its own lines and includes those near in time', async () => {
+  const node = (id) => ({
+    id, system: 's', code: id, meaning: `Name ${id}`, condition: id === 'a', identified: true, day: '2020-01-01',
+    timeKind: 'onset', background: false,
+  });
+  const graph = {
+    nodes: ['a', 'b', 'c', 'd'].map(node), undated: 0,
+    edges: [pair('a', 'b', 'before', 'computed from dates', 4), pair('c', 'd', 'reason', 'recorded in the source file', 1)],
+  };
+  const html = (await render('ContextGraph.jsx', 'GraphView', { graph, initial: 'a' })).replaceAll('<!-- -->', '');
+  assert.match(html, /data-level="4"/);
+  assert.doesNotMatch(html, /data-level="1"/);
+  assert.match(html, /Show all elements/);
+  assert.equal(html.match(/<circle/g).length, 2);
+});
+
 test('patient context graph draws connections, tables the same ones and keeps unknowns apart', async () => {
   const node = (id, condition, more = {}) => ({
     id, system: 's', code: id, meaning: `Name ${id}`, condition, identified: true, day: '2020-01-01',
