@@ -228,6 +228,27 @@ function viewRouter(db) {
     res.json({ element, total: points.length, offset, rows: labRows(points).slice(offset, offset + PAGE) });
   });
 
+  // One patient's data points of one element, each date with its kind (ND-5), a page at a time (row P19.3).
+  // Without a date they stay listed, last (ND-17).
+  router.get('/api/batches/:batch/patients/:patient/records', async (req, res) => {
+    const { batch, patient } = req.params;
+    const { system, code } = req.query;
+    res.locals.auditDetail = { batch, patient, system, code };
+    const points = typeof system === 'string' && typeof code === 'string'
+      ? (await readPoints(db, batch, patient)).filter((p) => p.system === system && p.code === code) : [];
+    if (!points.length) return void res.status(404).json({ error: 'No such patient or element' });
+    points.sort((a, b) => (a.time_start ?? '9999').localeCompare(b.time_start ?? '9999'));
+    const offset = /^\d{1,9}$/.test(req.query.offset) ? Number(req.query.offset) : 0;
+    res.json({
+      system, code, total: points.length, offset,
+      records: points.slice(offset, offset + PAGE).map((p) => ({
+        resourceType: p.resource_type, timeKind: p.time_kind, start: p.time_start, end: p.time_end,
+        value: p.content?.valueQuantity?.value ?? p.content?.valueInteger ?? null,
+        unit: p.content?.valueQuantity?.unit ?? null, status: p.content?.status ?? p.content?.clinicalStatus?.coding?.[0]?.code ?? null,
+      })),
+    });
+  });
+
   // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).
   router.get('/api/batches/:batch/patients/:patient/treatment-pairs', async (req, res) => {
     const { batch, patient } = req.params;

@@ -160,3 +160,50 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     await db.end();
   }
 });
+
+test('patient records of one element: dated in order with their time kind, owner only, audited', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `patient_record_test_${process.pid}_${Date.now()}`;
+  const account = { username: 'tester', password: 'long-test-password' };
+  const server = createApp({ db, ...account }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(path.join(__dirname, '../../../db/migrations/'))));
+    const load = async (owner) => {
+      const batch = await upload(db, owner, 'synthetic', `of ${owner}`, 246, buildFixture());
+      await addJob(db, owner, 'import', { batch, parts: 1, count: 246 });
+      await runOne(db);
+      return batch;
+    };
+    const batch = await load('tester');
+    const other = await load('someone');
+    const base = `http://127.0.0.1:${server.address().port}`;
+    const signIn = await fetch(`${base}/api/sign-in`, {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(account),
+    });
+    const cookie = signIn.headers.get('set-cookie').split(';')[0];
+    const get = (route) => fetch(base + route, { headers: { cookie } });
+    const of = (id, patient, code) => `/api/batches/${id}/patients/${patient}/records`
+      + `?system=${encodeURIComponent('http://snomed.info/sct')}&code=${code}`;
+
+    const body = await (await get(of(batch, 'SYN-001', '72892002'))).json();
+    assert.equal(body.total, body.records.length);
+    assert.ok(body.total >= 2);
+    assert.ok(body.records.every((r) => r.resourceType === 'Condition' && r.timeKind === 'onset'));
+    assert.deepEqual(body.records.map((r) => r.start), body.records.map((r) => r.start).toSorted());
+    for (const route of [of(batch, 'nobody', '72892002'), of(batch, 'SYN-001', 'none'),
+      of(other, 'SYN-001', '72892002'), `/api/batches/${batch}/patients/SYN-001/records`]) {
+      assert.equal((await get(route)).status, 404, route);
+    }
+    const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'code' = '72892002'");
+    assert.ok(rows[0].n >= 1);
+  } finally {
+    server.close();
+    await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
+    await db.end();
+  }
+});

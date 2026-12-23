@@ -386,3 +386,4 @@
 2026-12-23 Owner accepted ND-51 and ND-52 and started phase P19, ahead of P10. Next: P19.1.
 2026-12-23 P19.1 Network lines open the Evidence lens for their two elements, by mouse or keys. Tests, lint, build pass; not browser-checked. Next: P19.2.
 2026-12-23 P19.2 Evidence: batch years and patients with no date, small ones hidden. Tests (Postgres 16), lint, build pass; not browser-checked. Next: P19.3.
+2026-12-23 P19.3 Audited, owner-only route: a patient's records of one element, dates with kinds. Tests (Postgres 16) and lint pass. Next: P19.4.
