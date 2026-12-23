@@ -1,6 +1,6 @@
 # Plan: clinical context graph and trajectory (section 20)
 
-Source: owner's note "Clinical Context Graphs and Trajectory Exploration". Rows: `tracker/PHASE-P19-graph.md`.
+Source: owner's note "Clinical Context Graphs and Trajectory Exploration". Rows: `docs/archive/PHASE-P19-graph.md`.
 
 ## Aim
 Start from one clinical element; see what is connected, how, when and on what evidence; move between one

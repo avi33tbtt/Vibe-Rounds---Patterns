@@ -11,9 +11,13 @@ const when = (n) => (n.day ? `${n.day} (${n.timeKind} date)` : 'no full date');
 const WORDS = {
   'same day': 'recorded on the same day as', before: 'first recorded before',
   reason: 'has the recorded reason', 'same encounter': 'recorded in the same encounter as',
+  'monitored by': 'is monitored by (from the approved list)',
 };
 // How each kind of line is drawn: dashes, and whether it has an arrow.
-const LINE = { 'same day': ['5 4', false], before: [undefined, true], reason: [undefined, true], 'same encounter': ['1 4', false] };
+const LINE = {
+  'same day': ['5 4', false], before: [undefined, true], reason: [undefined, true], 'same encounter': ['1 4', false],
+  'monitored by': ['10 3 2 3', false],
+};
 
 // The picked element: its records (row P19.3) and its lane of the timeline.
 function Picked({ batch, patient, node }) {
@@ -62,7 +66,8 @@ function Drawing({ nodes, edges, picked, pick }) {
   return (
     <>
       <p className="quiet">Drawing {places.size} of {joined.size} connected elements. Conditions are on the left,
-        others on the right, oldest at the top. A dashed line is the same day, a dotted line the same encounter. A
+        others on the right, oldest at the top. A dashed line is the same day, a dotted line the same encounter, a
+        dash-dot line a test on the approved monitoring list. A
         thin arrow runs from the earlier first record to the later one; a thick arrow runs from what was done to its
         recorded reason. Position and length mean nothing. Order is not cause.</p>
       <div className="scroll"><svg viewBox={`0 0 640 ${height}`} width="100%" style={{ minWidth: 480 }} role="img"
@@ -78,7 +83,7 @@ function Drawing({ nodes, edges, picked, pick }) {
           // Two nodes of one column are joined by a curve beside it, so the line does not run through others.
           const bend = a.x === b.x ? (a.x < 320 ? -70 : 70) : 0;
           // A recorded line is curved away from the date line that may join the same two elements.
-          const lift = { reason: -44, 'same encounter': 44 }[e.type] ?? 0;
+          const lift = { reason: -44, 'same encounter': 44, 'monitored by': 22 }[e.type] ?? 0;
           return (
             <path key={`${e.type} ${e.from} ${e.to}`} fill="none" stroke="currentColor"
               strokeOpacity={e.type === 'reason' ? 0.9 : 0.4} strokeWidth={e.type === 'reason' ? 2.5 : 1}
@@ -119,7 +124,9 @@ export function GraphView({ graph: { nodes, edges, undated, reasonsNotShown = 0 
         {unnamed > 0 && ` ${unnamed} with no name loaded, so not connected.`}
         {reasonsNotShown > 0 && ` ${count(reasonsNotShown, 'recorded reasons')} not shown: not an element listed here.`}</p>
       <p className="quiet">A treatment or test with no recorded reason may still have one that the source did not
-        record. Batches imported before recorded reasons were kept show none.</p>
+        record. Batches imported before recorded reasons were kept show none. “Monitored by” comes from a short demo
+        list, not clinically reviewed: it does not say a test was done for that condition, and no line does not mean
+        a condition is not monitored.</p>
       {/* The list reaches every element by keyboard, also those the drawing leaves out. */}
       <p><label>Element{' '}
         <select value={node ? picked : ''} onChange={(e) => setPicked(e.target.value)}>

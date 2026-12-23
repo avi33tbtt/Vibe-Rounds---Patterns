@@ -1,10 +1,28 @@
 // One patient's elements and how they are connected (plan section 20, ND-51): by their first dates, or by what
-// the source file states. Every edge says which. Order and connection are not cause (ND-1). Pure.
+// the source file states, or by the owner-approved monitoring list. Every edge says which. Order and connection are not cause (ND-1). Pure.
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('./classify.js');
 
 // Which time kind counts, in order of preference. The kind used is named on the node (ND-5).
 const KINDS = ['onset', 'effective', 'encounter', 'recorded'];
 const keyOf = ({ system, code }) => `${system}|${code}`;
+
+// Which tests monitor which conditions: the list of ND-53, demo content, not clinically reviewed (ND-6).
+// SNOMED CT condition -> LOINC tests, exact codes only. Changing it needs a new decision.
+const SNOMED = 'http://snomed.info/sct';
+const LOINC = 'http://loinc.org';
+const MONITORS = {
+  44054006: ['4548-4'], 46635009: ['4548-4'], 55822004: ['18262-6', '13457-7'], 271737000: ['718-7'],
+  709044004: ['2160-0'],
+};
+
+// Condition to test, where the patient has both. It does not say the test was done for that reason, and dates
+// play no part, so elements without a full date are joined too.
+function monitoredEdges(nodes) {
+  const ids = new Set(nodes.filter((n) => n.identified).map((n) => n.id));
+  return nodes.filter((n) => n.identified && n.condition && n.system === SNOMED && Object.hasOwn(MONITORS, n.code))
+    .flatMap((n) => MONITORS[n.code].map((code) => `${LOINC}|${code}`).filter((to) => ids.has(to))
+      .map((to) => ({ from: n.id, to, type: 'monitored by', source: 'owner-approved list (demo)' })));
+}
 
 // The first full day of one element. A month or a year cannot be ordered by day, so it is not used (ND-17).
 function firstDay(points) {
@@ -39,7 +57,7 @@ function patientGraph(elements, points, links = []) {
   });
   const recorded = recordedEdges(new Map(nodes.filter((n) => n.identified).map((n) => [n.id, n])), links);
   return {
-    nodes, edges: [...edges, ...recorded.edges], undated: nodes.filter((n) => !n.day).length,
+    nodes, edges: [...edges, ...recorded.edges, ...monitoredEdges(nodes)], undated: nodes.filter((n) => !n.day).length,
     reasonsNotShown: recorded.notShown,
   };
 }

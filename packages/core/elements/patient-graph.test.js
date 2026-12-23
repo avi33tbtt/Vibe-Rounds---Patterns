@@ -37,3 +37,20 @@ test('patient graph: the preferred time kind is used and named', () => {
     [point('dm', '2019-01-01', 'recorded'), point('dm', '2020-01-01', 'onset')]);
   assert.deepEqual([graph.nodes[0].day, graph.nodes[0].timeKind], ['2020-01-01', 'onset']);
 });
+
+test('monitored by: only pairs on the approved list, only where both are recorded', () => {
+  const sct = 'http://snomed.info/sct';
+  const loinc = 'http://loinc.org';
+  const element = (system, code, cls, kind = 'not set') => ({ system, code, meaning: code, class: cls, kind, identified: true });
+  const diabetes = element(sct, '44054006', 'clinical condition');
+  const found = patientGraph([
+    diabetes, element(sct, '59621000', 'clinical condition'), element(loinc, '4548-4', 'other finding', 'investigation'),
+    element(loinc, '718-7', 'other finding', 'investigation'),
+  ], []); // no dates at all
+  assert.deepEqual(found.edges, [
+    { from: `${sct}|44054006`, to: `${loinc}|4548-4`, type: 'monitored by', source: 'owner-approved list (demo)' },
+  ]);
+  assert.deepEqual(patientGraph([diabetes], []).edges, []);
+  const unnamed = { ...diabetes, identified: false };
+  assert.deepEqual(patientGraph([unnamed, element(loinc, '4548-4', 'other finding', 'investigation')], []).edges, []);
+});
