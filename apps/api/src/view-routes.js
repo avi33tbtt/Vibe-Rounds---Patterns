@@ -262,7 +262,17 @@ function viewRouter(db) {
     const classes = asked === 'all' ? null : asked?.split(',') ?? DEFAULT_DIAGNOSIS_CLASSES;
     const elements = (await readElements(db, batch, { patient })).filter((e) => !classes || classes.includes(e.class)
       || isIntervention(e) || e.kind === 'investigation' || e.kind === 'screening');
-    res.json(patientGraph(elements, await readPoints(db, batch, patient)));
+    // A link counts only between records of this one patient (row P19.9a). A reason may be a record or a code.
+    const { rows: links } = await db.query(
+      `SELECT l.link_type AS type, s.system || '|' || s.code AS "from", l.target_id AS encounter,
+         CASE WHEN l.target_type = '' THEN l.system || '|' || l.code ELSE t.system || '|' || t.code END AS "to"
+       FROM record_link l
+       JOIN element_record s ON s.batch_id = l.batch_id AND s.resource_type = l.resource_type
+         AND s.resource_id = l.resource_id AND s.patient_id = l.patient_id
+       LEFT JOIN element_record t ON t.batch_id = l.batch_id AND t.resource_type = l.target_type
+         AND t.resource_id = l.target_id AND t.patient_id = l.patient_id
+       WHERE l.batch_id = $1 AND l.patient_id = $2 AND s.code IS NOT NULL`, [batch, patient]);
+    res.json(patientGraph(elements, await readPoints(db, batch, patient), links));
   });
 
   // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).

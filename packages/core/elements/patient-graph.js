@@ -1,5 +1,5 @@
-// One patient's elements and how their first dates stand to each other (plan section 20, ND-51). Every edge is
-// computed from dates and says so. Order is not cause (ND-1). Pure.
+// One patient's elements and how they are connected (plan section 20, ND-51): by their first dates, or by what
+// the source file states. Every edge says which. Order and connection are not cause (ND-1). Pure.
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('./classify.js');
 
 // Which time kind counts, in order of preference. The kind used is named on the node (ND-5).
@@ -17,7 +17,9 @@ function firstDay(points) {
 // Edges join a condition to another element with a name (R5). "same day" has no direction; "before" runs from
 // the earlier to the later. A treatment first recorded before a condition is background: it is marked once on
 // its node and not joined to that condition (ND-20).
-function patientGraph(elements, points) {
+// links: what the source states, { type: 'reason', from, to } or { type: 'encounter', from, encounter }, from
+// and to being element ids. No link does not mean "not treated" (ND-17).
+function patientGraph(elements, points, links = []) {
   const byElement = Map.groupBy(points, keyOf);
   const nodes = elements.map((e) => ({
     id: keyOf(e), system: e.system, code: e.code, meaning: e.meaning, class: e.class, kind: e.kind,
@@ -35,7 +37,33 @@ function patientGraph(elements, points) {
       else edges.push({ from: a.id, to: b.id, type: 'before', source: 'computed from dates' });
     }
   });
-  return { nodes, edges, undated: nodes.filter((n) => !n.day).length };
+  const recorded = recordedEdges(new Map(nodes.filter((n) => n.identified).map((n) => [n.id, n])), links);
+  return {
+    nodes, edges: [...edges, ...recorded.edges], undated: nodes.filter((n) => !n.day).length,
+    reasonsNotShown: recorded.notShown,
+  };
+}
+
+// Edges from the source's own statements. A reason edge runs from what was done to why. Two elements share an
+// encounter edge when records of both name the same one and at least one is a condition. A reason that is not an
+// element here (another class, no name, or a code never recorded) is counted, not dropped silently.
+function recordedEdges(byId, links) {
+  const found = new Map();
+  const notShown = new Set();
+  const add = (from, to, type) => found.set(JSON.stringify([type, from, to]),
+    { from, to, type, source: 'recorded in the source file' });
+  for (const { from, to } of links.filter((l) => l.type === 'reason')) {
+    if (byId.has(from) && byId.has(to) && from !== to) add(from, to, 'reason');
+    else if (byId.has(from) && from !== to) notShown.add(JSON.stringify([from, to]));
+  }
+  const visits = Map.groupBy(links.filter((l) => l.type === 'encounter' && byId.has(l.from)), (l) => l.encounter);
+  for (const mine of visits.values()) {
+    const ids = [...new Set(mine.map((l) => l.from))].sort();
+    ids.forEach((a, i) => {
+      for (const b of ids.slice(i + 1)) if (byId.get(a).condition || byId.get(b).condition) add(a, b, 'same encounter');
+    });
+  }
+  return { edges: [...found.values()], notShown: notShown.size };
 }
 
 module.exports = { patientGraph };
