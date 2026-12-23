@@ -1,9 +1,9 @@
-import { Fragment, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { call } from './api.js';
 import { Load } from './Load.jsx';
 import { definitionFrom } from './Patterns.jsx';
 import { RunResult } from './PatternRuns.jsx';
-import { LAB_IS, stepText, termText } from './words.js';
+import { count, LAB_IS, stepText, termText } from './words.js';
 
 const key = (e) => `${e.system}|${e.code}`;
 const percent = (x) => `${(x * 100).toFixed(1)}%`;
@@ -36,22 +36,73 @@ const question = ({ a, b, via = [], absent = [], windowDays }) => {
 
 async function finish(job) {
   for (;;) {
-    const { state } = await call(`/api/jobs/${job}`);
-    if (state === 'done') return;
+    const { state, result } = await call(`/api/jobs/${job}`);
+    if (state === 'done') return result;
     if (state === 'failed' || state === 'cancelled') throw new Error(`The run ${state}`);
     await new Promise((resolve) => window.setTimeout(resolve, 1000));
   }
 }
 
+// What is sent is said before sending (R10). The reply fills the form; nothing is saved or run (ND-37).
+export function SuggestAsk({ check, onSend, sending }) {
+  if (!check.ready) return <p className="quiet">To have a question suggested, an admin sets up AI under AI settings.</p>;
+  if (!check.elements) return <p className="quiet">Too few coded elements to suggest a question.</p>;
+  return (
+    <>
+      <p className="quiet">Sends {count(check.elements, 'elements')} to {check.model}, about {check.characters} characters:
+        names, codes and masked counts, never patient rows. A refused reply is asked for once more.</p>
+      <button type="button" onClick={onSend} disabled={sending}>{sending ? 'Asking…' : 'Suggest a question'}</button>
+    </>
+  );
+}
+
+function Suggest({ batch, onQuestion }) {
+  const path = `/api/batches/${batch}/question-suggestion`;
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState('');
+  const mounted = useRef(true);
+  useEffect(() => {
+    mounted.current = true;
+    return () => { mounted.current = false; };
+  }, []);
+  const send = async () => {
+    setSending(true);
+    setError('');
+    try {
+      const { job } = await call(path, {});
+      const result = await finish(job);
+      if (!mounted.current) return;
+      if (!result.ok) throw new Error(result.error);
+      onQuestion(result.question);
+    } catch (failure) {
+      if (mounted.current) setError(failure.message);
+    }
+    if (mounted.current) setSending(false);
+  };
+  return (
+    <>
+      <Load path={path}>{(check) => <SuggestAsk check={check} onSend={send} sending={sending} />}</Load>
+      {error && <p className="warn" role="alert">{error}. Nothing was filled in.</p>}
+    </>
+  );
+}
+
 // Saves the question as a pattern, runs it, then shows its report. The report has its own address.
-export function Question({ batch, elements }) {
-  const [chosen, setChosen] = useState(QUESTIONS[0].id);
+export function Question({ batch, elements, suggestion }) {
+  // filled: the model's suggestion shown in the form. times: remounts the fields when a new one arrives.
+  const [filled, setFilled] = useState({ question: suggestion, times: 0 });
+  const [chosen, setChosen] = useState(suggestion?.kind ?? QUESTIONS[0].id);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const coded = elements.filter((e) => e.code);
   const labs = coded.filter((e) => e.kind === 'investigation');
   const offered = QUESTIONS.filter((q) => labs.length || !q.steps.some((x) => x.lab));
   const { steps } = offered.find((q) => q.id === chosen) ?? offered[0];
+  const given = filled.question;
+  const fill = (question) => {
+    setChosen(question.kind);
+    setFilled(({ times }) => ({ question, times: times + 1 }));
+  };
   const submit = async (event) => {
     event.preventDefault();
     const form = new window.FormData(event.target);
@@ -81,23 +132,28 @@ export function Question({ batch, elements }) {
   return (
     <form className="sign-in card" onSubmit={submit}>
       <h2>1. Ask your question</h2>
+      <Suggest batch={batch} onQuestion={fill} />
+      {given && (
+        <p role="status"><strong>Suggested by a model, unverified.</strong> {given.reason}{' '}
+          Check the choices, change any of them, then press “Get the answer”.</p>
+      )}
       <label>Kind of question
-        <select value={chosen} onChange={(e) => setChosen(e.target.value)}>
+        <select value={chosen} onChange={(e) => { setChosen(e.target.value); setFilled({ times: filled.times }); }}>
           {offered.map((q) => <option key={q.id} value={q.id}>{q.title}</option>)}
         </select>
       </label>
-      <div key={chosen}>
+      <div key={`${chosen}-${filled.times}`}>
         {steps.map((step, i) => step.labels.map((text, j) => (
           <Fragment key={`${i}-${j}`}>
             <label>{text}
-              <select name={`e-${i}-${j}`} defaultValue="" required>
+              <select name={`e-${i}-${j}`} defaultValue={given?.steps[i]?.picks[j] ?? ''} required>
                 <option value="">{step.lab ? 'Choose a test' : 'Choose a condition, medicine or test'}</option>
                 {(step.lab ? labs : coded).map((e) => <option key={key(e)} value={key(e)}>{termText(e)}</option>)}
               </select>
             </label>
             {step.lab && (
               <label>with the result
-                <select name={`is-${i}`}>
+                <select name={`is-${i}`} defaultValue={given?.steps[i]?.is ?? undefined}>
                   {Object.entries(LAB_IS).map(([value, words]) => <option key={value} value={value}>{words}</option>)}
                 </select>
               </label>
@@ -105,7 +161,7 @@ export function Question({ batch, elements }) {
           </Fragment>
         )))}
       </div>
-      <label>within how many days{steps.filter((x) => !x.absent).length > 2 ? ' at each step' : ''}?<input name="days" type="number" min="1" max="36500" defaultValue="90" required /></label>
+      <label>within how many days{steps.filter((x) => !x.absent).length > 2 ? ' at each step' : ''}?<input key={filled.times} name="days" type="number" min="1" max="36500" defaultValue={given?.days ?? 90} required /></label>
       <p className="quiet">“Not recorded” is only said for patients followed at least this long.</p>
       <button disabled={busy}>{busy ? 'Running…' : 'Get the answer'}</button>
       {error && <p className="warn" role="alert">{error}</p>}

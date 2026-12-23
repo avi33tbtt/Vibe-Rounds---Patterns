@@ -1355,3 +1355,17 @@ test('a network line opens evidence for the two elements it joins, only inside a
   assert.doesNotMatch(draw(null), /Evidence for/);
 });
 
+
+test('a suggested question fills the form and is labelled unverified', async () => {
+  const elements = ['1', '2'].map((code) => ({ system: 's', code, meaning: `Name ${code}`, kind: 'condition' }));
+  const suggestion = { kind: 'next', days: 30, reason: 'Worth checking.', steps: [{ picks: ['s|2'] }, { picks: ['s|1'] }] };
+  const html = await render('Guide.jsx', 'Question', { batch: 1, elements, suggestion });
+  for (const text of ['Suggested by a model, unverified', 'Worth checking.', 'value="30"']) assert.ok(html.includes(text), text);
+  assert.match(html, /name="e-0-0"[^]*?value="s\|2" selected/);
+});
+
+test('suggesting a question says what is sent before sending', async () => {
+  const html = await render('Guide.jsx', 'SuggestAsk', { check: { ready: true, elements: 3, model: 'a/b', characters: 900 } });
+  assert.match(html, /never patient rows/);
+  assert.match(html, /Suggest a question<\/button>/);
+});

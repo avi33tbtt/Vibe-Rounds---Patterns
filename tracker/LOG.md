@@ -417,3 +417,4 @@
 2026-12-23 P21.1 Core question payload and reply check. 3 new tests and lint pass. Next: P21.2.
 2026-12-23 P21.2 API: suggest-a-question job, owner only, audited. 341 tests (Postgres 16) and lint pass. Next: P21.3.
 2026-12-23 Owner accepted ND-58; P21.7 to P21.9 unblocked. Next: P21.3.
+2026-12-23 P21.3 Suggest a question fills the form, unverified, person runs it. Tests, lint, build pass; browser-checked (fake model). Next: P21.4.
