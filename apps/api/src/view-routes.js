@@ -6,6 +6,7 @@ const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episod
 const { nodesOf } = require('../../../packages/core/elements/events.js');
 const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
+const { patientGraph } = require('../../../packages/core/elements/patient-graph.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
@@ -247,6 +248,21 @@ function viewRouter(db) {
         unit: p.content?.valueQuantity?.unit ?? null, status: p.content?.status ?? p.content?.clinicalStatus?.coding?.[0]?.code ?? null,
       })),
     });
+  });
+
+  // The patient's context graph (row P19.5): conditions, treatments, procedures and investigations. ?class=all
+  // or ?class=a,b chooses which finding classes count beside them, as for conditions and treatments (R1).
+  router.get('/api/batches/:batch/patients/:patient/graph', async (req, res) => {
+    const { batch, patient } = req.params;
+    res.locals.auditDetail = { batch, patient };
+    if (!(await countBatch(db, batch, { patient })).records) {
+      return void res.status(404).json({ error: 'No such patient' });
+    }
+    const asked = typeof req.query.class === 'string' ? req.query.class : undefined;
+    const classes = asked === 'all' ? null : asked?.split(',') ?? DEFAULT_DIAGNOSIS_CLASSES;
+    const elements = (await readElements(db, batch, { patient })).filter((e) => !classes || classes.includes(e.class)
+      || isIntervention(e) || e.kind === 'investigation' || e.kind === 'screening');
+    res.json(patientGraph(elements, await readPoints(db, batch, patient)));
   });
 
   // Treatments that follow a diagnosis, those already running, and why a pair is missing (R2).

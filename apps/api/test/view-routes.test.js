@@ -201,6 +201,22 @@ test('patient records of one element: dated in order with their time kind, owner
     }
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'code' = '72892002'");
     assert.ok(rows[0].n >= 1);
+
+    // The patient's graph (row P19.5): default classes, more on request, every edge naming its source.
+    const route = `/api/batches/${batch}/patients/SYN-001/graph`;
+    // The fixture brings no names, and an element with no name is never joined (R5).
+    assert.deepEqual((await (await get(route)).json()).edges, []);
+    await db.query(`INSERT INTO concept (system, code, display) SELECT DISTINCT system, code, 'Name ' || code
+      FROM element_record WHERE code IS NOT NULL ON CONFLICT (system, code) DO NOTHING`);
+    const graph = await (await get(route)).json();
+    assert.ok(graph.edges.length > 0);
+    assert.ok(graph.edges.every((e) => e.source === 'computed from dates'));
+    const ids = new Set(graph.nodes.map((n) => n.id));
+    assert.ok(graph.edges.every((e) => ids.has(e.from) && ids.has(e.to)));
+    assert.ok(!graph.nodes.some((n) => n.class === 'social determinant'));
+    assert.ok((await (await get(`${route}?class=all`)).json()).nodes.some((n) => n.class === 'social determinant'));
+    assert.equal((await get(`/api/batches/${other}/patients/SYN-001/graph`)).status, 404);
+    assert.equal((await get(`/api/batches/${batch}/patients/nobody/graph`)).status, 404);
   } finally {
     server.close();
     await db.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`);
