@@ -21,12 +21,15 @@ function patientSteps(patient, definition) {
   });
   // Each absent step on its own. Where its gap cannot be looked at, the answer is unknown, never "not recorded".
   const gaps = absent.map((x, j) => {
-    const found = outcomeOf({ ...recorded, absent: [x] }, definition);
+    // Only the steps up to the end of the gap count, so an undated later step leaves an earlier gap as it is.
+    const upTo = { ...recorded, rest: patient.rest.slice(0, x.after) };
+    const before = outcomeOf(upTo, definition);
+    const found = outcomeOf({ ...upTo, absent: [x] }, definition);
     const open = reached[x.after] && (x.after === last || reached[x.after + 1]
-      || ['no B recorded', 'insufficient follow-up'].includes(base));
+      || ['no B recorded', 'insufficient follow-up'].includes(before));
     let status = 'unknown';
     if (found === EXCLUDED) status = 'recorded';
-    else if (open && found === base && base !== 'unknown') status = 'not recorded';
+    else if (open && found === before && before !== 'unknown') status = 'not recorded';
     return { after: x.after, step: definition.absent[j], absent: true, status };
   });
   const all = outcomeOf(patient, definition);

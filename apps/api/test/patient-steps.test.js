@@ -30,6 +30,8 @@ test('each step is recorded, not recorded or unknown', () => {
     ['recorded', 'not recorded', 'not recorded elsewhere', 'not recorded']);
   // An undated B is unknown, and so is the gap before it.
   assert.deepEqual(short(seen(['2020-01-01'], [null], [])), ['recorded', 'unknown', 'unknown', 'not recorded']);
+  // An undated C says nothing about the gap between A and B.
+  assert.deepEqual(short(seen(['2020-01-01'], ['2020-02-01'], [null])), ['recorded', 'not recorded', 'recorded', 'unknown']);
   const none = seen([], ['2020-02-01'], []);
   assert.equal(none.outcome, null);
   assert.deepEqual(short(none), ['not recorded', 'unknown', 'not recorded elsewhere', 'not recorded']);
