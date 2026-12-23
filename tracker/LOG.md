@@ -396,3 +396,4 @@
 2026-12-23 P19.8c Batch delete removes recorded links; an unfinished upload's links cascade. Tests (Postgres 16) and lint pass. Next: P19.9.
 2026-12-23 Split M rows before building: P19.9 into 9a, 9b; P19.12 into 12a, 12b. Next: P19.9a.
 2026-12-23 P19.9a Recorded reason and encounter edges, same patient only; planted test passes. Tests (Postgres 16) and lint pass. Next: P19.9b.
+2026-12-23 P19.9b Context graph tab shows recorded edges and their source. Tests, lint, build pass; browser-checked. Next: P19.10.

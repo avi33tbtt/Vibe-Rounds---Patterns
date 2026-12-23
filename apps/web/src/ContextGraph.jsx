@@ -8,7 +8,12 @@ const MOST = 12; // nodes drawn in each column, a demo value (ND-6)
 const ROWS = 100;
 const nameOf = (n) => n.meaning ?? codeText(n);
 const when = (n) => (n.day ? `${n.day} (${n.timeKind} date)` : 'no full date');
-const WORDS = { 'same day': 'recorded on the same day as', before: 'first recorded before' };
+const WORDS = {
+  'same day': 'recorded on the same day as', before: 'first recorded before',
+  reason: 'has the recorded reason', 'same encounter': 'recorded in the same encounter as',
+};
+// How each kind of line is drawn: dashes, and whether it has an arrow.
+const LINE = { 'same day': ['5 4', false], before: [undefined, true], reason: [undefined, true], 'same encounter': ['1 4', false] };
 
 // The picked element: its records (row P19.3) and its lane of the timeline.
 function Picked({ batch, patient, node }) {
@@ -57,12 +62,13 @@ function Drawing({ nodes, edges, picked, pick }) {
   return (
     <>
       <p className="quiet">Drawing {places.size} of {joined.size} connected elements. Conditions are on the left,
-        others on the right, oldest at the top. A dashed line is the same day; an arrow runs from the earlier
-        first record to the later one. Position and length mean nothing. Order is not cause.</p>
+        others on the right, oldest at the top. A dashed line is the same day, a dotted line the same encounter. A
+        thin arrow runs from the earlier first record to the later one; a thick arrow runs from what was done to its
+        recorded reason. Position and length mean nothing. Order is not cause.</p>
       <div className="scroll"><svg viewBox={`0 0 640 ${height}`} width="100%" style={{ minWidth: 480 }} role="img"
         aria-label="Connections between this patient’s elements" fill="currentColor">
         <defs>
-          <marker id="later" viewBox="0 0 8 8" refX="14" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+          <marker id="later" viewBox="0 0 8 8" refX="14" refY="4" markerWidth="9" markerHeight="9" orient="auto" markerUnits="userSpaceOnUse">
             <path d="M0 0L8 4L0 8z" />
           </marker>
         </defs>
@@ -71,11 +77,13 @@ function Drawing({ nodes, edges, picked, pick }) {
           const b = places.get(e.to);
           // Two nodes of one column are joined by a curve beside it, so the line does not run through others.
           const bend = a.x === b.x ? (a.x < 320 ? -70 : 70) : 0;
+          // A recorded line is curved away from the date line that may join the same two elements.
+          const lift = { reason: -44, 'same encounter': 44 }[e.type] ?? 0;
           return (
-            <path key={`${e.from} ${e.to}`} fill="none" stroke="currentColor" strokeOpacity="0.4"
-              d={`M${a.x} ${a.y}Q${(a.x + b.x) / 2 + bend} ${(a.y + b.y) / 2} ${b.x} ${b.y}`}
-              strokeDasharray={e.type === 'same day' ? '5 4' : undefined}
-              markerEnd={e.type === 'before' ? 'url(#later)' : undefined} />
+            <path key={`${e.type} ${e.from} ${e.to}`} fill="none" stroke="currentColor"
+              strokeOpacity={e.type === 'reason' ? 0.9 : 0.4} strokeWidth={e.type === 'reason' ? 2.5 : 1}
+              d={`M${a.x} ${a.y}Q${(a.x + b.x) / 2 + bend} ${(a.y + b.y) / 2 + lift} ${b.x} ${b.y}`}
+              strokeDasharray={LINE[e.type][0]} markerEnd={LINE[e.type][1] ? 'url(#later)' : undefined} />
           );
         })}
         {columns.flat().map((n) => {
@@ -96,7 +104,7 @@ function Drawing({ nodes, edges, picked, pick }) {
   );
 }
 
-export function GraphView({ graph: { nodes, edges, undated }, batch, patient, initial = '' }) {
+export function GraphView({ graph: { nodes, edges, undated, reasonsNotShown = 0 }, batch, patient, initial = '' }) {
   const [all, setAll] = useState(false);
   const [picked, setPicked] = useState(initial);
   const byId = new Map(nodes.map((n) => [n.id, n]));
@@ -108,7 +116,10 @@ export function GraphView({ graph: { nodes, edges, undated }, batch, patient, in
     <>
       <p>{count(nodes.length, 'elements')}, {edges.length} connections.
         {undated > 0 && ` ${undated} with no full date, so not connected: their order is unknown.`}
-        {unnamed > 0 && ` ${unnamed} with no name loaded, so not connected.`}</p>
+        {unnamed > 0 && ` ${unnamed} with no name loaded, so not connected.`}
+        {reasonsNotShown > 0 && ` ${count(reasonsNotShown, 'recorded reasons')} not shown: not an element listed here.`}</p>
+      <p className="quiet">A treatment or test with no recorded reason may still have one that the source did not
+        record. Batches imported before recorded reasons were kept show none.</p>
       {/* The list reaches every element by keyboard, also those the drawing leaves out. */}
       <p><label>Element{' '}
         <select value={node ? picked : ''} onChange={(e) => setPicked(e.target.value)}>
@@ -125,13 +136,14 @@ export function GraphView({ graph: { nodes, edges, undated }, batch, patient, in
       {node && <h3>{nameOf(node)}: {count(shown.length, 'connections')}</h3>}
       {shown.length > 0 && (
         <div className="scroll"><table>
-          <caption>Connections, each computed from dates</caption>
-          <thead><tr><th>Element</th><th>Relationship</th><th>Element</th></tr></thead>
+          <caption>Connections, each with where it comes from</caption>
+          <thead><tr><th>Element</th><th>Relationship</th><th>Element</th><th>Source</th></tr></thead>
           <tbody>{shown.slice(0, all ? shown.length : ROWS).map((e) => (
-            <tr key={`${e.from} ${e.to}`}>
+            <tr key={`${e.type} ${e.from} ${e.to}`}>
               <td>{nameOf(byId.get(e.from))}, {when(byId.get(e.from))}</td>
               <td>{WORDS[e.type]}</td>
               <td>{nameOf(byId.get(e.to))}, {when(byId.get(e.to))}</td>
+              <td>{e.source}</td>
             </tr>
           ))}</tbody>
         </table></div>

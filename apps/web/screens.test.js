@@ -1377,3 +1377,17 @@ test('picking a graph element keeps only its connections; its records name the k
   const records = [{ start: null, end: null, timeKind: null, resourceType: 'Condition', value: null, unit: null, status: 'active' }];
   assert.match(await render('ContextGraph.jsx', 'Records', { total: 1, records }), /no date/);
 });
+
+test('context graph names recorded edges and their source, and counts reasons it cannot show', async () => {
+  const node = (id) => ({
+    id, system: 's', code: id, meaning: `Name ${id}`, condition: id === 'a', identified: true, day: '2020-01-01',
+    timeKind: 'onset', background: false,
+  });
+  const edge = (type) => ({ from: 'b', to: 'a', type, source: 'recorded in the source file' });
+  const graph = { nodes: ['a', 'b'].map(node), edges: [edge('reason'), edge('same encounter')], undated: 0, reasonsNotShown: 2 };
+  const html = (await render('ContextGraph.jsx', 'GraphView', { graph })).replaceAll('<!-- -->', '');
+  assert.match(html, /has the recorded reason/);
+  assert.match(html, /recorded in the same encounter as/);
+  assert.match(html, /<td>recorded in the source file<\/td>/);
+  assert.match(html, /2 recorded reasons not shown/);
+});
