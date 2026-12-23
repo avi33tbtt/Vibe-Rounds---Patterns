@@ -382,3 +382,4 @@
 2026-12-22 Usability: code names in patterns, runs, registry; no preselected step; saved patterns higher; fits 390px. Tests, lint, build pass; Patterns page browser-checked. Next: P10.7c.
 2026-12-22 Guided flow: Ask a question tab, result, review state, one-page printable report. Tests, lint, build pass; browser-checked. Next: P10.7c.
 2026-12-22 Ask a question: 8 kinds of question; lab steps now offered (list sends kind, not numeric). Tests, lint, build pass; not browser-checked. Next: P10.7c.
+2026-12-23 P19 planned from the owner's context graph note: plan section 20, 19 rows, ND-51/52 proposed. Phase LOCKED. Next: P10.7c.

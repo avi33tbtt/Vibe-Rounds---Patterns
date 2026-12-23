@@ -98,3 +98,10 @@ Source decisions are in `docs/old-decisions-review.md`.
 | ND-48 | Research categories | Four categories (outcomes, comparative cohort, diagnostic and care pathway, public health and surveillance) group research templates. Description and exploration only, as in ND-46. ND-41 is lifted for phase P18. Plan section 19. Asked for by the owner 2026-12-22. | ACCEPTED 2026-12-22 |
 | ND-49 | Absent pattern steps | An absent step means none recorded after the step before it and up to the next step (or, when last, within its window); never proof it did not happen. A patient with one recorded gets a state of its own, "excluded element recorded", and stays in the denominator. An undated one gives "unknown". Row P12.12d. | ACCEPTED 2026-12-22 |
 | ND-50 | Agentic step mode | A run can pause after each step for the person to press Next step, or go on automatically, and can switch between the two. The confirmation and limits of ND-47 cover both. Proposed questions are asked for once; an unusable reply is stored as refused and the run goes on. Owner request, for weaker models. | ACCEPTED 2026-12-22 |
+
+## ND-51 and ND-52 (context graph, plan section 20; PROPOSED, not accepted)
+
+| ID | Topic | Decision | Status |
+|----|-------|----------|--------|
+| ND-51 | Context graph edges | The graph is derived from the element records, not stored as a second clinical truth. Every edge has a type and a source: computed from dates, recorded in the source file, or an owner-approved mapping. No model adds an edge. Connection and order are never shown as cause (ND-1). The import may keep reason and encounter references for this. | PROPOSED |
+| ND-52 | Graph phase and ND-41 | ND-41 is lifted for the rows of phase P19 (patient graph and trajectory views). The patient graph is patient-only, audited and never exported (ND-19). | PROPOSED |

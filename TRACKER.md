@@ -53,8 +53,9 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P17 | Agentic research | `docs/archive/PHASE-P17-agentic.md` | DONE | 0 | 0 |
 | P18 | Research categories | `docs/archive/PHASE-P18-categories.md` | DONE | 0 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 18 | 13 |
+| P19 | Context graph and trajectory | `tracker/PHASE-P19-graph.md` | LOCKED | 19 | 1 |
 
-Phase files for P4 to P9 are written when the phase before them is `DONE`; P5 to P7 are early drafts for owner review (`docs/roadmap-next.md`). A parallel track, **wider audit**, runs inside P0.
+P5 to P7 drafts: `docs/roadmap-next.md`.
 
 ## Logs
 
