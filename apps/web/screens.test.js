@@ -1355,6 +1355,24 @@ test('a network line opens evidence for the two elements it joins, only inside a
   assert.doesNotMatch(draw(null), /Evidence for/);
 });
 
+const pair = (from, to, type, source, level) => ({ from, to, type, source, level, gap: 0, sources: [{ from, to, type, source }] });
+
+test('context graph hides date-only links by default, counts them and lists what is left alone', async () => {
+  const node = (id) => ({
+    id, system: 's', code: id, meaning: `Name ${id}`, condition: id === 'a', identified: true, day: '2020-01-01',
+    timeKind: 'onset', background: false,
+  });
+  const edges = [pair('b', 'a', 'reason', 'recorded in the source file', 1),
+    { ...pair('a', 'c', 'before', 'computed from dates', 5), gap: 400 }];
+  const html = (await render('ContextGraph.jsx', 'GraphView', { graph: { nodes: ['a', 'b', 'c'].map(node), edges, undated: 0 } }))
+    .replaceAll('<!-- -->', '');
+  assert.match(html, /data-level="1"/);
+  assert.doesNotMatch(html, /data-level="5"/);
+  assert.match(html, /1 connection hidden by these choices/);
+  assert.match(html, /1 element with no line shown/);
+  assert.match(html, /Far in time \(1\)/);
+});
+
 test('patient context graph draws connections, tables the same ones and keeps unknowns apart', async () => {
   const node = (id, condition, more = {}) => ({
     id, system: 's', code: id, meaning: `Name ${id}`, condition, identified: true, day: '2020-01-01',
@@ -1363,7 +1381,7 @@ test('patient context graph draws connections, tables the same ones and keeps un
   const graph = {
     nodes: [node('a', true), node('b', false), node('c', false, { background: true }),
       node('d', true, { day: null, timeKind: null })],
-    edges: [{ from: 'a', to: 'b', type: 'same day', source: 'computed from dates' }], undated: 1,
+    edges: [pair('a', 'b', 'same day', 'computed from dates', 3)], undated: 1,
   };
   const html = (await render('ContextGraph.jsx', 'GraphView', { graph })).replaceAll('<!-- -->', '');
   assert.match(html, /recorded on the same day as/);
@@ -1380,7 +1398,7 @@ test('picking a graph element keeps only its connections; its records name the k
     id, system: 's', code: id, meaning: `Name ${id}`, condition: true, identified: true, day: '2020-01-01',
     timeKind: 'onset', background: false,
   });
-  const edge = (from, to) => ({ from, to, type: 'before', source: 'computed from dates' });
+  const edge = (from, to) => pair(from, to, 'before', 'computed from dates', 3);
   const graph = { nodes: ['a', 'b', 'c'].map(node), edges: [edge('a', 'b'), edge('b', 'c')], undated: 0 };
   const html = (await render('ContextGraph.jsx', 'GraphView', { graph, initial: 'a' })).replaceAll('<!-- -->', '');
   assert.match(html, /<h3>Name a: 1 connection<\/h3>/);
@@ -1394,8 +1412,9 @@ test('context graph names recorded edges and their source, and counts reasons it
     id, system: 's', code: id, meaning: `Name ${id}`, condition: id === 'a', identified: true, day: '2020-01-01',
     timeKind: 'onset', background: false,
   });
-  const edge = (type) => ({ from: 'b', to: 'a', type, source: 'recorded in the source file' });
-  const graph = { nodes: ['a', 'b'].map(node), edges: [edge('reason'), edge('same encounter')], undated: 0, reasonsNotShown: 2 };
+  const edge = { ...pair('b', 'a', 'reason', 'recorded in the source file', 1) };
+  edge.sources = [...edge.sources, { from: 'b', to: 'a', type: 'same encounter', source: 'recorded in the source file' }];
+  const graph = { nodes: ['a', 'b'].map(node), edges: [edge], undated: 0, reasonsNotShown: 2 };
   const html = (await render('ContextGraph.jsx', 'GraphView', { graph })).replaceAll('<!-- -->', '');
   assert.match(html, /has the recorded reason/);
   assert.match(html, /recorded in the same encounter as/);

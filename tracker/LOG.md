@@ -410,3 +410,4 @@
 2026-12-23 P20 planned: useful context graph (link levels, focus, batch support), plan section 21, ND-54-56 proposed. Phase LOCKED. Next: P10.7d.
 2026-12-23 Owner accepted ND-54 to ND-56 and started phase P20. Next: P20.1.
 2026-12-23 P20.1 Core: one line per pair with level 1-5, all sources and gap in days. 346 tests (Postgres 16) and lint pass. Next: P20.2.
+2026-12-23 P20.2 Graph tab: line weight by level, level and window filters, hidden count. 347 tests, lint, build pass; browser-checked. Next: P20.3.
