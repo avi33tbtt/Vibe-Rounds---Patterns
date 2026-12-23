@@ -405,3 +405,4 @@
 2026-12-23 P19.16 Exit check on the fixture passes (copies, planted reason link and undated record). Network line to evidence browser-checked. Lint passes. Next: P10.7c.
 2026-12-23 P19.14 Owner accepted the recommended monitoring list (ND-53, demo, not clinically reviewed). Next: P19.15.
 2026-12-23 P19.15 Monitored by edges from the ND-53 list, on screen with their limits. P19 closed. Tests, lint, build pass; browser-checked. Next: P10.7c.
+2026-12-23 P10.7c Explore: a shown pair count lists its patients; hidden counts open nothing. Tests, lint, build pass; browser-checked. Next: P10.7d.

@@ -1,6 +1,6 @@
 // The patients behind a count, each linking to their page and timeline (row P10.7b, ND-36). Asked for only on a
 // click, for the owner's own view; each list is audited by the server.
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { call } from './api.js';
 import { count } from './words.js';
 
@@ -24,8 +24,9 @@ export function PatientLinks({ batch, found, onPage }) {
   );
 }
 
-// ask: the body of the request, { element, with?, filter? }. Give a key that changes with it.
-export default function CountPatients({ batch, ask, label = 'List these patients' }) {
+// ask: the body of the request, { element, with?, filter? }. Give a key that changes with it. With "open", a
+// click made elsewhere has already asked for the list.
+export default function CountPatients({ batch, ask, label = 'List these patients', open = false }) {
   const [found, setFound] = useState();
   const [error, setError] = useState('');
   const load = (offset) => {
@@ -35,6 +36,7 @@ export default function CountPatients({ batch, ask, label = 'List these patients
       setError(failure.message);
     });
   };
+  useEffect(() => { if (open) load(0); }, []);
   return (
     <>
       {!found && <p><button type="button" onClick={() => load(0)}>{label}</button></p>}

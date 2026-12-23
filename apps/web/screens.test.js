@@ -225,6 +225,17 @@ test('co-occurrence table shows share beside base rate, hidden cells and the cha
   assert.match(html, /by chance/);
 });
 
+test('Explore: a shown pair count opens its patients, a hidden one does not (row P10.7c)', async () => {
+  const link = (code, both, share) => ({ system: 's', code, meaning: code, both, share, baseRate: 0.2 });
+  const result = {
+    element: { system: 's', code: 'A', meaning: 'Alpha' }, total: 20, selected: 10, compared: 3,
+    elements: [link('Beta', 6, 0.6), link('Gamma', '<5', null), link('Delta', 8, null)],
+  };
+  const html = await render('Explore.jsx', 'CoOccurrenceTable', { result, batch: 7, initialView: 'explore' });
+  assert.match(html, /aria-label="List the 6 patients with Alpha and Beta"/);
+  assert.equal(html.match(/aria-label="List the /g).length, 1);
+});
+
 test('Signal is the default view: ranked by the gap from the base rate, weak and hidden links left out', async () => {
   const link = (code, share, baseRate) => ({ system: 's', code, meaning: code, both: share === null ? '<5' : 9, share, baseRate });
   const result = {

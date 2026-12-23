@@ -1,6 +1,7 @@
 import { useEffect, useState, useContext } from 'react';
 import { call, finished, keep } from './api.js';
 import Saved from './Saved.jsx';
+import CountPatients from './CountPatients.jsx';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
@@ -18,6 +19,9 @@ import Triage, { arrange, labelOf, TriageControls, TriageProvider, TriageView } 
 const name = (e) => e.meaning ?? codeText(e);
 const key = (e) => `${e.system}|${e.code}`;
 const percent = (share) => (share === null ? 'Hidden' : `${Math.round(share * 100)}%`);
+const side = ({ system, code }) => ({ system, code });
+// A count opens its patients only where it is shown and gives no hidden rest away; the server checks again.
+const opens = (e) => typeof e.both === 'number' && e.share !== null;
 
 // Demo cut-off, not reviewed (ND-6, ND-34): 10 percentage points from the share of all patients.
 const GAP = 0.1;
@@ -63,7 +67,8 @@ const NoRanking = () => (
   <p className="quiet">Signal and Explore do not change this lens: it has no ranking, so every row is listed.</p>
 );
 
-export function CoOccurrenceTable({ result, initialView = 'signal' }) {
+export function CoOccurrenceTable({ result, batch, initialView = 'signal' }) {
+  const [asked, setAsked] = useState();
   const shared = useContext(Mode);
   const [local, setLocal] = useState(initialView);
   const view = shared?.mode ?? local;
@@ -73,6 +78,7 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
   const listed = view === 'signal' ? signalLinks(result.elements) : result.elements;
   const elements = arrange(listed, triage);
   const labelled = !!triage?.labels.size;
+  const open = batch && elements.find((e) => key(e) === asked);
   return (
     <>
       <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
@@ -102,12 +108,23 @@ export function CoOccurrenceTable({ result, initialView = 'signal' }) {
           <tbody>{elements.map((e) => (
             <tr key={key(e)}>
               <td><LinkName element={e} /><br /><small>{codeText(e)}</small></td>
-              <td className="num">{e.both}</td><td className="num">{percent(e.share)}</td>
+              <td className="num">{batch && opens(e) ? (
+                <button type="button" className="link" title="List these patients"
+                  aria-label={`List the ${e.both} patients with ${name(element)} and ${name(e)}`}
+                  onClick={() => setAsked(key(e))}>{e.both}</button>
+              ) : e.both}</td><td className="num">{percent(e.share)}</td>
               <td className="num">{percent(e.baseRate)}</td>
               {labelled && <td>{labelOf(triage, e)}</td>}
             </tr>
           ))}</tbody>
         </table></div>
+      )}
+      {open && (
+        <>
+          <h3>Patients with {name(element)} and {name(open)}</h3>
+          <CountPatients key={`${batch}|${asked}`} batch={batch} open
+            ask={{ element: side(element), with: side(open) }} />
+        </>
       )}
     </>
   );
@@ -179,7 +196,6 @@ export function SaveDraft({ batch, result: { element, elements } }) {
   const [said, setSaid] = useState('');
   if (!elements.length) return null;
   const other = elements.find((e) => key(e) === chosen) ?? elements[0];
-  const side = ({ system, code }) => ({ system, code });
   const save = () => {
     setSaid('');
     call('/api/patterns', {
@@ -291,7 +307,7 @@ export function Count({ batch, element, kind, label, Result, extra, idle, auto }
       {error && <p className="warn" role="alert">{error}. Try again.</p>}
       {idle && !running && job?.state !== 'done' && <p className="quiet">{idle}</p>}
       <TriageProvider key={job?.id}>
-        {job?.state === 'done' && <Result result={job.result} />}
+        {job?.state === 'done' && <Result result={job.result} batch={batch} />}
         {job?.state === 'done' && Result === CoOccurrenceTable && <LinkHeatmap result={job.result} />}
         {job?.state === 'done' && Result === CoOccurrenceTable && (
           <GrowingNetwork batch={batch} element={job.result.element} links={signalLinks(job.result.elements)} />
@@ -314,7 +330,6 @@ function CompareWith({ batch, element, others }) {
   const other = others.find((e) => key(e) === chosen) ?? others[0];
   const rest = others.filter((e) => e !== other);
   const within = rest.find((e) => key(e) === third);
-  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <p><label>Compare with{' '}
@@ -341,7 +356,6 @@ function LabPair({ batch, lab, labs }) {
   const [chosen, setChosen] = useState('');
   if (!labs.length) return null;
   const other = labs.find((e) => key(e) === chosen) ?? labs[0];
-  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <p><label>Against{' '}
@@ -375,7 +389,6 @@ function LabBoxes({ batch, first, second, labs }) {
   const [chosen, setChosen] = useState('');
   if (!labs.length) return null;
   const lab = labs.find((e) => key(e) === chosen) ?? labs[0];
-  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <h3>Lab values in each group</h3>
@@ -396,7 +409,6 @@ function SequencePick({ batch, element, others }) {
   const chosen = [...new Set(picked)].map((id) => others.find((e) => key(e) === id)).filter(Boolean);
   const rest = others.filter((e) => !chosen.includes(e));
   const split = rest.find((e) => key(e) === splitBy);
-  const side = ({ system, code }) => ({ system, code });
   return (
     <>
       <p>{picked.map((id, at) => (
@@ -427,7 +439,7 @@ function SequencePick({ batch, element, others }) {
 // The evidence for one link, each kind apart and with no combined score (ND-18). Counts are shared with
 // the other lenses.
 export function Evidence({ batch, element, other }) {
-  const side = { other: { system: other.system, code: other.code } };
+  const pair = { other: side(other) };
   const same = (e) => key(e) === key(other);
   const BaseRate = ({ result: { selected, elements, period, undated } }) => {
     const link = elements.find(same);
@@ -437,6 +449,10 @@ export function Evidence({ batch, element, other }) {
           ? <p>Patients with both: {link.both}. Share of the {selected} with {name(element)}: {percent(link.share)}. Share
             of all patients: {percent(link.baseRate)}.</p>
           : <p>No patient is listed with both.</p>}
+        {link && opens(link) && (
+          <CountPatients batch={batch} ask={{ element: side(element), with: side(link) }}
+            label="List the patients with both" />
+        )}
         {period && <p>Observation period: {period.from ? `${period.from} to ${period.to}` : 'no dated record'}, all
           records in this batch. No time window: recorded together at any time.</p>}
         {link && undated !== undefined && <p>Patients with no date on any record of {name(element)}: {undated}. Of
@@ -452,9 +468,9 @@ export function Evidence({ batch, element, other }) {
   const checks = [
     ['Base rate', 'co-occurrence', 'Count the base rate', BaseRate],
     ['Timing', 'timing', 'Check timing', Timing],
-    ['Sex, age and record density', 'strata', 'Compare by sex, age and records', ForestView, side],
-    ['Stability', 'stability', 'Check stability', StabilityView, side],
-    ['Recording artifacts', 'link-checks', 'Check for artifacts', ChecksView, side],
+    ['Sex, age and record density', 'strata', 'Compare by sex, age and records', ForestView, pair],
+    ['Stability', 'stability', 'Check stability', StabilityView, pair],
+    ['Recording artifacts', 'link-checks', 'Check for artifacts', ChecksView, pair],
   ];
   return (
     <>
