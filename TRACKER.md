@@ -26,7 +26,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 ## SNAPSHOT
 
 - Last delivered: P20.3.
-- **Next row: P20.4**. P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
+- **Next row: none** (graph removed). P11 exit not yet recorded (ND-41). Real data stays blocked until P1.11 and P1.13 are done.
 - Build order: table order.
 - ACCEPTED: ND-1 to ND-26, ND-33 to ND-56. P11, P10 OPEN. P19 closed.
 

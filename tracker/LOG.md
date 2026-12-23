@@ -412,3 +412,4 @@
 2026-12-23 P20.1 Core: one line per pair with level 1-5, all sources and gap in days. 346 tests (Postgres 16) and lint pass. Next: P20.2.
 2026-12-23 P20.2 Graph tab: line weight by level, level and window filters, hidden count. 347 tests, lint, build pass; browser-checked. Next: P20.3.
 2026-12-23 P20.3 Focus view: picked element and neighbours only, near in time on; trail back. 348 tests, lint, build pass; browser-checked. Next: P20.4.
+2026-12-23 Owner asked to remove the patient context graph: tab, route, core and tests deleted. P20.4-P20.10 SKIPPED. Next: none.

@@ -6,7 +6,6 @@ const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episod
 const { nodesOf } = require('../../../packages/core/elements/events.js');
 const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
-const { patientGraph } = require('../../../packages/core/elements/patient-graph.js');
 const { trajectoryOf } = require('../../../packages/core/elements/trajectory.js');
 const { patientSteps } = require('../../../packages/core/patterns/patient-steps.js');
 const { readTimes } = require('./pattern-evidence.js');
@@ -251,31 +250,6 @@ function viewRouter(db) {
         unit: p.content?.valueQuantity?.unit ?? null, status: p.content?.status ?? p.content?.clinicalStatus?.coding?.[0]?.code ?? null,
       })),
     });
-  });
-
-  // The patient's context graph (row P19.5): conditions, treatments, procedures and investigations. ?class=all
-  // or ?class=a,b chooses which finding classes count beside them, as for conditions and treatments (R1).
-  router.get('/api/batches/:batch/patients/:patient/graph', async (req, res) => {
-    const { batch, patient } = req.params;
-    res.locals.auditDetail = { batch, patient };
-    if (!(await countBatch(db, batch, { patient })).records) {
-      return void res.status(404).json({ error: 'No such patient' });
-    }
-    const asked = typeof req.query.class === 'string' ? req.query.class : undefined;
-    const classes = asked === 'all' ? null : asked?.split(',') ?? DEFAULT_DIAGNOSIS_CLASSES;
-    const elements = (await readElements(db, batch, { patient })).filter((e) => !classes || classes.includes(e.class)
-      || isIntervention(e) || e.kind === 'investigation' || e.kind === 'screening');
-    // A link counts only between records of this one patient (row P19.9a). A reason may be a record or a code.
-    const { rows: links } = await db.query(
-      `SELECT l.link_type AS type, s.system || '|' || s.code AS "from", l.target_id AS encounter,
-         CASE WHEN l.target_type = '' THEN l.system || '|' || l.code ELSE t.system || '|' || t.code END AS "to"
-       FROM record_link l
-       JOIN element_record s ON s.batch_id = l.batch_id AND s.resource_type = l.resource_type
-         AND s.resource_id = l.resource_id AND s.patient_id = l.patient_id
-       LEFT JOIN element_record t ON t.batch_id = l.batch_id AND t.resource_type = l.target_type
-         AND t.resource_id = l.target_id AND t.patient_id = l.patient_id
-       WHERE l.batch_id = $1 AND l.patient_id = $2 AND s.code IS NOT NULL`, [batch, patient]);
-    res.json(patientGraph(elements, await readPoints(db, batch, patient), links));
   });
 
   // The patient's documented changes in date order (row P19.10).

@@ -1,6 +1,5 @@
 // Exit check of phase P19 (row P19.16, plan section 20) on the synthetic fixture: from one patient element to its
-// records, timeline lane and typed connections; a planted reason link shows and an unlinked treatment shows none;
-// and the counts behind a network line carry their denominator, period and missing dates.
+// records and timeline lane; and the counts behind a network line carry their denominator, period and missing dates.
 /* global structuredClone */
 const { pathToFileURL } = require('node:url');
 const { test } = require('node:test');
@@ -17,9 +16,7 @@ const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway dat
 
 const SNOMED = 'http://snomed.info/sct';
 const RXNORM = 'http://www.nlm.nih.gov/research/umls/rxnorm';
-const HYPERTENSION = `${SNOMED}|59621000`;
 const LINKED = `${RXNORM}|314076`; // lisinopril, part E
-const UNLINKED = `${RXNORM}|310798`; // hydrochlorothiazide, part D
 
 // The fixture's one patient, five or more times over so counts are not hidden (ND-2). Planted: demo names, a
 // recorded reason on one lisinopril request, and one condition with no date.
@@ -42,7 +39,7 @@ function planted(copies) {
   }).flat().map((resource) => ({ resource }));
 }
 
-test('P19 exit: patient element to records, lane and typed links; evidence with its limits', { skip }, async () => {
+test('P19 exit: patient element to records, lane and evidence with its limits', { skip }, async () => {
   const db = new pg.Client({ connectionString: url });
   await db.connect();
   const schema = `p19exit_${process.pid}_${Date.now()}`;
@@ -73,14 +70,6 @@ test('P19 exit: patient element to records, lane and typed links; evidence with 
     assert.ok(records.total > 0 && records.records.every((r) => r.start && r.timeKind));
     const { lanes } = await read('timeline');
     assert.ok(lanes.some((l) => `${l.system}|${l.code}` === LINKED));
-
-    // Typed connections: the planted reason, and none for the other drug.
-    const { edges, nodes } = await read('graph');
-    assert.ok(edges.every((e) => e.type && e.source));
-    assert.deepEqual(edges.filter((e) => e.type === 'reason').map((e) => [e.from, e.to, e.source]),
-      [[LINKED, HYPERTENSION, 'recorded in the source file']]);
-    assert.ok(!edges.some((e) => e.type === 'reason' && e.from === UNLINKED));
-    assert.equal(nodes.find((n) => n.id === UNLINKED).background, true);
 
     // The trajectory keeps the undated condition apart.
     const { events, undated } = await read('trajectory');

@@ -1,5 +1,4 @@
 import Guide from './Guide.jsx';
-import ContextGraph from './ContextGraph.jsx';
 import { learnNames } from './words.js';
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
@@ -71,7 +70,6 @@ const TABS = {
   labs: ['Labs', Labs],
   pairs: ['Treatment pairs', Pairs],
   timeline: ['Timeline', Timeline],
-  graph: ['Context graph', ContextGraph],
   trajectory: ['Trajectory', Trajectory],
   similar: ['Similar', Similar],
 };
