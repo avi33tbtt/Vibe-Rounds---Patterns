@@ -394,3 +394,4 @@
 2026-12-23 P19.8a Import resolves reason and encounter references of the same patient, within one file. Tests and lint pass. Next: P19.8b.
 2026-12-23 P19.8b Migration 0030 record_link and write on import; old batches need a new import. Tests (Postgres 16) and lint pass. Next: P19.8c.
 2026-12-23 P19.8c Batch delete removes recorded links; an unfinished upload's links cascade. Tests (Postgres 16) and lint pass. Next: P19.9.
+2026-12-23 Split M rows before building: P19.9 into 9a, 9b; P19.12 into 12a, 12b. Next: P19.9a.
