@@ -4,7 +4,7 @@ const { reportOf } = require('../../../packages/core/research/report.js');
 const { formatNumber } = require('../../../packages/core/format/number.js');
 const { episodesOf, GAP_DAYS } = require('../../../packages/core/elements/episodes.js');
 const { nodesOf } = require('../../../packages/core/elements/events.js');
-const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
+const { maskSmall, markSmall } = require('../../../packages/core/elements/small-cells.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
 const { trajectoryOf } = require('../../../packages/core/elements/trajectory.js');
 const { patientSteps } = require('../../../packages/core/patterns/patient-steps.js');
@@ -402,22 +402,26 @@ function viewRouter(db) {
   });
 
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).
-  async function tables(req, res, patients) {
+  // reveal: the owner asked to see small groups (ND-57). Conditions and treatments only; each use is audited.
+  async function tables(req, res, patients, reveal = false) {
     const { batch } = req.params;
+    if (reveal) res.locals.auditDetail = { ...res.locals.auditDetail, reveal: true };
     // Every recorded condition, grouped by class, so nothing imported is left out.
     const conditions = await readElements(db, batch, { patients, resourceType: 'Condition' });
     const treatments = (await readElements(db, batch, { patients })).filter(isIntervention);
     const observations = await readElements(db, batch, { patients, resourceType: 'Observation' });
-    const safe = (elements) => elements.map(({ dates: _dates, ...e }) => maskSmall(e));
+    const safe = (elements, show = maskSmall) => elements.map(({ dates: _dates, ...e }) => show(e));
+    const counted = reveal ? markSmall : maskSmall;
     res.json({
-      conditions: byClass(safe(conditions)), treatments: byKind(safe(treatments)),
+      conditions: byClass(safe(conditions, counted)), treatments: byKind(safe(treatments, counted)),
       observations: byValue(safe(observations)),
     });
   }
-  router.get('/api/batches/:batch/population/conditions-treatments', (req, res) => tables(req, res));
+  router.get('/api/batches/:batch/population/conditions-treatments',
+    (req, res) => tables(req, res, undefined, req.query.reveal === '1'));
   router.post('/api/batches/:batch/population/conditions-treatments', filterBody, async (req, res) => {
     const found = await filtered(req, res);
-    if (found) await tables(req, res, found.withRecords);
+    if (found) await tables(req, res, found.withRecords, req.body?.reveal === true);
   });
 
   // The Population counts (rows P12.16, P12.17a, P15.2, P15.4, P15.6). Body: { filter } or nothing. Owner only.

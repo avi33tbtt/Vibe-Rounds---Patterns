@@ -6,4 +6,8 @@ function maskSmall(element) {
   return { ...element, patients: '<5', records: null, dataPoints: null };
 }
 
-module.exports = { maskSmall };
+// For the owner's own screen only (ND-57): the true counts, with small groups marked. Never for an export,
+// a report or anything sent to a model.
+const markSmall = (element) => (element.patients >= SMALL ? element : { ...element, small: true });
+
+module.exports = { maskSmall, markSmall };

@@ -136,6 +136,16 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const population = await json(`/api/batches/${crowd}/population/conditions-treatments`);
     assert.deepEqual(population.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.dates]),
       [['271737000', '<5', null, undefined], ['59621000', 5, 5, undefined]]);
+    // Shown to the owner on request, marked and audited (ND-57). Off unless asked for.
+    const shown = await json(`/api/batches/${crowd}/population/conditions-treatments?reveal=1`);
+    assert.deepEqual(shown.conditions[0].elements.map((e) => [e.code, e.patients, e.records, e.small]),
+      [['271737000', 1, 1, true], ['59621000', 5, 5, undefined]]);
+    const seen = await db.query("SELECT 1 FROM vrp_audit_log WHERE detail->>'reveal' = 'true'");
+    assert.equal(seen.rows.length, 1);
+    const posted = await (await fetch(`${base}/api/batches/${crowd}/population/conditions-treatments`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+    })).json();
+    assert.deepEqual(posted, shown);
     // Observations are on Population too, so labs are not left out.
     const whole = await json(`/api/batches/${batch}/population/conditions-treatments`);
     assert.ok(whole.observations.some((g) => g.class === 'Labs and measurements' && g.elements.some((e) => e.code === '4548-4')));

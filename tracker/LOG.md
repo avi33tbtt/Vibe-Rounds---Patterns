@@ -419,3 +419,4 @@
 2026-12-23 Owner accepted ND-58; P21.7 to P21.9 unblocked. Next: P21.3.
 2026-12-23 P21.3 Suggest a question fills the form, unverified, person runs it. Tests, lint, build pass; browser-checked (fake model). Next: P21.4.
 2026-12-23 P21.4 Listed masked places (plan 22); P21.5-6 cover condition and treatment tables, rest split into P21.10-17. Tracker only. Next: P21.5.
+2026-12-23 P21.5 Owner-only, audited reveal flag for Population condition and treatment tables; off by default. View and filter tests, lint pass. Next: P21.6.

@@ -4,7 +4,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P21.5 | Core and API: owner-only, audited reveal flag for Population condition and treatment tables | S | P21.4 | §22, ND-57 | TODO |
 | P21.6 | Web: "Show hidden values" switch, off by default, marked values, on those tables | S | P21.5 | §22, ND-57 | TODO |
 | P21.7 | Core: one patient's de-identified events, and summary reply check with citations | S | - | §22, ND-58 | TODO |
 | P21.8 | API: patient summary and timeline on request, not stored, audited | S | P21.7 | §22, ND-58 | TODO |
