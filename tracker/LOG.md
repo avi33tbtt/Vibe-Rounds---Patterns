@@ -544,3 +544,4 @@
 2026-12-24 P31.3a Ridge logistic regression by Newton steps; matches a two by two table. Tests, lint pass. Next: P31.3b.
 2026-12-24 P31.3b Held-out AUC with interval; calibration and ROC from bins with 5 of each. Tests, lint pass. Next: P31.4.
 2026-12-24 P31.4a prediction job: held-out patients, base rate, AUC, calibration; refuses when thin; no patient. Tests with DB, lint pass. Next: P31.4b.
+2026-12-24 P31.4b Research-only report with ROC and calibration plots on Mining, no patient scores. Seen in a browser; lint, build pass. Next: P31.5.

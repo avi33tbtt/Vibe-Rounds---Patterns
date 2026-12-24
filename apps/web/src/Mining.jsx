@@ -6,6 +6,7 @@ import { CoxView } from './CoxView.jsx';
 import { CurveCompare } from './CurveCompare.jsx';
 import { Load } from './Load.jsx';
 import { PathwayMap } from './PathwayMap.jsx';
+import { Prediction } from './Prediction.jsx';
 import { PatientGroups } from './PatientGroups.jsx';
 import { SequenceView } from './SequenceView.jsx';
 
@@ -98,7 +99,7 @@ export default function Mining({ batch }) {
       <Sequences batch={batch} />
       <PathwayMap batch={batch} />
       <PatientGroups batch={batch} />
-      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <><Curves batch={batch} elements={elements} /><CoxModel batch={batch} elements={elements} /></>}</Load>
+      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <><Curves batch={batch} elements={elements} /><CoxModel batch={batch} elements={elements} /><Prediction batch={batch} elements={elements} /></>}</Load>
     </>
   );
 }
