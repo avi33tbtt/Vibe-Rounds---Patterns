@@ -25,6 +25,10 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §20 context graph and trajectory | `plan/16-context-graph.md` |
 | §21 useful context graph | `plan/17-graph-evidence.md` |
 | §22 suggested questions, hidden values, patient summary | `plan/18-ask-reveal-summary.md` |
+| §23 Journey tab, Gantt | `plan/19-journey-gantt.md` |
+| §24 journey, chat | `plan/20-journey-story.md` |
+| §25 comparison | `plan/21-journey-compare.md` |
+| §26 analyst | `plan/22-journey-analyst.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.

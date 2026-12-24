@@ -4,8 +4,8 @@ Product build. Synthetic data only until the real-use policy is accepted (plan s
 
 ## READ THIS FIRST (rules for Claude)
 
-1. Trigger: the owner says **"do next"**. Do exactly one row, then stop.
-2. Read only: this file, then the one phase file holding the next row, then only the one plan file `plan.md` maps that Ref to (for R-rows and ND-rows use `grep`, not the whole file). Never read other phase files, `docs/`, or a source file whole (`grep -n`, `sed -n`).
+1. Trigger: the owner says **"do next"** or **"go next"**. Do exactly one row, then stop.
+2. Read only: this file, then the one phase file holding the next row, then only the one plan file `plan.md` maps that Ref to (for R-rows and ND-rows use `grep`, not the whole file). Never read other phase files, `docs/`, or a source file whole (`grep -n`, `sed -n`). `tracker/LOG.md`: `tail -n 3` only.
 3. **Split rule.** Every row has a Size: `S`, `M` or `L`. `S` is built. **`M` and `L` are never built directly:** split first, in a tracker-only session. Mark the parent `SPLIT`, add children (`P1.4a`, `P1.4b`) each sized `S`, set the first child as next, stop. A `Needs` id is met when no live row has that id or a child of it.
 4. **Chunk guard for an `S` row:** about 250 changed source lines and 120 of test; at most 2 source files and 1 test file; one UI section and one new endpoint family; reads at most about 400 lines of other files. A row bigger than expected is split at once, before any code. Never half-build.
 5. **Pick** the first `TODO` row in phase-table order, then row order, whose Needs are `DONE` and whose phase is `OPEN`. `LOCKED` phases wait for "start phase X". Rows marked (YOU) are the owner's; never mark them `DONE`.
@@ -26,37 +26,25 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 ## SNAPSHOT
 
 - Last delivered: P21.13f.
-- **Next row: P21.13g**. Real data waits on P1.11, P1.13.
-- Build order: table order.
-- ACCEPTED: ND-1 to ND-26, ND-33 to ND-58. P21, P11, P10 OPEN.
+- **Next row: P22.1**. Real data waits on P1.11, P1.13.
+- Build order: table order (owner, 2026-12-25: Journey P22 to P25 before the rest of P21).
+- ACCEPTED: ND-1 to ND-26, ND-33 to ND-58. ND-59 to ND-63 PROPOSED. P22-P25, P21, P11, P10 OPEN.
 
 ## PHASES (release order)
 
 | Phase | Name | File | Status | Rows | M/L |
 |-------|------|------|--------|------|-----|
-| P0 | Decide | `docs/archive/PHASE-P0-decide.md` | DONE | 0 | 0 |
-| P1 | Foundation | `docs/archive/PHASE-P1-foundation.md` | DONE | 0 | 0 |
-| P2 | Data in | `docs/archive/PHASE-P2-data-in.md` | DONE | 0 | 0 |
-| P3 | Population and patient views | `docs/archive/PHASE-P3-views.md` | DONE | 0 | 0 |
-| P4 | Patterns | `docs/archive/PHASE-P4-patterns.md` | DONE | 0 | 0 |
-| P5 | Registry and review | `docs/archive/PHASE-P5-registry.md` | DONE | 0 | 0 |
-| P6 | AI assist | `docs/archive/PHASE-P6-ai.md` | DONE | 0 | 0 |
 | P7 | Sensitive data and sharing | `tracker/PHASE-P7-sharing.md` | LOCKED | 5 | 0 |
 | P8 | Hardening | `tracker/PHASE-P8-hardening.md` | LOCKED | 2 | 2 |
-| P9 | Later: exploration | `docs/archive/PHASE-P9-explore.md` | DONE | 0 | 0 |
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
-| P12 | Insights on the Elements tab | `docs/archive/PHASE-P12-insights.md` | DONE | 0 | 0 |
-| P13 | Exploring similar patients | `docs/archive/PHASE-P13-explore.md` | DONE | 0 | 0 |
-| P14 | Deeper pattern analytics | `docs/archive/PHASE-P14-patterns.md` | DONE | 0 | 0 |
-| P15 | Deeper population analytics | `docs/archive/PHASE-P15-population.md` | DONE | 0 | 0 |
-| P16 | Research templates | `docs/archive/PHASE-P16-templates.md` | DONE | 0 | 0 |
-| P17 | Agentic research | `docs/archive/PHASE-P17-agentic.md` | DONE | 0 | 0 |
-| P18 | Research categories | `docs/archive/PHASE-P18-categories.md` | DONE | 0 | 0 |
-| P19 | Context graph and trajectory | `docs/archive/PHASE-P19-graph.md` | DONE | 0 | 2 |
+| P22 | Journey tab and Gantt | `tracker/PHASE-P22-gantt.md` | OPEN | 4 | 0 |
+| P23 | Patient journey, chat | `tracker/PHASE-P23-story.md` | OPEN | 10 | 0 |
+| P24 | Fingerprint comparison | `tracker/PHASE-P24-compare.md` | OPEN | 6 | 0 |
+| P25 | Clinical analyst | `tracker/PHASE-P25-analyst.md` | OPEN | 8 | 0 |
 | P21 | Questions, reveal, summary | `tracker/PHASE-P21-ask-summary.md` | OPEN | 13 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 19 | 13 |
 
-Drafts: `docs/roadmap-next.md`.
+Done: P0-P6, P9, P12-P19, in `docs/archive/`. Drafts: `docs/roadmap-next.md`.
 
 ## Logs
 
