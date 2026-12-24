@@ -207,6 +207,7 @@ const linkChecksJob = {
   chunk: async (index, p, soFar, db) =>
     addChecks(soFar ?? startChecks(), ...await readRecordDays(db, p.batch, index * PER_CHUNK), p, p.other),
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishChecks(state) }),
+  shown: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishChecks(state, true) }), // held in memory only (ND-57)
 };
 
 // Split stability of one link. Same params as the survival job.

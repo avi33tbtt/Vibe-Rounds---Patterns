@@ -32,3 +32,13 @@ test('link checks hide any count that is, or leaves, a small group', () => {
   const found = finishChecks(addChecks(startChecks(), byPatient, new Map(), A, B));
   assert.deepEqual([found.both, found.undated, found.together], [null, null, null]);
 });
+
+test('link checks asked shown give small counts, marked (ND-57)', () => {
+  const byPatient = new Map([
+    ...group('both', 3, [row('A', ['2020-01-01']), row('B', ['2020-01-01'])]),
+    ...group('only', 9, [row('A', ['2020-01-01'])]),
+  ]);
+  const found = finishChecks(addChecks(startChecks(), byPatient, new Map(), A, B), true);
+  assert.equal(found.open, true);
+  assert.deepEqual([found.both, found.together], [{ n: 3, of: 12, small: true }, { n: 3, of: 3, small: true }]);
+});

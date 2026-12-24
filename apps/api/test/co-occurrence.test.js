@@ -227,6 +227,11 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     await runOne(db);
     assert.equal((await (await call(`/api/batches/${batch}/population/shown/${openStable.job}`)).json()).open, true);
 
+    const openCheck = await (await call(`/api/batches/${batch}/link-checks`,
+      { system: 's', code: 'A', other: { system: 's', code: 'B' }, reveal: true })).json();
+    await runOne(db);
+    assert.equal((await (await call(`/api/batches/${batch}/population/shown/${openCheck.job}`)).json()).open, true);
+
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);
     const asked = await (await call(order, { system: 's', code: 'A', others: [{ system: 's', code: 'B' }] })).json();

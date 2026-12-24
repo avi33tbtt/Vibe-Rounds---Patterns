@@ -6,7 +6,8 @@ const SMALL = 5;
 const keyOf = ({ system, code }) => `${system}|${code}`;
 const fits = (n, of) => [n, of - n].every((x) => x === 0 || x >= SMALL);
 // A count out of a total; hidden when either side of it is a small group (ND-2).
-const part = (n, of) => (fits(n, of) && (of === 0 || of >= SMALL) ? { n, of } : null);
+// open is for the owner's own screen only (ND-57): the true count is given, marked if it would be hidden.
+const part = (n, of, open) => (fits(n, of) && (of === 0 || of >= SMALL) ? { n, of } : open ? { n, of, small: true } : null);
 
 const startChecks = () => ({ patients: [] });
 
@@ -34,8 +35,8 @@ function addChecks(state, byPatient, encounters, first, second) {
   return state;
 }
 
-function finishChecks({ patients }) {
-  const count = (list, test) => part(list.filter(test).length, list.length);
+function finishChecks({ patients }, open) {
+  const count = (list, test) => part(list.filter(test).length, list.length, open);
   const both = patients.filter((p) => p.a && p.b);
   // Heavy users: more records than three quarters of all patients. Demo cut (ND-6).
   const sorted = patients.map((p) => p.records).sort((x, y) => x - y);
@@ -46,8 +47,10 @@ function finishChecks({ patients }) {
   // The left-out heavy users are the difference of the two shares, so they must not be a small group.
   const out = patients.filter((p) => p.a && heavy(p));
   const safe = part(out.filter((p) => p.b).length, out.length) !== null;
+  const without = () => count(rest.filter((p) => p.a), (p) => p.b);
   return {
-    both: part(both.length, patients.length),
+    ...(open && { open: true }),
+    both: part(both.length, patients.length, open),
     undated: count(both, (p) => !p.dated),
     together: count(both.filter((p) => p.dated), (p) => p.together),
     followUp: {
@@ -58,7 +61,8 @@ function finishChecks({ patients }) {
       all: count(patients, heavy), both: count(both, heavy),
       // The share with the second element among those with the first, heavy users left out.
       shareAll: count(patients.filter((p) => p.a), (p) => p.b),
-      shareWithout: safe ? count(rest.filter((p) => p.a), (p) => p.b) : null,
+      // Where the left-out users are a small group, this share is marked too.
+      shareWithout: safe ? without() : open ? { ...without(), small: true } : null,
     },
   };
 }
