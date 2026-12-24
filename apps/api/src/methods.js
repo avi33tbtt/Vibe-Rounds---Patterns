@@ -1,3 +1,5 @@
+const { cox } = require('../../../packages/core/ml/cox.js');
+const { checkProportional } = require('../../../packages/core/ml/cox-check.js');
 const { compareCurves } = require('../../../packages/core/ml/logrank.js');
 const { sequenceReport } = require('../../../packages/core/ml/sequence-report.js');
 
@@ -90,4 +92,49 @@ const survivalCompare = {
   },
 };
 
-module.exports = { METHODS: { coverage, sequences, 'survival-compare': survivalCompare }, number, timeKind, shown };
+// Cox model from one record to another (row P28.4a). Each covariate is "recorded by the start day or not".
+const PER_COVARIATE = 10; // outcomes needed for each covariate, a demo value (ND-6)
+
+const coxModel = {
+  version: 1,
+  settings: (body) => {
+    const { covariates } = body;
+    const keys = [body.from, body.to, ...(Array.isArray(covariates) ? covariates : [])];
+    if (!Array.isArray(covariates) || covariates.length < 1 || covariates.length > 3
+      || !keys.every((k) => typeof k === 'string' && k.includes('|') && k.length <= 512) || new Set(keys).size !== keys.length) {
+      throw new Error('A start, an outcome and 1 to 3 covariates, all different, are needed');
+    }
+    return { timeKind: timeKind(body.timeKind), from: body.from, to: body.to, covariates };
+  },
+  result: ({ timelines, lastDay, names }, { from, to, covariates }) => {
+    const rows = [];
+    for (const [patient, steps] of timelines) {
+      const first = new Map(steps.flatMap((s) => s.codes.map((code) => [code, s.day])));
+      const start = first.get(from);
+      const end = first.get(to);
+      if (!start || (end && end <= start)) continue;
+      const days = (Date.parse(end ?? lastDay.get(patient)) - Date.parse(start)) / 86400000;
+      rows.push({ days, event: end ? 1 : 0, x: covariates.map((key) => (first.get(key) <= start ? 1 : 0)) });
+    }
+    const named = { from: names.get(from) ?? from, to: names.get(to) ?? to };
+    const events = rows.filter((r) => r.event).length;
+    // Each cell of covariate by outcome must be empty-free and not small, or a ratio could point at a few people.
+    const thin = covariates.some((_, i) => [0, 1].some((value) => [0, 1].some(
+      (event) => rows.filter((r) => r.x[i] === value && r.event === event).length < 5)));
+    if (events < PER_COVARIATE * covariates.length || thin) {
+      return { ...named, refused: 'Too few patients or outcomes in some group to fit this model.' };
+    }
+    const fit = cox(rows);
+    if (!fit) return { ...named, refused: 'The model did not settle on these records.' };
+    const check = checkProportional(rows, fit.coefficients);
+    return {
+      ...named, patients: rows.length, events,
+      terms: fit.coefficients.map((b, i) => ({
+        name: names.get(covariates[i]) ?? covariates[i], ratio: Math.exp(b),
+        low: Math.exp(b - 1.959964 * fit.errors[i]), high: Math.exp(b + 1.959964 * fit.errors[i]), proportionalP: check[i].p,
+      })),
+    };
+  },
+};
+
+module.exports = { METHODS: { coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };

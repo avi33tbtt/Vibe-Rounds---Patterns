@@ -61,6 +61,13 @@ test('methods run as owner-only jobs on the planted cohort and are saved', { ski
     const compared = (await (await call(`/api/jobs/${two.job}`)).json()).result;
     assert.deepEqual(compared.names, ['Planted A', 'Planted B', 'Planted C']);
     assert.equal(compared.groups.length, 2);
+
+    const model = `/api/batches/${batch}/methods/cox`;
+    assert.equal((await call(model, { from: a, to: b, covariates: [] })).status, 400);
+    const fitted = await (await call(model, { from: a, to: b, covariates: [c] })).json();
+    await runOne(db);
+    const fit = (await (await call(`/api/jobs/${fitted.job}`)).json()).result;
+    assert.ok(fit.refused || (fit.terms[0].low < fit.terms[0].ratio && fit.terms[0].ratio < fit.terms[0].high));
   } finally {
     server.close();
     await db.query(`DROP SCHEMA ${schema} CASCADE`);

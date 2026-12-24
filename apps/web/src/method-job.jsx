@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 
-const same = (saved, asked) => Object.entries(saved).every(([key, value]) => asked[key] === value);
+const same = (saved, asked) => Object.entries(saved).every(([key, value]) => JSON.stringify(asked[key]) === JSON.stringify(value));
 
 export function MethodRun({ batch, method, settings, label, View }) {
   const path = `/api/batches/${batch}/methods/${method}`;
