@@ -371,6 +371,19 @@ test('overlap and order name the date kind, say what is hidden and that order is
   assert.match(html, /unknown \(no day-level date\): Hidden\. ?2 small groups/);
 });
 
+test('asked-shown overlap and order marks small counts and draws no flow or bars (ND-57)', async () => {
+  const elements = [{ system: 's', code: 'A', meaning: 'Alpha' }, { system: 's', code: 'B', meaning: 'Beta' }];
+  const step = (element) => [{ element, kind: 'onset' }];
+  const result = { open: true, elements, any: 7, unordered: 1, sets: { hidden: 0, shown: [{ of: [0, 1], patients: 2, small: true }] },
+    paths: { hidden: 0, shown: [{ of: [step(0), step(1)], patients: 2, small: true }] },
+    moves: [{ move: [{ element: 0, kind: 'onset' }, { element: 1, kind: 'onset' }], patients: 2, small: true,
+      gaps: { under30: 2, under365: 0, more: 0 } }] };
+  const html = await render('Sequences.jsx', 'SequenceView', { result });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /data-masked="Hidden"/);
+  assert.doesNotMatch(html, /<svg/);
+});
+
 test('flow diagram draws one link per step change from the shown paths', async () => {
   const step = (element) => [{ element, kind: 'onset' }];
   const paths = [{ of: [step(0), step(1)], patients: 7 }, { of: [step(0)], patients: 9 }];

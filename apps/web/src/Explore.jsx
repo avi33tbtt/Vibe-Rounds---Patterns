@@ -436,6 +436,7 @@ function LabBoxes({ batch, first, second, labs }) {
 function SequencePick({ batch, element, others }) {
   const [picked, setPicked] = useState(['', '', '']);
   const [splitBy, setSplitBy] = useState('');
+  const [reveal, setReveal] = useState(false);
   const chosen = [...new Set(picked)].map((id) => others.find((e) => key(e) === id)).filter(Boolean);
   const rest = others.filter((e) => !chosen.includes(e));
   const split = rest.find((e) => key(e) === splitBy);
@@ -457,9 +458,17 @@ function SequencePick({ batch, element, others }) {
               {rest.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
             </select>
           </label></p>
-          <Count key={`${chosen.map(key).join()}|${split ? key(split) : ''}`} batch={batch} element={element} kind="sequences"
+          <p><label>
+            <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+          </label></p>
+          {reveal ? <>
+            <p className="quiet">Small counts are shown in overlap and order only, and each use is audited.</p>
+            <ShownCount key={`${chosen.map(key).join()}|${split ? key(split) : ''}`} batch={batch} path="sequences"
+              body={{ ...side(element), others: chosen.map(side), ...(split && { split: side(split) }) }}
+              label="Show overlap and order with hidden values" Result={Pathways} />
+          </> : <Count key={`${chosen.map(key).join()}|${split ? key(split) : ''}`} batch={batch} element={element} kind="sequences"
             label="Show overlap and order" Result={Pathways}
-            extra={{ others: chosen.map(side), ...(split && { split: side(split) }) }} />
+            extra={{ others: chosen.map(side), ...(split && { split: side(split) }) }} />}
         </>
       )}
     </>

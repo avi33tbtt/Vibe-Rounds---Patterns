@@ -1,8 +1,14 @@
 import { useState } from 'react';
+import { shown } from './PopulationPairs.jsx';
 import { codeText } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
 const stepText = (step, elements) => step.map((s) => `${name(elements[s.element])} (${s.kind})`).join(' + ');
+
+const few = (n) => n > 0 && n < 5;
+// Only an asked-shown result marks rows (ND-57): 1 to 4 carry a warning, and every marked count prints as hidden.
+const num = (marked, value) => (marked && !few(value)
+  ? <span className="revealed" data-masked="Hidden">{value}</span> : shown(few(value), value, 'Hidden'));
 
 // Flows between one step and the next, added up from the shown paths only, so nothing hidden comes back.
 export function Sankey({ elements, paths, picked }) {
@@ -72,7 +78,8 @@ export function Transitions({ elements, moves = [] }) {
         <thead><tr><th>From / to</th>{to.map((b) => <th key={b} className="num">{b}</th>)}</tr></thead>
         <tbody>{from.map((a) => (
           <tr key={a}><td>{a}</td>{to.map((b) => (
-            <td key={b} className="num" style={shade(at(a, b)?.patients, most)}>{at(a, b)?.patients}</td>
+            <td key={b} className="num" style={at(a, b)?.small ? undefined : shade(at(a, b)?.patients, most)}>
+              {at(a, b) && num(at(a, b).small, at(a, b).patients)}</td>
           ))}</tr>
         ))}</tbody>
       </table></div>
@@ -83,7 +90,8 @@ export function Transitions({ elements, moves = [] }) {
           <tr key={JSON.stringify(m.move)}>
             <td>{label(m.move[0])} → {label(m.move[1])}</td>
             {BANDS.map(([id]) => (
-              <td key={id} className="num" style={shade(m.gaps?.[id], m.patients)}>{m.gaps ? m.gaps[id] : 'Hidden'}</td>
+              <td key={id} className="num" style={m.small ? undefined : shade(m.gaps?.[id], m.patients)}>
+                {m.gaps ? num(m.small, m.gaps[id]) : 'Hidden'}</td>
             ))}
           </tr>
         ))}</tbody>
@@ -92,29 +100,32 @@ export function Transitions({ elements, moves = [] }) {
   );
 }
 
-export function SequenceView({ result: { elements, any, unordered, sets, paths, moves }, initial }) {
+export function SequenceView({ result: { open, elements, any, unordered, sets, paths, moves }, initial }) {
   const [chosen, setChosen] = useState(initial);
   const picked = paths?.shown.find((p) => JSON.stringify(p.of) === chosen);
   if (any === '<5') return <p>Fewer than 5 patients have any of these, so nothing is shown.</p>;
   const most = Math.max(1, ...sets.shown.map((s) => s.patients));
   return (
     <>
-      <p>{any} patients have at least one of these.</p>
+      <p>{num(false, any)} patients have at least one of these.</p>
+      {open && <p className="quiet">The bars, flow diagram and path share are left out while hidden values are shown.</p>}
       <h3>Overlap</h3>
       <p className="quiet">Each patient is in one row: exactly those elements and no other of the chosen ones.</p>
       {sets.shown.map((s) => (
-        <p key={s.of.join()}>{s.of.map((i) => name(elements[i])).join(' + ')}: {s.patients}<br />
-          <svg width="100%" height="8" aria-hidden="true" fill="currentColor">
+        <p key={s.of.join()}>{s.of.map((i) => name(elements[i])).join(' + ')}: {num(s.small, s.patients)}<br />
+          {!open && <svg width="100%" height="8" aria-hidden="true" fill="currentColor">
             <rect height="8" width={`${(100 * s.patients) / most}%`} />
-          </svg></p>
+          </svg>}</p>
       ))}
       {sets.hidden > 0 && <p className="quiet">{sets.hidden} small combinations are hidden.</p>}
       <h3>Order of first records</h3>
       <p className="warn">Order in the records is not cause. A step names the date kind used; different kinds may not
         compare well. "+" means the same day.</p>
-      <Sankey elements={elements} paths={paths.shown} picked={picked} />
-      <p className="quiet">Pick a path in the table to see its count and denominator.</p>
-      {picked && (
+      {!open && <>
+        <Sankey elements={elements} paths={paths.shown} picked={picked} />
+        <p className="quiet">Pick a path in the table to see its count and denominator.</p>
+      </>}
+      {!open && picked && (
         <p role="status">{picked.of.map((step) => stepText(step, elements)).join(' → ')}: {picked.patients} of the
           {' '}{any} patients with at least one of these ({Math.round((100 * picked.patients) / any)}%). The {any}
           {' '}include patients on other paths, in hidden small groups and with an unknown order.</p>
@@ -125,12 +136,12 @@ export function SequenceView({ result: { elements, any, unordered, sets, paths, 
           <tr key={JSON.stringify(p.of)}>
             <td><button type="button" aria-pressed={chosen === JSON.stringify(p.of)}
               onClick={() => setChosen(JSON.stringify(p.of))}>
-              {p.of.map((step) => stepText(step, elements)).join(' → ')}</button></td><td className="num">{p.patients}</td>
+              {p.of.map((step) => stepText(step, elements)).join(' → ')}</button></td><td className="num">{num(p.small, p.patients)}</td>
           </tr>
         ))}</tbody>
       </table></div>
       <Transitions elements={elements} moves={moves} />
-      <p className="quiet">Order unknown (no day-level date): {unordered ?? 'Hidden'}.
+      <p className="quiet">Order unknown (no day-level date): {unordered === null ? 'Hidden' : num(false, unordered)}.
         {paths.hidden > 0 && ` ${paths.hidden} small groups are hidden.`}</p>
     </>
   );
