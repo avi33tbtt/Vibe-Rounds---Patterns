@@ -541,3 +541,4 @@
 2026-12-24 P31.1b Seeded isolation forest over code sets; the planted odd patient scores highest. Tests, lint pass. Next: P31.2.
 2026-12-24 P31.2a Owner-only odd-records job: rare pair or set apart, small counts hidden, no score. Tests, lint pass. Next: P31.2b.
 2026-12-24 P31.2b Unusual records on Data quality; forest flags need top 5% too (0.6 alone flagged a third). Seen in a browser; lint, build pass. Next: P31.3.
+2026-12-24 P31.3a Ridge logistic regression by Newton steps; matches a two by two table. Tests, lint pass. Next: P31.3b.
