@@ -539,3 +539,4 @@
 2026-12-24 P30.5b Two aligned tracks under Similar, matched steps joined. Seen in a browser; lint, build pass. Next: P31.1.
 2026-12-24 P31.1a Pairs seen far less than their codes alone suggest, one per patient. Tests, lint pass. Next: P31.1b.
 2026-12-24 P31.1b Seeded isolation forest over code sets; the planted odd patient scores highest. Tests, lint pass. Next: P31.2.
+2026-12-24 P31.2a Owner-only odd-records job: rare pair or set apart, small counts hidden, no score. Tests, lint pass. Next: P31.2b.

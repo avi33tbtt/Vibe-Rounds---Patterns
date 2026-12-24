@@ -201,6 +201,15 @@ function viewRouter(db) {
     });
   });
 
+  // Starts the search for unusual records to check (row P31.2a).
+  router.post('/api/batches/:batch/odd-records', async (req, res) => {
+    const { batch } = req.params;
+    const { patients } = await countBatch(db, batch);
+    const job = await addJob(db, res.locals.user, 'odd-records', { batch, patients });
+    res.locals.auditDetail = { batch, job };
+    res.status(202).json({ job });
+  });
+
   // Starts the search for patients with a similar history, in this batch only.
   router.post('/api/batches/:batch/patients/:patient/similar', async (req, res) => {
     const { batch, patient } = req.params;

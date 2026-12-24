@@ -51,11 +51,13 @@ const testJob = {
   result: (soFar) => ({ counted: soFar }),
 };
 
+const { oddRecordsJob } = require('./odd-records.js');
+
 const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'population-burden': populationBurdenJob, 'population-labs': populationLabsJob, 'population-coverage': populationCoverageJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob,
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob, 'pattern-discover': patternDiscoverJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
-  method: methodJob,
+  method: methodJob, 'odd-records': oddRecordsJob,
   'research-feasibility': feasibilityJob, 'research-run': researchRunJob,
   'cohort-comparison': comparisonJob,
   'care-path': carePathJob,
