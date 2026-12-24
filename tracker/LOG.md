@@ -530,3 +530,4 @@
 2026-12-24 P29.5a groups method: clusters or topics, sizes, shares, stability; small ones hidden. Tests with DB, lint pass. Next: P29.5b.
 2026-12-24 P29.5b Patient groups on Mining: size bars, code heatmap, stability. Seen in a browser; tests, lint, build pass. Next: P30.1.
 2026-12-24 P30.1a TF-IDF cosine beside Jaccard in the similar job, with each shared code's part. Tests with DB, lint pass. Next: P30.1b.
+2026-12-24 P30.1b Weighted matches with contribution bars under Similar. Seen in a browser; lint, build pass. Next: P30.2.
