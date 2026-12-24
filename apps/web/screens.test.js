@@ -1420,6 +1420,17 @@ test('lab summary marks small counts that were asked for (row P21.12b)', async (
   assert.equal(html.match(/under 5, do not share/g).length, 4);
 });
 
+test('heatmaps mark and leave unshaded the small cells that were asked for (row P21.12d)', async () => {
+  const element = { system: 's', code: '1', meaning: 'Placeholder' };
+  const columns = { age: [{ name: 'under 40', patients: 9 }], sex: [{ name: 'female', patients: 9 }] };
+  const cells = (name) => [{ name, patients: 1, share: 1 / 9, small: true }];
+  const rows = [{ ...element, kind: 'diagnosis', age: cells('under 40'), sex: cells('female') }];
+  const conditions = { list: [{ ...element, patients: 1, small: true }], pairs: [[1]], years: { columns: ['2020'], rows: [[1]] } };
+  const html = await render('PopulationHeatmaps.jsx', 'HeatmapsView', { result: { columns, rows, conditions } });
+  assert.equal(html.match(/under 5, do not share/g).length, 5);
+  assert.ok(!/rgba/.test(html));
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });
