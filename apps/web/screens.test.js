@@ -1412,6 +1412,14 @@ test('overview marks small counts that were asked for, and copes with no spread 
   assert.match(html, /no spread for fewer than 5 patients/);
 });
 
+test('lab summary marks small counts that were asked for (row P21.12b)', async () => {
+  const row = { patients: 1, share: 1, small: true };
+  const tests = [{ system: 's', code: '1', meaning: 'Placeholder', unit: '%', patients: 1, small: true,
+    range: { judged: 1, small: true, above: row, below: { patients: 0, share: 0 } }, trends: [{ name: 'rising', patients: 1, small: true }] }];
+  const html = await render('PopulationLabs.jsx', 'LabSummaryView', { result: { tests } });
+  assert.equal(html.match(/under 5, do not share/g).length, 4);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });

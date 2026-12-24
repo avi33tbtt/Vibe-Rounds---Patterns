@@ -1,11 +1,10 @@
 import { ElementName } from './element-links.jsx';
+import { shown } from './PopulationPairs.jsx';
 
 const TRENDS = ['rising', 'falling', 'steady', 'swinging', 'too few dated results'];
-const share = (s) => (s.patients === null ? 'hidden' : `${s.patients} (${(s.share * 100).toFixed(1)}%)`);
-const trend = (rows, name) => {
-  const found = rows.find((r) => r.name === name);
-  return found ? found.patients ?? 'hidden' : 0;
-};
+const flagged = (row, value = row.patients) => shown(row.small, value ?? 'hidden', 'hidden');
+const share = (s) => flagged(s, s.patients === null ? null : `${s.patients} (${(s.share * 100).toFixed(1)}%)`);
+const trend = (rows, name) => flagged(rows.find((r) => r.name === name) ?? { patients: 0 });
 
 // Every numeric test, one row for each unit. Hidden counts stay hidden (ND-2).
 export function LabSummaryView({ result }) {
@@ -22,8 +21,8 @@ export function LabSummaryView({ result }) {
         <tbody>{tests.map((t) => (
           <tr key={`${t.system}|${t.code}|${t.unit}`}>
             <td><ElementName element={t} /><br /><small>{t.unit ?? 'no unit'}</small></td>
-            <td className="num">{t.patients}</td>
-            <td className="num">{t.range ? t.range.judged : 'hidden or none'}</td>
+            <td className="num">{flagged(t)}</td>
+            <td className="num">{t.range ? shown(t.range.small, t.range.judged, 'hidden') : 'hidden or none'}</td>
             <td className="num">{t.range ? share(t.range.above) : ''}</td>
             <td className="num">{t.range ? share(t.range.below) : ''}</td>
             {TRENDS.map((name) => <td key={name} className="num">{trend(t.trends, name)}</td>)}
