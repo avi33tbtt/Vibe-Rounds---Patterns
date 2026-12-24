@@ -209,6 +209,16 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(burden.combinations.map((c) => [c.elements.map((e) => e.code), c.patients, c.small]),
       [[['271737000', '59621000'], 1, true]]);
 
+    // Overview asked shown: the condition of one patient is listed, marked.
+    const over = await (await fetch(`${base}/api/batches/${crowd}/population/overview`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+    })).json();
+    await runOne(db);
+    const firstAges = (body) => body.byAge.conditions.map((c) => [c.code, c.patients, c.small]);
+    assert.deepEqual(firstAges((await json(`/api/jobs/${over.job}`)).result), [['59621000', 5, undefined]]);
+    const full = await json(`/api/batches/${crowd}/population/shown/${over.job}`);
+    assert.deepEqual(firstAges(full), [['59621000', 5, undefined], ['271737000', 1, true]]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

@@ -46,6 +46,34 @@ function overviewOf(state) {
   };
 }
 
+// The same overview for the owner who asked (ND-57): true counts, those of 1 to 4 marked. Held in memory only.
+// Spreads stay as they are: none under 5 patients, and no range under 10.
+const MOST_CONDITIONS = 20; // as in the masked view (ND-6)
+const mark = (row) => ({ ...row, ...(row.patients > 0 && row.patients < SMALL && { small: true }) });
+const openSplit = (counts) => Object.entries(counts).filter(([, n]) => n).map(([name, patients]) => mark({ name, patients }));
+const sum = (tally) => Object.values(tally).reduce((total, n) => total + n, 0);
+
+function openOverviewOf(state) {
+  const patients = sum(state.sex);
+  const ages = sum(state.ages);
+  const elements = state.elements ?? [];
+  const { bands, sexes } = agesOf(state, elements, openSplit);
+  const names = new Map(elements.map((e) => [JSON.stringify([e.system, e.code]), e.meaning]));
+  const conditions = Object.entries(state.firsts)
+    .sort(([x, a], [y, b]) => sum(b) - sum(a) || x.localeCompare(y)).slice(0, MOST_CONDITIONS)
+    .map(([key, counts]) => {
+      const [system, code] = JSON.parse(key);
+      return mark({ system, code, meaning: names.get(key) ?? null, patients: sum(counts),
+        bands: openSplit(Object.fromEntries(bands.map((name) => [name, counts[name] ?? 0]))) });
+    });
+  return {
+    ...mark({ patients }), records: state.records, first: state.first, last: state.last,
+    recordsPerPatient: spreadOf(state.perPatient), age: spreadOf(state.ages),
+    ageKnown: openSplit({ known: ages, unknown: patients - ages }), sex: openSplit(state.sex),
+    byAge: { bands, sexes, conditions },
+  };
+}
+
 const add = (tally, key) => { tally[key] = (tally[key] ?? 0) + 1; };
 
 // params: { batch, patients }. Only tallies are kept between chunks, and the stored result is masked (ND-2).
@@ -80,6 +108,7 @@ const populationOverviewJob = {
       ...(overview.patients !== '<5' && { byAge: agesOf(state, state.elements ?? [], splitOf) }),
     };
   },
+  shown: (state, p) => ({ batch: p.batch, ...openOverviewOf(state) }),
 };
 
 module.exports = { populationOverviewJob, overviewOf, splitOf };
