@@ -8,9 +8,10 @@ body { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.55 s
 .brand h1 { margin: 0; font-size: 1.4rem; } .brand h1 a { color: #fff; text-decoration: none; }
 .brand .who { margin-left: auto; }
 .brand button { background: #fff3; color: #fff; border: 0; border-radius: 20px; }
-.tabs { display: flex; gap: .15rem; overflow-x: auto; padding: 0 max(1rem, calc(50% - 36rem)); background: #e9eeeb; border-bottom: 1px solid var(--line); }
+.tabs { display: flex; flex-wrap: wrap; gap: .15rem; padding: 0 max(1rem, calc(50% - 36rem)); background: #e9eeeb; border-bottom: 1px solid var(--line); }
 .tabs a { padding: .8rem 1rem; color: var(--ink); text-decoration: none; white-space: nowrap; border-top: 3px solid transparent; margin: 0; }
 .tabs a[aria-current] { background: var(--card); border-top-color: var(--accent); }
+@media (max-width: 40rem) { .tabs { flex-wrap: nowrap; overflow-x: auto; } }
 main { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 3rem; }
 h1, h2, h3, .totals { line-height: 1.25; }
 h2 { font-size: 1.2rem; margin-top: 1.5rem; }
