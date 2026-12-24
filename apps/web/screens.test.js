@@ -1395,6 +1395,14 @@ test('data coverage marks a small gap that was asked for (row P21.11b)', async (
   assert.match(html, /data-masked="hidden"/);
 });
 
+test('disease burden marks small counts that were asked for, with no printed bar (row P21.11d)', async () => {
+  const element = { system: 's', code: '1', meaning: 'Placeholder' };
+  const result = { perPatient: [{ name: '2', patients: 1, small: true }], combinations: [{ elements: [element], patients: 1, small: true }] };
+  const html = await render('PopulationBurden.jsx', 'BurdenView', { result });
+  assert.equal(html.match(/under 5, do not share/g).length, 2);
+  assert.match(html, /<meter class="noprint"/);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });

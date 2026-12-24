@@ -68,7 +68,7 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
   };
   const tables = ({ conditions, treatments, observations }) => (
     <>
-      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below, on treatment pairs, data coverage and element detail, and each use is audited.'
+      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below, on treatment pairs, data coverage, disease burden and element detail, and each use is audited.'
         : 'Counts for groups of fewer than 5 patients are hidden.'}</p>
       <h2>Conditions</h2>
       <PopulationGroups groups={conditions} empty="No conditions recorded." />
@@ -84,11 +84,11 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
       <p><label>
         <input type="checkbox" checked={reveal} onChange={(e) => onReveal(e.target.checked)} /> Show hidden values
       </label></p>
-      {reveal && <p className="quiet">Disease burden, overview, lab summary, heatmaps and the views below element detail stay masked.</p>}
+      {reveal && <p className="quiet">Overview, lab summary, heatmaps and the views below element detail stay masked.</p>}
       {COUNTS.map(([title, name, label, Result]) => (
         <section key={name}>
           <h2>{title}</h2>
-          {reveal && name === 'coverage'
+          {reveal && ['coverage', 'burden'].includes(name)
             ? <ShownCount batch={batch} path={`population/${name}`} body={{ filter }} label={`${label} with hidden values`} Result={Result} />
             : <Count batch={batch} element={{}} extra={{ filter }} kind={`population/${name}`} label={label} Result={Result} />}
         </section>
