@@ -5,6 +5,7 @@ import { KINDS, MethodRun } from './method-job.jsx';
 import { CoxView } from './CoxView.jsx';
 import { CurveCompare } from './CurveCompare.jsx';
 import { Load } from './Load.jsx';
+import { PathwayMap } from './PathwayMap.jsx';
 import { PatientGroups } from './PatientGroups.jsx';
 import { SequenceView } from './SequenceView.jsx';
 
@@ -95,6 +96,7 @@ export default function Mining({ batch }) {
     <>
       <p className="quiet">Leads to check, never proof, cause or advice. Small groups stay hidden.</p>
       <Sequences batch={batch} />
+      <PathwayMap batch={batch} />
       <PatientGroups batch={batch} />
       <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <><Curves batch={batch} elements={elements} /><CoxModel batch={batch} elements={elements} /></>}</Load>
     </>
