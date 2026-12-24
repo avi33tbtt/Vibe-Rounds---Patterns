@@ -489,3 +489,4 @@
 2026-12-24 P25.7 API: run a track through existing jobs, masked only. New and tracker tests, lint pass. Next: P25.8.
 2026-12-24 P25.8 Web: Explore part with track cards, More, run and scope; masked, no show-hidden switch yet. Tests, lint, build pass. Next: P21.13i.
 2026-12-24 P21.13i API: medication journey can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13j.
+2026-12-24 P21.13j Web: medication journey follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13k.

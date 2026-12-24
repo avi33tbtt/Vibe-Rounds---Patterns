@@ -84,3 +84,4 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
 .trend .mark text { font-size: 12px; fill: var(--warn); }
 .decisions > li { border-left: 4px solid var(--warn); padding-left: .6rem; margin-bottom: .5rem; }
 .kind { border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; }
+@media print { .no-print { display: none; } }

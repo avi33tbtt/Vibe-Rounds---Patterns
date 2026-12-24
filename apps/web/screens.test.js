@@ -406,6 +406,14 @@ test('recurrence shows hidden rows and does not read one day as no return', asyn
   assert.match(html, /not\s+proof it did not come back/);
 });
 
+test('an asked medication journey marks small counts and keeps small rows off paper', async () => {
+  const m = { system: 's', code: 'a', meaning: 'Planted', kind: 'effective' };
+  const result = { any: 2, unordered: 0, hidden: 0, paths: [{ first: [m], next: null, patients: 2, gaps: null }] };
+  const html = await render('Journeys.jsx', 'JourneyView', { result });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /<tr class="no-print">/);
+});
+
 test('repeat encounters shows hidden bands and does not read none recorded as none', async () => {
   const bands = { none: null, one: 7, few: 8, several: null, many: null };
   const html = await render('Journeys.jsx', 'EncounterView', { result: { total: 23, bands } });

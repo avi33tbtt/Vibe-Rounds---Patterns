@@ -14,18 +14,19 @@ import ElementDetail, { ShownCount } from './ElementDetail.jsx';
 import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
 
-// Repeat encounters, with small counts shown on request (ND-57). Off again after a reload or a new filter.
-function Encounters({ batch, filter }) {
+// One count with small numbers shown on request (ND-57). Off again after a reload or a new filter.
+function Switched({ batch, filter, path, name, Result }) {
   const [reveal, setReveal] = useState(false);
+  const label = `Show ${name}`;
   return (
     <>
       <p><label><input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden
-        values in repeat encounters</label></p>
+        values in {name}</label></p>
       {reveal ? <>
-        <p className="quiet">Small counts are shown in repeat encounters, and each use is audited.</p>
-        <ShownCount key={JSON.stringify(filter)} batch={batch} path="encounters" body={{ filter }}
-          label="Show repeat encounters with hidden values" Result={EncounterView} />
-      </> : <Count batch={batch} element={{}} extra={{ filter }} kind="encounters" label="Show repeat encounters" Result={EncounterView} />}
+        <p className="quiet">Small counts are shown in {name}, and each use is audited.</p>
+        <ShownCount key={JSON.stringify(filter)} batch={batch} path={path} body={{ filter }}
+          label={`${label} with hidden values`} Result={Result} />
+      </> : <Count batch={batch} element={{}} extra={{ filter }} kind={path} label={label} Result={Result} />}
     </>
   );
 }
@@ -39,9 +40,9 @@ export function BatchViews({ batch, elements, filter }) {
       {filter ? <p className="quiet">Shown for the whole batch only. Clear the filter to see it.</p>
         : <Treemap elements={named} />}
       <h2>Medication journey</h2>
-      <Count batch={batch} element={{}} extra={{ filter }} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
+      <Switched batch={batch} filter={filter} path="medication-journey" name="medication journey" Result={JourneyView} />
       <h2>Repeat encounters</h2>
-      <Encounters batch={batch} filter={filter} />
+      <Switched batch={batch} filter={filter} path="encounters" name="repeat encounters" Result={EncounterView} />
     </>
   );
 }

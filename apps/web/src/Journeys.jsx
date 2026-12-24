@@ -10,21 +10,23 @@ const NONE = 'No new medication recorded';
 // The first medication recorded and the next new one. The flow is drawn from the shown rows only.
 export function JourneyView({ result: { any, paths, unordered, hidden } }) {
   if (any === '<5') return <p>Fewer than 5 patients have a medication record, so nothing is shown.</p>;
+  // Asked shown (ND-57): a result with any count of 1 to 4 is marked, and its flow and small rows do not print.
+  const tiny = small(any) || paths.some((p) => small(p.patients) || Object.values(p.gaps ?? {}).some(small));
   // The flow diagram refers to elements by position.
   const elements = [];
   const at = (m) => ({ element: elements.push({ meaning: m.meaning ?? codeText(m) }) - 1, kind: m.kind });
   const flows = paths.map((p) => ({ of: [p.first, p.next].filter(Boolean).map((step) => step.map(at)), patients: p.patients }));
   return (
     <>
-      <p>{any} patients have a medication record.</p>
+      <p>{shown(small(any), any, '<5')} patients have a medication record.</p>
       <p className="warn">The first record here may not be the first treatment ever, and a new medication is not proof
         of a switch or a stop. No new one recorded is not proof of none. Order is not cause.</p>
-      <Sankey elements={elements} paths={flows} />
+      <div className={tiny ? 'no-print' : undefined}><Sankey elements={elements} paths={flows} /></div>
       <div className="scroll"><table>
         <thead><tr><th>First recorded</th><th>Next new</th><th className="num">Patients</th>
           {BANDS.map(([id, text]) => <th key={id} className="num">{text}</th>)}</tr></thead>
         <tbody>{paths.map((p) => (
-          <tr key={JSON.stringify([p.first, p.next])}>
+          <tr key={JSON.stringify([p.first, p.next])} className={small(p.patients) ? 'no-print' : undefined}>
             <td>{stepText(p.first)}</td>
             <td>{p.next ? stepText(p.next) : NONE}
               {/* One link for each first and next medication of the row; a shown row has 5 patients or more. */}
@@ -34,8 +36,9 @@ export function JourneyView({ result: { any, paths, unordered, hidden } }) {
                     ? `Investigate ${from.meaning ?? codeText(from)}, then ${to.meaning ?? codeText(to)}` : 'Investigate'} />
                 </div>
               )))}
-            </td><td className="num">{p.patients}</td>
-            {BANDS.map(([id]) => <td key={id} className="num">{p.next ? p.gaps?.[id] ?? 'Hidden' : '–'}</td>)}
+            </td><td className="num">{shown(small(p.patients), p.patients, 'Hidden')}</td>
+            {BANDS.map(([id]) => <td key={id} className="num">{p.next
+              ? shown(small(p.gaps?.[id]), p.gaps?.[id] ?? 'Hidden', 'Hidden') : '–'}</td>)}
           </tr>
         ))}</tbody>
       </table></div>
