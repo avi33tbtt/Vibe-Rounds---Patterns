@@ -510,3 +510,4 @@
 2026-12-24 P26.4a method_run table and store, removed with batch. Tests with DB, lint pass. Next: P26.4b.
 2026-12-24 P26.4b One method job and routes, owner-only, audited, runs saved. Tests with DB, lint pass. Next: P21.15.
 2026-12-24 P27.1 PrefixSpan with least, length and gap limits; same day has no order. Tests, lint pass. Next: P27.2.
+2026-12-24 P27.2 Share, base rate and reverse count per order, small parts hidden; planted order recovered. Tests, lint pass. Next: P27.3.
