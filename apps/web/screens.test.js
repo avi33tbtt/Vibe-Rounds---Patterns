@@ -411,6 +411,10 @@ test('repeat encounters shows hidden bands and does not read none recorded as no
   const html = await render('Journeys.jsx', 'EncounterView', { result: { total: 23, bands } });
   assert.match(html, /Hidden/);
   assert.match(html, /is not proof of none/);
+  const open = { none: 2, one: 7, few: 8, several: 6, many: 0 };
+  const asked = await render('Journeys.jsx', 'EncounterView', { result: { total: 23, bands: open } });
+  assert.match(asked, /under 5, do not share/);
+  assert.match(asked, /data-masked="Hidden"/);
 });
 
 test('communities name the bridge, say how many pairs were looked at and that it is not cause', async () => {

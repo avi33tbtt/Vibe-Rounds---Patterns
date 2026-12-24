@@ -14,6 +14,22 @@ import ElementDetail, { ShownCount } from './ElementDetail.jsx';
 import { Treemap } from './Treemap.jsx';
 import { EncounterView, JourneyView } from './Journeys.jsx';
 
+// Repeat encounters, with small counts shown on request (ND-57). Off again after a reload or a new filter.
+function Encounters({ batch, filter }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label><input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden
+        values in repeat encounters</label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in repeat encounters, and each use is audited.</p>
+        <ShownCount key={JSON.stringify(filter)} batch={batch} path="encounters" body={{ filter }}
+          label="Show repeat encounters with hidden values" Result={EncounterView} />
+      </> : <Count batch={batch} element={{}} extra={{ filter }} kind="encounters" label="Show repeat encounters" Result={EncounterView} />}
+    </>
+  );
+}
+
 // Views over every patient in the batch, whatever element is being investigated (ND-40).
 export function BatchViews({ batch, elements, filter }) {
   const named = elements.filter((e) => e.identified);
@@ -25,7 +41,7 @@ export function BatchViews({ batch, elements, filter }) {
       <h2>Medication journey</h2>
       <Count batch={batch} element={{}} extra={{ filter }} kind="medication-journey" label="Show medication journey" Result={JourneyView} />
       <h2>Repeat encounters</h2>
-      <Count batch={batch} element={{}} extra={{ filter }} kind="encounters" label="Show repeat encounters" Result={EncounterView} />
+      <Encounters batch={batch} filter={filter} />
     </>
   );
 }

@@ -479,3 +479,4 @@
 2026-12-24 P24.5 Web: feature matrix, similarity sort, trace a feature or order. New and tracker tests, lint, build pass. Next: P24.6.
 2026-12-24 P24.6 Chat on compared patients as P1, P2, API and web. New and tracker tests, lint, build pass. Next: P21.13g.
 2026-12-24 P21.13g API: encounters can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13h.
+2026-12-24 P21.13h Web: repeat encounters follow their own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13i.
