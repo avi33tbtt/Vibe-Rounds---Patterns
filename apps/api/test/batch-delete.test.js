@@ -6,6 +6,7 @@ const pg = require('pg');
 const { loadMigrations, migrate } = require('../../../db/migrate.js');
 const { createApp } = require('../src/app.js');
 const { runOne } = require('../src/runner.js');
+const { saveRun, listRuns } = require('../src/method-store.js');
 
 const url = process.env.TEST_DATABASE_URL;
 const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
@@ -50,12 +51,18 @@ test('source names are kept, old ones backfilled, and a batch is deleted only af
       { name: 'gone', patients: 1, records: 2, evidenceKept: 0 });
     const links = async () => (await db.query('SELECT count(*)::int AS n FROM record_link')).rows[0].n;
     assert.equal(await links(), 1);
+    const run = { batch, owner: 'tester', method: 'm', version: 1, settings: { least: 5 }, seed: 1, result: {}, job: 999 };
+    await saveRun(db, run);
+    await saveRun(db, run);
+    assert.equal((await listRuns(db, batch, 'tester', 'm')).length, 1);
+    assert.equal((await listRuns(db, batch, 'other', 'm')).length, 0);
     assert.equal((await call(`/api/batches/${batch}/delete`, { confirm: 'wrong' })).status, 400);
     assert.equal((await call(`/api/batches/${batch}/delete`, { confirm: 'gone' })).status, 200);
     assert.deepEqual((await (await call('/api/batches')).json()).batches, []);
     const left = await db.query("SELECT to_regclass('fhir_patient_gone') AS t, (SELECT count(*)::int FROM element_record) AS n");
     assert.deepEqual(left.rows[0], { t: null, n: 0 });
     assert.equal(await links(), 0);
+    assert.equal((await listRuns(db, batch, 'tester', 'm')).length, 0);
     const { rows: [tomb] } = await db.query('SELECT name, state, deleted_by FROM batch WHERE id = $1', [batch]);
     assert.deepEqual(tomb, { name: 'gone', state: 'deleted', deleted_by: 'tester' });
     // The name is free again.

@@ -45,6 +45,8 @@ function deleteRouter(db) {
     await db.query('DELETE FROM record_link WHERE batch_id = $1', [batch.id]);
     await db.query('DELETE FROM encounter_record WHERE batch_id = $1', [batch.id]);
     await db.query('DELETE FROM patient_journey WHERE batch_id = $1', [batch.id]);
+    await db.query('DELETE FROM method_run WHERE batch_id = $1', [batch.id]);
+    await db.query('DELETE FROM method_run WHERE batch_id = $1', [batch.id]);
     await db.query(`DELETE FROM job WHERE params->>'batch' = $1`, [String(batch.id)]);
     await db.query(
       `UPDATE batch SET state = 'deleted', suffix = 'deleted_' || id, upload = NULL,

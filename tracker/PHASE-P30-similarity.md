@@ -1,6 +1,6 @@
 # Phase P30: Similarity and pathways
 
-Goal: compare patients and paths (`plan/24-ml-time.md`, `plan/25-ml-sets.md`). Locked: the owner says "start phase P30".
+Goal: compare patients and paths (`plan/24-ml-time.md`, `plan/25-ml-sets.md`). Started by the owner 2026-12-25.
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
