@@ -24,8 +24,10 @@ function addRecurrence(counts, byPatient) {
 }
 
 // Groups of 1 to 4 are hidden; if the hidden add up to under 5, the next smallest goes too (ND-2).
-function finishRecurrence(counts) {
+// open: nothing hidden, for the owner who asked (ND-57).
+function finishRecurrence(counts, open = false) {
   const total = STATES.reduce((n, s) => n + counts[s], 0);
+  if (open) return { total, states: { ...counts } };
   if (total < 5) return { total: '<5', states: null };
   const order = STATES.filter((s) => counts[s]).sort((a, b) => counts[a] - counts[b]);
   let cut = order.filter((s) => counts[s] < 5).length;

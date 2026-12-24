@@ -338,12 +338,15 @@ const recurrenceJob = {
     addRecurrence(state.counts, await readDays(db, p, index * PER_CHUNK, PER_CHUNK));
     return state;
   },
-  result: (state, p) => ({
-    batch: p.batch,
-    element: { system: p.system, code: p.code, meaning: state.meaning },
-    ...finishRecurrence(state.counts),
-  }),
+  result: (state, p) => recurrenceOf(state, p),
+  shown: (state, p) => recurrenceOf(state, p, true),
 };
+
+const recurrenceOf = (state, p, open) => ({
+  batch: p.batch,
+  element: { system: p.system, code: p.code, meaning: state.meaning },
+  ...finishRecurrence(state.counts, open),
+});
 
 // Encounters per patient across the batch, among patients with any element record. params: { batch, patients }.
 const encounterJob = {
