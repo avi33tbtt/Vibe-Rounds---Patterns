@@ -74,16 +74,17 @@ export default function JourneyStory({ batch, patient }) {
   useEffect(() => { load(); }, [load]);
   const make = (only) => {
     setError(undefined);
-    setMissing([]);
-    setJob({});
-    call(path, { confirm: true, ...(only && { only }) }).then((r) => setJob({ id: r.job }), fail);
+    if (!only) setMissing([]);
+    setJob({ only });
+    call(path, { confirm: true, ...(only && { only }) }).then((r) => setJob({ id: r.job, only }), fail);
   };
   // Asks about the job once a second.
   useEffect(() => {
     if (!job?.id) return undefined;
     const timer = window.setTimeout(() => call(`/api/jobs/${job.id}`).then((next) => {
       if (next.state === 'queued' || next.state === 'running') return setJob({ ...job, done: next.progress, total: next.total });
-      setMissing(next.result?.failed ?? []);
+      // Retrying one section leaves the other failed ones listed.
+      if (next.result) setMissing((m) => [...m.filter((name) => job.only && name !== job.only), ...next.result.failed]);
       if (!next.result?.ok) setError(next.result?.error ?? 'The request did not finish. Nothing was changed');
       setJob(undefined);
       return load();

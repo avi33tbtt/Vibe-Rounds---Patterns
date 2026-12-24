@@ -41,3 +41,19 @@ test('a journey is made section by section, saved without the refused one, read 
     assert.equal((await request(path, undefined, 'DELETE')).status, 200);
     assert.equal((await (await request(path)).json()).journey, null);
   }));
+
+test('a passing failure is tried once more after a pause, then the next section is still made', { skip },
+  () => withFixture('journey_retry_test', async ({ db, batch, request }) => {
+    const path = `/api/batches/${batch}/patients/SYN-001/journey`;
+    await request('/api/ai/settings', { enabled: true, apiKey: 'sk-test-0123456789', model: 'a/b-model' });
+    const { job } = await (await request(path, { confirm: true })).json();
+    const answer = fake([]);
+    const waits = [];
+    let calls = 0;
+    // The first call is rate limited once; the second section is rate limited both times.
+    const busy = async (url, options) => ([1, 3, 4].includes(++calls) ? { ok: false, status: 429 } : answer(url, options));
+    await runOne(db, { 'ai-journey': journeyBuildJob(busy, async (ms) => { waits.push(ms); }) });
+    const { result } = await (await request(`/api/jobs/${job}`)).json();
+    assert.deepEqual(result, { ok: true, failed: ['diagnoses', 'labs'], error: null });
+    assert.deepEqual(waits, [20_000, 20_000]);
+  }));

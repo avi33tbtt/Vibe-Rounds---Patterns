@@ -501,3 +501,4 @@
 2026-12-24 P21.14d Web: strata has its own Show hidden values switch, small rows marked. Tests, lint, build pass. Next: P21.14e.
 2026-12-24 P21.14e API: stability can be asked shown, read once; stored result stays masked, least 40 a side stays. Tests with DB, lint pass. Next: P21.14f.
 2026-12-24 P21.14f Web: stability has its own Show hidden values switch, small results marked. Tests, lint, build pass. Next: P21.14g.
+2026-12-25 Journey: one pause and retry per section after a passing call failure; retrying one section keeps the other retry buttons. Tests, lint, build pass.

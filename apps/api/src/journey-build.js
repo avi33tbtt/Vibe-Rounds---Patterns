@@ -1,6 +1,7 @@
 // Make, read and delete a model-made patient journey (plan section 24, ND-59, ND-61). One job, one chunk
 // per section. The job row holds only which sections failed, never the text.
 const express = require('express');
+const { setTimeout: sleep } = require('node:timers/promises');
 const { SECTIONS, checkSection, promptFor, storyPayload } = require('../../../packages/core/journey/story.js');
 const { linksOfJourney } = require('../../../packages/core/journey/links.js');
 const { askModel } = require('./ai-provider.js');
@@ -38,26 +39,35 @@ async function readReasons(db, batch, patient) {
   }));
 }
 
-// One section: a call, and one stricter call when the reply is refused. null when it could not be made.
-async function ask(name, plan, settings, record, fetchImpl) {
-  for (const again of [false, true]) {
+// A rate limit or a short outage gets one more try after this wait. A chunk stays well within the stale limit.
+const PAUSE_MS = 20_000;
+
+// One section: a call, one stricter call when the reply is refused, and one repeat after a passing failure.
+async function ask(name, plan, settings, record, fetchImpl, pause) {
+  let again = false;
+  let waited = false;
+  for (;;) {
     await record(`sending ${name}`, 102);
     let text;
     try {
       text = await askModel(settings, { system: promptFor(name, again), user: JSON.stringify(plan.payload), maxTokens: 6000 }, fetchImpl);
     } catch (error) {
       await record(`${name}: call failed`, 502);
-      return { error: error.message, stop: !error.retry };
+      if (!error.retry || waited) return { error: error.message, stop: !error.retry };
+      waited = true;
+      await pause(PAUSE_MS);
+      continue;
     }
     const data = checkSection(name, text, plan.payload.events);
     await record(`${name}: ${data ? 'reply accepted' : 'reply refused'}`, data ? 200 : 502);
     if (data) return { data };
+    if (again) return { error: 'The reply was refused twice' };
+    again = true;
   }
-  return { error: 'The reply was refused twice' };
 }
 
 // params: { batch, patient, user, names }.
-const journeyBuildJob = (fetchImpl) => ({
+const journeyBuildJob = (fetchImpl, pause = sleep) => ({
   total: (p) => p.names.length,
   chunk: async (i, p, soFar, db) => {
     const state = soFar ?? { sections: {}, failed: [], error: null, hash: null };
@@ -72,7 +82,7 @@ const journeyBuildJob = (fetchImpl) => ({
       // Written down before it is made: no line, no call.
       const record = (outcome, status) => writeAudit(db, { user: p.user, method: 'CALL', route: 'ai-journey',
         status, address: null, detail: { batch: p.batch, patient: p.patient, provider, model, outcome } });
-      const reply = await ask(p.names[i], plan, settings, record, fetchImpl);
+      const reply = await ask(p.names[i], plan, settings, record, fetchImpl, pause);
       if (reply.data) state.sections[p.names[i]] = reply.data;
       else state.failed.push(p.names[i]);
       if (reply.stop) state.error = reply.error;
