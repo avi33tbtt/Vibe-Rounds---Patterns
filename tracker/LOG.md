@@ -443,3 +443,4 @@
 2026-12-24 P21.12b Web: lab summary follows Show hidden values, small counts marked. Tests, lint, build pass. Next: P21.12c.
 2026-12-24 P21.12c API: heatmaps can be asked shown, rare elements listed, read once. View-route test, lint pass. Next: P21.12d.
 2026-12-24 P21.12d Web: heatmaps follow Show hidden values, small cells marked and unshaded. Tests, lint, build pass. Next: P21.12e.
+2026-12-24 P21.12e API: lab detail can be asked shown, small units and flags marked; percentiles stay hidden under 5. Test, lint pass. Next: P21.12f.

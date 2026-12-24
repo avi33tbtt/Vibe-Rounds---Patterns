@@ -103,6 +103,14 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const detail = (await (await call(`/api/jobs/${lab.job}`)).json()).result;
     assert.deepEqual([detail.units.map((u) => [u.unit, u.patients, u.records]), detail.sameName], [[['mg', 12, 18]], []]);
 
+    // Asked shown (ND-57): the stored result carries no shown part, and it is read once.
+    const labAsk = await (await call(`/api/batches/${batch}/lab-detail`, { system: 's', code: 'L', reveal: true })).json();
+    await runOne(db);
+    assert.deepEqual((await (await call(`/api/jobs/${labAsk.job}`)).json()).result, detail);
+    const labFull = await (await call(`/api/batches/${batch}/population/shown/${labAsk.job}`)).json();
+    assert.deepEqual(labFull.units.map((u) => [u.unit, u.patients, u.records, Array.isArray(u.flags)]), [['mg', 12, 18, true]]);
+    assert.equal((await call(`/api/batches/${batch}/population/shown/${labAsk.job}`)).status, 404);
+
     const again = await (await call(`/api/batches/${batch}/recurrence`, { system: 's', code: 'L' })).json();
     await runOne(db);
     const recurred = (await (await call(`/api/jobs/${again.job}`)).json()).result;

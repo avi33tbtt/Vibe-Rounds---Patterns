@@ -686,8 +686,9 @@ function viewRouter(db) {
       const known = (await readElements(db, batch)).some((e) => e.identified && e.system === system && e.code === code);
       if (!known) return void res.status(404).json({ error: 'No named element with that code in this batch' });
       const { patients } = await countBatch(db, batch);
-      const job = await addJob(db, res.locals.user, kind, { batch, patients, system, code });
-      res.locals.auditDetail = { batch, job };
+      const reveal = kind === 'lab-detail' && req.body.reveal === true; // small groups shown (ND-57)
+      const job = await addJob(db, res.locals.user, kind, { batch, patients, system, code, ...(reveal && { reveal }) });
+      res.locals.auditDetail = { batch, job, ...(reveal && { reveal }) };
       res.status(202).json({ job });
     });
   }

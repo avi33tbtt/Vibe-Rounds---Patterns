@@ -1,7 +1,32 @@
 const { startLabGroups, addLabGroups, finishLabGroups } = require('../../../packages/core/labs/groups.js');
 const { labDetail } = require('../../../packages/core/labs/detail.js');
+const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
 const { readElements } = require('./elements.js');
+
+const SMALL = 5;
+const mark = (row) => ({ ...row, ...(row.patients > 0 && row.patients < SMALL && { small: true }) });
+const patientsIn = (rows) => new Set(rows.map((r) => r.patient)).size;
+
+// Counts and flags for the owner who asked (ND-57), those of 1 to 4 patients marked. Percentiles are values, not
+// counts, so they stay hidden under 5 patients.
+function openUnits(records) {
+  const masked = new Map(labDetail(records).map((u) => [u.unit, u]));
+  return [...masked.values()].map(({ unit, spread }) => {
+    const rows = records.filter((r) => (r.unit ?? null) === unit);
+    const flags = Map.groupBy(rows, (r) => {
+      const { source, flag } = flagOf(r.value, r.unit, r.flag ?? {});
+      return JSON.stringify([source, flag]);
+    });
+    return mark({
+      unit, patients: patientsIn(rows), records: rows.length, spread,
+      flags: [...flags].sort(([a], [b]) => a.localeCompare(b)).map(([id, found]) => {
+        const [source, flag] = JSON.parse(id);
+        return mark({ source, flag, records: found.length, patients: patientsIn(found) });
+      }),
+    });
+  });
+}
 
 // One lab element across a batch. params: { batch, system, code }. Exact repeats count once. The stored
 // result is already masked (ND-2). "sameName" lists other lab codes with the same name, a possible mismatch.
@@ -23,9 +48,15 @@ const labDetailJob = {
       element: { system: p.system, code: p.code, meaning: mine?.meaning ?? null },
       units: labDetail(rows),
       sameName: labs.filter(same).map((e) => ({ system: e.system, code: e.code, patients: maskSmall(e).patients })),
+      // In memory only: result() leaves it out, so it is never stored.
+      ...(p.reveal && { open: {
+        units: openUnits(rows),
+        sameName: labs.filter(same).map((e) => mark({ system: e.system, code: e.code, patients: e.patients })),
+      } }),
     };
   },
-  result: (state) => state,
+  result: ({ open: _open, ...masked }) => masked,
+  shown: ({ open, ...masked }) => ({ ...masked, ...open }),
 };
 
 const PER_CHUNK = 50;
