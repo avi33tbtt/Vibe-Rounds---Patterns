@@ -4,7 +4,6 @@ Plan: `plan/20-journey-story.md`. New files are `journey-*`. Each row adds its o
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P23.4 | Migration and store: saved journey, stale hash, delete, batch delete | S | P23.1 | §24 | TODO |
 | P23.5 | API: create journey as a chunked job; read, list, delete | S | P23.3, P23.4 | §24 | TODO |
 | P23.6 | Web: create, progress, case frame and diagnoses with source records | S | P23.5, P22.3 | §24 | TODO |
 | P23.7 | Web: medicine and diagnosis connection chart with table | S | P23.6 | §24 | TODO |
