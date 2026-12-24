@@ -1,5 +1,5 @@
 // Disease burden of one batch (row P15.2). params: { batch, patients }.
-const { startBurden, addBurden, burdenOf } = require('../../../packages/core/population/burden.js');
+const { startBurden, addBurden, burdenOf, SIZES } = require('../../../packages/core/population/burden.js');
 const { readElements } = require('./elements.js');
 const { splitOf } = require('./population-overview.js');
 
@@ -8,6 +8,18 @@ const { sliceOf } = require('./population-slice.js');
 const PER_CHUNK = 50;
 const SMALL = 5;
 const keyOf = (system, code) => JSON.stringify([system, code]);
+
+const MOST = 15; // combinations listed, as in the masked view (ND-6)
+
+// The same burden for the owner who asked (ND-57): true counts, those of 1 to 4 marked. Held in memory only.
+function openBurdenOf({ sizes, sets, names }) {
+  const mark = (row) => ({ ...row, ...(row.patients > 0 && row.patients < SMALL && { small: true }) });
+  return {
+    perPatient: SIZES.map((name) => mark({ name, patients: sizes[name] ?? 0 })).filter((row) => row.patients),
+    combinations: Object.entries(sets).sort(([x, m], [y, n]) => n - m || x.localeCompare(y)).slice(0, MOST)
+      .map(([set, patients]) => mark({ elements: JSON.parse(set).map((key) => names[key]), patients })),
+  };
+}
 
 // Only tallies are kept between chunks, and the stored result is masked (ND-2).
 const populationBurdenJob = {
@@ -35,6 +47,7 @@ const populationBurdenJob = {
       combinations: combinations.map(({ keys, patients }) => ({ elements: keys.map((key) => state.names[key]), patients })),
     };
   },
+  shown: (state, p) => ({ batch: p.batch, ...openBurdenOf(state) }),
 };
 
 module.exports = { populationBurdenJob };

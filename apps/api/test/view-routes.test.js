@@ -198,6 +198,17 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(labGap(await json(`/api/batches/${crowd}/population/shown/${gaps.job}`)),
       { name: 'No numeric lab or observation result', patients: 4, small: true });
 
+    // Burden asked shown: the one patient with two conditions is listed, marked.
+    const load = await (await fetch(`${base}/api/batches/${crowd}/population/burden`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+    })).json();
+    await runOne(db);
+    assert.deepEqual((await json(`/api/jobs/${load.job}`)).result.combinations, []);
+    const burden = await json(`/api/batches/${crowd}/population/shown/${load.job}`);
+    assert.deepEqual(burden.perPatient, [{ name: '1', patients: 4, small: true }, { name: '2', patients: 1, small: true }]);
+    assert.deepEqual(burden.combinations.map((c) => [c.elements.map((e) => e.code), c.patients, c.small]),
+      [[['271737000', '59621000'], 1, true]]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
