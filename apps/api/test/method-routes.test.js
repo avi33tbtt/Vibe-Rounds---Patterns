@@ -43,6 +43,15 @@ test('methods run as owner-only jobs on the planted cohort and are saved', { ski
     const { runs } = await (await call(`${path}/runs`)).json();
     assert.equal(runs.length, 1);
     assert.deepEqual(runs[0].result, result);
+
+    const orders = `/api/batches/${batch}/methods/sequences`;
+    assert.equal((await call(orders, { least: 2 })).status, 400);
+    const asked = await (await call(orders, { least: 10, maxLength: 2 })).json();
+    await runOne(db);
+    const found = (await (await call(`/api/jobs/${asked.job}`)).json()).result;
+    assert.ok(found.rows.some((r) => r.steps.map((s) => s.name).join() === 'Planted A,Planted B'));
+    assert.ok(found.rows.every((r) => r.patients >= 10));
+    assert.ok(!JSON.stringify(found).includes('PLANT-'));
   } finally {
     server.close();
     await db.query(`DROP SCHEMA ${schema} CASCADE`);
