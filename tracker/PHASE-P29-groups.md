@@ -4,5 +4,3 @@ Goal: profiles and better link ranking (`plan/25-ml-sets.md`). Started by the ow
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P29.5 | Patient groups screen: code heatmap, size bars, stability | M | P29.3, P26.4 | §29 | SPLIT |
-| P29.5b | Web: Patient groups on Mining, heatmap, size bars, stability | S | P29.5a | §29 | TODO |
