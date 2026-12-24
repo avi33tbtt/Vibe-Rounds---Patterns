@@ -134,7 +134,7 @@ async function listPatients(db, batchId, { offset = 0, limit = 200 } = {}) {
 // One patient's data points, for views that work point by point.
 async function readPoints(db, batchId, patient, resourceType = null) {
   const { rows } = await db.query(
-    `${POINTS} SELECT resource_type, system, code, time_kind, time_start, time_end, content, flag
+    `${POINTS} SELECT resource_type, system, code, time_kind, time_start, time_end, content, flag, copies::int AS copies
      FROM point WHERE $3::text IS NULL OR resource_type = $3
      ORDER BY system, code, time_start NULLS LAST, content::text`,
     [batchId, patient, resourceType]);

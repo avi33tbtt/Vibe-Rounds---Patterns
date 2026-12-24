@@ -28,6 +28,7 @@ const { researchRunJob } = require('./research-run.js');
 const { surveillanceJob } = require('./surveillance.js');
 const { similarGroupJob } = require('./similar-group.js');
 const { journeyBuildJob } = require('./journey-build.js');
+const { journeyChecksJob } = require('./journey-checks.js');
 const { journeyChatJob } = require('./journey-chat.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 const { hold } = require('./reveal-hold.js');
@@ -64,6 +65,7 @@ const handlers = {
   'ai-summary': aiSummaryJob(),
   'ai-journey': journeyBuildJob(),
   'ai-journey-chat': journeyChatJob(),
+  'journey-checks': journeyChecksJob,
 };
 
 // Runs one queued job to its end. False if there was none.
