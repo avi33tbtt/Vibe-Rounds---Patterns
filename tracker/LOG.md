@@ -455,3 +455,4 @@
 2026-12-24 P21.13d Web: before and after follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13e.
 2026-12-24 P21.13e API: recorded again can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13f.
 2026-12-24 P21.13e Fix: first commit lacked the route flag and tests; both added. Tests with DB, lint pass. Next: P21.13f.
+2026-12-24 P21.13f Web: recorded again follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13g.

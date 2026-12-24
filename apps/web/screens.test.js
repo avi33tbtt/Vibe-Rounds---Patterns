@@ -1483,3 +1483,10 @@ test('before and after marks small parts that were asked for, and prints the who
   assert.equal(html.match(/under 5, do not share/g).length, 2);
   assert.equal(html.match(/data-masked="Hidden"/g).length, 6);
 });
+
+test('recorded again marks small counts that were asked for (row P21.13f)', async () => {
+  const states = { within365: 2, later: 0, closeOnly: 0, oneDay: 10, unknown: 0 };
+  const html = await render('Journeys.jsx', 'RecurrenceView', { result: { total: 12, states } });
+  assert.equal(html.match(/under 5, do not share/g).length, 1);
+  assert.equal(html.match(/data-masked="Hidden"/g).length, 5);
+});

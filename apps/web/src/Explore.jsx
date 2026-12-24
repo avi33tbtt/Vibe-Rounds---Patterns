@@ -545,6 +545,23 @@ function TimeOrder({ batch, element }) {
   );
 }
 
+// Recorded again, with small groups shown on request (ND-57).
+function Again({ batch, element }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in recorded again only, and each use is audited.</p>
+        <ShownCount batch={batch} path="recurrence" body={side(element)} label="Show recurrence with hidden values"
+          Result={RecurrenceView} />
+      </> : <Count batch={batch} element={element} kind="recurrence" label="Show recurrence" Result={RecurrenceView} />}
+    </>
+  );
+}
+
 // The lab views, with small groups shown on request (ND-57). Off again for another element or after a reload.
 function LabViews({ batch, element, labs }) {
   const [reveal, setReveal] = useState(false);
@@ -627,8 +644,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
         {other ? <TimeTo key={`${key(element)}|${key(other)}`} batch={batch} element={element} other={other} />
           : <p>There is no second element to follow to.</p>}
         <h2>Recorded again</h2>
-        <Count key={`again|${key(element)}`} batch={batch} element={element} kind="recurrence" label="Show recurrence"
-          Result={RecurrenceView} />
+        <Again key={`again|${key(element)}`} batch={batch} element={element} />
       </section>
       <section hidden={shown !== 'cohorts'}>
         <NoRanking />

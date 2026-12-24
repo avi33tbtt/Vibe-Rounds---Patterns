@@ -1,4 +1,4 @@
-import { PairLink } from './PopulationPairs.jsx';
+import { PairLink, shown } from './PopulationPairs.jsx';
 import { Sankey } from './Sequences.jsx';
 import { codeText } from './words.js';
 
@@ -49,17 +49,23 @@ const STATES = [['within365', 'Recorded again 30 to 364 days after a record'], [
   ['closeOnly', 'Recorded on other days, all under 30 days apart'], ['oneDay', 'Recorded on one day only'],
   ['unknown', 'Unknown (no day-level date)']];
 
+// Only asked-shown results hold counts of 1 to 4 (ND-57): marked, and printed as the masked value.
+const small = (n) => n > 0 && n < 5;
+
 export function RecurrenceView({ result: { total, states } }) {
+  const hide = !!states && (small(total) || Object.values(states).some(small));
   if (total === '<5') return <p>Fewer than 5 patients have this, so nothing is shown.</p>;
   return (
     <>
-      <p>{total} patients have this element. Each is in one row.</p>
+      <p>{shown(small(total), total, '<5')} patients have this element. Each is in one row.</p>
       <p className="warn">A second record may be follow-up of the same problem, not a new episode. One day only is not
         proof it did not come back.</p>
       <div className="scroll"><table>
         <thead><tr><th>Records</th><th className="num">Patients</th></tr></thead>
         <tbody>{STATES.map(([id, text]) => (
-          <tr key={id}><td>{text}</td><td className="num">{states[id] ?? 'Hidden'}</td></tr>
+          <tr key={id}><td>{text}</td><td className="num">{!small(states[id]) && hide
+            ? <span className="revealed" data-masked="Hidden">{states[id] ?? 'Hidden'}</span>
+            : shown(small(states[id]), states[id] ?? 'Hidden', 'Hidden')}</td></tr>
         ))}</tbody>
       </table></div>
     </>
