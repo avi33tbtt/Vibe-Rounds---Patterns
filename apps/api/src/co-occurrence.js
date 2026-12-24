@@ -160,6 +160,7 @@ const strataJob = {
     return addStrata(soFar ?? startStrata(), byPatient, people, p, p.other);
   },
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStrata(state) }),
+  shown: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStrata(state, true) }), // held in memory only (ND-57)
 };
 
 // Patients like one patient, by named element codes. params: { batch, patients, patient }.

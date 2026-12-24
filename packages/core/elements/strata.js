@@ -7,7 +7,8 @@ const SMALL = 5;
 
 const keyOf = ({ system, code }) => `${system}|${code}`;
 const fits = (cells) => cells.every((n) => n === 0 || n >= SMALL);
-const shows = ([a, b, c, d]) => a + b >= LEAST && c + d >= LEAST && fits([a, b, c, d]);
+const enough = ([a, b, c, d]) => a + b >= LEAST && c + d >= LEAST;
+const shows = (cells) => enough(cells) && fits(cells);
 const add = (x, y) => x.map((n, i) => n + y[i]);
 const size = (cells) => cells.reduce((sum, n) => sum + n, 0);
 
@@ -79,20 +80,28 @@ function byDensity(patients) {
 
 // A subgroup is unusual when the difference in everyone lies outside its 95% interval. A demo rule (ND-6),
 // not a test: with several groups, some stand out by chance.
-function finishStrata(state) {
-  const crude = shows(state.all.Everyone ?? [0, 0, 0, 0]);
+// open is for the owner's own screen only (ND-57): small groups are given and marked. A side under 20 stays
+// without a figure, as that is about a usable difference, not about hiding.
+function finishStrata(state, open) {
+  const usable = open ? enough : shows;
+  const crude = usable(state.all.Everyone ?? [0, 0, 0, 0]);
   const whole = crude ? difference(state.all.Everyone).difference : null;
   const groups = { ...state, records: byDensity(state.density) };
   const judged = (result) => ({ result, unusual: whole < result.low || whole > result.high });
   const rows = (dimension) => {
     const entries = Object.entries(groups[dimension]).sort(([a], [b]) => a.localeCompare(b));
     const hidden = hiddenIn(entries);
+    const marked = (name, cells) => ({
+      ...(crude && usable(cells) ? judged(difference(cells)) : { result: null, unusual: false }),
+      ...((hidden.has(name) || !shows(state.all.Everyone)) && { small: true }),
+    });
     return entries.map(([name, cells]) => ({
       dimension, name,
-      ...(crude && !hidden.has(name) ? judged(difference(cells)) : { result: null, unusual: false }),
+      ...(open ? marked(name, cells)
+        : crude && !hidden.has(name) ? judged(difference(cells)) : { result: null, unusual: false }),
     }));
   };
-  return { rows: ['all', 'sex', 'age', 'records'].flatMap(rows) };
+  return { ...(open && { open: true }), rows: ['all', 'sex', 'age', 'records'].flatMap(rows) };
 }
 
 module.exports = { startStrata, addStrata, finishStrata, ageAt, ageBand };

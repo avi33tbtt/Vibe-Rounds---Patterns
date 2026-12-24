@@ -55,3 +55,14 @@ test('record density groups are made, and a group unlike everyone is marked unus
     [['heaviest users', 20, true], ['others', 80, false]]);
   assert.equal(rows[0].unusual, false);
 });
+
+test('small strata are given and marked only when asked shown, and a side under 20 stays empty (ND-57)', () => {
+  const state = startStrata();
+  state.all.Everyone = [18, 2, 5, 15];
+  state.sex = { female: [1, 1, 0, 1], male: [17, 1, 5, 14] };
+  assert.equal(finishStrata(state).rows[0].result, null);
+  const open = finishStrata(state, true);
+  const [all, female, male] = open.rows;
+  assert.deepEqual([open.open, all.result.withFirst, all.small], [true, { patients: 20, both: 18 }, true]);
+  assert.deepEqual([female.result, female.small, male.small], [null, true, true]);
+});
