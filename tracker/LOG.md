@@ -467,3 +467,4 @@
 2026-12-24 P23.4 Migration 0031 patient_journey and journey-store.js; batch delete removes journeys. Tests with DB, lint pass. Next: P23.5.
 2026-12-24 P23.5 Journey job (a call per section, refused ones left out) and read/list/delete routes, links by source. Fake model tests, lint pass. Next: P23.6.
 2026-12-24 P23.6 Web: Journey part makes, follows and deletes a journey; case frame and diagnoses open records. Web tests, lint, build pass. Next: P23.7.
+2026-12-24 P23.7 Web: medicine-diagnosis chart and table, sources drawn apart, model links switchable. Web tests, lint, build pass. Next: P23.8.
