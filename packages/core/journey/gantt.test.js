@@ -27,4 +27,6 @@ test('lanes are grouped, labs flagged and the active rule applied', () => {
   assert.equal(of('rx').active, null);
   assert.deepEqual(of('lab').ticks, [{ date: '2021-06-01', flag: 'high' }]);
   assert.equal(of('lab').undated, 1);
+  assert.deepEqual(of('lab').results, [{ date: '2021-06-01', value: '9 u', flag: 'high' }]);
+  assert.equal(of('rx').results, undefined);
 });

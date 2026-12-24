@@ -16,7 +16,8 @@ after(() => vite.close());
 const lane = (code, extra) => ({ system: 'http://loinc.org', code, meaning: code, bars: [], ticks: [], undated: 0, active: null, ...extra });
 const groups = [
   { key: 'diagnoses', title: 'Diagnoses and conditions', lanes: [lane('dx', { bars: [{ start: '2020-01-01', end: '2020-03-01' }] })] },
-  { key: 'labs', title: 'Labs', lanes: [lane('lab', { ticks: [{ date: '2021-01-01', flag: 'high' }] })] },
+  { key: 'labs', title: 'Labs', lanes: [lane('lab', { ticks: [{ date: '2021-01-01', flag: 'high' }],
+    results: [{ date: '2021-01-01', value: '9 u', flag: 'high' }] })] },
 ];
 
 test('gantt draws groups on one scale and marks a high result', async () => {
@@ -25,6 +26,7 @@ test('gantt draws groups on one scale and marks a high result', async () => {
   assert.match(html, /Diagnoses and conditions/);
   assert.match(html, /tick high/);
   assert.match(html, /1 out of range/);
+  assert.match(html, /Latest: <strong>9 u \(high\)/);
   assert.match(html, /2020-01-01<\/span><span>2021-01-01/);
 });
 

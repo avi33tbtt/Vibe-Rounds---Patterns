@@ -38,18 +38,34 @@ function activeReason(points, last) {
   return recent ? `recorded in the last ${RECENT_DAYS} days of the record` : null;
 }
 
+const quantity = (q) => (q?.value === undefined ? null : [q.comparator, q.value, q.unit].filter((x) => x !== undefined).join(' '));
+const concept = (c) => c?.text ?? c?.coding?.[0]?.display ?? null;
+
+// A lab result as recorded: a number with its unit, text, or the named parts of a panel. Null when none is stored.
+function resultOf(content = {}) {
+  const own = quantity(content.valueQuantity) ?? content.valueString ?? concept(content.valueCodeableConcept);
+  if (own !== null) return own;
+  const parts = (content.component ?? []).map((c) => [concept(c.code), quantity(c.valueQuantity)])
+    .filter(([, value]) => value !== null).map((part) => part.filter(Boolean).join(' '));
+  return parts.length ? parts.join(', ') : null;
+}
+
 function lane(element, points, last) {
   const { bars, ticks } = episodesOf(points);
   const flags = new Map();
+  const results = [];
   for (const p of points) {
     const { value, unit } = p.content?.valueQuantity ?? {};
     const flag = FLAGS[flagOf(value, unit, p.flag ?? {}).flag];
+    const text = element.kind === 'investigation' ? resultOf(p.content) : null;
+    if (text !== null && p.time_start) results.push({ date: p.time_start, value: text, flag: flag ?? null });
     // Two results on one date: one out of range is the one shown.
     if (flag && p.time_start && (flag !== 'normal' || !flags.has(p.time_start))) flags.set(p.time_start, flag);
   }
   return {
     system: element.system, code: element.code, meaning: element.meaning ?? null, class: element.class,
     bars, ticks: ticks.map((date) => ({ date, flag: flags.get(date) ?? null })),
+    ...(results.length && { results: results.sort((a, b) => a.date.localeCompare(b.date)) }),
     undated: points.filter((p) => !p.time_start).length, active: activeReason(points, last),
   };
 }

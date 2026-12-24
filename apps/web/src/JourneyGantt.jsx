@@ -5,6 +5,7 @@ import { codeText } from './words.js';
 const day = (t) => t.slice(0, 10);
 const ms = (t) => Date.parse(day(t));
 const WIDTH = 1000;
+const resultText = (r) => `${r.value}${r.flag === 'high' || r.flag === 'low' ? ` (${r.flag})` : ''}`;
 
 // One scale for every group, so lanes line up.
 function scaleOf(lanes) {
@@ -17,18 +18,21 @@ function scaleOf(lanes) {
 
 function Lane({ lane, x }) {
   const out = lane.ticks.filter((t) => t.flag === 'high' || t.flag === 'low').length;
+  const latest = lane.results?.at(-1);
   return (
     <section className="lane">
       <div>{lane.meaning ?? <span className="warn">No name loaded</span>}
         {lane.active && <small> · active: {lane.active}</small>}
         {' '}{lane.system !== 'encounter' && <small>{codeText(lane)}</small>}
-        {out > 0 && <small className="warn"> {out} out of range</small>}</div>
+        {out > 0 && <small className="warn"> {out} out of range</small>}
+        {latest && <div>Latest: <strong>{resultText(latest)}</strong> <small>{day(latest.date)}</small></div>}</div>
       <svg viewBox={`0 0 ${WIDTH} 16`} preserveAspectRatio="none" aria-hidden="true">
         <line x1="0" x2={WIDTH} y1="15" y2="15" className="base" />
         {lane.bars.map((b) => <rect key={b.start} x={x(b.start)} y="3" height="10" width={Math.max(x(b.end) - x(b.start), 4)} />)}
         {lane.ticks.map((t, i) => (
           <line key={i} x1={x(t.date)} x2={x(t.date)} y1="1" y2="15" className={`tick ${t.flag ?? ''}`}>
-            <title>{day(t.date)}{t.flag && `, ${t.flag}`}</title>
+            <title>{[day(t.date), ...(lane.results ?? []).filter((r) => day(r.date) === day(t.date)).map((r) => r.value), t.flag]
+              .filter(Boolean).join(', ')}</title>
           </line>
         ))}
       </svg>
@@ -75,10 +79,11 @@ export function GanttTable({ groups }) {
       <details>
         <summary>Show as a table</summary>
         <div className="scroll"><table>
-          <thead><tr><th>Group</th><th>Element</th><th>Dates</th><th>Active</th></tr></thead>
+          <thead><tr><th>Group</th><th>Element</th><th>Dates</th><th>Results</th><th>Active</th></tr></thead>
           <tbody>{lanes.map((l) => (
             <tr key={`${l.system}|${l.code}`}>
               <td>{l.group}</td><td>{l.meaning ?? codeText(l)}</td><td>{dates(l) || 'no date'}</td>
+              <td>{(l.results ?? []).map((r) => `${day(r.date)}: ${resultText(r)}`).join('; ')}</td>
               <td>{l.active ?? 'not shown as active'}</td>
             </tr>
           ))}</tbody>
