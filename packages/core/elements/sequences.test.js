@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { startSequences, addSequences, finishSequences } = require('./sequences.js');
+const { startSequences, addSequences, finishSequences, openSequences } = require('./sequences.js');
 
 test('overlap and paths name their time kind, keep same day together and hide small groups', () => {
   const chosen = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
@@ -60,4 +60,16 @@ test('moves carry time bands and are hidden when they would reveal a hidden path
   // Two more go A, B, C: their paths are hidden, so the A to B count (10) would give them away.
   add('abc', 2, ['A', '2020-01-01'], ['B', '2020-02-01'], ['C', '2021-03-01']);
   assert.deepEqual(run(), []);
+});
+
+test('every group is given only when asked, and what would be hidden is marked (ND-57)', () => {
+  const chosen = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
+  const rows = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
+  const dated = new Map([['p', rows.map((r, i) => ({ ...r, start: `2020-0${i + 1}-01`, timeKind: 'onset' }))]]);
+  const state = addSequences(startSequences(), new Map([['p', rows], ['q', rows]]), dated, chosen);
+  assert.equal(finishSequences(state).any, '<5');
+  const open = openSequences(state);
+  assert.deepEqual([open.any, open.unordered, open.sets.hidden, open.paths.hidden], [2, 1, 0, 0]);
+  assert.deepEqual(open.sets.shown, [{ of: [0, 1], patients: 2, small: true }]);
+  assert.deepEqual([open.paths.shown[0].patients, open.paths.shown[0].small, open.moves[0].small], [1, true, true]);
 });

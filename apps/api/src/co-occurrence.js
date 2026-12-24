@@ -1,7 +1,7 @@
 const { addPatients, finishCounts, startCounts } = require('../../../packages/core/elements/co-occurrence.js');
 const { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend } = require('../../../packages/core/elements/timing.js');
 const { startComparison, addComparison, finishComparison, finishWithin } = require('../../../packages/core/elements/compare.js');
-const { startSequences, addSequences, finishSequences } = require('../../../packages/core/elements/sequences.js');
+const { startSequences, addSequences, finishSequences, openSequences } = require('../../../packages/core/elements/sequences.js');
 const { startJourneys, addJourneys, finishJourneys } = require('../../../packages/core/elements/medications.js');
 const { startRecurrence, addRecurrence, finishRecurrence } = require('../../../packages/core/elements/recurrence.js');
 const { startEncounters, addEncounters, finishEncounters } = require('../../../packages/core/elements/encounters.js');
@@ -271,15 +271,18 @@ const sequenceJob = {
     addSequences(state.without, new Map([...present].filter(lacks)), dated, chosenOf(p));
     return state;
   },
-  result: (state, p) => {
-    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    const elements = chosenOf(p).map(withName);
-    const of = (sequences) => ({ elements, ...finishSequences(sequences) });
-    return p.split
-      ? { batch: p.batch, split: withName(p.split), groups: [of(state.sequences), of(state.without)] }
-      : { batch: p.batch, ...of(state.sequences) };
-  },
+  result: (state, p) => pathwaysOf(state, p, finishSequences),
+  shown: (state, p) => pathwaysOf(state, p, openSequences), // held in memory only (ND-57)
 };
+
+function pathwaysOf(state, p, finish) {
+  const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+  const elements = chosenOf(p).map(withName);
+  const of = (sequences) => ({ elements, ...finish(sequences) });
+  return p.split
+    ? { batch: p.batch, split: withName(p.split), groups: [of(state.sequences), of(state.without)] }
+    : { batch: p.batch, ...of(state.sequences) };
+}
 
 // Medication records only, for one slice of all patients, as Map(patient -> rows).
 async function readMedications(db, batchId, offset, limit, ids = null) {

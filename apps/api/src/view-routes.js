@@ -666,8 +666,10 @@ function viewRouter(db) {
     }
     const split = third && { system: third.system, code: third.code };
     const { patients } = await countBatch(db, batch);
-    const job = await addJob(db, res.locals.user, 'sequences', { batch, patients, ...first, others, ...(split && { split }) });
-    res.locals.auditDetail = { batch, job };
+    const reveal = req.body.reveal === true; // small groups shown (ND-57)
+    const job = await addJob(db, res.locals.user, 'sequences',
+      { batch, patients, ...first, others, ...(split && { split }), ...(reveal && { reveal }) });
+    res.locals.auditDetail = { batch, job, ...(reveal && { reveal }) };
     res.status(202).json({ job });
   });
 

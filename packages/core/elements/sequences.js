@@ -104,4 +104,34 @@ function finishSequences({ any, sets, paths, moves }) {
   };
 }
 
-module.exports = { startSequences, addSequences, finishSequences };
+// For the owner's own screen only (ND-57): every group, with those the masked result hides marked.
+function openSequences(state) {
+  const { any, sets, paths, moves } = state;
+  const masked = finishSequences(state);
+  const mark = (rows, kept, id) => {
+    const seen = new Set(kept.map(id));
+    return rows.map((r) => (seen.has(id(r)) ? r : { ...r, small: true }));
+  };
+  const all = (map) => [...map].sort(([a, x], [b, y]) => y - x || a.localeCompare(b))
+    .map(([id, patients]) => ({ of: JSON.parse(id), patients }));
+  const ofId = (r) => JSON.stringify(r.of);
+  const every = [...paths.values()].flatMap(all);
+  const unordered = every.filter((p) => p.of === null).reduce((n, p) => n + p.patients, 0);
+  const maskedMoves = new Map(masked.moves.map((m) => [JSON.stringify(m.move), m]));
+  return {
+    open: true,
+    any,
+    moves: [...moves.values()].map((m) => {
+      const kept = maskedMoves.get(JSON.stringify(m.move));
+      return { ...m, ...((!kept || !kept.gaps) && { small: true }) };
+    }),
+    unordered,
+    sets: { shown: mark(all(sets), masked.sets.shown, ofId), hidden: 0 },
+    paths: {
+      shown: mark(every.filter((p) => p.of !== null).sort((a, b) => b.patients - a.patients), masked.paths.shown, ofId),
+      hidden: 0,
+    },
+  };
+}
+
+module.exports = { startSequences, addSequences, finishSequences, openSequences };
