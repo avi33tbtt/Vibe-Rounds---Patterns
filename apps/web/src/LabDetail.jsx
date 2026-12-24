@@ -1,3 +1,4 @@
+import { shown } from './PopulationPairs.jsx';
 import { codeText } from './words.js';
 
 const flagText = ({ source, flag }) => (source === 'none' ? 'no range or flag in the source'
@@ -18,17 +19,20 @@ export function LabDetailView({ result: { element, units, sameName } }) {
         </tr></thead>
         <tbody>{units.map((u) => (
           <tr key={u.unit ?? ''}>
-            <td>{u.unit ?? 'No unit'}</td><td className="num">{u.patients}</td>
+            <td>{u.unit ?? 'No unit'}</td><td className="num">{shown(u.small, u.patients, '<5')}</td>
             {[u.records, u.spread?.low, u.spread?.median, u.spread?.high].map((x, i) => (
-              <td key={i} className="num">{x ?? 'Hidden'}</td>
+              <td key={i} className="num">{i ? x ?? 'Hidden' : shown(u.small, x ?? 'Hidden', 'Hidden')}</td>
             ))}
-            <td>{u.flags ? u.flags.map((f) => `${flagText(f)}: ${f.records}`).join('; ') : 'Hidden'}</td>
+            <td>{u.flags ? u.flags.map((f, i) => (
+              <span key={flagText(f)}>{i > 0 && '; '}{flagText(f)}: {shown(f.small, f.records, 'Hidden')}</span>
+            )) : 'Hidden'}</td>
           </tr>
         ))}</tbody>
       </table></div>
       {sameName.length > 0 && (
-        <p className="warn">Other codes with the same name, not included here: {sameName
-          .map((e) => `${codeText(e)} (${e.patients} patients)`).join(', ')}.</p>
+        <p className="warn">Other codes with the same name, not included here: {sameName.map((e, i) => (
+          <span key={codeText(e)}>{i > 0 && ', '}{codeText(e)} ({shown(e.small, e.patients, '<5')} patients)</span>
+        ))}.</p>
       )}
       <p className="quiet">{element.meaning}: {codeText(element)}</p>
     </>

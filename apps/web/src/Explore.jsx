@@ -4,6 +4,7 @@ import Saved from './Saved.jsx';
 import CountPatients from './CountPatients.jsx';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
+import { ShownCount } from './ElementDetail.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
 import { ForestView } from './Forest.jsx';
 import { ChecksView } from './LinkChecks.jsx';
@@ -488,6 +489,23 @@ export function Evidence({ batch, element, other }) {
   );
 }
 
+// Lab detail, with small groups shown on request (ND-57). Off again for another element or after a reload.
+function LabValues({ batch, element }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in this table only, and each use is audited.</p>
+        <ShownCount batch={batch} path="lab-detail" body={side(element)} label="Show lab values with hidden values"
+          Result={LabDetailView} />
+      </> : <Count batch={batch} element={element} kind="lab-detail" label="Show lab values" Result={LabDetailView} />}
+    </>
+  );
+}
+
 export function Picker({ batch, elements, selected = '', linked = '', lens = 'links', mode, onChange }) {
   const [local, setLocal] = useState(selected);
   const chosen = onChange ? selected : local;
@@ -570,8 +588,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
           <LabPair key={`pair|${key(element)}`} batch={batch} lab={element}
             labs={others.filter((e) => e.kind === 'investigation')} />
           <h2>Lab detail</h2>
-          <Count key={`lab|${key(element)}`} batch={batch} element={element} kind="lab-detail" label="Show lab values"
-            Result={LabDetailView} />
+          <LabValues key={`lab|${key(element)}`} batch={batch} element={element} />
         </section>
       )}
     </Mode.Provider>

@@ -1431,6 +1431,14 @@ test('heatmaps mark and leave unshaded the small cells that were asked for (row 
   assert.ok(!/rgba/.test(html));
 });
 
+test('lab detail marks small counts that were asked for (row P21.12f)', async () => {
+  const flags = [{ source: 'none', flag: null, records: 1, patients: 1, small: true }];
+  const result = { element: { system: 's', code: 'L', meaning: 'Lab' }, sameName: [],
+    units: [{ unit: 'mg', patients: 1, small: true, records: 1, spread: null, flags }] };
+  const html = await render('LabDetail.jsx', 'LabDetailView', { result });
+  assert.equal(html.match(/under 5, do not share/g).length, 3);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });
