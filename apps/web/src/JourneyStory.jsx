@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Source } from './AiSummary.jsx';
+import JourneyChat from './JourneyChat.jsx';
 import Connections from './JourneyLinks.jsx';
 import DecisionsAndLabs from './JourneyLabs.jsx';
 import { count, codeText } from './words.js';
@@ -117,6 +118,7 @@ export default function JourneyStory({ batch, patient }) {
           <Frame journey={journey} {...where} />
           <Connections journey={journey} {...where} />
           <DecisionsAndLabs journey={journey} {...where} />
+          {!journey.stale && check.ready && <JourneyChat path={`${path}/chat`} {...where} />}
         </>
       )}
     </>
