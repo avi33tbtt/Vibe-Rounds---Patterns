@@ -542,3 +542,4 @@
 2026-12-24 P31.2a Owner-only odd-records job: rare pair or set apart, small counts hidden, no score. Tests, lint pass. Next: P31.2b.
 2026-12-24 P31.2b Unusual records on Data quality; forest flags need top 5% too (0.6 alone flagged a third). Seen in a browser; lint, build pass. Next: P31.3.
 2026-12-24 P31.3a Ridge logistic regression by Newton steps; matches a two by two table. Tests, lint pass. Next: P31.3b.
+2026-12-24 P31.3b Held-out AUC with interval; calibration and ROC from bins with 5 of each. Tests, lint pass. Next: P31.4.
