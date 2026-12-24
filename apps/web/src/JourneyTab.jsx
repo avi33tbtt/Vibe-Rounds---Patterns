@@ -3,6 +3,7 @@ import { PatientList } from './Patients.jsx';
 import { Load } from './Load.jsx';
 import JourneyGantt from './JourneyGantt.jsx';
 import JourneyStory from './JourneyStory.jsx';
+import JourneyCompare from './JourneyCompare.jsx';
 
 export const PARTS = { gantt: ['Gantt', JourneyGantt], story: ['Journey', JourneyStory] };
 
@@ -22,11 +23,16 @@ export default function JourneyTab({ batch, parts }) {
   const patient = parts[0] ? decodeURIComponent(parts[0]) : undefined;
   const part = PARTS[parts[1]] ? parts[1] : 'gantt';
   const [, View] = PARTS[part];
+  // An empty patient cannot be a real id, so it marks the comparison.
+  if (parts[0] === '' && parts[1] === 'compare') {
+    return <><p><a href={`#/${batch}/journey`}>Back to one patient</a></p><JourneyCompare batch={batch} /></>;
+  }
   return (
     <>
       <Load path={`/api/batches/${batch}/patients`}>
         {({ patients }) => <PatientPick batch={batch} patient={patient} patients={patients} />}
       </Load>
+      <p><a href={`#/${batch}/journey//compare`}>Compare saved journeys</a></p>
       {patient ? (
         <div key={patient}>
           <nav aria-label="Journey parts">

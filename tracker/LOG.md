@@ -474,3 +474,4 @@
 2026-12-24 P23.10 Web: chat box under the journey, turns kept in the page. New and tracker tests, lint, build pass. Next: P24.1.
 2026-12-24 P24.1 Core: fingerprint, day alignment and Jaccard pairs from saved journeys. New and tracker tests, lint pass. Next: P24.2.
 2026-12-24 P24.2 API: aligned fingerprints and pairs of chosen saved journeys, not stored. New and tracker tests, lint pass. Next: P24.3.
+2026-12-24 P24.3 Web: Compare saved journeys: pick patients, two side by side. New and tracker tests, lint, build pass. Next: P24.4.
