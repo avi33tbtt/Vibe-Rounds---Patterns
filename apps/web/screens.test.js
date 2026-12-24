@@ -1403,6 +1403,15 @@ test('disease burden marks small counts that were asked for, with no printed bar
   assert.match(html, /<meter class="noprint"/);
 });
 
+test('overview marks small counts that were asked for, and copes with no spread (row P21.11f)', async () => {
+  const one = { name: 'female', patients: 1, small: true };
+  const result = { patients: 1, small: true, records: 2, first: null, last: null, recordsPerPatient: null, age: null,
+    ageKnown: [], sex: [one], byAge: { bands: ['under 30'], sexes: [{ sex: 'female', bands: [] }], conditions: [] } };
+  const html = await render('PopulationOverview.jsx', 'OverviewView', { result });
+  assert.equal(html.match(/under 5, do not share/g).length, 2);
+  assert.match(html, /no spread for fewer than 5 patients/);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });

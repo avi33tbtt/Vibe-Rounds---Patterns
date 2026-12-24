@@ -1,6 +1,8 @@
 import { ElementName } from './element-links.jsx';
+import { shown } from './PopulationPairs.jsx';
 
 const round = (x) => Math.round(x * 10) / 10;
+const flagged = (row, value = row.patients) => shown(row.small, value ?? 'hidden', 'hidden');
 const middle = (s) => `median ${s.median} (middle half ${s.q1} to ${s.q3}), average ${round(s.average)}`;
 const date = (x) => (x ? x.slice(0, 10) : 'unknown');
 
@@ -9,16 +11,14 @@ function Split({ title, rows }) {
     <div className="scroll"><table>
       <thead><tr><th>{title}</th><th className="num">Patients</th></tr></thead>
       <tbody>{rows.map((r) => (
-        <tr key={r.name}><td>{r.name}</td><td className="num">{r.patients ?? 'hidden'}</td></tr>
+        <tr key={r.name}><td>{r.name}</td><td className="num">{flagged(r)}</td></tr>
       ))}</tbody>
     </table></div>
   );
 }
 
-const cell = (bands, name) => {
-  const found = bands.find((b) => b.name === name);
-  return found ? found.patients ?? 'hidden' : 0;
-};
+// A band nobody is in is left out of the result, so it counts 0.
+const cell = (bands, name) => bands.find((b) => b.name === name) ?? { patients: 0 };
 
 // Age by sex with a bar for each shown count, and the age at which conditions were first recorded.
 function ByAge({ byAge: { bands, sexes, conditions } }) {
@@ -30,8 +30,12 @@ function ByAge({ byAge: { bands, sexes, conditions } }) {
         <thead><tr><th>Age</th>{sexes.map((s) => <th key={s.sex}>Patients: {s.sex}</th>)}</tr></thead>
         <tbody>{bands.map((band) => (
           <tr key={band}><td>{band}</td>{sexes.map((s) => {
-            const n = cell(s.bands, band);
-            return <td key={s.sex}>{n}{n > 0 && <> <meter min="0" max={most} value={n} aria-label={`${n} patients`} /></>}</td>;
+            const row = cell(s.bands, band);
+            const n = row.patients;
+            return (
+              <td key={s.sex}>{flagged(row)}{n > 0 && <> <meter className={row.small ? 'noprint' : undefined} min="0"
+                max={most} value={n} aria-label={`${n} patients`} /></>}</td>
+            );
           })}</tr>
         ))}</tbody>
       </table></div>
@@ -43,8 +47,8 @@ function ByAge({ byAge: { bands, sexes, conditions } }) {
           </tr></thead>
           <tbody>{conditions.map((c) => (
             <tr key={`${c.system}|${c.code}`}>
-              <td><ElementName element={c} /></td><td className="num">{c.patients}</td>
-              {bands.map((b) => <td key={b} className="num">{cell(c.bands, b)}</td>)}
+              <td><ElementName element={c} /></td><td className="num">{flagged(c)}</td>
+              {bands.map((b) => <td key={b} className="num">{flagged(cell(c.bands, b))}</td>)}
             </tr>
           ))}</tbody>
         </table></div>
@@ -60,14 +64,14 @@ function ByAge({ byAge: { bands, sexes, conditions } }) {
 // Totals, dates, age and sex of everyone in the batch. Small groups stay hidden (ND-2).
 export function OverviewView({ result }) {
   if (result.patients === '<5') return <p>Fewer than 5 patients, so nothing is shown.</p>;
-  const { patients, records, first, last, recordsPerPatient, age, ageKnown, sex, byAge } = result;
+  const { records, first, last, recordsPerPatient, age, ageKnown, sex, byAge } = result;
   return (
     <>
       <ul>
-        <li>Patients: {patients}</li>
+        <li>Patients: {flagged(result)}</li>
         <li>Records: {records}</li>
         <li>Records dated from {date(first)} to {date(last)}</li>
-        <li>Records per patient: {middle(recordsPerPatient)}</li>
+        <li>Records per patient: {recordsPerPatient ? middle(recordsPerPatient) : 'no spread for fewer than 5 patients'}</li>
         <li>Age in years: {age ? middle(age) : 'hidden or unknown'}
           {age?.range && `. Range ${age.range[0]} to ${age.range[1]}, setting aside the 4 youngest and 4 oldest`}</li>
       </ul>

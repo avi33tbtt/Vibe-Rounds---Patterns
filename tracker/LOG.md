@@ -437,3 +437,4 @@
 2026-12-24 P21.11c API: disease burden can be asked shown, small counts and combinations marked, read once. View-route test, lint pass. Next: P21.11d.
 2026-12-24 P21.11d Web: disease burden follows Show hidden values, marked, no printed bar. Tests, lint, build pass; jsdom flow checked. Next: P21.11e.
 2026-12-24 P21.11e API: overview can be asked shown, small counts marked, rare conditions listed, read once. View-route test, lint pass. Next: P21.11f.
+2026-12-24 P21.11f Web: overview follows Show hidden values, small counts marked. Tests, lint, build pass. Next: P21.12.
