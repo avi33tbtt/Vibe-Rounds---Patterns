@@ -361,6 +361,7 @@ const encounterJob = {
     return addEncounters(soFar ?? startEncounters(), rows.map((r) => r.n));
   },
   result: (counts, p) => ({ batch: p.batch, ...finishEncounters(counts) }),
+  shown: (counts, p) => ({ batch: p.batch, ...finishEncounters(counts, true) }), // held in memory only (ND-57)
 };
 
 // Groups among the elements linked to one element. Two passes over the patients: the first finds the linked

@@ -56,6 +56,11 @@ test('medication journey route: masked first and next medication, audited', { sk
     await runOne(db);
     const seen = (await (await call(`/api/jobs/${visits.job}`)).json()).result;
     assert.deepEqual([seen.total, seen.bands], [12, { none: 12, one: 0, few: 0, several: 0, many: 0 }]);
+    const open = await (await call(`/api/batches/${batch}/encounters`, { reveal: true })).json();
+    await runOne(db);
+    const openSeen = await (await call(`/api/batches/${batch}/population/shown/${open.job}`)).json();
+    assert.deepEqual([openSeen.total, openSeen.bands], [seen.total, seen.bands]);
+    assert.equal((await call(`/api/batches/${batch}/population/shown/${open.job}`)).status, 404);
     const { rows: audit } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(audit[0].n >= 1);
   } finally {

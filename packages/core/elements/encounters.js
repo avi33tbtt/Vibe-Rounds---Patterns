@@ -12,8 +12,10 @@ function addEncounters(counts, perPatient) {
 }
 
 // Bands of 1 to 4 patients are hidden; if the hidden add up to under 5, the next smallest goes too (ND-2).
-function finishEncounters(counts) {
+// open keeps every count, for the owner's own session only (ND-57).
+function finishEncounters(counts, open) {
   const total = BANDS.reduce((n, b) => n + counts[b], 0);
+  if (open) return { total, bands: { ...counts } };
   if (total < 5) return { total: '<5', bands: null };
   const order = BANDS.filter((b) => counts[b]).sort((a, b) => counts[a] - counts[b]);
   let cut = order.filter((b) => counts[b] < 5).length;
