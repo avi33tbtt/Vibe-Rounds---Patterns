@@ -458,3 +458,4 @@
 2026-12-24 P21.13f Web: recorded again follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13g.
 2026-12-25 Owner asked for a Journey tab: plan §23-§26, P22-P25 (28 rows), ND-59 to ND-63 proposed. Tracker only. Next: P22.1.
 2026-12-25 Owner accepted ND-59, ND-60, ND-61; P23.1 closed. Tracker only. Next: P22.1.
+2026-12-24 P22.1 Gantt data: groups, lab flags, active rule in core/journey/gantt.js. Test, lint pass. Next: P22.2.
