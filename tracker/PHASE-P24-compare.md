@@ -4,5 +4,4 @@ Plan: `plan/21-journey-compare.md`. New files are `journey-*`. Each row adds its
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P24.5 | Web: feature matrix, similarity sort, trace a feature or order | S | P24.3 | §25 | TODO |
 | P24.6 | Chat about compared patients, sent as P1, P2: API and web | S | P24.3, P23.10 | §25 | TODO |

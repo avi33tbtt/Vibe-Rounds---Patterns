@@ -476,3 +476,4 @@
 2026-12-24 P24.2 API: aligned fingerprints and pairs of chosen saved journeys, not stored. New and tracker tests, lint pass. Next: P24.3.
 2026-12-24 P24.3 Web: Compare saved journeys: pick patients, two side by side. New and tracker tests, lint, build pass. Next: P24.4.
 2026-12-24 P24.4 Web: aligned lanes and lab overlay, one test and unit per chart, 6 lines most. New and tracker tests, lint, build pass. Next: P24.5.
+2026-12-24 P24.5 Web: feature matrix, similarity sort, trace a feature or order. New and tracker tests, lint, build pass. Next: P24.6.

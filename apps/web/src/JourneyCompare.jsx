@@ -4,6 +4,7 @@ import { call } from './api.js';
 import { Load } from './Load.jsx';
 import SideBySide from './JourneyPair.jsx';
 import Overlay from './JourneyOverlay.jsx';
+import Matrix from './JourneyMatrix.jsx';
 
 export function Picker({ journeys, chosen, onToggle }) {
   if (!journeys.length) return <p className="quiet">No saved journeys yet. Make one on a patient’s Journey part first.</p>;
@@ -64,6 +65,7 @@ export default function JourneyCompare({ batch }) {
           {data.notAligned.length > 0 && <p className="warn">Not aligned (no such record): {data.notAligned.join(', ')}.</p>}
           {chosen.length === 2 && data.aligned.length === 2 && <SideBySide pair={data.aligned} />}
           {data.aligned.length > 1 && <Overlay aligned={data.aligned} />}
+          {data.aligned.length > 1 && <Matrix aligned={data.aligned} pairs={data.pairs} />}
         </>
       )}
     </>

@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P24.4.
-- **Next row: P24.5**. Real data waits on P1.11, P1.13.
+- Last delivered: P24.5.
+- **Next row: P24.6**. Real data waits on P1.11, P1.13.
 - Build order: table order (owner, 2026-12-25: Journey P22 to P25 before the rest of P21).
 - ACCEPTED: ND-1 to ND-26, ND-33 to ND-61. ND-62, ND-63 PROPOSED. P22-P25, P21, P11, P10 OPEN.
 
@@ -39,7 +39,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P11 | Connected investigation | `tracker/PHASE-P11-investigation.md` | OPEN | 0 | 0 |
 | P22 | Journey tab and Gantt | `tracker/PHASE-P22-gantt.md` | OPEN | 0 | 0 |
 | P23 | Patient journey, chat | `tracker/PHASE-P23-story.md` | OPEN | 0 | 0 |
-| P24 | Fingerprint comparison | `tracker/PHASE-P24-compare.md` | OPEN | 2 | 0 |
+| P24 | Fingerprint comparison | `tracker/PHASE-P24-compare.md` | OPEN | 1 | 0 |
 | P25 | Clinical analyst | `tracker/PHASE-P25-analyst.md` | OPEN | 8 | 0 |
 | P21 | Questions, reveal, summary | `tracker/PHASE-P21-ask-summary.md` | OPEN | 13 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 19 | 13 |
