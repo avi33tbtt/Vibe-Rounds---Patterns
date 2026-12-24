@@ -10,9 +10,9 @@ export function keep(key, job) {
   if (finished.size > MOST_KEPT) finished.delete(finished.keys().next().value);
 }
 
-export async function call(path, body) {
-  const res = await window.fetch(path, body && {
-    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
+export async function call(path, body, method = 'POST') {
+  const res = await window.fetch(path, (body || method !== 'POST') && {
+    method, headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
   });
   const data = await res.json().catch(() => ({}));
   if (res.status === 401 || (res.ok && /^\/api\/sign-(in|out)$/.test(path))) finished.clear();

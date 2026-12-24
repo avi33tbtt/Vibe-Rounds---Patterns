@@ -38,7 +38,7 @@ export function Records({ records, total, date }) {
 }
 
 // The stored records behind one cited event. Loaded only when opened.
-function Source({ batch, patient, source }) {
+export function Source({ batch, patient, source }) {
   const [open, setOpen] = useState(false);
   const query = `system=${encodeURIComponent(source.system)}&code=${encodeURIComponent(source.code)}`;
   return (

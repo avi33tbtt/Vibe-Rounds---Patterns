@@ -2,8 +2,9 @@
 import { PatientList } from './Patients.jsx';
 import { Load } from './Load.jsx';
 import JourneyGantt from './JourneyGantt.jsx';
+import JourneyStory from './JourneyStory.jsx';
 
-export const PARTS = { gantt: ['Gantt', JourneyGantt] };
+export const PARTS = { gantt: ['Gantt', JourneyGantt], story: ['Journey', JourneyStory] };
 
 export function PatientPick({ batch, patient, patients }) {
   return (
