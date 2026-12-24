@@ -494,3 +494,4 @@
 2026-12-24 P21.13l Web: group comparison follows its own Show hidden values switch; charts left out when shown. Tests, lint, build pass. Next: P21.13m.
 2026-12-24 P21.13m API: overlap and order can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13n.
 2026-12-24 P21.13n Web: overlap and order follows its own Show hidden values switch; flow and bars left out when shown. Tests, lint, build pass. Next: P21.14.
+2026-12-25 Split P21.14 into P21.14a to P21.14h (rule 3). Next: P21.14a.
