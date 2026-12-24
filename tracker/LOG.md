@@ -472,3 +472,4 @@
 2026-12-25 P23.6 Fix: api.js sent false to fetch on reads, so the web app could not load; found in a browser check. Test added, 378 pass. Next: P23.9.
 2026-12-24 P23.9 Chat core check and API, held in memory, read once. New and tracker tests, lint pass. Next: P23.10.
 2026-12-24 P23.10 Web: chat box under the journey, turns kept in the page. New and tracker tests, lint, build pass. Next: P24.1.
+2026-12-24 P24.1 Core: fingerprint, day alignment and Jaccard pairs from saved journeys. New and tracker tests, lint pass. Next: P24.2.
