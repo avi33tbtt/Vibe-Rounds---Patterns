@@ -30,6 +30,12 @@ The demo set (120 patients, few elements) tests code; it cannot teach anything.
 - Rare codes: group into broader classes (P10.3, owner-approved; ND-6). Until then, set a least patient count.
 - Lab values and units add much beyond codes: units stay apart, flags come only from the source.
 
+## Visuals (owner, 2026-12-25)
+Each method screen has a chart where it helps: inline SVG, no new dependency, readable in print, hidden
+values never drawn. Sequences: flow diagram and support bars. Time: step curves with numbers at risk,
+forest plot of ratios. Groups: heatmap of top codes, size bars. Similarity: contribution bars. Pathways:
+node and arrow map. Alignment: two tracks with matched events joined. Models: calibration and ROC plots.
+
 ## Order
 P26 foundation, P27 sequences, P28 time to event, P29 patient groups, P30 similarity and pathways,
 P31 prediction and odd records. Sequence neural models (GRU, RETAIN, BEHRT) are not planned: too little data.

@@ -25,10 +25,10 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P21.14h.
-- **Next row: P21.15**. Real data waits on P1.11, P1.13.
-- Build order: table order (owner, 2026-12-25: Journey P22 to P25 before the rest of P21).
-- ACCEPTED: ND-1 to ND-26, ND-33 to ND-63. P22-P25, P21, P11, P10 OPEN.
+- Last delivered: P26.1.
+- **Next row: P26.2**. Real data waits on P1.11, P1.13.
+- Build order: table order (owner, 2026-12-25: P26 before the rest of P21).
+- ACCEPTED: ND-1 to ND-26, ND-33 to ND-65. P22-P26, P21, P11, P10 OPEN.
 
 ## PHASES (release order)
 
@@ -41,9 +41,9 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P23 | Patient journey, chat | `tracker/PHASE-P23-story.md` | OPEN | 0 | 0 |
 | P24 | Fingerprint comparison | `tracker/PHASE-P24-compare.md` | OPEN | 0 | 0 |
 | P25 | Clinical analyst | `tracker/PHASE-P25-analyst.md` | OPEN | 0 | 0 |
+| P26 | Statistics and ML foundation | `tracker/PHASE-P26-foundation.md` | OPEN | 5 | 2 |
 | P21 | Questions, reveal, summary | `tracker/PHASE-P21-ask-summary.md` | OPEN | 3 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 19 | 13 |
-| P26 | Statistics and ML foundation | `tracker/PHASE-P26-foundation.md` | LOCKED | 6 | 2 |
 | P27 | Sequence mining | `tracker/PHASE-P27-sequences.md` | LOCKED | 4 | 0 |
 | P28 | Time to event | `tracker/PHASE-P28-survival.md` | LOCKED | 4 | 3 |
 | P29 | Patient groups and co-occurrence | `tracker/PHASE-P29-groups.md` | LOCKED | 5 | 4 |
