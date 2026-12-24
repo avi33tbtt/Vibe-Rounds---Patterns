@@ -1451,3 +1451,15 @@ test('patient AI summary says what is sent, and a reply is unverified with sourc
   const html = await render('AiSummary.jsx', 'SummaryResult', { result, batch: 1, patient: 'SYN-001' });
   for (const text of [/unverified/, /\[<!-- -->1<!-- -->\]|\[1\]/, /date unknown/, /aria-expanded="false"/]) assert.match(html, text);
 });
+
+test('histogram and scatter mark small counts that were asked for, with no bar or shade (row P21.12h)', async () => {
+  const units = [{ unit: 'mg', patients: 23, edges: [10], counts: [3, 20] }];
+  const bars = await render('LabDetail.jsx', 'Histogram', { result: { units } });
+  assert.equal(bars.match(/under 5, do not share/g).length, 1);
+  assert.equal(bars.match(/<rect /g).length, 1);
+  const result = { labs: [{ meaning: 'Alpha' }, { meaning: 'Beta' }],
+    grids: [{ xUnit: 'mg', yUnit: null, patients: 23, xEdges: [5], yEdges: [7], grid: [[20, 3], [0, 0]] }] };
+  const html = await render('LabDetail.jsx', 'ScatterGrid', { result });
+  assert.equal(html.match(/under 5, do not share/g).length, 1);
+  assert.equal(html.match(/rgba/g).length, 1);
+});

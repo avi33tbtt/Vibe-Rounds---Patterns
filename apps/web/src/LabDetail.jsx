@@ -86,6 +86,9 @@ export function BoxPlots({ result: { groups, units, hidden } }) {
 const binText = (edges, i) => (i === 0 ? `Under ${edges[0]}`
   : i === edges.length ? `${edges[i - 1]} and above` : `${edges[i - 1]} to under ${edges[i]}`);
 
+// Only asked-shown results hold counts of 1 to 4 (ND-57): marked, with no bar or shade.
+const small = (n) => n > 0 && n < 5;
+
 export function Histogram({ result: { units } }) {
   if (!units.length) return <p>No unit has 20 patients or more with a number, so nothing is shown.</p>;
   return (
@@ -98,8 +101,8 @@ export function Histogram({ result: { units } }) {
             <h3>{u.unit ?? 'No unit'} ({u.patients} patients)</h3>
             {u.counts.map((n, i) => (
               <div key={binText(u.edges, i)}>
-                <small>{binText(u.edges, i)}: {n ?? 'hidden'}</small>
-                {n > 0 && <svg width="100%" height="8" aria-hidden="true" fill="currentColor">
+                <small>{binText(u.edges, i)}: {shown(small(n), n ?? 'hidden', 'hidden')}</small>
+                {n > 0 && !small(n) && <svg width="100%" height="8" aria-hidden="true" fill="currentColor">
                   <rect height="8" width={`${(100 * n) / most}%`} />
                 </svg>}
               </div>
@@ -129,8 +132,8 @@ export function ScatterGrid({ result: { labs: [x, y], grids } }) {
                   <th>{binText(g.yEdges, r)}</th>
                   {row.map((n, c) => (
                     <td key={binText(g.xEdges, c)} className="num"
-                      style={n ? { background: `rgba(100, 130, 200, ${0.1 + (0.5 * n) / most})` } : undefined}>
-                      {n ?? 'Hidden'}
+                      style={n && !small(n) ? { background: `rgba(100, 130, 200, ${0.1 + (0.5 * n) / most})` } : undefined}>
+                      {shown(small(n), n ?? 'Hidden', 'Hidden')}
                     </td>
                   ))}
                 </tr>

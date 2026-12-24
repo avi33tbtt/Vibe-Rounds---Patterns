@@ -353,7 +353,7 @@ function CompareWith({ batch, element, others }) {
 }
 
 // The selected lab against one other lab.
-function LabPair({ batch, lab, labs }) {
+function LabPair({ batch, lab, labs, reveal }) {
   const [chosen, setChosen] = useState('');
   if (!labs.length) return null;
   const other = labs.find((e) => key(e) === chosen) ?? labs[0];
@@ -364,8 +364,11 @@ function LabPair({ batch, lab, labs }) {
           {labs.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
-      <Count key={key(other)} batch={batch} element={{}} kind="lab-scatter" label="Show binned scatter"
-        Result={ScatterGrid} extra={{ first: side(lab), second: side(other) }} />
+      {reveal
+        ? <ShownCount key={key(other)} batch={batch} path="lab-scatter" label="Show binned scatter with hidden values"
+          body={{ first: side(lab), second: side(other) }} Result={ScatterGrid} />
+        : <Count key={key(other)} batch={batch} element={{}} kind="lab-scatter" label="Show binned scatter"
+          Result={ScatterGrid} extra={{ first: side(lab), second: side(other) }} />}
     </>
   );
 }
@@ -489,19 +492,27 @@ export function Evidence({ batch, element, other }) {
   );
 }
 
-// Lab detail, with small groups shown on request (ND-57). Off again for another element or after a reload.
-function LabValues({ batch, element }) {
+// The lab views, with small groups shown on request (ND-57). Off again for another element or after a reload.
+function LabViews({ batch, element, labs }) {
   const [reveal, setReveal] = useState(false);
   return (
     <>
       <p><label>
         <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
       </label></p>
-      {reveal ? <>
-        <p className="quiet">Small counts are shown in this table only, and each use is audited.</p>
-        <ShownCount batch={batch} path="lab-detail" body={side(element)} label="Show lab values with hidden values"
+      {reveal && <p className="quiet">Small counts are shown in these three views only, and each use is audited.
+        Units with fewer than 20 patients stay left out of the histogram and scatter.</p>}
+      <h2>Lab values across patients</h2>
+      {reveal
+        ? <ShownCount batch={batch} path="lab-spread" body={side(element)} label="Show histogram with hidden values"
+          Result={Histogram} />
+        : <Count batch={batch} element={element} kind="lab-spread" label="Show histogram" Result={Histogram} />}
+      <LabPair batch={batch} lab={element} labs={labs} reveal={reveal} />
+      <h2>Lab detail</h2>
+      {reveal
+        ? <ShownCount batch={batch} path="lab-detail" body={side(element)} label="Show lab values with hidden values"
           Result={LabDetailView} />
-      </> : <Count batch={batch} element={element} kind="lab-detail" label="Show lab values" Result={LabDetailView} />}
+        : <Count batch={batch} element={element} kind="lab-detail" label="Show lab values" Result={LabDetailView} />}
     </>
   );
 }
@@ -582,13 +593,8 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
       </section>
       {lab && (
         <section hidden={shown !== 'labs'}>
-          <h2>Lab values across patients</h2>
-          <Count key={`spread|${key(element)}`} batch={batch} element={element} kind="lab-spread" label="Show histogram"
-            Result={Histogram} />
-          <LabPair key={`pair|${key(element)}`} batch={batch} lab={element}
+          <LabViews key={`lab|${key(element)}`} batch={batch} element={element}
             labs={others.filter((e) => e.kind === 'investigation')} />
-          <h2>Lab detail</h2>
-          <LabValues key={`lab|${key(element)}`} batch={batch} element={element} />
         </section>
       )}
     </Mode.Provider>
