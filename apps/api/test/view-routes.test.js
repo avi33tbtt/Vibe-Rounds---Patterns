@@ -219,6 +219,18 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const full = await json(`/api/batches/${crowd}/population/shown/${over.job}`);
     assert.deepEqual(firstAges(full), [['59621000', 5, undefined], ['271737000', 1, true]]);
 
+    const asShown = async (route) => {
+      const { job: id } = await (await fetch(`${base}/api/batches/${crowd}/${route}`, {
+        method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+      })).json();
+      await runOne(db);
+      const stored = (await json(`/api/jobs/${id}`)).result;
+      return [stored, await json(`/api/batches/${crowd}/population/shown/${id}`)];
+    };
+    // Lab summary: a test of 1 patient is left out of the masked one and listed, marked, in the shown one.
+    const [fewTests, allTests] = await asShown('population/labs');
+    assert.deepEqual([fewTests.tests, allTests.tests.map((t) => [t.code, t.patients, t.small])], [[], [['4548-4', 1, true]]]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

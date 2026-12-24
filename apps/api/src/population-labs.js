@@ -4,6 +4,25 @@ const { readElements } = require('./elements.js');
 const { splitOf } = require('./population-overview.js');
 
 const { sliceOf } = require('./population-slice.js');
+const { TRENDS } = require('../../../packages/core/similar/labs.js');
+
+const SMALL = 5;
+const mark = (row, n = row.patients) => ({ ...row, ...(n > 0 && n < SMALL && { small: true }) });
+
+// The same tests for the owner who asked (ND-57): every test, true counts, those of 1 to 4 marked. Held in memory only.
+function openLabsOf(state) {
+  const names = new Map(state.names);
+  return Object.entries(state.tests).sort(([x, a], [y, b]) => b.patients - a.patients || x.localeCompare(y))
+    .map(([key, { patients, judged, above, below, trends }]) => {
+      const [system, code, unit] = JSON.parse(key);
+      const share = (n) => mark({ patients: n, share: n / judged });
+      return mark({
+        system, code, unit, meaning: names.get(JSON.stringify([system, code])) ?? null, patients,
+        range: judged ? { ...mark({ judged }, judged), above: share(above), below: share(below) } : null,
+        trends: [...TRENDS, 'too few dated results'].filter((t) => trends[t]).map((t) => mark({ name: t, patients: trends[t] })),
+      });
+    });
+}
 
 const PER_CHUNK = 50;
 
@@ -19,6 +38,7 @@ async function readResults(db, batch, ids) {
 
 // Only tallies are kept between chunks, and the stored result is masked (ND-2).
 const populationLabsJob = {
+  shown: (state, p) => ({ batch: p.batch, tests: openLabsOf(state) }),
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { tests: {} };

@@ -428,9 +428,9 @@ function viewRouter(db) {
   // The Population counts (rows P12.16, P12.17a, P15.2, P15.4, P15.6). Body: { filter } or nothing. Owner only.
   for (const name of ['overview', 'groups', 'burden', 'labs', 'coverage', 'treatment-pairs']) {
     const kind = name === 'treatment-pairs' ? 'population-pairs' : `population-${name}`;
-    // Pair counts, coverage, burden, overview and element detail below can also be asked with small groups shown (ND-57).
+    // Pair counts, coverage, burden, overview, lab summary and element detail below can also be asked with small groups shown (ND-57).
     router.post(`/api/batches/:batch/population/${name}`, filterBody, (req, res) => startPopulation(req, res, kind,
-      ['treatment-pairs', 'coverage', 'burden', 'overview'].includes(name) && req.body?.reveal === true ? { reveal: true } : {}));
+      ['treatment-pairs', 'coverage', 'burden', 'overview', 'labs'].includes(name) && req.body?.reveal === true ? { reveal: true } : {}));
   }
 
   // The shown result of a reveal count: once, to the batch owner who asked, and audited (ND-57).
