@@ -424,3 +424,4 @@
 2026-12-23 P21.7 Core: patient event payload (no ids or dates) and cited-reply check. 2 new tests and lint pass. Next: P21.8.
 2026-12-23 P21.8 API: patient summary on confirmed request, synthetic owner only; reply held in memory, read once, not stored; audited. New and audit tests, lint pass. Next: P21.9.
 2026-12-24 P21.9 Web: AI summary tab says what is sent, confirms, and cites open records. Tests, lint, build pass; jsdom flow checked (fake model). Next: P21.10.
+2026-12-24 P21.10 Split by rule 4 into P21.10a-f: labs table, held reveal result, pair counts and element detail (API, web). Tracker only. Next: P21.10a.
