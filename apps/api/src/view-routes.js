@@ -402,7 +402,7 @@ function viewRouter(db) {
   });
 
   // Population counterpart of the patient tables: aggregate only, small groups masked, no dates (ND-2, ND-19).
-  // reveal: the owner asked to see small groups (ND-57). Conditions and treatments only; each use is audited.
+  // reveal: the owner asked to see small groups (ND-57). Each use is audited.
   async function tables(req, res, patients, reveal = false) {
     const { batch } = req.params;
     if (reveal) res.locals.auditDetail = { ...res.locals.auditDetail, reveal: true };
@@ -410,11 +410,11 @@ function viewRouter(db) {
     const conditions = await readElements(db, batch, { patients, resourceType: 'Condition' });
     const treatments = (await readElements(db, batch, { patients })).filter(isIntervention);
     const observations = await readElements(db, batch, { patients, resourceType: 'Observation' });
-    const safe = (elements, show = maskSmall) => elements.map(({ dates: _dates, ...e }) => show(e));
+    const safe = (elements, show) => elements.map(({ dates: _dates, ...e }) => show(e));
     const counted = reveal ? markSmall : maskSmall;
     res.json({
       conditions: byClass(safe(conditions, counted)), treatments: byKind(safe(treatments, counted)),
-      observations: byValue(safe(observations)),
+      observations: byValue(safe(observations, counted)),
     });
   }
   router.get('/api/batches/:batch/population/conditions-treatments',

@@ -129,7 +129,9 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
       code: { coding: [{ system: 'http://snomed.info/sct', code }] },
     });
     const people = [1, 2, 3, 4, 5].flatMap((n) => [{ resourceType: 'Patient', id: `P${n}` }, condition(`c${n}`, n, '59621000')]);
-    const entry = [...people, condition('rare', 1, '271737000')].map((resource) => ({ resource }));
+    const rareLab = { resourceType: 'Observation', id: 'o1', subject: subject(1), effectiveDateTime: '2020-01-01',
+      code: { coding: [{ system: 'http://loinc.org', code: '4548-4' }] }, valueQuantity: { value: 6, unit: '%' } };
+    const entry = [...people, condition('rare', 1, '271737000'), rareLab].map((resource) => ({ resource }));
     const crowd = await upload(db, 'tester', 'synthetic', 'crowd', entry.length, { resourceType: 'Bundle', type: 'collection', entry });
     await addJob(db, 'tester', 'import', { batch: crowd, parts: 1, count: entry.length });
     await runOne(db);
@@ -142,6 +144,8 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
       [['271737000', 1, 1, true], ['59621000', 5, 5, undefined]]);
     const seen = await db.query("SELECT 1 FROM vrp_audit_log WHERE detail->>'reveal' = 'true'");
     assert.equal(seen.rows.length, 1);
+    const labOf = (body) => body.observations.flatMap((g) => g.elements).map((e) => [e.patients, e.small]);
+    assert.deepEqual([labOf(population), labOf(shown)], [[['<5', undefined]], [[1, true]]]);
     const posted = await (await fetch(`${base}/api/batches/${crowd}/population/conditions-treatments`, {
       method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
     })).json();
