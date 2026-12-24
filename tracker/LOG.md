@@ -430,3 +430,4 @@
 2026-12-24 P21.10c API: pair counts can be asked shown; owner reads them once, audited; stored result stays masked. View-route test, lint pass. Next: P21.10d.
 2026-12-24 P21.10d Web: the Show hidden values switch covers pair counts, marked, masked in print. Tests, lint, build pass. Next: P21.10e.
 2026-12-24 P21.10e API: element detail can be asked shown, small counts marked, read once; spreads under 20 stay hidden. View-route test, lint pass. Next: P21.10f.
+2026-12-24 P21.10f Web: element detail follows Show hidden values, small counts marked. Tests, lint, build pass. Next: P21.11.

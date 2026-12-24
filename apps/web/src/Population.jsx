@@ -68,7 +68,7 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
   };
   const tables = ({ conditions, treatments, observations }) => (
     <>
-      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below and on treatment pairs, and each use is audited.'
+      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below, on treatment pairs and on element detail, and each use is audited.'
         : 'Counts for groups of fewer than 5 patients are hidden.'}</p>
       <h2>Conditions</h2>
       <PopulationGroups groups={conditions} empty="No conditions recorded." />
@@ -92,7 +92,7 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
       </label></p>
       {filter ? <FilteredTables key={String(reveal)} batch={batch} filter={filter} reveal={reveal}>{tables}</FilteredTables>
         : <Load path={`/api/batches/${batch}/population/conditions-treatments${reveal ? '?reveal=1' : ''}`}>{tables}</Load>}
-      <ElementDetail batch={batch} elements={elements} filter={filter} chosen={chosen} onChoose={setChosen} />
+      <ElementDetail batch={batch} elements={elements} filter={filter} reveal={reveal} chosen={chosen} onChoose={setChosen} />
       <BatchViews batch={batch} elements={elements} filter={filter} />
     </OpenElement.Provider>
   );

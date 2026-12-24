@@ -1378,6 +1378,16 @@ test('pair counts the owner asked to see are marked, and print masked (row P21.1
   assert.match(html, /data-masked="&lt;5"/);
 });
 
+test('element detail shows a small group only when it was asked for, marked (row P21.10f)', async () => {
+  const element = { system: 's', code: '1', meaning: 'Placeholder' };
+  const row = { name: '2020', patients: 1, small: true };
+  const result = { element, patients: 1, small: true, age: [row], sex: [row], goesWith: [], treatments: [],
+    years: [row], values: { units: [], hiddenUnits: 0, range: null } };
+  const html = await render('ElementDetail.jsx', 'DetailView', { result });
+  assert.ok(!/nothing is shown/.test(html));
+  assert.equal(html.match(/under 5, do not share/g).length, 4);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });
