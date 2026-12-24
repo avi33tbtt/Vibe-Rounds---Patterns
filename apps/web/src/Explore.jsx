@@ -5,6 +5,7 @@ import CountPatients from './CountPatients.jsx';
 import { Load } from './Load.jsx';
 import { CompareTable } from './Compare.jsx';
 import { ShownCount } from './ElementDetail.jsx';
+import { shown } from './PopulationPairs.jsx';
 import { BoxPlots, Histogram, LabDetailView, ScatterGrid } from './LabDetail.jsx';
 import { ForestView } from './Forest.jsx';
 import { ChecksView } from './LinkChecks.jsx';
@@ -22,7 +23,9 @@ const key = (e) => `${e.system}|${e.code}`;
 const percent = (share) => (share === null ? 'Hidden' : `${Math.round(share * 100)}%`);
 const side = ({ system, code }) => ({ system, code });
 // A count opens its patients only where it is shown and gives no hidden rest away; the server checks again.
-const opens = (e) => typeof e.both === 'number' && e.share !== null;
+const opens = (e) => e.both >= 5 && e.share !== null;
+// Only asked-shown results hold counts of 1 to 4 (ND-57): marked, and printed as the masked value.
+const small = (n) => n > 0 && n < 5;
 
 // Demo cut-off, not reviewed (ND-6, ND-34): 10 percentage points from the share of all patients.
 const GAP = 0.1;
@@ -82,7 +85,7 @@ export function CoOccurrenceTable({ result, batch, initialView = 'signal' }) {
   const open = batch && elements.find((e) => key(e) === asked);
   return (
     <>
-      <p>{name(element)}: {selected} of {total} patients. Compared with {count(compared, 'elements')}.</p>
+      <p>{name(element)}: {shown(small(selected), selected, '<5')} of {shown(small(total), total, '<5')} patients. Compared with {count(compared, 'elements')}.</p>
       <p>
         {!shared && <ModeSwitch mode={view} setMode={setView} />}{' '}
         Showing {elements.length} of {count(result.elements.length, 'links')}.
@@ -106,18 +109,21 @@ export function CoOccurrenceTable({ result, batch, initialView = 'signal' }) {
             <th className="num">Share of those selected</th><th className="num">Share of all patients</th>
             {labelled && <th>Model label, unverified</th>}
           </tr></thead>
-          <tbody>{elements.map((e) => (
+          <tbody>{elements.map((e) => {
+            const [few, rare] = [small(e.both) || small(selected), small(e.patients) || small(total)];
+            return (
             <tr key={key(e)}>
               <td><LinkName element={e} /><br /><small>{codeText(e)}</small></td>
               <td className="num">{batch && opens(e) ? (
                 <button type="button" className="link" title="List these patients"
                   aria-label={`List the ${e.both} patients with ${name(element)} and ${name(e)}`}
                   onClick={() => setAsked(key(e))}>{e.both}</button>
-              ) : e.both}</td><td className="num">{percent(e.share)}</td>
-              <td className="num">{percent(e.baseRate)}</td>
+              ) : shown(few, e.both, '<5')}</td><td className="num">{shown(few, percent(e.share), 'Hidden')}</td>
+              <td className="num">{shown(rare, percent(e.baseRate), 'Hidden')}</td>
               {labelled && <td>{labelOf(triage, e)}</td>}
             </tr>
-          ))}</tbody>
+            );
+          })}</tbody>
         </table></div>
       )}
       {open && (
@@ -492,6 +498,25 @@ export function Evidence({ batch, element, other }) {
   );
 }
 
+// The linked elements table, with small groups shown on request (ND-57).
+function LinkedElements({ batch, element }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in this table only, and each use is audited. Turn this off for the
+          heatmap, network, model labels and saving a draft.</p>
+        <ShownCount batch={batch} path="co-occurrence" body={side(element)} label="Show linked elements with hidden values"
+          Result={CoOccurrenceTable} />
+      </> : <Count batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
+        Result={CoOccurrenceTable} />}
+    </>
+  );
+}
+
 // The lab views, with small groups shown on request (ND-57). Off again for another element or after a reload.
 function LabViews({ batch, element, labs }) {
   const [reveal, setReveal] = useState(false);
@@ -561,8 +586,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
       {/* Lenses are hidden, not removed, so a finished count survives a change of lens. */}
       <section hidden={shown !== 'links'}>
         <p className="quiet">Recorded in the same patients, at any time. Not order and not cause. Fewer than 5 is shown as &lt;5.</p>
-        <Count key={key(element)} batch={batch} element={element} kind="co-occurrence" label="Show what goes with it"
-          Result={CoOccurrenceTable} />
+        <LinkedElements key={key(element)} batch={batch} element={element} />
         <h2>Groups and bridges</h2>
         <Count key={`groups|${key(element)}`} batch={batch} element={element} kind="communities"
           label="Show groups among linked elements" Result={Communities} />

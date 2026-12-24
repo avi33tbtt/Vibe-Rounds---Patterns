@@ -1463,3 +1463,13 @@ test('histogram and scatter mark small counts that were asked for, with no bar o
   assert.equal(html.match(/under 5, do not share/g).length, 1);
   assert.equal(html.match(/rgba/g).length, 1);
 });
+
+test('linked elements mark small counts that were asked for and open no patient list for them (row P21.13b)', async () => {
+  const m = (code) => ({ system: 's', code, meaning: code });
+  const result = { element: m('A'), selected: 3, total: 30, compared: 1,
+    elements: [{ ...m('B'), patients: 2, both: 2, share: 2 / 3, baseRate: 2 / 30 }] };
+  const html = await render('Explore.jsx', 'CoOccurrenceTable', { result, batch: '1', initialView: 'explore' });
+  assert.equal(html.match(/under 5, do not share/g).length, 4);
+  assert.match(html, /data-masked="Hidden"/);
+  assert.doesNotMatch(html, /List these patients/);
+});
