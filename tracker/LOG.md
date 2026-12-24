@@ -426,3 +426,4 @@
 2026-12-24 P21.9 Web: AI summary tab says what is sent, confirms, and cites open records. Tests, lint, build pass; jsdom flow checked (fake model). Next: P21.10.
 2026-12-24 P21.10 Split by rule 4 into P21.10a-f: labs table, held reveal result, pair counts and element detail (API, web). Tracker only. Next: P21.10a.
 2026-12-24 P21.10a API: the labs table also shows small counts on the owner's request. View-route test and lint pass. Next: P21.10b.
+2026-12-24 P21.10b API: a job with reveal stores the masked result; the shown one is held in memory, read once by its owner. New tests, lint pass. Next: P21.10c.

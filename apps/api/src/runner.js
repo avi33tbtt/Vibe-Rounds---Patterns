@@ -28,6 +28,7 @@ const { researchRunJob } = require('./research-run.js');
 const { surveillanceJob } = require('./surveillance.js');
 const { similarGroupJob } = require('./similar-group.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
+const { hold } = require('./reveal-hold.js');
 
 // A job kind is a number of chunks. Each chunk must finish well within STALE_SECONDS.
 // A job that is recovered starts again from the first chunk.
@@ -84,6 +85,8 @@ async function runOne(db, kinds = handlers) {
     }
     const result = handler.result(soFar, job.params);
     if (handler.store) await handler.store(db, job, result); // a job that keeps its result somewhere lasting
+    // Held before the job reads as done, so it is there when asked for. handler.shown gives the unmasked form.
+    if (job.params.reveal === true && handler.shown) hold(job.id, job.owner, handler.shown(soFar, job.params));
     await finishJob(db, job, result);
   } catch (error) {
     // The detail goes to the server log only; it could quote data.
