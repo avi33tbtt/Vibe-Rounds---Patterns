@@ -512,3 +512,4 @@
 2026-12-24 P27.1 PrefixSpan with least, length and gap limits; same day has no order. Tests, lint pass. Next: P27.2.
 2026-12-24 P27.2 Share, base rate and reverse count per order, small parts hidden; planted order recovered. Tests, lint pass. Next: P27.3.
 2026-12-24 P27.3 Sequences method: owner-only, masked, saved, no patient ids. Tests with DB, lint pass. Next: P27.4.
+2026-12-24 P27.4 Mining tab: support bars, flow diagram, table, draft pattern. Seen in a browser; tests, lint, build pass. Next: P28.1.

@@ -215,7 +215,7 @@ export default function Patterns({ batch }) {
   const [error, setError] = useState('');
   // A chain opened from the discovered list, or one element handed over from the Population tab.
   const given = handoff.get('pattern');
-  const [draft, setDraft] = useState({ stamp: 0, ...(given?.batch === batch && { definition: { first: given.element } }) });
+  const [draft, setDraft] = useState({ stamp: 0, ...(given?.batch === batch && { definition: given.definition ?? { first: given.element } }) });
   useEffect(() => { handoff.delete('pattern'); }, []);
   const done = () => { setEditing(undefined); setDraft((d) => ({ stamp: d.stamp })); setSaved((n) => n + 1); };
   const open = (definition) => {
