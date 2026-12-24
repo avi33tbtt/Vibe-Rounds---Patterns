@@ -36,3 +36,14 @@ test('survival gives no curve under 20 patients and no point that would show a s
   const [onset] = run([[2, [a]], [10, [a, row('B', '2020-01-11')]], [10, [a, row('C', '2020-02-01')]]]);
   assert.deepEqual(onset.points.map((p) => [p.day, p.events, p.censored, p.atRisk]), [[31, 10, 12, 0]]);
 });
+
+test('small points and exclusions are given only when asked shown (ND-57)', () => {
+  const groups = [[18, [a, row('C', '2020-02-01')]], [2, [a, row('B', '2020-01-11')]], [1, [a, row('B', '2019-01-01')]]];
+  const patients = groups.flatMap(([n, rows], g) => Array.from({ length: n }, (_, i) => [`${g}-${i}`, rows]));
+  const state = addSurvival(startSurvival(), new Map(patients), A, B);
+  assert.deepEqual([finishSurvival(state).curves[0].points, finishSurvival(state).curves[0].excluded], [[], null]);
+  const open = finishSurvival(state, true);
+  const [curve] = open.curves;
+  assert.deepEqual([open.open, curve.excluded, curve.points.map((p) => [p.day, p.events, p.atRisk])],
+    [true, { already: 1, unknown: 0 }, [[10, 2, 18]]]);
+});

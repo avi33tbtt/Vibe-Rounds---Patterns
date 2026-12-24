@@ -34,7 +34,8 @@ function addSurvival(state, byPatient, from, to) {
 
 // A point is given only when 5 or more outcomes have added up since the last one, and the numbers censored
 // and still followed are each 0 or at least 5, so no small group can be read off or worked out (ND-2).
-function curve(times) {
+// open gives a point on every day with an outcome, for the owner's own screen only (ND-57).
+function curve(times, open) {
   const byDay = Map.groupBy(times.toSorted(([a], [b]) => a - b), ([day]) => day);
   const points = [];
   let atRisk = times.length;
@@ -51,7 +52,7 @@ function curve(times) {
     atRisk -= here.length;
     events += d;
     censored += here.length - d;
-    if (events < SMALL || !none(censored) || !none(atRisk)) continue;
+    if (open ? !events : events < SMALL || !none(censored) || !none(atRisk)) continue;
     const spread = survival > 0 ? Math.exp((1.96 * Math.sqrt(sum)) / Math.abs(Math.log(survival))) : null;
     points.push({
       day, survival, events, censored, atRisk,
@@ -63,11 +64,13 @@ function curve(times) {
   return points;
 }
 
-const finishSurvival = (state) => ({
+// The least number followed stays when open: it is about a usable curve, not about hiding.
+const finishSurvival = (state, open) => ({
+  ...(open && { open: true }),
   curves: Object.entries(state.kinds).sort(([a], [b]) => a.localeCompare(b)).map(([timeKind, k]) => {
-    const excluded = none(k.already) && none(k.unknown) ? { already: k.already, unknown: k.unknown } : null;
+    const excluded = open || (none(k.already) && none(k.unknown)) ? { already: k.already, unknown: k.unknown } : null;
     return k.times.length < LEAST ? { timeKind, patients: null, excluded: null, points: [] }
-      : { timeKind, patients: k.times.length, excluded, points: curve(k.times) };
+      : { timeKind, patients: k.times.length, excluded, points: curve(k.times, open) };
   }),
 });
 

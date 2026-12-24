@@ -212,6 +212,11 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     // 12 patients, under 40 per side.
     assert.equal((await (await call(`/api/jobs/${stable.job}`)).json()).result.result, null);
 
+    const openCurve = await (await call(`/api/batches/${batch}/survival`,
+      { system: 's', code: 'A', other: { system: 's', code: 'B' }, reveal: true })).json();
+    await runOne(db);
+    assert.equal((await (await call(`/api/batches/${batch}/population/shown/${openCurve.job}`)).json()).open, true);
+
     const order = `/api/batches/${batch}/sequences`;
     assert.equal((await call(order, { system: 's', code: 'A', others: [] })).status, 404);
     const asked = await (await call(order, { system: 's', code: 'A', others: [{ system: 's', code: 'B' }] })).json();

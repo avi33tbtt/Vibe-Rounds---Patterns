@@ -136,6 +136,7 @@ const survivalJob = {
   chunk: async (index, p, soFar, db) => addSurvival(soFar ?? startSurvival(),
     await readFirstKindTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK), p, p.other),
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishSurvival(state) }),
+  shown: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishSurvival(state, true) }), // held in memory only (ND-57)
 };
 
 // Sex, birth date and number of element records of the given patients. The table suffix is made by the server.
