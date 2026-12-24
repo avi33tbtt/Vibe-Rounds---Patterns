@@ -4,7 +4,6 @@ Goal: compare patients and paths (`plan/24-ml-time.md`, `plan/25-ml-sets.md`). S
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P30.2 | Core: Markov chain of next recorded element | S | P26.2 | §28 | TODO |
 | P30.3 | Pathway map screen with counts, small groups hidden | M | P30.2, P26.4 | §28 | TODO |
 | P30.4 | Core: timeline alignment distance | S | P26.2 | §28 | TODO |
 | P30.5 | Compare two journeys on aligned tracks, no model | M | P30.4 | §28 | TODO |

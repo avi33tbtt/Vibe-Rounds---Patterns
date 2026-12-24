@@ -531,3 +531,4 @@
 2026-12-24 P29.5b Patient groups on Mining: size bars, code heatmap, stability. Seen in a browser; tests, lint, build pass. Next: P30.1.
 2026-12-24 P30.1a TF-IDF cosine beside Jaccard in the similar job, with each shared code's part. Tests with DB, lint pass. Next: P30.1b.
 2026-12-24 P30.1b Weighted matches with contribution bars under Similar. Seen in a browser; lint, build pass. Next: P30.2.
+2026-12-24 P30.2 Next-step transitions over first-record timelines, patients and shares. Tests, lint pass. Next: P30.3.
