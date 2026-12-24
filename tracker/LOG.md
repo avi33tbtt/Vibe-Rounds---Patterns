@@ -505,3 +505,4 @@
 2026-12-24 P21.14g API: link checks can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.14h.
 2026-12-24 P21.14h Web: link checks have their own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.15.
 2026-12-24 P26.1 Seeded planted cohort: order, together, null, confounded. ND-64, ND-65 accepted. Tests, lint pass. Next: P26.2.
+2026-12-24 P26.2 Code sets and one-kind timelines, left-out counted. Tests, lint pass. Next: P26.3.
