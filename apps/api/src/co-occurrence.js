@@ -307,13 +307,16 @@ const journeyJob = {
     addJourneys(state.journeys, byPatient);
     return state;
   },
-  result: (state, p) => {
-    const found = finishJourneys(state.journeys);
-    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    const paths = found.paths.map((r) => ({ ...r, first: r.first.map(withName), next: r.next && r.next.map(withName) }));
-    return { batch: p.batch, ...found, paths };
-  },
+  result: (state, p) => journeysOf(state, p),
+  shown: (state, p) => journeysOf(state, p, true), // held in memory only (ND-57)
 };
+
+function journeysOf(state, p, open) {
+  const found = finishJourneys(state.journeys, open);
+  const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+  const paths = found.paths.map((r) => ({ ...r, first: r.first.map(withName), next: r.next && r.next.map(withName) }));
+  return { batch: p.batch, ...found, paths };
+}
 
 // The days one element is recorded, for one slice of all patients, as Map(patient -> rows).
 async function readDays(db, p, offset, limit) {

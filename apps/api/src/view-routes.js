@@ -674,7 +674,7 @@ function viewRouter(db) {
   for (const kind of ['medication-journey', 'encounters']) {
     router.post(`/api/batches/:batch/${kind}`, filterBody, async (req, res) => {
       if (!(await countBatch(db, req.params.batch)).patients) return void res.status(404).json({ error: 'No data in this batch' });
-      await startPopulation(req, res, kind, kind === 'encounters' && req.body?.reveal === true ? { reveal: true } : {});
+      await startPopulation(req, res, kind, req.body?.reveal === true ? { reveal: true } : {});
     });
   }
 

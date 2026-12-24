@@ -39,10 +39,11 @@ function addJourneys(state, byPatient) {
 
 // Rows of 1 to 4 patients are left out. If those add up to under 5, the next smallest goes too, so the total
 // cannot give them away. Time bands of a row are hidden together if any holds 1 to 4 (ND-2).
-function finishJourneys({ any, paths }) {
-  if (any < 5) return { any: '<5', paths: [], unordered: null, hidden: 0 };
+// open keeps every row and band, for the owner's own session only (ND-57).
+function finishJourneys({ any, paths }, open) {
+  if (!open && any < 5) return { any: '<5', paths: [], unordered: null, hidden: 0 };
   const all = [...paths].sort(([a, x], [b, y]) => x.patients - y.patients || a.localeCompare(b));
-  let cut = all.filter(([, r]) => r.patients < 5).length;
+  let cut = open ? 0 : all.filter(([, r]) => r.patients < 5).length;
   const sum = () => all.slice(0, cut).reduce((n, [, r]) => n + r.patients, 0);
   while (cut > 0 && cut < all.length && sum() < 5) cut += 1;
   const shown = all.slice(cut).reverse().map(([, r]) => r);
@@ -50,7 +51,7 @@ function finishJourneys({ any, paths }) {
   return {
     any,
     paths: shown.filter((r) => r.path).map(({ path, patients, gaps }) => ({
-      ...path, patients, gaps: !path.next || GAPS.some((g) => gaps[g] > 0 && gaps[g] < 5) ? null : gaps,
+      ...path, patients, gaps: !path.next || (!open && GAPS.some((g) => gaps[g] > 0 && gaps[g] < 5)) ? null : gaps,
     })),
     unordered: paths.has('null') ? loose?.patients ?? null : 0,
     hidden: cut,

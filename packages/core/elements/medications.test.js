@@ -20,3 +20,10 @@ test('first and next new medication keep kinds and unknown order apart and hide 
     next: [{ system: 's', code: 'B', kind: 'recorded' }], patients: 7, gaps: { under30: 0, under365: 7, more: 0 } }] });
   assert.equal(finishJourneys(startJourneys()).any, '<5');
 });
+
+test('small rows and bands are kept only when asked shown (ND-57)', () => {
+  const counts = addJourneys(startJourneys(), new Map([['p', [{ system: 's', code: 'a', timeKind: 'effective', start: '2020-01-01' }]]]));
+  assert.equal(finishJourneys(counts).any, '<5');
+  const open = finishJourneys(counts, true);
+  assert.deepEqual([open.any, open.paths[0].patients, open.hidden], [1, 1, 0]);
+});

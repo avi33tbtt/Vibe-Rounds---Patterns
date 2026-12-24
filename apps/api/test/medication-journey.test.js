@@ -52,6 +52,10 @@ test('medication journey route: masked first and next medication, audited', { sk
     assert.equal(rows.length, 2);
     assert.deepEqual(rows.find((r) => r[1]), [[a], [b], 6, { under30: 0, under365: 6, more: 0 }]);
     assert.deepEqual(rows.find((r) => !r[1]), [[a], null, 6, null]);
+    const openPaths = await (await call(`/api/batches/${batch}/medication-journey`, { reveal: true })).json();
+    await runOne(db);
+    const openJourney = await (await call(`/api/batches/${batch}/population/shown/${openPaths.job}`)).json();
+    assert.equal(openJourney.paths.length, 2);
     const visits = await (await call(`/api/batches/${batch}/encounters`, {})).json();
     await runOne(db);
     const seen = (await (await call(`/api/jobs/${visits.job}`)).json()).result;
