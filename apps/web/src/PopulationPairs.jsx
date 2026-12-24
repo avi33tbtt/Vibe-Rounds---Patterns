@@ -13,6 +13,11 @@ export function PairLink({ from, to, text = 'Investigate' }) {
   return <a href={toHash(batch, { element: key(from), linked: key(to), lens: 'evidence', mode: 'signal' })}>{text}</a>;
 }
 
+// A count the owner asked to see (ND-57). On paper it prints as the masked value.
+export const shown = (small, value, masked) => (small
+  ? <span className="revealed" data-masked={masked}>{value} <small className="warn">under 5, do not share</small></span>
+  : value);
+
 export function PairCounts({ pairs }) {
   if (!pairs.length) return <p>No pairs found. Items without a loaded name are not paired.</p>;
   return (
@@ -24,7 +29,8 @@ export function PairCounts({ pairs }) {
       <tbody>{pairs.map((p) => (
         <tr key={`${p.diagnosis.system}|${p.diagnosis.code} ${p.treatment.system}|${p.treatment.code}`}>
           <td><ElementName element={p.diagnosis} /></td><td><ElementName element={p.treatment} /></td>
-          <td className="num">{p.followedBy}</td><td className="num">{p.startedBefore}</td>
+          <td className="num">{shown(p.followedBySmall, p.followedBy, '<5')}</td>
+          <td className="num">{shown(p.startedBeforeSmall, p.startedBefore, '<5')}</td>
           <td>{(p.followedBy >= 5 || p.startedBefore >= 5) && <PairLink from={p.diagnosis} to={p.treatment} />}</td>
         </tr>
       ))}</tbody>
@@ -32,7 +38,7 @@ export function PairCounts({ pairs }) {
   );
 }
 
-export default function PopulationPairs({ batch, filter }) {
+export default function PopulationPairs({ batch, filter, reveal }) {
   const [id, setId] = useState();
   const [job, setJob] = useState();
   const [error, setError] = useState('');
@@ -42,12 +48,16 @@ export default function PopulationPairs({ batch, filter }) {
     setError('');
     setJob(undefined);
     setId(undefined);
-    call(`/api/batches/${batch}/population/treatment-pairs`, { filter }).then((r) => setId(r.job), fail);
+    call(`/api/batches/${batch}/population/treatment-pairs`, { filter, reveal }).then((r) => setId(r.job), fail);
   };
   // Asks about the job once a second until it ends.
   useEffect(() => {
     if (!running) return undefined;
-    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(setJob, fail), 1000);
+    // With hidden values asked for, the finished job's shown result is read, which works once.
+    const take = (answer) => (reveal && answer.state === 'done'
+      ? call(`/api/batches/${batch}/population/shown/${id}`).then((result) => setJob({ ...answer, result }), fail)
+      : setJob(answer));
+    const timer = window.setTimeout(() => call(`/api/jobs/${id}`).then(take, fail), 1000);
     return () => window.clearTimeout(timer);
   }, [id, job, running]);
 

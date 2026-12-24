@@ -428,3 +428,4 @@
 2026-12-24 P21.10a API: the labs table also shows small counts on the owner's request. View-route test and lint pass. Next: P21.10b.
 2026-12-24 P21.10b API: a job with reveal stores the masked result; the shown one is held in memory, read once by its owner. New tests, lint pass. Next: P21.10c.
 2026-12-24 P21.10c API: pair counts can be asked shown; owner reads them once, audited; stored result stays masked. View-route test, lint pass. Next: P21.10d.
+2026-12-24 P21.10d Web: the Show hidden values switch covers pair counts, marked, masked in print. Tests, lint, build pass. Next: P21.10e.

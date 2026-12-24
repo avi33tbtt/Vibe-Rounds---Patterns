@@ -1370,6 +1370,14 @@ test('suggesting a question says what is sent before sending', async () => {
   assert.match(html, /Suggest a question<\/button>/);
 });
 
+test('pair counts the owner asked to see are marked, and print masked (row P21.10d)', async () => {
+  const side = { system: 's', code: '1', meaning: 'Placeholder' };
+  const pairs = [{ diagnosis: side, treatment: { ...side, code: '2' }, followedBy: 1, followedBySmall: true, startedBefore: 7 }];
+  const html = await render('PopulationPairs.jsx', 'PairCounts', { pairs });
+  assert.equal(html.match(/under 5, do not share/g).length, 1);
+  assert.match(html, /data-masked="&lt;5"/);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });

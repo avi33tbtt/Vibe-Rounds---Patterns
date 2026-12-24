@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Load } from './Load.jsx';
 import { FilterBar, FilteredTables } from './PopulationFilter.jsx';
 import { codeText } from './words.js';
-import PopulationPairs from './PopulationPairs.jsx';
+import PopulationPairs, { shown } from './PopulationPairs.jsx';
 import { Count } from './Explore.jsx';
 import { OverviewView } from './PopulationOverview.jsx';
 import { HeatmapsView } from './PopulationHeatmaps.jsx';
@@ -30,11 +30,6 @@ export function BatchViews({ batch, elements, filter }) {
   );
 }
 
-// A count the owner asked to see (ND-57). On paper it prints as the masked value.
-const shown = (e, value, masked) => (e.small
-  ? <span className="revealed" data-masked={masked}>{value} <small className="warn">under 5, do not share</small></span>
-  : value);
-
 export function PopulationGroups({ groups, empty }) {
   if (!groups.length) return <p>{empty}</p>;
   return groups.map((group) => (
@@ -47,8 +42,8 @@ export function PopulationGroups({ groups, empty }) {
         <tbody>{group.elements.map((e) => (
           <tr key={`${e.system}|${e.code}`}>
             <td>{e.meaning ? <ElementName element={e} /> : <span className="warn">No name loaded</span>}<br /><small>{codeText(e)}</small></td>
-            <td className="num">{shown(e, e.patients, '<5')}</td>
-            <td className="num">{shown(e, e.dataPoints ?? 'Hidden', 'Hidden')}</td>
+            <td className="num">{shown(e.small, e.patients, '<5')}</td>
+            <td className="num">{shown(e.small, e.dataPoints ?? 'Hidden', 'Hidden')}</td>
           </tr>
         ))}</tbody>
       </table>
@@ -73,7 +68,7 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
   };
   const tables = ({ conditions, treatments, observations }) => (
     <>
-      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below only, and each use is audited.'
+      <p className="quiet">{reveal ? 'Small counts are shown on the three tables below and on treatment pairs, and each use is audited.'
         : 'Counts for groups of fewer than 5 patients are hidden.'}</p>
       <h2>Conditions</h2>
       <PopulationGroups groups={conditions} empty="No conditions recorded." />
@@ -81,7 +76,7 @@ function Views({ batch, elements, filter, reveal, onReveal }) {
       <PopulationGroups groups={treatments} empty="No medications or procedures recorded." />
       <h2>Labs and observations</h2>
       <PopulationGroups groups={observations} empty="No observations recorded." />
-      <PopulationPairs batch={batch} filter={filter} />
+      <PopulationPairs batch={batch} filter={filter} reveal={reveal} />
     </>
   );
   return (
