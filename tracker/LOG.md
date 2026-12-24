@@ -482,3 +482,4 @@
 2026-12-24 P21.13h Web: repeat encounters follow their own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13i.
 2026-12-25 P25.1 Owner accepted ND-62, ND-63 in chat; demo check rules taken as written in plan section 26. Next: P25.2.
 2026-12-24 P25.2 Core: lab data checks by demo rules. New and tracker tests, lint pass. Next: P25.3.
+2026-12-24 P25.3 Core: care gap, care record and rare checks by demo rules. New and tracker tests, lint pass. Next: P25.4.

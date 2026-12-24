@@ -4,7 +4,6 @@ Plan: `plan/22-journey-analyst.md`. New files are `journey-*`. Each row adds its
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P25.3 | Core: care gap, care record and rare checks | S | P25.1 | §26 | TODO |
 | P25.4 | API and web: Checks to look at, with source records | S | P25.2, P25.3, P22.3 | §26 | TODO |
 | P25.5 | Core: track operations list and reply check | S | P25.1, P23.5 | §26 | TODO |
 | P25.6 | API: suggest tracks and More, as a job | S | P25.5 | §26 | TODO |
