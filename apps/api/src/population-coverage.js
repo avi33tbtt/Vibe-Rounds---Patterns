@@ -41,6 +41,17 @@ function coverageOf({ all, none, diagnoses, labs, dates }) {
   };
 }
 
+// The same gaps for the owner who asked (ND-57): true counts, those of 1 to 4 marked. Held in memory only.
+function openCoverageOf({ all, none, diagnoses, labs, dates }) {
+  const mark = (row) => ({ ...row, ...(row.patients > 0 && row.patients < SMALL && { small: true }) });
+  return mark({
+    patients: all,
+    gaps: [['No record of any kind', none], ['No diagnosis recorded', diagnoses],
+      ['No numeric lab or observation result', labs], ['No record with a date', dates]]
+      .map(([name, patients]) => mark({ name, patients })),
+  });
+}
+
 const populationCoverageJob = {
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
@@ -65,6 +76,7 @@ const populationCoverageJob = {
     return state;
   },
   result: (state, p) => ({ batch: p.batch, ...coverageOf(state) }),
+  shown: (state, p) => ({ batch: p.batch, ...openCoverageOf(state) }),
 };
 
 module.exports = { populationCoverageJob, countEveryone, coverageOf };

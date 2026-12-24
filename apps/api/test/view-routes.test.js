@@ -188,6 +188,16 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(rare.goesWith.map((e) => [e.code, e.patients, e.small]),
       [['59621000', 1, true]]);
 
+    // Coverage asked shown: 4 of the 5 have no numeric result, which the masked one hides.
+    const gaps = await (await fetch(`${base}/api/batches/${crowd}/population/coverage`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+    })).json();
+    await runOne(db);
+    const labGap = (body) => body.gaps.find((g) => g.name.startsWith('No numeric'));
+    assert.equal(labGap((await json(`/api/jobs/${gaps.job}`)).result).patients, null);
+    assert.deepEqual(labGap(await json(`/api/batches/${crowd}/population/shown/${gaps.job}`)),
+      { name: 'No numeric lab or observation result', patients: 4, small: true });
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
