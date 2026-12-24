@@ -12,7 +12,8 @@ const PER_CHUNK = 200;
 // The first day of each code per patient and kind of date, for one slice of patients.
 async function readDates(db, batch, offset) {
   const { rows } = await db.query(
-    `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) FILTER (WHERE length(time_start) >= 10) AS start
+    `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) FILTER (WHERE length(time_start) >= 10) AS start,
+       max(time_start) FILTER (WHERE length(time_start) >= 10) AS last
      FROM element_record WHERE batch_id = $1 AND code IS NOT NULL AND patient_id IN (
        SELECT DISTINCT patient_id FROM element_record WHERE batch_id = $1 ORDER BY patient_id LIMIT $2 OFFSET $3)
      GROUP BY patient_id, system, code, time_kind`, [batch, PER_CHUNK, offset]);
@@ -25,12 +26,16 @@ const methodJob = {
     const state = soFar ?? {
       // Elements with no name are left out, as in pairing (R5).
       names: new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [`${e.system}|${e.code}`, e.meaning])),
-      timelines: new Map(), leftOut: { patients: 0, codes: 0 }, patients: 0,
+      timelines: new Map(), lastDay: new Map(), leftOut: { patients: 0, codes: 0 }, patients: 0,
     };
     const byPatient = await readDates(db, p.batch, index * PER_CHUNK);
     const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(`${r.system}|${r.code}`))]));
     const part = timelines(named, p.settings.timeKind);
     for (const [patient, steps] of part.timelines) state.timelines.set(patient, steps);
+    for (const [patient, rows] of byPatient) { // follow-up ends at the last record of this kind (ND-5)
+      const last = rows.filter((r) => r.timeKind === p.settings.timeKind && r.last).map((r) => r.last.slice(0, 10)).sort().at(-1);
+      if (last) state.lastDay.set(patient, last);
+    }
     state.leftOut.patients += part.leftOut.patients;
     state.leftOut.codes += part.leftOut.codes;
     state.patients += byPatient.size;

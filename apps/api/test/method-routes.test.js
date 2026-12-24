@@ -52,6 +52,15 @@ test('methods run as owner-only jobs on the planted cohort and are saved', { ski
     assert.ok(found.rows.some((r) => r.steps.map((s) => s.name).join() === 'Planted A,Planted B'));
     assert.ok(found.rows.every((r) => r.patients >= 10));
     assert.ok(!JSON.stringify(found).includes('PLANT-'));
+
+    const curves = `/api/batches/${batch}/methods/survival-compare`;
+    const [a, b, c] = ['A', 'B', 'C'].map((code) => `urn:viberounds:planted|${code}`);
+    assert.equal((await call(curves, { from: a, to: a, group: c })).status, 400);
+    const two = await (await call(curves, { from: a, to: b, group: c })).json();
+    await runOne(db);
+    const compared = (await (await call(`/api/jobs/${two.job}`)).json()).result;
+    assert.deepEqual(compared.names, ['Planted A', 'Planted B', 'Planted C']);
+    assert.equal(compared.groups.length, 2);
   } finally {
     server.close();
     await db.query(`DROP SCHEMA ${schema} CASCADE`);

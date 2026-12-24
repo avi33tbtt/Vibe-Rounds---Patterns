@@ -1,3 +1,4 @@
+const { compareCurves } = require('../../../packages/core/ml/logrank.js');
 const { sequenceReport } = require('../../../packages/core/ml/sequence-report.js');
 
 // The statistical and ML methods that run as jobs (row P26.4b). Each has a version (raise it when its output
@@ -56,4 +57,37 @@ const sequences = {
   },
 };
 
-module.exports = { METHODS: { coverage, sequences }, number, timeKind, shown };
+// Time from one record to another, in two groups (row P28.2a). The group is fixed by what was recorded on or
+// before the start day, so nothing later decides it. Keys are "system|code".
+const survivalCompare = {
+  version: 1,
+  settings: (body) => {
+    const keys = [body.from, body.to, body.group];
+    if (!keys.every((k) => typeof k === 'string' && k.includes('|') && k.length <= 512) || new Set(keys).size !== 3) {
+      throw new Error('Three different elements are needed');
+    }
+    return { timeKind: timeKind(body.timeKind), from: body.from, to: body.to, group: body.group };
+  },
+  result: ({ timelines, lastDay, names }, { from, to, group }) => {
+    const groups = [[], []];
+    let already = 0;
+    for (const [patient, steps] of timelines) {
+      const first = new Map(steps.flatMap((s) => s.codes.map((code) => [code, s.day])));
+      const start = first.get(from);
+      if (!start) continue;
+      const end = first.get(to);
+      if (end && end <= start) already += 1;
+      else {
+        const days = (Date.parse(end ?? lastDay.get(patient)) - Date.parse(start)) / 86400000;
+        groups[first.get(group) <= start ? 0 : 1].push([days, end ? 1 : 0]);
+      }
+    }
+    return {
+      names: [from, to, group].map((key) => names.get(key) ?? key),
+      already: shown(already),
+      ...compareCurves(...groups),
+    };
+  },
+};
+
+module.exports = { METHODS: { coverage, sequences, 'survival-compare': survivalCompare }, number, timeKind, shown };
