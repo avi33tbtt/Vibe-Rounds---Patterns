@@ -74,4 +74,4 @@ const finishSurvival = (state, open) => ({
   }),
 });
 
-module.exports = { startSurvival, addSurvival, finishSurvival };
+module.exports = { startSurvival, addSurvival, finishSurvival, curve };

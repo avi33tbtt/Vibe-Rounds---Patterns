@@ -513,3 +513,4 @@
 2026-12-24 P27.2 Share, base rate and reverse count per order, small parts hidden; planted order recovered. Tests, lint pass. Next: P27.3.
 2026-12-24 P27.3 Sequences method: owner-only, masked, saved, no patient ids. Tests with DB, lint pass. Next: P27.4.
 2026-12-24 P27.4 Mining tab: support bars, flow diagram, table, draft pattern. Seen in a browser; tests, lint, build pass. Next: P28.1.
+2026-12-24 P28.1 Log-rank and masked two-group curves, checked on the Freireich data. Tests, lint pass. Next: P28.2.
