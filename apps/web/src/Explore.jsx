@@ -344,6 +344,7 @@ export function Count({ batch, element, kind, label, Result, extra, idle, auto }
 function CompareWith({ batch, element, others }) {
   const [chosen, setChosen] = useState('');
   const [third, setThird] = useState('');
+  const [reveal, setReveal] = useState(false);
   if (!others.length) return <p>There is no second element to compare with.</p>;
   const other = others.find((e) => key(e) === chosen) ?? others[0];
   const rest = others.filter((e) => e !== other);
@@ -361,8 +362,16 @@ function CompareWith({ batch, element, others }) {
           {rest.map((e) => <option key={key(e)} value={key(e)}>{name(e)} ({codeText(e)})</option>)}
         </select>
       </label></p>
-      <Count key={`${key(element)}|${key(other)}|${within ? key(within) : ''}`} batch={batch} element={element} kind="compare" label="Compare groups"
-        Result={CompareTable} extra={{ other: side(other), ...(within && { within: side(within) }) }} />
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in the group comparison only, and each use is audited.</p>
+        <ShownCount key={`${key(element)}|${key(other)}|${within ? key(within) : ''}`} batch={batch} path="compare"
+          body={{ ...side(element), other: side(other), ...(within && { within: side(within) }) }}
+          label="Compare groups with hidden values" Result={CompareTable} />
+      </> : <Count key={`${key(element)}|${key(other)}|${within ? key(within) : ''}`} batch={batch} element={element} kind="compare"
+        label="Compare groups" Result={CompareTable} extra={{ other: side(other), ...(within && { within: side(within) }) }} />}
       <LabBoxes key={`boxes|${key(element)}|${key(other)}`} batch={batch} first={element} second={other}
         labs={[element, ...others].filter((e) => e.kind === 'investigation')} />
     </>

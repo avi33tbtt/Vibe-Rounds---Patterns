@@ -309,6 +309,17 @@ test('comparison names both groups, shows intervals and hidden cells, and warns 
   assert.match(html, /by chance/);
 });
 
+test('an asked-shown comparison marks small cells and draws no charts (ND-57)', async () => {
+  const groups = [{ system: 's', code: 'A', meaning: 'Alpha' }, { system: 's', code: 'B', meaning: 'Beta' }];
+  const part = { patients: 2, share: 0.5, interval: { low: 0.1, high: 0.9 }, small: true };
+  const result = { open: true, groups, sizes: [4, 9], both: 0, compared: 1, elements: [{ system: 's', code: 'C', groups: [part, part] }] };
+  const html = await render('Compare.jsx', 'CompareTable', { result });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /data-masked="Hidden"/);
+  assert.match(html, /data-masked="&lt;5"/);
+  assert.doesNotMatch(html, /<svg|<h3/);
+});
+
 test('links of a third element show beside the whole group share', async () => {
   const g = (patients, share) => ({ patients, share, interval: { low: 0.3, high: 0.7 } });
   const result = { groups: [{ meaning: 'Alpha' }, { meaning: 'Beta' }], sizes: [10, 10], both: 5, compared: 1,

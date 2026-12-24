@@ -1,17 +1,21 @@
+import { shown } from './PopulationPairs.jsx';
 import { codeText, count } from './words.js';
 
 const name = (e) => e.meaning ?? codeText(e);
 const percent = (x) => `${Math.round(x * 100)}%`;
-const cell = ({ patients, share, interval }) => (share === null ? patients
+const text = ({ patients, share, interval }) => (share === null ? patients
   : `${patients} (${percent(share)}, ${percent(interval.low)} to ${percent(interval.high)})`);
+// Only an asked-shown result marks cells (ND-57): on screen with a warning, printed as hidden.
+const cell = (part) => shown(part.small, text(part), 'Hidden');
+const size = (n) => shown(n > 0 && n < 5, n, '<5');
 
-export function CompareTable({ result: { groups, sizes, both, compared, elements, within } }) {
+export function CompareTable({ result: { open, groups, sizes, both, compared, elements, within } }) {
   const titles = groups.map((g, i) => `${name(g)} without ${name(groups[1 - i])}`);
   return (
     <>
       {within && <p>Links of {name(within)}: only patients who also have it. "Whole group" is the share in the group
         without that limit.</p>}
-      <p>{titles[0]}: {sizes[0]} patients. {titles[1]}: {sizes[1]} patients. Both, left out: {both}.</p>
+      <p>{titles[0]}: {size(sizes[0])} patients. {titles[1]}: {size(sizes[1])} patients. Both, left out: {size(both)}.</p>
       <p className="warn">Crude figures, not adjusted. {count(compared, 'elements')} compared, so some differences
         appear by chance. A difference is not cause.</p>
       {!elements.length ? <p>No comparison: a group has fewer than 5 patients, or nothing else is recorded.</p> : (
@@ -29,9 +33,10 @@ export function CompareTable({ result: { groups, sizes, both, compared, elements
           ))}</tbody>
         </table></div>
       )}
-      {elements.length > 0 && <GroupLinks titles={titles} elements={elements} />}
-      {elements.length > 0 && <GroupBars titles={titles} elements={elements} />}
-      {elements.length > 0 && <GroupNetworks titles={titles} elements={elements} />}
+      {open && <p className="quiet">The differences list, bars and network are left out while hidden values are shown.</p>}
+      {!open && elements.length > 0 && <GroupLinks titles={titles} elements={elements} />}
+      {!open && elements.length > 0 && <GroupBars titles={titles} elements={elements} />}
+      {!open && elements.length > 0 && <GroupNetworks titles={titles} elements={elements} />}
     </>
   );
 }
