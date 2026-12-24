@@ -27,3 +27,13 @@ test('gantt draws groups on one scale and marks a high result', async () => {
   assert.match(html, /1 out of range/);
   assert.match(html, /2020-01-01<\/span><span>2021-01-01/);
 });
+
+test('switches and Active only choose the lanes; undated records are listed', async () => {
+  const { shownGroups, GanttView } = await vite.ssrLoadModule('/src/JourneyGantt.jsx');
+  const mixed = [{ key: 'labs', title: 'Labs', lanes: [lane('old', { undated: 2 }), lane('now', { active: 'recorded recently' })] }];
+  assert.deepEqual(shownGroups(mixed, new Set(['labs']), false), []);
+  assert.deepEqual(shownGroups(mixed, new Set(), true)[0].lanes.map((l) => l.code), ['now']);
+  const html = renderToStaticMarkup(createElement(GanttView, { data: { groups: mixed, recentDays: 90 } }));
+  assert.match(html, /Active only/);
+  assert.match(html, /not on the chart: old \(2\)/);
+});

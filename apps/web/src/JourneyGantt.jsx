@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Load } from './Load.jsx';
 import { codeText } from './words.js';
 
@@ -19,6 +20,7 @@ function Lane({ lane, x }) {
   return (
     <section className="lane">
       <div>{lane.meaning ?? <span className="warn">No name loaded</span>}
+        {lane.active && <small> · active: {lane.active}</small>}
         {' '}{lane.system !== 'encounter' && <small>{codeText(lane)}</small>}
         {out > 0 && <small className="warn"> {out} out of range</small>}</div>
       <svg viewBox={`0 0 ${WIDTH} 16`} preserveAspectRatio="none" aria-hidden="true">
@@ -51,6 +53,68 @@ export function GanttChart({ groups }) {
   );
 }
 
+// The groups that are switched on, with only their active lanes when asked.
+export function shownGroups(groups, off, activeOnly) {
+  return groups.filter((g) => !off.has(g.key))
+    .map((g) => ({ ...g, lanes: activeOnly ? g.lanes.filter((l) => l.active) : g.lanes }))
+    .filter((g) => g.lanes.length);
+}
+
+// The chart's content as a table, then what has no date.
+export function GanttTable({ groups }) {
+  const lanes = groups.flatMap((g) => g.lanes.map((l) => ({ ...l, group: g.title })));
+  const undated = lanes.filter((l) => l.undated);
+  const dates = (l) => [...l.bars.map((b) => `${day(b.start)} to ${day(b.end)}`),
+    ...l.ticks.map((t) => `${day(t.date)}${t.flag ? ` (${t.flag})` : ''}`)].join('; ');
+  return (
+    <>
+      {undated.length > 0 && (
+        <p className="warn">Records with no date, not on the chart: {undated
+          .map((l) => `${l.meaning ?? codeText(l)} (${l.undated})`).join(', ')}.</p>
+      )}
+      <details>
+        <summary>Show as a table</summary>
+        <div className="scroll"><table>
+          <thead><tr><th>Group</th><th>Element</th><th>Dates</th><th>Active</th></tr></thead>
+          <tbody>{lanes.map((l) => (
+            <tr key={`${l.system}|${l.code}`}>
+              <td>{l.group}</td><td>{l.meaning ?? codeText(l)}</td><td>{dates(l) || 'no date'}</td>
+              <td>{l.active ?? 'not shown as active'}</td>
+            </tr>
+          ))}</tbody>
+        </table></div>
+      </details>
+    </>
+  );
+}
+
+// Switches live in this view only and are not stored. "Other" starts off.
+export function GanttView({ data }) {
+  const [off, setOff] = useState(() => new Set(['other']));
+  const [activeOnly, setActiveOnly] = useState(false);
+  const toggle = (key) => setOff((was) => {
+    const next = new Set(was);
+    if (!next.delete(key)) next.add(key);
+    return next;
+  });
+  const groups = shownGroups(data.groups, off, activeOnly);
+  return (
+    <>
+      <fieldset className="switches">
+        <legend>Show</legend>
+        {data.groups.map((g) => (
+          <label key={g.key}><input type="checkbox" checked={!off.has(g.key)} onChange={() => toggle(g.key)} /> {g.title}</label>
+        ))}
+      </fieldset>
+      <p><label><input type="checkbox" checked={activeOnly} onChange={(e) => setActiveOnly(e.target.checked)} /> Active only</label>{' '}
+        <small>Demo rule: a status recorded as active; a condition with no end and not resolved; anything else
+          recorded in the last {data.recentDays} days of this record. Not active does not mean resolved.</small></p>
+      <GanttChart groups={groups} />
+      <GanttTable groups={groups} />
+    </>
+  );
+}
+
 export default function JourneyGantt({ batch, patient }) {
   return (
     <Load path={`/api/batches/${batch}/patients/${encodeURIComponent(patient)}/gantt`}>{(data) => (
@@ -58,7 +122,7 @@ export default function JourneyGantt({ batch, patient }) {
         <h2>Gantt of contextual elements</h2>
         <p className="quiet">A bar is an episode; a tick is one date. Episodes no more than {data.gapDays} days apart
           are joined (a demo value). Red ticks are high, blue are low, from the file flag or stored range only.</p>
-        <GanttChart groups={data.groups} />
+        <GanttView data={data} />
       </>
     )}</Load>
   );

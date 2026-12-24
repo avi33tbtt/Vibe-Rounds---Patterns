@@ -71,3 +71,4 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
 }
 @media print { .revealed { font-size: 0; } .revealed > small { display: none; } .revealed::after { content: attr(data-masked); font-size: 15px; } }
 .tick.high { stroke: #c62828; } .tick.low { stroke: #1565c0; }
+.switches label { display: inline-block; margin-right: 1rem; }
