@@ -12,6 +12,9 @@ const { readTimes } = require('./pattern-evidence.js');
 const { flagOf } = require('../../../packages/core/labs/flag.js');
 const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages/core/elements/classify.js');
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
+const { align } = require('../../../packages/core/ml/align.js');
+const { timelines } = require('../../../packages/core/ml/timelines.js');
+const { KINDS } = require('./methods.js');
 const { getBatch } = require('./batches.js');
 const { cleanRequest } = require('./similar-group.js');
 const { addJob, getJob } = require('./jobs.js');
@@ -169,6 +172,33 @@ function viewRouter(db) {
     const { records, dataPoints, elements } = await countBatch(db, batch, { patient });
     if (!records) return void res.status(404).json({ error: 'No such patient' });
     res.json({ patientId: patient, records, dataPoints, elements });
+  });
+
+  // Two patients' paths side by side (row P30.5a). One kind of date (ND-5), same batch only (ND-38).
+  router.get('/api/batches/:batch/patients/:patient/alignment', async (req, res) => {
+    const { batch, patient } = req.params;
+    const { other, timeKind = 'onset' } = req.query;
+    res.locals.auditDetail = { batch, patient };
+    if (typeof other !== 'string' || !other || other.length > 200 || other.includes('\0') || other === patient
+      || !KINDS.includes(timeKind)) {
+      return void res.status(400).json({ error: 'Another patient and a kind of date are needed' });
+    }
+    res.locals.auditDetail = { batch, patient, other };
+    const { rows } = await db.query(
+      `SELECT patient_id, system, code, time_kind AS "timeKind", min(time_start) FILTER (WHERE length(time_start) >= 10) AS start
+       FROM element_record WHERE batch_id = $1 AND patient_id = ANY($2) AND code IS NOT NULL
+       GROUP BY patient_id, system, code, time_kind`, [batch, [patient, other]]);
+    const names = new Map((await readElements(db, batch)).filter((e) => e.identified).map((e) => [`${e.system}|${e.code}`, e.meaning]));
+    const found = Map.groupBy(rows, (r) => r.patient_id);
+    if (!found.has(patient) || !found.has(other)) return void res.status(404).json({ error: 'No such patient' });
+    const named = new Map([...found].map(([id, list]) => [id, list.filter((r) => names.has(`${r.system}|${r.code}`))]));
+    const { timelines: paths, leftOut } = timelines(named, timeKind);
+    const result = align(paths.get(patient) ?? [], paths.get(other) ?? []);
+    const step = (s) => s && { day: s.day, names: s.codes.map((c) => names.get(c)) };
+    res.json({
+      patient, other, timeKind, leftOut: leftOut.codes, distance: result.distance,
+      rows: result.rows.map((r) => ({ a: step(r.a), b: step(r.b), shared: r.shared.map((c) => names.get(c)) })),
+    });
   });
 
   // Starts the search for patients with a similar history, in this batch only.

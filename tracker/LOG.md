@@ -535,3 +535,4 @@
 2026-12-24 P30.3a pathways method: links of at least 'least' patients, small remainders hidden. Tests with DB, lint pass. Next: P30.3b.
 2026-12-24 P30.3b Node and arrow map with counts and table on Mining. Seen in a browser; lint, build pass. Next: P30.4.
 2026-12-24 P30.4 Order-preserving alignment of two timelines with a 0 to 1 distance. Tests, lint pass. Next: P30.5.
+2026-12-24 P30.5a GET alignment of two patients in the owner's batch, one date kind, audited. Tests with DB, lint pass. Next: P30.5b.

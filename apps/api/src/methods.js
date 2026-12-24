@@ -202,4 +202,4 @@ const pathways = {
   },
 };
 
-module.exports = { METHODS: { pathways, groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
+module.exports = { METHODS: { pathways, groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown, KINDS };
