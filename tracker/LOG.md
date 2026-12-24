@@ -484,3 +484,4 @@
 2026-12-24 P25.2 Core: lab data checks by demo rules. New and tracker tests, lint pass. Next: P25.3.
 2026-12-24 P25.3 Core: care gap, care record and rare checks by demo rules. New and tracker tests, lint pass. Next: P25.4.
 2026-12-24 P25.4 API job and web: Checks to look at, with source records. New and tracker tests, lint, build pass. Next: P25.5.
+2026-12-24 P25.5 Core: fixed track operations and strict reply check. New and tracker tests, lint pass. Next: P25.6.
