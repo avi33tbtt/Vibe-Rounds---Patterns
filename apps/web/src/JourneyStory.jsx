@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { call } from './api.js';
 import { Source } from './AiSummary.jsx';
 import Connections from './JourneyLinks.jsx';
+import DecisionsAndLabs from './JourneyLabs.jsx';
 import { count, codeText } from './words.js';
 
 const journeyPath = (batch, patient) => `/api/batches/${batch}/patients/${encodeURIComponent(patient)}/journey`;
@@ -115,6 +116,7 @@ export default function JourneyStory({ batch, patient }) {
           {journey.leftOut > 0 && <p className="warn">{count(journey.leftOut, 'events')} were not sent.</p>}
           <Frame journey={journey} {...where} />
           <Connections journey={journey} {...where} />
+          <DecisionsAndLabs journey={journey} {...where} />
         </>
       )}
     </>

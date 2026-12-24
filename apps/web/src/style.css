@@ -76,3 +76,11 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
 .connections path { fill: none; stroke: var(--accent); stroke-width: 2; }
 .connections path.dated { stroke-dasharray: 2 4; }
 .connections path.model { stroke: var(--warn); stroke-dasharray: 9 6; }
+.trend { margin: 0 0 .5rem; max-width: 600px; }
+.trend svg { width: 100%; height: auto; }
+.trend polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+.trend circle { fill: var(--accent); }
+.trend .mark line { stroke: var(--warn); stroke-dasharray: 4 4; }
+.trend .mark text { font-size: 12px; fill: var(--warn); }
+.decisions > li { border-left: 4px solid var(--warn); padding-left: .6rem; margin-bottom: .5rem; }
+.kind { border: 1px solid var(--line); border-radius: 4px; padding: 0 .35rem; }
