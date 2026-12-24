@@ -462,3 +462,4 @@
 2026-12-24 P22.2 Gantt API: /patients/:patient/gantt, owner only, audited; shared DB test helper. Tests with DB, lint pass. Next: P22.3.
 2026-12-24 P22.3 Web: Journey tab, patient pick, part links, Gantt on one scale with flagged ticks. Web tests, lint, build pass. Next: P22.4.
 2026-12-24 P22.4 Web: group switches, Active only, undated list and table on the Gantt. Web tests, lint, build pass. Next: P23.2.
+2026-12-24 P23.2 Core: journey payload with kind; case frame and diagnoses reply checks in core/journey/story.js. Tests, lint pass. Next: P23.3.

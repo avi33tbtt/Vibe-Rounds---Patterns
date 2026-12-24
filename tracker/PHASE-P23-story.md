@@ -4,7 +4,6 @@ Plan: `plan/20-journey-story.md`. New files are `journey-*`. Each row adds its o
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P23.2 | Core: section payloads and reply checks for case frame and diagnoses | S | P23.1 | §24 | TODO |
 | P23.3 | Core: reply checks for medicines, labs, decisions and link sources | S | P23.2 | §24 | TODO |
 | P23.4 | Migration and store: saved journey, stale hash, delete, batch delete | S | P23.1 | §24 | TODO |
 | P23.5 | API: create journey as a chunked job; read, list, delete | S | P23.3, P23.4 | §24 | TODO |
