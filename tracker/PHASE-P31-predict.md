@@ -5,7 +5,6 @@ Goal: research-only models (`plan/25-ml-sets.md`). ND-65 accepted. Started by th
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P31.1 | Core: rare-combination score and isolation forest, seeded | M | P26.2 | §29 | SPLIT |
-| P31.1a | Core: rare-combination score | S | P26.2 | §29 | TODO |
 | P31.1b | Core: isolation forest, seeded | S | P31.1a | §29 | TODO |
 | P31.2 | Odd records shown as things to check | M | P31.1, P26.4 | §29, ND-63 | TODO |
 | P31.3 | Core: logistic regression with held-out scoring and calibration | M | P26.3 | §29 | TODO |

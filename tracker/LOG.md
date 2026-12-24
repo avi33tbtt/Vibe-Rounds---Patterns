@@ -537,3 +537,4 @@
 2026-12-24 P30.4 Order-preserving alignment of two timelines with a 0 to 1 distance. Tests, lint pass. Next: P30.5.
 2026-12-24 P30.5a GET alignment of two patients in the owner's batch, one date kind, audited. Tests with DB, lint pass. Next: P30.5b.
 2026-12-24 P30.5b Two aligned tracks under Similar, matched steps joined. Seen in a browser; lint, build pass. Next: P31.1.
+2026-12-24 P31.1a Pairs seen far less than their codes alone suggest, one per patient. Tests, lint pass. Next: P31.1b.
