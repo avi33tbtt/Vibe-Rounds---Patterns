@@ -498,3 +498,4 @@
 2026-12-24 P21.14a API: survival can be asked shown, read once; stored result stays masked, least 20 followed stays. Tests with DB, lint pass. Next: P21.14b.
 2026-12-24 P21.14b Web: survival curve has its own Show hidden values switch; curve left out when shown. Tests, lint, build pass. Next: P21.14c.
 2026-12-24 P21.14c API: strata can be asked shown, read once; stored result stays masked, least 20 a side stays. Tests with DB, lint pass. Next: P21.14d.
+2026-12-24 P21.14d Web: strata has its own Show hidden values switch, small rows marked. Tests, lint, build pass. Next: P21.14e.

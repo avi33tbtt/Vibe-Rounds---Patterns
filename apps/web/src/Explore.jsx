@@ -421,8 +421,8 @@ function TimeTo({ batch, element, other }) {
     <>
       <PairCount key={key(other)} batch={batch} element={element} other={other} kind="survival" what="the survival curve"
         label="Show survival curve" Result={SurvivalView} />
-      <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex, age and records"
-        Result={ForestView} extra={{ other: { system: other.system, code: other.code } }} />
+      <PairCount key={`strata|${key(other)}`} batch={batch} element={element} other={other} kind="strata" what="the strata"
+        label="Compare by sex, age and records" Result={ForestView} />
       <Count key={`checks|${key(other)}`} batch={batch} element={element} kind="link-checks" label="Check for artifacts"
         Result={ChecksView} extra={{ other: { system: other.system, code: other.code } }} />
       <Count key={`stable|${key(other)}`} batch={batch} element={element} kind="stability" label="Check stability"

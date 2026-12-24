@@ -393,6 +393,17 @@ test('asked-shown survival marks its figures and draws no curve (ND-57)', async 
   assert.doesNotMatch(html, /<svg/);
 });
 
+test('asked-shown strata marks small groups and draws no plot for them (ND-57)', async () => {
+  const result = { difference: 0.5, low: 0.1, high: 0.7, withFirst: { patients: 22, both: 20 }, without: { patients: 20, both: 2 } };
+  const rows = [{ dimension: 'all', name: 'Everyone', result, unusual: false, small: true },
+    { dimension: 'sex', name: 'female', result: null, unusual: false, small: true }];
+  const html = await render('Forest.jsx', 'ForestView', { result: { open: true, rows } });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /data-masked="Hidden"/);
+  assert.match(html, /Fewer than 20 on a side/);
+  assert.doesNotMatch(html, /<svg/);
+});
+
 test('flow diagram draws one link per step change from the shown paths', async () => {
   const step = (element) => [{ element, kind: 'onset' }];
   const paths = [{ of: [step(0), step(1)], patients: 7 }, { of: [step(0)], patients: 9 }];

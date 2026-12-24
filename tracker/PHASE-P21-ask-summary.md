@@ -5,7 +5,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P21.14 | Show hidden values: Survival, strata, stability, link checks | M | P21.6 | §22, ND-57 | SPLIT |
-| P21.14d | Show hidden values: strata, web | S | P21.14c | §22, ND-57 | TODO |
 | P21.14e | Show hidden values: stability, API | S | P21.6 | §22, ND-57 | TODO |
 | P21.14f | Show hidden values: stability, web | S | P21.14e | §22, ND-57 | TODO |
 | P21.14g | Show hidden values: link checks, API | S | P21.6 | §22, ND-57 | TODO |
