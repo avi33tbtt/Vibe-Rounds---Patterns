@@ -1,3 +1,4 @@
+const { associationRules } = require('../../../packages/core/ml/fpgrowth.js');
 const { cox } = require('../../../packages/core/ml/cox.js');
 const { checkProportional } = require('../../../packages/core/ml/cox-check.js');
 const { compareCurves } = require('../../../packages/core/ml/logrank.js');
@@ -137,4 +138,30 @@ const coxModel = {
   },
 };
 
-module.exports = { METHODS: { coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
+// "Those with these also have that", over code sets (row P29.2a). Time plays no part, so every dated code of the
+// chosen kind counts alike.
+const rules = {
+  version: 1,
+  settings: (body) => ({ timeKind: timeKind(body.timeKind), least: number(body.least, 10, 5, 100000, 'Least patients') }),
+  result: ({ timelines, names }, { least }) => {
+    const sets = new Map([...timelines].map(([patient, steps]) => [patient, steps.flatMap((s) => s.codes)]));
+    const total = sets.size;
+    const having = new Map();
+    for (const codes of sets.values()) for (const code of codes) having.set(code, (having.get(code) ?? 0) + 1);
+    const rest = (n) => n > 0 && n < 5;
+    return {
+      used: rest(total) ? '<5' : total,
+      rules: associationRules(sets, { least }).map((r) => {
+        // A share that leaves 1 to 4 patients over is hidden, and the lift with it (ND-2).
+        const when = Math.round(r.patients / r.confidence);
+        const hidden = rest(when - r.patients) || rest(total - having.get(r.then));
+        return {
+          when: r.when.map((key) => ({ key, name: names.get(key) })), then: { key: r.then, name: names.get(r.then) },
+          patients: r.patients, confidence: hidden ? null : r.confidence, base: hidden ? null : r.base, lift: hidden ? null : r.lift,
+        };
+      }),
+    };
+  },
+};
+
+module.exports = { METHODS: { rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };

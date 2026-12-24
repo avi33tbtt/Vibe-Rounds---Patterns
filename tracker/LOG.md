@@ -521,3 +521,4 @@
 2026-12-24 P28.4a cox method: 1 to 3 covariates fixed at start, refuses thin data, masked. Tests with DB, lint pass. Next: P28.4b.
 2026-12-24 P28.4b Cox form, forest plot and table in Mining. Seen in a browser; tests, lint, build pass. Next: P29.1.
 2026-12-24 P29.1 FP-Growth rules with support, confidence, lift; redundant ones dropped. Tests, lint pass. Next: P29.2.
+2026-12-24 P29.2a rules method: support, confidence, lift, small remainders hidden. Tests with DB, lint pass. Next: P29.2b.
