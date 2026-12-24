@@ -404,6 +404,13 @@ test('asked-shown strata marks small groups and draws no plot for them (ND-57)',
   assert.doesNotMatch(html, /<svg/);
 });
 
+test('asked-shown stability marks its figures (ND-57)', async () => {
+  const r = { small: true, difference: 0.5, splits: 20, held: 20, low: 0.3, high: 0.6, both: 38, needed: 2 };
+  const html = await render('Stability.jsx', 'StabilityView', { result: { open: true, result: r } });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /data-masked="Hidden"/);
+});
+
 test('flow diagram draws one link per step change from the shown paths', async () => {
   const step = (element) => [{ element, kind: 'onset' }];
   const paths = [{ of: [step(0), step(1)], patients: 7 }, { of: [step(0)], patients: 9 }];
