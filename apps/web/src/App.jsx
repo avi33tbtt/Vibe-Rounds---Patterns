@@ -19,6 +19,7 @@ import Dictionary from './Dictionary.jsx';
 import Events from './Events.jsx';
 import Explore from './Explore.jsx';
 import Mining from './Mining.jsx';
+import { OddRecords } from './OddRecords.jsx';
 import { RuleRanking } from './RuleRanking.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
@@ -86,7 +87,7 @@ function Page({ batch, route }) {
   if (route.view === 'mining') return <><h1>Mining</h1><Mining batch={batch} /></>;
   if (route.view === 'agentic') return <><h1>Agentic</h1><Agentic batch={batch} /></>;
   if (route.view === 'research') return <><h1>Research</h1><Research batch={batch} /></>;
-  if (route.view === 'quality') return <><h1>Data quality</h1><Quality batch={batch} /></>;
+  if (route.view === 'quality') return <><h1>Data quality</h1><Quality batch={batch} /><OddRecords key={batch} batch={batch} /></>;
   if (route.view === 'patterns') return <><h1>Patterns</h1><Patterns batch={batch} /></>;
   if (route.view === 'population') return <><h1>Population</h1><Population batch={batch} /></>;
   if (route.view !== 'patients') return <><h1>Element dictionary</h1><Dictionary batch={batch} /></>;
