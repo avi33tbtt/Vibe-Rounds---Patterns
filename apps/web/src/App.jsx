@@ -19,6 +19,7 @@ import Dictionary from './Dictionary.jsx';
 import Events from './Events.jsx';
 import Explore from './Explore.jsx';
 import Mining from './Mining.jsx';
+import { RuleRanking } from './RuleRanking.jsx';
 import Labs from './Labs.jsx';
 import Pairs from './Pairs.jsx';
 import Patterns from './Patterns.jsx';
@@ -81,7 +82,7 @@ const TABS = {
 function Page({ batch, route }) {
   if (route.view === 'journey') return <><h1>Journey</h1><JourneyTab batch={batch} parts={route.parts} /></>;
   if (route.view === 'ask') return <><h1>Ask a question</h1><Guide batch={batch} pattern={route.parts[0]} /></>;
-  if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} parts={route.parts} /></>;
+  if (route.view === 'explore') return <><h1>Explore</h1><Explore batch={batch} parts={route.parts} /><RuleRanking batch={batch} /></>;
   if (route.view === 'mining') return <><h1>Mining</h1><Mining batch={batch} /></>;
   if (route.view === 'agentic') return <><h1>Agentic</h1><Agentic batch={batch} /></>;
   if (route.view === 'research') return <><h1>Research</h1><Research batch={batch} /></>;
