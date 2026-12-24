@@ -524,3 +524,4 @@
 2026-12-24 P29.2a rules method: support, confidence, lift, small remainders hidden. Tests with DB, lint pass. Next: P29.2b.
 2026-12-24 P29.2b Lift bar chart and rules table under Explore. Seen in a browser; tests, lint, build pass. Next: P29.3.
 2026-12-24 P29.3a Average-linkage clustering on Jaccard distance, seeded sample above 1500. Tests, lint pass. Next: P29.3b.
+2026-12-24 P29.3b Stability of groups on random halves; real groups pass, noise does not. Tests, lint pass. Next: P29.4.
