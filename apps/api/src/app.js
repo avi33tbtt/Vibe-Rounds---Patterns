@@ -20,6 +20,7 @@ const { journeyChecksRouter } = require('./journey-checks.js');
 const { journeyCompareRouter } = require('./journey-compare.js');
 const { journeyChatRouter } = require('./journey-chat.js');
 const { jobRouter } = require('./job-routes.js');
+const { methodRouter } = require('./method-routes.js');
 const { patternRouter } = require('./pattern-routes.js');
 const { reviewRouter } = require('./review-routes.js');
 const { setupRouter } = require('./setup-routes.js');
@@ -44,6 +45,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(deleteRouter(auth.db));
   app.use(viewRouter(auth.db));
   app.use(patternRouter(auth.db));
+  app.use(methodRouter(auth.db));
   app.use(reviewRouter(auth.db));
   app.use(aiRouter(auth.db));
   app.use(setupRouter(auth.db, auth.username));

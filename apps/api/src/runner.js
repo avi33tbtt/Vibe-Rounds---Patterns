@@ -31,6 +31,7 @@ const { journeyBuildJob } = require('./journey-build.js');
 const { journeyTracksJob } = require('./journey-tracks.js');
 const { journeyChecksJob } = require('./journey-checks.js');
 const { journeyChatJob } = require('./journey-chat.js');
+const { methodJob } = require('./method-routes.js');
 const { claimJob, failJob, finishJob, recoverStale, setProgress, stopJob } = require('./jobs.js');
 const { hold } = require('./reveal-hold.js');
 
@@ -54,6 +55,7 @@ const handlers = {
   test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'population-burden': populationBurdenJob, 'population-labs': populationLabsJob, 'population-coverage': populationCoverageJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob,
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob, 'pattern-discover': patternDiscoverJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
+  method: methodJob,
   'research-feasibility': feasibilityJob, 'research-run': researchRunJob,
   'cohort-comparison': comparisonJob,
   'care-path': carePathJob,

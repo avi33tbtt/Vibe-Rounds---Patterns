@@ -1,0 +1,51 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const { once } = require('node:events');
+const process = require('node:process');
+const { pathToFileURL } = require('node:url');
+const pg = require('pg');
+const { loadMigrations, migrate } = require('../../../db/migrate.js');
+const { plantedBundle } = require('../../../packages/core/fixture/planted.js');
+const { createApp } = require('../src/app.js');
+const { runOne } = require('../src/runner.js');
+
+const url = process.env.TEST_DATABASE_URL;
+const skip = !url && !process.env.CI ? 'set TEST_DATABASE_URL to a throwaway database' : false;
+
+test('methods run as owner-only jobs on the planted cohort and are saved', { skip }, async () => {
+  assert.ok(url, 'TEST_DATABASE_URL is not set');
+  const db = new pg.Client({ connectionString: url });
+  await db.connect();
+  const schema = `method_routes_test_${process.pid}_${Date.now()}`;
+  const account = { username: 'tester', password: 'long-test-password' };
+  const server = createApp({ db, ...account }).listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  try {
+    await db.query(`CREATE SCHEMA ${schema}`);
+    await db.query(`SET search_path TO ${schema}`);
+    await migrate(db, await loadMigrations(pathToFileURL(`${__dirname}/`.concat('../../../db/migrations/'))));
+    let cookie = '';
+    const call = (path, body) => fetch(`http://127.0.0.1:${server.address().port}${path}`, {
+      method: body ? 'POST' : 'GET', headers: { 'content-type': 'application/json', cookie }, body: body && JSON.stringify(body),
+    });
+    cookie = (await call('/api/sign-in', account)).headers.get('set-cookie').split(';')[0];
+    const { batch } = await (await call('/api/batches', { dataKind: 'synthetic', batchName: 'planted', bundle: plantedBundle(300) })).json();
+    await runOne(db);
+
+    const path = `/api/batches/${batch}/methods/coverage`;
+    assert.equal((await call(path, { timeKind: 'guess' })).status, 400);
+    assert.equal((await call(`/api/batches/${batch}/methods/nothing`, {})).status, 404);
+    assert.equal((await call('/api/batches/999/methods/coverage', {})).status, 404);
+    const { job } = await (await call(path, {})).json();
+    await runOne(db);
+    const { result } = await (await call(`/api/jobs/${job}`)).json();
+    assert.equal(result.used + result.leftOut, result.patients);
+    const { runs } = await (await call(`${path}/runs`)).json();
+    assert.equal(runs.length, 1);
+    assert.deepEqual(runs[0].result, result);
+  } finally {
+    server.close();
+    await db.query(`DROP SCHEMA ${schema} CASCADE`);
+    await db.end();
+  }
+});
