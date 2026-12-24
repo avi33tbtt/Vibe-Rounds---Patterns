@@ -14,6 +14,7 @@ const { batchRouter } = require('./batch-routes.js');
 const { deleteRouter } = require('./batch-delete.js');
 const { ganttRouter } = require('./journey-gantt.js');
 const { journeyBuildRouter } = require('./journey-build.js');
+const { journeyTrackRunRouter } = require('./journey-track-run.js');
 const { journeyTracksRouter } = require('./journey-tracks.js');
 const { journeyChecksRouter } = require('./journey-checks.js');
 const { journeyCompareRouter } = require('./journey-compare.js');
@@ -56,6 +57,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(journeyCompareRouter(auth.db));
   app.use(journeyChecksRouter(auth.db));
   app.use(journeyTracksRouter(auth.db));
+  app.use(journeyTrackRunRouter(auth.db));
   app.use(agentRunRouter(auth.db));
   app.use(agentStartRouter(auth.db));
   app.use(agentLedgerRouter(auth.db));
