@@ -4,7 +4,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
-| P21.9 | Patient view: confirm what is sent; summary and timeline with links to source records | S | P21.8 | §22, ND-58 | TODO |
 | P21.10 | Show hidden values: Population labs table, pair counts, element detail (split again if over rule 4) | S | P21.6 | §22, ND-57 | TODO |
 | P21.11 | Show hidden values: Population overview, coverage, burden (split again if over rule 4) | S | P21.6 | §22, ND-57 | TODO |
 | P21.12 | Show hidden values: Lab summary, heatmaps, lab detail (split again if over rule 4) | S | P21.6 | §22, ND-57 | TODO |

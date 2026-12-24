@@ -24,6 +24,7 @@ import Quality from './Quality.jsx';
 import Registry from './Registry.jsx';
 import Research from './Research.jsx';
 import Timeline from './Timeline.jsx';
+import AiSummary from './AiSummary.jsx';
 import Trajectory from './Trajectory.jsx';
 
 function SignIn({ onDone }) {
@@ -72,6 +73,7 @@ const TABS = {
   timeline: ['Timeline', Timeline],
   trajectory: ['Trajectory', Trajectory],
   similar: ['Similar', Similar],
+  narrative: ['AI summary', AiSummary],
 };
 
 function Page({ batch, route }) {

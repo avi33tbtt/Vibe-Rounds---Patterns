@@ -1369,3 +1369,16 @@ test('suggesting a question says what is sent before sending', async () => {
   assert.match(html, /never patient rows/);
   assert.match(html, /Suggest a question<\/button>/);
 });
+
+test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
+  const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
+  const before = await render('AiSummary.jsx', 'SendPanel', { check });
+  assert.match(before, /No patient id, name, birth date or calendar date is sent/);
+  assert.match(before, /1 event will be left out/);
+  assert.match(before, /Confirm and send/);
+  const sources = [{ ref: 1, system: 's', code: '1', meaning: 'Placeholder', date: null }];
+  const line = [{ text: 'Recorded entry here.', refs: [1] }];
+  const result = { model: 'a/b', leftOut: 0, sources, summary: line, timeline: [{ ...line[0], date: null }] };
+  const html = await render('AiSummary.jsx', 'SummaryResult', { result, batch: 1, patient: 'SYN-001' });
+  for (const text of [/unverified/, /\[<!-- -->1<!-- -->\]|\[1\]/, /date unknown/, /aria-expanded="false"/]) assert.match(html, text);
+});
