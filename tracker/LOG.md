@@ -517,3 +517,4 @@
 2026-12-24 P28.2a survival-compare method: group fixed at start day, masked, saved. Tests with DB, lint pass. Next: P28.2b.
 2026-12-24 P28.2b Curve chart, legend, log-rank and at-risk table in Mining. Seen in a browser; tests, lint, build pass. Next: P28.3a.
 2026-12-24 P28.3a Cox fit matches Freireich reference values; assumption check is P28.3b. Tests, lint pass. Next: P28.3b.
+2026-12-24 P28.3b Residual-against-time check, a screen only; steady and changing ratios told apart. Tests, lint pass. Next: P28.4.

@@ -46,4 +46,4 @@ function compareCurves(first, second) {
   return { groups, test: result && { chiSquare: result.chiSquare, p: result.p } };
 }
 
-module.exports = { logrank, compareCurves };
+module.exports = { logrank, compareCurves, erfc };
