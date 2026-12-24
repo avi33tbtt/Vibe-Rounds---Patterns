@@ -234,19 +234,22 @@ const compareJob = {
     }
     return state;
   },
-  result: (state, p) => {
-    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    const found = p.within ? finishWithin(state.within, state.comparison, p.within)
-      : finishComparison(state.comparison);
-    return {
-      batch: p.batch,
-      groups: [{ system: p.system, code: p.code }, p.other].map(withName),
-      ...(p.within && { within: withName(p.within) }),
-      ...found,
-      elements: found.elements.map(withName),
-    };
-  },
+  result: (state, p) => comparisonOf(state, p),
+  shown: (state, p) => comparisonOf(state, p, true), // held in memory only (ND-57)
 };
+
+function comparisonOf(state, p, open) {
+  const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+  const found = p.within ? finishWithin(state.within, state.comparison, p.within, open)
+    : finishComparison(state.comparison, open);
+  return {
+    batch: p.batch,
+    groups: [{ system: p.system, code: p.code }, p.other].map(withName),
+    ...(p.within && { within: withName(p.within) }),
+    ...found,
+    elements: found.elements.map(withName),
+  };
+}
 
 // Overlap and order for a few elements. params: { batch, patients, system, code, others: [{ system, code }],
 // split? }. With "split", patients with and without that element are counted apart, and no overall figure is

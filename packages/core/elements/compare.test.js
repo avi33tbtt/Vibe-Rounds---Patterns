@@ -35,3 +35,14 @@ test('links of a third element sit beside the whole group share', () => {
   assert.deepEqual([result.sizes, result.elements.map((x) => x.code)], [[10, 10], ['C']]);
   assert.deepEqual([result.elements[0].groups[0].share, result.elements[0].base[0].share], [0.5, 0.5]);
 });
+
+test('small groups are shown and marked only when asked (ND-57)', () => {
+  const chosen = [{ system: 's', code: 'a' }, { system: 's', code: 'b' }];
+  const rows = (...codes) => codes.map((code) => ({ system: 's', code }));
+  const state = addComparison(startComparison(), new Map([['p1', rows('a', 'x')], ['p2', rows('a')], ['p3', rows('b')]]), chosen);
+  assert.deepEqual(finishComparison(state).elements, []);
+  const open = finishComparison(state, true);
+  assert.deepEqual([open.open, open.sizes, open.both], [true, [2, 1], 0]);
+  const [first] = open.elements[0].groups;
+  assert.deepEqual([first.patients, first.share, first.small], [1, 0.5, true]);
+});

@@ -108,6 +108,11 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const linked = await (await call(compare, { ...a, other: b, within: { system: 's', code: 'L' } })).json();
     await runOne(db);
     assert.equal((await (await call(`/api/jobs/${linked.job}`)).json()).result.within.meaning, 'Lab');
+    const openGroups = await (await call(compare, { ...a, other: b, reveal: true })).json();
+    await runOne(db);
+    assert.deepEqual((await (await call(`/api/jobs/${openGroups.job}`)).json()).result.sizes, ['<5', '<5']);
+    const openCompared = await (await call(`/api/batches/${batch}/population/shown/${openGroups.job}`)).json();
+    assert.deepEqual([openCompared.sizes, openCompared.both], [[2, 0], 6]);
 
     const lab = await (await call(`/api/batches/${batch}/lab-detail`, { system: 's', code: 'L' })).json();
     await runOne(db);
