@@ -27,3 +27,13 @@ test('co-occurrence counts patients once, gives share and base rate, and hides s
   assert.equal(few.selected, '<5');
   assert.ok(few.elements.every((e) => e.both === '<5' && e.share === null));
 });
+
+test('small counts are kept only when asked shown (ND-57)', () => {
+  const [a, b] = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
+  const counts = addPatients(startCounts(), new Map([['p1', [a, b]], ['p2', [b]]]), a);
+  const masked = finishCounts(counts, 2);
+  assert.deepEqual([masked.selected, masked.elements[0].both, masked.elements[0].share], ['<5', '<5', null]);
+  const open = finishCounts(counts, 2, true);
+  assert.deepEqual([open.total, open.selected, open.elements[0].patients, open.elements[0].both,
+    open.elements[0].share, open.elements[0].baseRate], [2, 1, 2, 1, 1, 1]);
+});

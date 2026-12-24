@@ -56,6 +56,12 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
       elements: [{ system: 's', code: 'B', patients: 6, both: 6, share: 0.75, baseRate: 0.5, meaning: 'Beta', undated: 0 },
         { system: 's', code: 'L', patients: 12, both: 8, share: 1, baseRate: 1, meaning: 'Lab', undated: 0 }],
     });
+    // Asked shown (ND-57): the job keeps the masked result, and the shown one is read once.
+    const openLinks = await (await call(path, { system: 's', code: 'A', reveal: true })).json();
+    await runOne(db);
+    const full = await (await call(`/api/batches/${batch}/population/shown/${openLinks.job}`)).json();
+    assert.deepEqual([full.selected, full.total, full.elements.length], [8, 12, 2]);
+    assert.equal((await call(`/api/batches/${batch}/population/shown/${openLinks.job}`)).status, 404);
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(rows[0].n >= 1);
 

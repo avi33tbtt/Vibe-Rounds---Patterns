@@ -5,7 +5,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P21.13 | Show hidden values: Linked elements, medication journey, encounters | M | P21.6 | §22, ND-57 | SPLIT |
-| P21.13a | Show hidden values: linked elements, API | S | P21.6 | §22, ND-57 | TODO |
 | P21.13b | Show hidden values: linked elements, web | S | P21.13a | §22, ND-57 | TODO |
 | P21.13c | Show hidden values: before and after, API | S | P21.6 | §22, ND-57 | TODO |
 | P21.13d | Show hidden values: before and after, web | S | P21.13c | §22, ND-57 | TODO |

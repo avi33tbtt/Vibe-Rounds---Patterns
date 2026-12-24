@@ -43,28 +43,32 @@ const coOccurrenceJob = {
     }
     return state;
   },
-  result: (state, p) => {
-    const found = finishCounts(state.counts, p.patients);
-    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    // Patients whose records of an element have no date at all (ND-17). Hidden when it, or the rest of the
-    // element's patients, would be 1 to 4 (ND-2).
-    const undated = (e) => {
-      const without = state.undated.get(key(e)) ?? 0;
-      const all = state.counts.selected && key(e) === key(p) ? state.counts.selected : state.counts.others.get(key(e))?.patients;
-      const rest = all - without;
-      if (!without) return 0;
-      return rest > 0 && rest < 5 ? '<5' : maskSmall({ patients: without }).patients;
-    };
-    return {
-      batch: p.batch,
-      element: withName({ system: p.system, code: p.code }),
-      ...found,
-      period: state.period,
-      undated: undated(p),
-      elements: found.elements.map((e) => ({ ...withName(e), undated: undated(e) })),
-    };
-  },
+  result: (state, p) => linkedOf(state, p),
+  shown: (state, p) => linkedOf(state, p, true), // held in memory only (ND-57)
 };
+
+function linkedOf(state, p, open) {
+  const found = finishCounts(state.counts, p.patients, open);
+  const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+  // Patients whose records of an element have no date at all (ND-17). Hidden when it, or the rest of the
+  // element's patients, would be 1 to 4 (ND-2).
+  const undated = (e) => {
+    const without = state.undated.get(key(e)) ?? 0;
+    const all = state.counts.selected && key(e) === key(p) ? state.counts.selected : state.counts.others.get(key(e))?.patients;
+    const rest = all - without;
+    if (!without) return 0;
+    if (open) return without;
+    return rest > 0 && rest < 5 ? '<5' : maskSmall({ patients: without }).patients;
+  };
+  return {
+    batch: p.batch,
+    element: withName({ system: p.system, code: p.code }),
+    ...found,
+    period: state.period,
+    undated: undated(p),
+    elements: found.elements.map((e) => ({ ...withName(e), undated: undated(e) })),
+  };
+}
 
 // First time of each element and time kind per patient, for one slice of patients (ND-5).
 async function readFirstKindTimes(db, batchId, offset, limit) {

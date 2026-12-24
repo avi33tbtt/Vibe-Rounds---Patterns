@@ -28,23 +28,25 @@ function addPatients(counts, byPatient, selected) {
 
 // total: every patient in the batch. share: of those with the selected element, the part that also has the
 // other one. baseRate: the part of all patients that has the other one. A share or rate built on a hidden
-// count is hidden too. Sorted by code, so the order says nothing about hidden numbers.
-function finishCounts(counts, total) {
-  const selected = shown(counts.selected);
+// count is hidden too. Sorted by code, so the order says nothing about hidden numbers. open: nothing hidden, for
+// the owner who asked (ND-57).
+function finishCounts(counts, total, open = false) {
+  const show = open ? (patients) => patients : shown;
+  const selected = show(counts.selected);
   const found = [...counts.others].filter(([, o]) => o.both > 0).sort(([a], [b]) => a.localeCompare(b));
   return {
-    total: shown(total),
+    total: show(total),
     selected,
     compared: counts.others.size,
     elements: found.map(([, { system, code, patients, both }]) => {
-      const together = selected === SMALL_SHOWN ? SMALL_SHOWN : shown(both);
+      const together = selected === SMALL_SHOWN ? SMALL_SHOWN : show(both);
       return {
         system,
         code,
-        patients: shown(patients),
+        patients: show(patients),
         both: together,
         share: together === SMALL_SHOWN ? null : both / counts.selected,
-        baseRate: shown(patients) === SMALL_SHOWN || shown(total) === SMALL_SHOWN ? null : patients / total,
+        baseRate: show(patients) === SMALL_SHOWN || show(total) === SMALL_SHOWN ? null : patients / total,
       };
     }),
   };
