@@ -121,14 +121,20 @@ async function countBatch(db, batchId, { patient = null } = {}) {
 }
 
 // One page of patients with their counts; total covers the whole batch (R13, R14).
-async function listPatients(db, batchId, { offset = 0, limit = 200 } = {}) {
+// search: part of a patient id, any case. total then counts the matching patients only.
+async function listPatients(db, batchId, { offset = 0, limit = 200, search = '' } = {}) {
   const { rows } = await db.query(
     `${POINTS} SELECT patient_id AS "patientId", coalesce(sum(copies), 0)::int AS records,
        count(*)::int AS "dataPoints",
        count(DISTINCT (system, code)) FILTER (WHERE code IS NOT NULL)::int AS elements
-     FROM point GROUP BY patient_id ORDER BY patient_id LIMIT $3 OFFSET $4`,
-    [batchId, null, limit, offset]);
-  return { total: (await countBatch(db, batchId)).patients, offset, patients: rows };
+     FROM point WHERE strpos(lower(patient_id), lower($5)) > 0 OR $5 = ''
+     GROUP BY patient_id ORDER BY patient_id LIMIT $3 OFFSET $4`,
+    [batchId, null, limit, offset, search]);
+  const total = search
+    ? (await db.query(`SELECT count(DISTINCT patient_id)::int AS total FROM element_record
+         WHERE batch_id = $1 AND strpos(lower(patient_id), lower($2)) > 0`, [batchId, search])).rows[0].total
+    : (await countBatch(db, batchId)).patients;
+  return { total, offset, patients: rows };
 }
 
 // One patient's data points, for views that work point by point.

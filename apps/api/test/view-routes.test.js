@@ -56,6 +56,9 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const counts = { patientId: 'SYN-001', records: 245, dataPoints: 244, elements: 21 };
     assert.deepEqual(await json(`/api/batches/${batch}/patients`), { total: 1, offset: 0, patients: [counts] });
     assert.deepEqual(await json(`/api/batches/${batch}/patients/SYN-001`), counts);
+    // Search by part of an id, any case; wildcards are plain text.
+    assert.deepEqual(await json(`/api/batches/${batch}/patients?search=syn-0&limit=1`), { total: 1, offset: 0, patients: [counts] });
+    assert.deepEqual(await json(`/api/batches/${batch}/patients?search=%25`), { total: 0, offset: 0, patients: [] });
     assert.equal((await get(`/api/batches/${batch}/patients/nobody`)).status, 404);
 
     // Conditions and treatments by class (R1).

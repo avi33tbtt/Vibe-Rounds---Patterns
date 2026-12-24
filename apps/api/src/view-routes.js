@@ -157,7 +157,10 @@ function viewRouter(db) {
 
   router.get('/api/batches/:batch/patients', async (req, res) => {
     const offset = /^\d{1,9}$/.test(req.query.offset) ? Number(req.query.offset) : 0;
-    res.json(await listPatients(db, req.params.batch, { offset }));
+    const { search: text, limit: size } = req.query;
+    const search = typeof text === 'string' && !text.includes('\0') ? text.trim().slice(0, 100) : '';
+    const limit = /^[1-9]\d{0,2}$/.test(size) ? Math.min(Number(size), 200) : 200;
+    res.json(await listPatients(db, req.params.batch, { offset, limit, search }));
   });
 
   router.get('/api/batches/:batch/patients/:patient', async (req, res) => {

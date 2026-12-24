@@ -20,22 +20,33 @@ export function PatientTable({ batch, patients, to = 'patients' }) {
   );
 }
 
+const PAGE = 25;
+
 export function PatientList({ batch, to }) {
+  const [search, setSearch] = useState('');
   const [offset, setOffset] = useState(0);
+  const find = (text) => { setSearch(text); setOffset(0); };
   return (
-    <Load path={`/api/batches/${batch}/patients?offset=${offset}`}>{({ total, patients }) => (
-      <>
-        <p className="totals">{count(total, 'patients')} in this batch.</p>
-        <PatientTable batch={batch} patients={patients} to={to} />
-        {total > patients.length && (
-          <p>
-            Showing {offset + 1} to {offset + patients.length} of {count(total, 'patients')}.{' '}
-            <button type="button" disabled={!offset} onClick={() => setOffset(Math.max(0, offset - 200))}>Previous</button>{' '}
-            <button type="button" disabled={offset + patients.length >= total} onClick={() => setOffset(offset + 200)}>Next</button>
-          </p>
+    <>
+      <p><label>Find a patient ID{' '}
+        <input type="search" value={search} maxLength={100} onChange={(e) => find(e.target.value)} />
+      </label></p>
+      <Load path={`/api/batches/${batch}/patients?limit=${PAGE}&offset=${offset}&search=${encodeURIComponent(search.trim())}`}>
+        {({ total, patients }) => (
+          <>
+            <p className="totals">{count(total, 'patients')} {search.trim() ? 'found' : 'in this batch'}.</p>
+            {patients.length > 0 && <PatientTable batch={batch} patients={patients} to={to} />}
+            {total > patients.length && (
+              <p>
+                Showing {offset + 1} to {offset + patients.length} of {count(total, 'patients')}.{' '}
+                <button type="button" disabled={!offset} onClick={() => setOffset(Math.max(0, offset - PAGE))}>Previous</button>{' '}
+                <button type="button" disabled={offset + patients.length >= total} onClick={() => setOffset(offset + PAGE)}>Next</button>
+              </p>
+            )}
+          </>
         )}
-      </>
-    )}</Load>
+      </Load>
+    </>
   );
 }
 
