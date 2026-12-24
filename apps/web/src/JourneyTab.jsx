@@ -3,11 +3,9 @@ import { PatientList } from './Patients.jsx';
 import { Load } from './Load.jsx';
 import JourneyGantt from './JourneyGantt.jsx';
 import JourneyStory from './JourneyStory.jsx';
-import JourneyChecks from './JourneyChecks.jsx';
-import JourneyTracks from './JourneyTracks.jsx';
 import JourneyCompare from './JourneyCompare.jsx';
 
-export const PARTS = { gantt: ['Gantt', JourneyGantt], story: ['Journey', JourneyStory], checks: ['Checks', JourneyChecks], explore: ['Explore', JourneyTracks] };
+export const PARTS = { gantt: ['Gantt', JourneyGantt], story: ['Journey', JourneyStory] };
 
 export function PatientPick({ batch, patient, patients }) {
   return (
