@@ -487,3 +487,4 @@
 2026-12-24 P25.5 Core: fixed track operations and strict reply check. New and tracker tests, lint pass. Next: P25.6.
 2026-12-24 P25.6 API: suggest tracks and More as a job, held in memory, read once. New and tracker tests, lint pass. Next: P25.7.
 2026-12-24 P25.7 API: run a track through existing jobs, masked only. New and tracker tests, lint pass. Next: P25.8.
+2026-12-24 P25.8 Web: Explore part with track cards, More, run and scope; masked, no show-hidden switch yet. Tests, lint, build pass. Next: P21.13i.
