@@ -14,7 +14,8 @@ const { DEFAULT_DIAGNOSIS_CLASSES, isIntervention } = require('../../../packages
 const { MODES, comorbiditiesOf, matchPatients, remainingIds, seriesOf } = require('../../../packages/core/insights/select.js');
 const { getBatch } = require('./batches.js');
 const { cleanRequest } = require('./similar-group.js');
-const { addJob } = require('./jobs.js');
+const { addJob, getJob } = require('./jobs.js');
+const { take } = require('./reveal-hold.js');
 const { researchParams } = require('./research.js');
 const { templateRouter } = require('./research-templates.js');
 const { countBatch, listPatients, readElements, readPoints, readUnidentified } = require('./elements.js');
@@ -356,7 +357,7 @@ function viewRouter(db) {
       ? countEveryone(db, batch) : (await countBatch(db, batch)).patients);
     const patients = ids ? ids.length : await whole();
     const job = await addJob(db, res.locals.user, kind, { batch, patients, ...params, ...(ids && { ids }) });
-    res.locals.auditDetail = { ...res.locals.auditDetail, job };
+    res.locals.auditDetail = { ...res.locals.auditDetail, job, ...(params.reveal && { reveal: true }) };
     res.status(202).json({ job });
   }
 
@@ -427,8 +428,20 @@ function viewRouter(db) {
   // The Population counts (rows P12.16, P12.17a, P15.2, P15.4, P15.6). Body: { filter } or nothing. Owner only.
   for (const name of ['overview', 'groups', 'burden', 'labs', 'coverage', 'treatment-pairs']) {
     const kind = name === 'treatment-pairs' ? 'population-pairs' : `population-${name}`;
-    router.post(`/api/batches/:batch/population/${name}`, filterBody, (req, res) => startPopulation(req, res, kind));
+    // Pair counts can also be asked with small groups shown (ND-57).
+    router.post(`/api/batches/:batch/population/${name}`, filterBody, (req, res) => startPopulation(req, res, kind,
+      name === 'treatment-pairs' && req.body?.reveal === true ? { reveal: true } : {}));
   }
+
+  // The shown result of a reveal count: once, to the batch owner who asked, and audited (ND-57).
+  router.get('/api/batches/:batch/population/shown/:job', async (req, res) => {
+    const { batch, job: id } = req.params;
+    res.locals.auditDetail = { batch, job: id, reveal: true };
+    const job = /^[1-9]\d{0,17}$/.test(id) ? await getJob(db, id, res.locals.user) : null;
+    const result = job?.params.batch === batch && job.state === 'done' ? take(id, res.locals.user) : null;
+    if (!result) return void res.status(404).json({ error: 'The shown counts are no longer held; count again' });
+    res.json(result);
+  });
 
   // Starts the detail of one element (rows P12.18a and b). Body: { system, code }. Owner only.
   router.post('/api/batches/:batch/population/element', filterBody, async (req, res) => {

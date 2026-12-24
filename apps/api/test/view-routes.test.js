@@ -165,6 +165,17 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.deepEqual(result.pairs.map((p) => p.treatment.code), ['310798', '314076']);
     assert.ok(result.pairs.every((p) => p.followedBy === '<5' && p.startedBefore === '<5'));
 
+    // Shown pair counts (ND-57): the stored result stays masked, the true one is read once.
+    const asked = await (await fetch(`${base}/api/batches/${batch}/population/treatment-pairs`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' }, body: JSON.stringify({ reveal: true }),
+    })).json();
+    await runOne(db);
+    assert.deepEqual((await json(`/api/jobs/${asked.job}`)).result, result);
+    assert.equal((await get(`/api/batches/${crowd}/population/shown/${asked.job}`)).status, 404); // another batch
+    const open = await json(`/api/batches/${batch}/population/shown/${asked.job}`);
+    assert.ok(open.pairs.every((p) => Number.isInteger(p.followedBy) && p.followedBySmall && p.startedBeforeSmall));
+    assert.equal((await get(`/api/batches/${batch}/population/shown/${asked.job}`)).status, 404); // read once
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

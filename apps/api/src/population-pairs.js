@@ -1,11 +1,20 @@
 const { DEFAULT_DIAGNOSIS_CLASSES } = require('../../../packages/core/elements/classify.js');
 const { pairTreatments } = require('../../../packages/core/elements/pairs.js');
-const { maskSmall } = require('../../../packages/core/elements/small-cells.js');
+const { maskSmall, markSmall } = require('../../../packages/core/elements/small-cells.js');
 const { readElements, readFirstTimes } = require('./elements.js');
 
 const PER_CHUNK = 50;
 const key = (e) => `${e.system}|${e.code}`;
-const shown = (n) => maskSmall({ patients: n }).patients;
+const masked = (pair, field) => ({ [field]: maskSmall({ patients: pair[field] }).patients });
+// For the owner who asked (ND-57): the true count, with a small one marked.
+const marked = (pair, field) => ({ [field]: pair[field], ...(markSmall({ patients: pair[field] }).small && { [`${field}Small`]: true }) });
+
+// Sorted by code, not by count, so the order says nothing about hidden numbers.
+const listOf = (state, p, count) => ({
+  batch: p.batch,
+  pairs: [...state.pairs].sort(([a], [b]) => a.localeCompare(b))
+    .map(([, pair]) => ({ ...pair, ...count(pair, 'followedBy'), ...count(pair, 'startedBefore') })),
+});
 
 // Counts patients per diagnosis and treatment, using the same rules as the patient view (rule 10, ND-19).
 // params: { batch, patients }. The stored result is already masked (ND-2).
@@ -43,12 +52,8 @@ const populationPairsJob = {
     }
     return state;
   },
-  result: (state, p) => ({
-    batch: p.batch,
-    // Sorted by code, not by count, so the order says nothing about hidden numbers.
-    pairs: [...state.pairs].sort(([a], [b]) => a.localeCompare(b))
-      .map(([, pair]) => ({ ...pair, followedBy: shown(pair.followedBy), startedBefore: shown(pair.startedBefore) })),
-  }),
+  result: (state, p) => listOf(state, p, masked),
+  shown: (state, p) => listOf(state, p, marked), // held in memory only, never stored
 };
 
 module.exports = { populationPairsJob };
