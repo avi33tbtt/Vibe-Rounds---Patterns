@@ -506,3 +506,4 @@
 2026-12-24 P21.14h Web: link checks have their own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.15.
 2026-12-24 P26.1 Seeded planted cohort: order, together, null, confounded. ND-64, ND-65 accepted. Tests, lint pass. Next: P26.2.
 2026-12-24 P26.2 Code sets and one-kind timelines, left-out counted. Tests, lint pass. Next: P26.3.
+2026-12-24 P26.3 Seeded patient split; index-day features never use later records or the target. Tests, lint pass. Next: P26.4.
