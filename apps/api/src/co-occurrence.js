@@ -9,6 +9,7 @@ const { pickLinked, startPairs, addPairs, findGroups } = require('../../../packa
 const { startSurvival, addSurvival, finishSurvival } = require('../../../packages/core/elements/survival.js');
 const { startStrata, addStrata, finishStrata } = require('../../../packages/core/elements/strata.js');
 const { startSimilar, addSimilar } = require('../../../packages/core/elements/similar.js');
+const { weightedMatches } = require('../../../packages/core/similar/tfidf.js');
 const { startChecks, addChecks, finishChecks } = require('../../../packages/core/elements/link-checks.js');
 const { startStability, addStability, finishStability } = require('../../../packages/core/elements/stability.js');
 const { readElements, readFirstTimes, readPatientResources } = require('./elements.js');
@@ -171,16 +172,19 @@ const similarJob = {
     if (!state) {
       const names = new Map((await readElements(db, p.batch)).filter((e) => e.identified).map((e) => [key(e), e.meaning]));
       const mine = (await readElements(db, p.batch, { patient: p.patient })).filter((e) => e.identified).map(key);
-      state = { names, mine, found: startSimilar() };
+      state = { names, mine, found: startSimilar(), sets: new Map() };
     }
     const byPatient = await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK);
     const named = new Map([...byPatient].map(([patient, rows]) => [patient, rows.filter((r) => state.names.has(key(r)))]));
     addSimilar(state.found, named, state.mine, p.patient);
+    for (const [patient, rows] of named) if (rows.length) state.sets.set(patient, rows.map(key));
     return state;
   },
   result: (state, p) => ({
     batch: p.batch, patient: p.patient, elements: new Set(state.mine).size, compared: state.found.compared,
     similar: state.found.best.map((s) => ({ ...s, shared: s.shared.map((k) => state.names.get(k)) })),
+    weighted: weightedMatches(state.sets, p.patient).map(({ parts, ...match }) => (
+      { ...match, parts: parts.map(({ code, part }) => ({ name: state.names.get(code), part })) })),
   }),
 };
 
