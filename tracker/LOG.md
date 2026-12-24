@@ -448,3 +448,4 @@
 2026-12-24 P21.12 Added P21.12g-h: histogram and scatter also hide small counts and had no row. Tracker only. Next: P21.12g.
 2026-12-24 P21.12g API: lab histogram and scatter grid can be asked shown, read once; units under 20 stay left out. Tests with DB, lint pass. Next: P21.12h.
 2026-12-24 P21.12h Web: one switch on the Explore lab view covers histogram, scatter and lab detail; small counts marked. Tests, lint, build pass. Next: P21.13.
+2026-12-24 P21.13 Split by rule 4 into P21.13a to P21.13n: seven counts, each API then web. Tracker only. Next: P21.13a.
