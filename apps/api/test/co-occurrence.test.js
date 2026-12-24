@@ -127,6 +127,10 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const recurred = (await (await call(`/api/jobs/${again.job}`)).json()).result;
     assert.deepEqual([recurred.total, recurred.states],
       [12, { within365: 6, later: 0, closeOnly: 0, oneDay: 6, unknown: 0 }]);
+    const openAgain = await (await call(`/api/batches/${batch}/recurrence`, { system: 's', code: 'L', reveal: true })).json();
+    await runOne(db);
+    const againShown = await (await call(`/api/batches/${batch}/population/shown/${openAgain.job}`)).json();
+    assert.deepEqual([againShown.total, againShown.states], [recurred.total, recurred.states]);
 
     const near = await (await call(`/api/batches/${batch}/communities`, { system: 's', code: 'A' })).json();
     await runOne(db);

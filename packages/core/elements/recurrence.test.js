@@ -16,3 +16,10 @@ test('recurrence needs a gap within one date kind, keeps unknown apart and hides
   assert.deepEqual(result, { total: 23, states: { within365: null, later: 0, closeOnly: 7, oneDay: 8, unknown: null } });
   assert.equal(finishRecurrence(startRecurrence()).total, '<5');
 });
+
+test('small groups are kept only when asked shown (ND-57)', () => {
+  const counts = addRecurrence(startRecurrence(), new Map([['p', [{ timeKind: 'onset', day: '2020-01-01' }]]]));
+  assert.deepEqual(finishRecurrence(counts), { total: '<5', states: null });
+  const open = finishRecurrence(counts, true);
+  assert.deepEqual([open.total, open.states.oneDay], [1, 1]);
+});
