@@ -115,17 +115,20 @@ const timingJob = {
     addLabTrend(state.timing, byPatient, labs, p);
     return state;
   },
-  result: (state, p) => {
-    const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
-    return {
-      batch: p.batch,
-      element: withName({ system: p.system, code: p.code }),
-      rows: finishTiming(state.timing).map(withName),
-      followUp: finishFollowUp(state.timing),
-      labs: finishLabTrend(state.timing).map(withName),
-    };
-  },
+  result: (state, p) => timingOf(state, p),
+  shown: (state, p) => timingOf(state, p, true),
 };
+
+function timingOf(state, p, open) {
+  const withName = (e) => ({ ...e, meaning: state.names.get(key(e)) });
+  return {
+    batch: p.batch,
+    element: withName({ system: p.system, code: p.code }),
+    rows: finishTiming(state.timing, open).map(withName),
+    followUp: finishFollowUp(state.timing, open),
+    labs: finishLabTrend(state.timing, open).map(withName),
+  };
+}
 
 // Time from one element to another. params: { batch, patients, system, code, other }.
 const survivalJob = {

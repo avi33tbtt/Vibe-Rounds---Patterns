@@ -58,9 +58,11 @@ function addTiming(timing, byPatient, selected) {
 // Parts add up to a shown total, so one small part hides them all (ND-2).
 const masked = (parts) => (Object.values(parts).some((n) => n > 0 && n < 5) ? null : parts);
 
-// Sorted by code, so the order says nothing about hidden numbers.
-function finishTiming(timing) {
+// Sorted by code, so the order says nothing about hidden numbers. open: nothing hidden, for the owner who asked
+// (ND-57).
+function finishTiming(timing, open = false) {
   return [...timing.others].sort(([a], [b]) => a.localeCompare(b)).map(([, row]) => {
+    if (open) return { ...row };
     const states = shown(row.patients) === row.patients ? masked(row.states) : null;
     return {
       ...row,
@@ -92,8 +94,8 @@ function addFollowUp(timing, byPatient, selected) {
   return timing;
 }
 
-const finishFollowUp = (timing) => Object.entries(timing.followUp ?? {}).sort(([a], [b]) => a.localeCompare(b))
-  .map(([timeKind, counts]) => ({ timeKind, bands: masked(counts) }));
+const finishFollowUp = (timing, open = false) => Object.entries(timing.followUp ?? {}).sort(([a], [b]) => a.localeCompare(b))
+  .map(([timeKind, counts]) => ({ timeKind, bands: open ? counts : masked(counts) }));
 
 // A trend is possible with numeric results in one unit on 2 or more days, on or after the first day of the
 // selected element. labs: Map(patient -> rows of { system, code, unit, days }).
@@ -116,7 +118,7 @@ function addLabTrend(timing, byPatient, labs, selected) {
   return timing;
 }
 
-const finishLabTrend = (timing) => [...timing.labs ?? []].sort(([a], [b]) => a.localeCompare(b))
-  .map(([, row]) => ({ ...row, patients: shown(row.patients) }));
+const finishLabTrend = (timing, open = false) => [...timing.labs ?? []].sort(([a], [b]) => a.localeCompare(b))
+  .map(([, row]) => ({ ...row, patients: open ? row.patients : shown(row.patients) }));
 
 module.exports = { startTiming, addTiming, finishTiming, addFollowUp, finishFollowUp, addLabTrend, finishLabTrend };

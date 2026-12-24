@@ -62,6 +62,11 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const full = await (await call(`/api/batches/${batch}/population/shown/${openLinks.job}`)).json();
     assert.deepEqual([full.selected, full.total, full.elements.length], [8, 12, 2]);
     assert.equal((await call(`/api/batches/${batch}/population/shown/${openLinks.job}`)).status, 404);
+
+    const openTimes = await (await call(`/api/batches/${batch}/timing`, { system: 's', code: 'A', reveal: true })).json();
+    await runOne(db);
+    const times = await (await call(`/api/batches/${batch}/population/shown/${openTimes.job}`)).json();
+    assert.ok(times.rows.length && times.rows.every((r) => r.states && r.gaps.before));
     const { rows } = await db.query("SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'job' = $1", [job]);
     assert.ok(rows[0].n >= 1);
 

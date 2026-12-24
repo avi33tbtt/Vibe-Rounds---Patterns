@@ -34,3 +34,14 @@ test('follow-up runs from the selected element to the last record of the same ti
   ]), { system: 's', code: 'A' });
   assert.deepEqual(finishFollowUp(timing), [{ timeKind: 'onset', bands: { unknown: 0, none: 6, under365: 0, more: 5 } }]);
 });
+
+test('small parts and groups are kept only when asked shown (ND-57)', () => {
+  const [a, b] = [{ system: 's', code: 'A' }, { system: 's', code: 'B' }];
+  const row = (e, start) => ({ ...e, timeKind: 'onset', start, last: start });
+  const found = addTiming(startTiming(), new Map([['p', [row(a, '2020-01-01'), row(b, '2020-01-05')]]]), a);
+  addFollowUp(found, new Map([['p', [row(a, '2020-01-01')]]]), a);
+  assert.deepEqual([finishTiming(found)[0].patients, finishTiming(found)[0].states], ['<5', null]);
+  const [open] = finishTiming(found, true);
+  assert.deepEqual([open.patients, open.states.after, open.gaps.after.under30], [1, 1, 1]);
+  assert.deepEqual([finishFollowUp(found)[0].bands, finishFollowUp(found, true)[0].bands.none], [null, 1]);
+});
