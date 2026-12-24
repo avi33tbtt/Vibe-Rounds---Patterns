@@ -25,3 +25,14 @@ test('a link carried by few patients says so, and small groups give nothing', ()
   assert.equal(run([[12, 'A', 'B'], [38, 'A'], [10, 'B'], [40, 'C']]).needed, '<5');
   assert.equal(run([[30, 'A', 'B'], [9, 'A'], [50, 'C']]), null);
 });
+
+test('a small cell is given and marked only when asked shown, and the least per side stays (ND-57)', () => {
+  const state = startStability();
+  state.all = [38, 2, 10, 30];
+  state.halves = state.halves.map(() => [19, 1, 5, 15]);
+  assert.equal(finishStability(state).result, null);
+  const open = finishStability(state, true);
+  assert.deepEqual([open.open, open.result.small, open.result.both], [true, true, 38]);
+  state.all = [30, 2, 10, 30];
+  assert.equal(finishStability(state, true).result, null);
+});

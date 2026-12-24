@@ -215,6 +215,7 @@ const stabilityJob = {
   chunk: async (index, p, soFar, db) => addStability(soFar ?? startStability(),
     await readFirstTimes(db, p.batch, index * PER_CHUNK, PER_CHUNK), p, p.other),
   result: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStability(state) }),
+  shown: (state, p) => ({ batch: p.batch, from: { system: p.system, code: p.code }, to: p.other, ...finishStability(state, true) }), // held in memory only (ND-57)
 };
 
 // Two groups, one per element. params: { batch, patients, system, code, other, within? }. With "within", the

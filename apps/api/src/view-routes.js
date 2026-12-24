@@ -644,7 +644,7 @@ function viewRouter(db) {
       return void res.status(404).json({ error: 'Two different named elements are needed' });
     }
     const { patients } = await countBatch(db, batch);
-    const reveal = ['survival', 'strata'].includes(kind) && req.body.reveal === true; // small groups shown (ND-57)
+    const reveal = ['survival', 'strata', 'stability'].includes(kind) && req.body.reveal === true; // small groups shown (ND-57)
     const job = await addJob(db, res.locals.user, kind,
       { batch, patients, system: from.system, code: from.code, other: { system: to.system, code: to.code }, ...(reveal && { reveal }) });
     res.locals.auditDetail = { batch, job, ...(reveal && { reveal }) };

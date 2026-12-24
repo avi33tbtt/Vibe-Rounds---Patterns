@@ -25,9 +25,12 @@ function addStability(state, byPatient, first, second) {
 
 const difference = ([a, b, c, d]) => (a + b && c + d ? a / (a + b) - c / (c + d) : null);
 
-function finishStability({ all, halves }) {
+// open is for the owner's own screen only (ND-57): small groups are given and marked. The least per side stays,
+// as it is about halves large enough to compare, not about hiding.
+function finishStability({ all, halves }, open) {
   const [a, b, c, d] = all;
-  if (a + b < LEAST || c + d < LEAST || !all.every((n) => n === 0 || n >= SMALL)) return { result: null };
+  const fits = all.every((n) => n === 0 || n >= SMALL);
+  if (a + b < LEAST || c + d < LEAST || (!open && !fits)) return { ...(open && { open: true }), result: null };
   const whole = difference(all);
   const sign = Math.sign(whole);
   const same = (x) => x !== null && sign !== 0 && Math.sign(x) === sign;
@@ -37,11 +40,14 @@ function finishStability({ all, halves }) {
   // above the share without the first element.
   const share = c / (c + d);
   const needed = whole > 0 ? Math.ceil((a - share * (a + b)) / (1 - share) - 1e-9) : null;
+  const few = needed !== null && needed < SMALL;
   return {
+    ...(open && { open: true }),
     result: {
+      ...(open && (!fits || few) && { small: true }),
       difference: whole, splits: SPLITS, held: pairs.filter((pair) => pair.every(same)).length,
       low: Math.min(...values), high: Math.max(...values),
-      both: a, needed: needed !== null && needed < SMALL ? '<5' : needed,
+      both: a, needed: few && !open ? '<5' : needed,
     },
   };
 }
