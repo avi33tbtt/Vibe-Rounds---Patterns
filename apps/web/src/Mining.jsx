@@ -2,6 +2,8 @@
 import { useState } from 'react';
 import { handoff } from './element-links.jsx';
 import { KINDS, MethodRun } from './method-job.jsx';
+import { CurveCompare } from './CurveCompare.jsx';
+import { Load } from './Load.jsx';
 import { SequenceView } from './SequenceView.jsx';
 
 function Sequences({ batch }) {
@@ -35,11 +37,34 @@ function Sequences({ batch }) {
   );
 }
 
+function Curves({ batch, elements }) {
+  const [form, setForm] = useState({ timeKind: 'onset', from: '', to: '', group: '' });
+  const choices = elements.filter((e) => e.code && e.meaning);
+  const pick = (key, text) => (
+    <label>{text}{' '}<select value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+      {key === 'timeKind' ? Object.entries(KINDS).map(([id, name]) => <option key={id} value={id}>{name}</option>)
+        : [<option key="" value="">Choose</option>, ...choices.map((e) => (
+          <option key={`${e.system}|${e.code}`} value={`${e.system}|${e.code}`}>{e.meaning}</option>))]}
+    </select></label>
+  );
+  const ready = new Set([form.from, form.to, form.group].filter(Boolean)).size === 3;
+  return (
+    <section>
+      <h2>Time until a record, two groups</h2>
+      <p className="filters">{pick('from', 'Start at')}{pick('to', 'Until')}{pick('group', 'Split by')}{pick('timeKind', 'Kind of date')}</p>
+      {ready ? <MethodRun key={JSON.stringify(form)} batch={batch} method="survival-compare" label="Compare curves"
+        settings={() => form} View={CurveCompare} />
+        : <p className="quiet">Choose three different elements.</p>}
+    </section>
+  );
+}
+
 export default function Mining({ batch }) {
   return (
     <>
       <p className="quiet">Leads to check, never proof, cause or advice. Small groups stay hidden.</p>
       <Sequences batch={batch} />
+      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <Curves batch={batch} elements={elements} />}</Load>
     </>
   );
 }

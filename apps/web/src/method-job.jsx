@@ -2,13 +2,15 @@
 import { useEffect, useState } from 'react';
 import { call } from './api.js';
 
+const same = (saved, asked) => Object.entries(saved).every(([key, value]) => asked[key] === value);
+
 export function MethodRun({ batch, method, settings, label, View }) {
   const path = `/api/batches/${batch}/methods/${method}`;
   const [job, setJob] = useState();
   const [result, setResult] = useState();
   const [error, setError] = useState('');
   const fail = (failure) => { setJob(undefined); setError(failure.message); };
-  useEffect(() => { call(`${path}/runs`).then(({ runs }) => setResult((now) => now ?? runs[0]?.result), fail); }, []);
+  useEffect(() => { call(`${path}/runs`).then(({ runs }) => setResult((now) => now ?? runs.find((r) => same(r.result.settings, settings()))?.result), fail); }, []);
   useEffect(() => {
     if (!job) return undefined;
     const timer = window.setTimeout(() => call(`/api/jobs/${job.id}`).then((next) => {

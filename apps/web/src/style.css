@@ -93,3 +93,8 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
 .flow { width: 100%; min-width: 34rem; max-width: 52rem; font-size: 12px; fill: var(--ink); }
 .flow text { dominant-baseline: middle; }
 .band { fill: none; stroke: var(--accent); opacity: .35; } .band:hover { opacity: .8; }
+.legend { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; } .key { display: inline-block; width: 1.6rem; margin-right: .4rem; vertical-align: middle; border-top: 3px solid; }
+.curves { width: 100%; min-width: 30rem; max-width: 52rem; font-size: 11px; fill: var(--ink); }
+.curve { fill: none; stroke-width: 2; }
+.series-0 { stroke: var(--accent); border-color: var(--accent); } .series-1 { stroke: var(--warn); border-color: var(--warn); border-top-style: dashed; }
+path.series-1 { stroke-dasharray: 7 4; }
