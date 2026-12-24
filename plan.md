@@ -29,6 +29,9 @@ Product build. The old app `Vibe-Rounds---Pattern-Analytics` (pinned `d2d45af`) 
 | §24 journey, chat | `plan/20-journey-story.md` |
 | §25 comparison | `plan/21-journey-compare.md` |
 | §26 analyst | `plan/22-journey-analyst.md` |
+| §27 statistics and ML, foundation | `plan/23-ml-foundation.md` |
+| §28 methods with time | `plan/24-ml-time.md` |
+| §29 methods without time | `plan/25-ml-sets.md` |
 | Draft roadmap P5 to P9 (a proposal, not rows) | `docs/roadmap-next.md` |
 
 Tracker: `TRACKER.md` and `tracker/`. Decisions: `DECISIONS.md`.

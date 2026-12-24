@@ -43,6 +43,12 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P25 | Clinical analyst | `tracker/PHASE-P25-analyst.md` | OPEN | 0 | 0 |
 | P21 | Questions, reveal, summary | `tracker/PHASE-P21-ask-summary.md` | OPEN | 3 | 0 |
 | P10 | Later: trust and discovery | `tracker/PHASE-P10-trust.md` | OPEN | 19 | 13 |
+| P26 | Statistics and ML foundation | `tracker/PHASE-P26-foundation.md` | LOCKED | 6 | 2 |
+| P27 | Sequence mining | `tracker/PHASE-P27-sequences.md` | LOCKED | 4 | 0 |
+| P28 | Time to event | `tracker/PHASE-P28-survival.md` | LOCKED | 4 | 3 |
+| P29 | Patient groups and co-occurrence | `tracker/PHASE-P29-groups.md` | LOCKED | 5 | 4 |
+| P30 | Similarity and pathways | `tracker/PHASE-P30-similarity.md` | LOCKED | 5 | 3 |
+| P31 | Prediction and odd records | `tracker/PHASE-P31-predict.md` | LOCKED | 5 | 5 |
 
 Done: P0-P6, P9, P12-P19, in `docs/archive/`. Drafts: `docs/roadmap-next.md`.
 
