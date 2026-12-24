@@ -423,8 +423,8 @@ function TimeTo({ batch, element, other }) {
         label="Show survival curve" Result={SurvivalView} />
       <PairCount key={`strata|${key(other)}`} batch={batch} element={element} other={other} kind="strata" what="the strata"
         label="Compare by sex, age and records" Result={ForestView} />
-      <Count key={`checks|${key(other)}`} batch={batch} element={element} kind="link-checks" label="Check for artifacts"
-        Result={ChecksView} extra={{ other: { system: other.system, code: other.code } }} />
+      <PairCount key={`checks|${key(other)}`} batch={batch} element={element} other={other} kind="link-checks" what="the artifact checks"
+        label="Check for artifacts" Result={ChecksView} />
       <PairCount key={`stable|${key(other)}`} batch={batch} element={element} other={other} kind="stability" what="the stability check"
         label="Check stability" Result={StabilityView} />
     </>

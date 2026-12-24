@@ -503,3 +503,4 @@
 2026-12-24 P21.14f Web: stability has its own Show hidden values switch, small results marked. Tests, lint, build pass. Next: P21.14g.
 2026-12-25 Journey: one pause and retry per section after a passing call failure; retrying one section keeps the other retry buttons. Tests, lint, build pass.
 2026-12-24 P21.14g API: link checks can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.14h.
+2026-12-24 P21.14h Web: link checks have their own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.15.

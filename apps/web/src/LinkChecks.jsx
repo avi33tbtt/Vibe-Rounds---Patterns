@@ -1,6 +1,9 @@
 // Ways this link could come from how things were recorded (plan section 12). Counts only, no verdict.
 const share = (c) => (!c ? 'hidden (small group)' : !c.of ? 'no patients'
   : `${c.n} of ${c.of} (${Math.round((100 * c.n) / c.of)}%)`);
+// Only an asked-shown result has marked counts (ND-57): printed as hidden.
+const cell = (c) => (!c?.small ? share(c)
+  : <span className="revealed" data-masked="hidden (small group)">{share(c)}</span>);
 
 export function ChecksView({ result: { both, undated, together, followUp, heavy } }) {
   const rows = [
@@ -20,7 +23,7 @@ export function ChecksView({ result: { both, undated, together, followUp, heavy 
         users have more records than three quarters of patients.</p>
       <div className="scroll">
         <table>
-          <tbody>{rows.map(([label, c]) => <tr key={label}><th scope="row">{label}</th><td>{share(c)}</td></tr>)}</tbody>
+          <tbody>{rows.map(([label, c]) => <tr key={label}><th scope="row">{label}</th><td>{cell(c)}</td></tr>)}</tbody>
         </table>
       </div>
     </>
