@@ -1388,6 +1388,13 @@ test('element detail shows a small group only when it was asked for, marked (row
   assert.equal(html.match(/under 5, do not share/g).length, 4);
 });
 
+test('data coverage marks a small gap that was asked for (row P21.11b)', async () => {
+  const result = { patients: 9, gaps: [{ name: 'No record with a date', patients: 2, small: true }] };
+  const html = await render('PopulationCoverage.jsx', 'CoverageView', { result });
+  assert.equal(html.match(/under 5, do not share/g).length, 1);
+  assert.match(html, /data-masked="hidden"/);
+});
+
 test('patient AI summary says what is sent, and a reply is unverified with sources to open (row P21.9)', async () => {
   const check = { ready: true, model: 'a/b', events: 2, leftOut: 1, characters: 900 };
   const before = await render('AiSummary.jsx', 'SendPanel', { check });
