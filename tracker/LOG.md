@@ -452,3 +452,4 @@
 2026-12-24 P21.13a API: linked elements can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13b.
 2026-12-24 P21.13b Web: linked elements table follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13c.
 2026-12-24 P21.13c API: before and after can be asked shown, read once; stored result stays masked. Tests with DB, lint pass. Next: P21.13d.
+2026-12-24 P21.13d Web: before and after follows its own Show hidden values switch, small counts marked. Tests, lint, build pass. Next: P21.13e.

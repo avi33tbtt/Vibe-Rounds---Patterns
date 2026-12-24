@@ -1473,3 +1473,13 @@ test('linked elements mark small counts that were asked for and open no patient 
   assert.match(html, /data-masked="Hidden"/);
   assert.doesNotMatch(html, /List these patients/);
 });
+
+test('before and after marks small parts that were asked for, and prints the whole row hidden (row P21.13d)', async () => {
+  const zero = { under30: 0, under365: 0, more: 0, unknown: 0 };
+  const rows = [{ system: 's', code: 'B', meaning: 'B', fromKind: 'onset', toKind: 'onset', patients: 12,
+    states: { before: 2, same: 0, after: 10, unknown: 0 },
+    gaps: { before: { ...zero, under30: 2 }, after: { ...zero, under30: 10 } } }];
+  const html = await render('Explore.jsx', 'TimingTable', { result: { element: { meaning: 'A' }, rows } });
+  assert.equal(html.match(/under 5, do not share/g).length, 2);
+  assert.equal(html.match(/data-masked="Hidden"/g).length, 6);
+});

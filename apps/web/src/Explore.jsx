@@ -26,6 +26,10 @@ const side = ({ system, code }) => ({ system, code });
 const opens = (e) => e.both >= 5 && e.share !== null;
 // Only asked-shown results hold counts of 1 to 4 (ND-57): marked, and printed as the masked value.
 const small = (n) => n > 0 && n < 5;
+const anySmall = (parts) => Object.values(parts ?? {}).some(small);
+// Marks a small value. One that would give a small value away is printed as hidden too.
+const guard = (few, hide, value) => (!few && hide
+  ? <span className="revealed" data-masked="Hidden">{value}</span> : shown(few, value, 'Hidden'));
 
 // Demo cut-off, not reviewed (ND-6, ND-34): 10 percentage points from the share of all patients.
 const GAP = 0.1;
@@ -155,16 +159,21 @@ export function TimingTable({ result: { element, rows } }) {
           <th className="num">Before</th><th className="num">Same day</th><th className="num">After</th>
           <th className="num">Unknown</th><th>Gaps before</th><th>Gaps after</th>
         </tr></thead>
-        <tbody>{rows.map((r) => (
-          <tr key={`${key(r)}|${r.fromKind}|${r.toKind}`}>
-            <td>{name(r)}<br /><small>{codeText(r)}</small></td><td>{r.fromKind} / {r.toKind}</td>
-            <td className="num">{r.patients}</td>
-            {['before', 'same', 'after', 'unknown'].map((s) => (
-              <td key={s} className="num">{r.states ? r.states[s] : 'Hidden'}</td>
-            ))}
-            <td>{gapText(r.gaps.before)}</td><td>{gapText(r.gaps.after)}</td>
-          </tr>
-        ))}</tbody>
+        <tbody>{rows.map((r) => {
+          const hide = small(r.patients) || anySmall(r.states);
+          return (
+            <tr key={`${key(r)}|${r.fromKind}|${r.toKind}`}>
+              <td>{name(r)}<br /><small>{codeText(r)}</small></td><td>{r.fromKind} / {r.toKind}</td>
+              <td className="num">{shown(small(r.patients), r.patients, '<5')}</td>
+              {['before', 'same', 'after', 'unknown'].map((s) => (
+                <td key={s} className="num">{r.states ? guard(small(r.states[s]), hide, r.states[s]) : 'Hidden'}</td>
+              ))}
+              {[r.gaps.before, r.gaps.after].map((g, i) => (
+                <td key={i}>{guard(anySmall(g), hide, gapText(g))}</td>
+              ))}
+            </tr>
+          );
+        })}</tbody>
       </table></div>
     </>
   );
@@ -178,14 +187,16 @@ export function Available({ result: { followUp = [], labs = [] } }) {
     <>
       <h3>Follow-up available after it (patients)</h3>
       {followUp.map(({ timeKind, bands }) => (
-        <p key={timeKind}>{timeKind}: {bands ? FOLLOW.map(([id, label]) => `${label}: ${bands[id]}`).join(', ') : 'Hidden'}</p>
+        <p key={timeKind}>{timeKind}: {bands ? FOLLOW.map(([id, label], i) => (
+          <span key={id}>{i > 0 && ', '}{label}: {guard(small(bands[id]), anySmall(bands), bands[id])}</span>
+        )) : 'Hidden'}</p>
       ))}
       <h3>Lab trends available after it</h3>
       <p className="quiet">Patients with numeric results in one unit on 2 or more days, from the day of the first
         record onward. It says a trend can be looked at, not what it shows. No lab listed is not a normal result.</p>
       {!labs.length ? <p>No lab has results on 2 or more days here.</p> : (
         <ul>{labs.map((l) => (
-          <li key={`${key(l)}|${l.unit}|${l.fromKind}`}>{name(l)} ({l.unit}, from {l.fromKind} date): {l.patients} patients</li>
+          <li key={`${key(l)}|${l.unit}|${l.fromKind}`}>{name(l)} ({l.unit}, from {l.fromKind} date): {shown(small(l.patients), l.patients, '<5')} patients</li>
         ))}</ul>
       )}
     </>
@@ -517,6 +528,23 @@ function LinkedElements({ batch, element }) {
   );
 }
 
+// Before and after, with small groups shown on request (ND-57).
+function TimeOrder({ batch, element }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in before and after only, and each use is audited.</p>
+        <ShownCount batch={batch} path="timing" body={side(element)} label="Show before and after with hidden values"
+          Result={BeforeAfter} />
+      </> : <Count batch={batch} element={element} kind="timing" label="Show before and after" Result={BeforeAfter} />}
+    </>
+  );
+}
+
 // The lab views, with small groups shown on request (ND-57). Off again for another element or after a reload.
 function LabViews({ batch, element, labs }) {
   const [reveal, setReveal] = useState(false);
@@ -594,8 +622,7 @@ export function Picker({ batch, elements, selected = '', linked = '', lens = 'li
       <section hidden={shown !== 'time'}>
         <NoRanking />
         <h2>Before and after</h2>
-        <Count key={`timing|${key(element)}`} batch={batch} element={element} kind="timing"
-          label="Show before and after" Result={BeforeAfter} />
+        <TimeOrder key={`timing|${key(element)}`} batch={batch} element={element} />
         <h2>Time to the linked element, and checks on the link</h2>
         {other ? <TimeTo key={`${key(element)}|${key(other)}`} batch={batch} element={element} other={other} />
           : <p>There is no second element to follow to.</p>}
