@@ -446,3 +446,4 @@
 2026-12-24 P21.12e API: lab detail can be asked shown, small units and flags marked; percentiles stay hidden under 5. Test, lint pass. Next: P21.12f.
 2026-12-24 P21.12f Web: lab detail on Explore has its own Show hidden values switch, small counts marked. Tests, lint, build pass; jsdom checked. Next: P21.13.
 2026-12-24 P21.12 Added P21.12g-h: histogram and scatter also hide small counts and had no row. Tracker only. Next: P21.12g.
+2026-12-24 P21.12g API: lab histogram and scatter grid can be asked shown, read once; units under 20 stay left out. Tests with DB, lint pass. Next: P21.12h.

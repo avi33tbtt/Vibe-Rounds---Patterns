@@ -626,9 +626,10 @@ function viewRouter(db) {
     }
     const side = ({ system, code, meaning }) => ({ system, code, meaning });
     const { patients } = await countBatch(db, batch);
+    const reveal = req.body.reveal === true; // small cells shown (ND-57)
     const job = await addJob(db, res.locals.user, 'lab-scatter',
-      { batch, patients, first: side(first), second: side(second) });
-    res.locals.auditDetail = { batch, job };
+      { batch, patients, first: side(first), second: side(second), ...(reveal && { reveal }) });
+    res.locals.auditDetail = { batch, job, ...(reveal && { reveal }) };
     res.status(202).json({ job });
   });
 
@@ -686,7 +687,7 @@ function viewRouter(db) {
       const known = (await readElements(db, batch)).some((e) => e.identified && e.system === system && e.code === code);
       if (!known) return void res.status(404).json({ error: 'No named element with that code in this batch' });
       const { patients } = await countBatch(db, batch);
-      const reveal = kind === 'lab-detail' && req.body.reveal === true; // small groups shown (ND-57)
+      const reveal = ['lab-detail', 'lab-spread'].includes(kind) && req.body.reveal === true; // small groups shown (ND-57)
       const job = await addJob(db, res.locals.user, kind, { batch, patients, system, code, ...(reveal && { reveal }) });
       res.locals.auditDetail = { batch, job, ...(reveal && { reveal }) };
       res.status(202).json({ job });

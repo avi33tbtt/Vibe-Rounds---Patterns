@@ -28,19 +28,19 @@ function mask(counts) {
   return counts.map((n, i) => (hidden.has(i) ? null : n));
 }
 
-// Seven edges evenly from the 10th to the 90th percentile.
-function histogram(values) {
+// Seven edges evenly from the 10th to the 90th percentile. open: small bins kept, for the owner who asked (ND-57).
+function histogram(values, open) {
   const all = sorted(values);
   const [low, high] = [at(all, 0.1), at(all, 0.9)];
   const edges = [...new Set(Array.from({ length: 7 }, (_, i) => Number((low + ((high - low) * i) / 6).toPrecision(4))))];
   const counts = Array(edges.length + 1).fill(0);
   for (const v of all) counts[binOf(edges, v)] += 1;
-  return { patients: all.length, edges, counts: mask(counts) };
+  return { patients: all.length, edges, counts: open ? counts : mask(counts) };
 }
 
-function finishSpread({ units }) {
+function finishSpread({ units }, open = false) {
   const found = Object.entries(units).sort(([a], [b]) => a.localeCompare(b));
-  const shown = found.filter(([, v]) => v.length >= LEAST).map(([unit, v]) => ({ unit: unit || null, ...histogram(v) }));
+  const shown = found.filter(([, v]) => v.length >= LEAST).map(([unit, v]) => ({ unit: unit || null, ...histogram(v, open) }));
   return { units: shown, hidden: found.length - shown.length };
 }
 

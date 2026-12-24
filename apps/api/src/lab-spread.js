@@ -19,12 +19,17 @@ async function readValues(db, batchId, labs, offset) {
   return Map.groupBy(rows, (r) => r.patient);
 }
 
+const spreadOf = (state, p, open) =>
+  ({ batch: p.batch, element: { system: p.system, code: p.code }, ...finishSpread(state, open) });
+const scatterOf = (state, p, open) => ({ batch: p.batch, labs: [p.first, p.second], ...finishScatter(state, open) });
+
 // params: { batch, patients, system, code }.
 const labSpreadJob = {
   total,
   chunk: async (index, p, soFar, db) =>
     addSpread(soFar ?? startSpread(), await readValues(db, p.batch, [p], index * PER_CHUNK)),
-  result: (state, p) => ({ batch: p.batch, element: { system: p.system, code: p.code }, ...finishSpread(state) }),
+  result: (state, p) => spreadOf(state, p),
+  shown: (state, p) => spreadOf(state, p, true), // held in memory only (ND-57)
 };
 
 // params: { batch, patients, first, second }: two labs.
@@ -32,7 +37,8 @@ const labScatterJob = {
   total,
   chunk: async (index, p, soFar, db) => addScatter(soFar ?? startScatter(),
     await readValues(db, p.batch, [p.first, p.second], index * PER_CHUNK), p.first, p.second),
-  result: (state, p) => ({ batch: p.batch, labs: [p.first, p.second], ...finishScatter(state) }),
+  result: (state, p) => scatterOf(state, p),
+  shown: (state, p) => scatterOf(state, p, true),
 };
 
 module.exports = { labSpreadJob, labScatterJob };

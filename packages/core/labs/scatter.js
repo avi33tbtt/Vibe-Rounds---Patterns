@@ -40,14 +40,15 @@ function maskGrid(grid) {
 
 const cuts = (values) => [...new Set([0.2, 0.4, 0.6, 0.8].map((p) => at(sorted(values), p)))];
 
-function finishScatter({ pairs }) {
+// open: small cells kept, for the owner who asked (ND-57).
+function finishScatter({ pairs }, open = false) {
   const found = Object.entries(pairs).sort(([a], [b]) => a.localeCompare(b));
   const shown = found.filter(([, v]) => v.length >= LEAST).map(([id, values]) => {
     const [xUnit, yUnit] = JSON.parse(id).map((u) => u || null);
     const [xEdges, yEdges] = [0, 1].map((i) => cuts(values.map((v) => v[i])));
     const grid = Array.from({ length: yEdges.length + 1 }, () => Array(xEdges.length + 1).fill(0));
     for (const [a, b] of values) grid[binOf(yEdges, b)][binOf(xEdges, a)] += 1;
-    return { xUnit, yUnit, patients: values.length, xEdges, yEdges, grid: maskGrid(grid) };
+    return { xUnit, yUnit, patients: values.length, xEdges, yEdges, grid: open ? grid : maskGrid(grid) };
   });
   return { grids: shown, hidden: found.length - shown.length };
 }

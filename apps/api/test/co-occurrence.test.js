@@ -137,6 +137,13 @@ test('co-occurrence route: owner gets masked counts for one named element, audit
     const bins = (await (await call(`/api/jobs/${spread.job}`)).json()).result;
     assert.deepEqual([bins.units, bins.hidden], [[], 1]);
 
+    // Asked shown (ND-57): read once. A unit under 20 patients stays left out.
+    const openAsk = await (await call(`/api/batches/${batch}/lab-spread`, { system: 's', code: 'L', reveal: true })).json();
+    await runOne(db);
+    const openBins = await (await call(`/api/batches/${batch}/population/shown/${openAsk.job}`)).json();
+    assert.deepEqual([openBins.units, openBins.hidden], [[], 1]);
+    assert.equal((await call(`/api/batches/${batch}/population/shown/${openAsk.job}`)).status, 404);
+
     const same = { system: 's', code: 'L' };
     assert.equal((await call(`/api/batches/${batch}/lab-scatter`, { first: same, second: same })).status, 404);
 
