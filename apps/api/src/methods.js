@@ -205,7 +205,7 @@ const pathways = {
 
 // Research only (row P31.4a, ND-65): how well a later record can be told from earlier ones. No patient scores.
 const prediction = {
-  version: 1,
+  version: 2,
   settings: (body) => {
     const { target, index } = body;
     if (typeof target !== 'string' || !target.includes('|') || target.length > 512) throw new Error('An element to predict is needed');

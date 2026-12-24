@@ -2,12 +2,15 @@
 // Trained and scored on different patients. The report is about the model: it holds no patient and no score.
 const { byPatient, atIndex } = require('./split.js');
 const { fitLogistic, predictLogistic } = require('./logistic.js');
-const { score } = require('./scoring.js');
+const { fitBoost, predictBoost } = require('./boost.js');
+const { auc, score } = require('./scoring.js');
+const { random } = require('./random.js');
 
 const MOST_FEATURES = 30; // demo values (ND-6)
 const LEAST_WITH = 10;
 const TRAIN_OUTCOMES = 20;
 const TEST_OUTCOMES = 10;
+const RESAMPLES = 500;
 
 const shown = (n) => (n > 0 && n < 5 ? '<5' : n);
 
@@ -37,6 +40,23 @@ function predictionData(timelines, { target, index, seed = 1 }) {
   };
 }
 
+// The gain in AUC on the same held-out patients, with a 95% interval from seeded resampling of them.
+function gainOf(simple, boosted, seed) {
+  const next = random(seed);
+  const gains = [];
+  for (let i = 0; i < RESAMPLES; i += 1) {
+    const picked = simple.map(() => Math.floor(next() * simple.length));
+    const a = auc(picked.map((j) => simple[j]));
+    const b = auc(picked.map((j) => boosted[j]));
+    if (a !== null && b !== null) gains.push(b - a);
+  }
+  gains.sort((a, b) => a - b);
+  return {
+    gain: auc(boosted) - auc(simple),
+    low: gains[Math.floor(0.025 * gains.length)], high: gains[Math.ceil(0.975 * gains.length) - 1],
+  };
+}
+
 function predictionReport(timelines, { target, index = middleDay(timelines), seed = 1 }) {
   const { features, train, test, leftOut } = predictionData(timelines, { target, index, seed });
   const left = Object.fromEntries(Object.entries(leftOut).map(([k, n]) => [k, shown(n)]));
@@ -47,11 +67,18 @@ function predictionReport(timelines, { target, index = middleDay(timelines), see
     return { index, leftOut: left, refused: 'Too few patients, outcomes or earlier records to train and test a model.' };
   }
   const model = fitLogistic(train);
+  const trees = fitBoost(train);
+  const simple = test.map((r) => ({ p: predictLogistic(model, r.x), y: r.y }));
+  const boosted = test.map((r) => ({ p: predictBoost(trees, r.x), y: r.y }));
+  // Kept only if it is clearly better, not merely higher by chance.
+  const gain = gainOf(simple, boosted, seed);
+  const kept = gain.low > 0;
   return {
+    boosting: { ...gain, kept, ...(kept && { scored: score(boosted) }) },
     index, leftOut: left, features: features.length, trainPatients: train.length,
     // The baseline: give everyone the share seen in training.
     baseRate: trained / train.length,
-    logistic: score(test.map((r) => ({ p: predictLogistic(model, r.x), y: r.y }))),
+    logistic: score(simple),
   };
 }
 

@@ -20,3 +20,17 @@ test('a planted signal is found on held-out patients, and no patient is in the r
   assert.ok(!JSON.stringify(report).includes('p001'));
   assert.ok(predictionReport(timelines, { target: 'target', index: '2030-01-01' }).refused);
 });
+
+test('boosting is kept for an effect only two records together give, and not otherwise', () => {
+  assert.equal(predictionReport(timelines, { target: 'target', index: '2020-06-01' }).boosting.kept, false);
+  const draw = random(5);
+  const together = new Map([...Array(800)].map((_, i) => {
+    const [a, b] = [draw() < 0.5, draw() < 0.5];
+    return [`q${i}`, [
+      { day: '2020-01-01', codes: ['always', ...(a ? ['a'] : []), ...(b ? ['b'] : [])] },
+      { day: '2021-01-01', codes: [draw() < (a !== b ? 0.8 : 0.2) ? 'target' : 'd'] },
+    ]];
+  }));
+  const report = predictionReport(together, { target: 'target', index: '2020-06-01' });
+  assert.ok(report.boosting.kept && report.boosting.scored.auc > report.logistic.auc);
+});

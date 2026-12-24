@@ -60,6 +60,13 @@ function Report({ result: r }) {
       <p className="quiet">Left out: already recorded {r.leftOut.already}, nothing recorded before {r.leftOut.noHistory},
         nothing recorded after {r.leftOut.noFollowUp}.</p>
       <Model name="Logistic regression" scored={r.logistic} />
+      {r.boosting && (
+        <>
+          <p>Gradient boosting changed the AUC by {r.boosting.gain.toFixed(2)} (95% interval {r.boosting.low.toFixed(2)} to
+            {' '}{r.boosting.high.toFixed(2)}) on the same patients, so it is {r.boosting.kept ? 'kept' : 'not kept'}.</p>
+          {r.boosting.kept && <Model name="Gradient boosting" scored={r.boosting.scored} />}
+        </>
+      )}
     </>
   );
 }
