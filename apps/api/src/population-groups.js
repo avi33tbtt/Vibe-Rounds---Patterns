@@ -43,8 +43,39 @@ function tableOf({ sizes, found }, names) {
 const add = (tally, key) => { tally[key] = (tally[key] ?? 0) + 1; };
 const zeroes = (by) => Object.fromEntries(GROUPS[by].map((name) => [name, 0]));
 
+// The same heatmaps for the owner who asked (ND-57): every element, true counts. Columns of 1 to 4 patients are
+// marked here; a cell of 1 to 4 is marked by the screen from its number. Held in memory only.
+const MOST_CONDITIONS = 20; // as in the masked view (ND-6)
+const mark = (row) => ({ ...row, ...(row.patients > 0 && row.patients < SMALL && { small: true }) });
+const byCount = (x, y) => y.patients - x.patients || `${x.system}|${x.code}`.localeCompare(`${y.system}|${y.code}`);
+
+function openTableOf({ sizes, found, pairs, years, names }, patients) {
+  const named = new Map(names);
+  const meaningOf = ({ system, code }) => named.get(`${system}|${code}`) ?? null;
+  const columns = Object.fromEntries(BY.map((by) => [by,
+    Object.entries(sizes[by]).filter(([, n]) => n).map(([name, n]) => mark({ name, patients: n }))]));
+  const rows = Object.values(found).sort(byCount).map((r) => ({
+    system: r.system, code: r.code, kind: r.kind, patients: r.patients, meaning: meaningOf(r),
+    ...Object.fromEntries(BY.map((by) => [by, columns[by].map(({ name, patients: of }) => {
+      const n = r.cells[by][name] ?? 0;
+      return mark({ name, patients: n, share: n / of });
+    })])),
+  }));
+  const list = rows.filter((r) => r.kind === 'diagnosis').slice(0, MOST_CONDITIONS)
+    .map(({ system, code, meaning, patients: n }) => mark({ system, code, meaning, patients: n }));
+  const keys = list.map((c) => `${c.system}|${c.code}`);
+  const span = [...new Set(keys.flatMap((k) => Object.keys(years[k])))].sort();
+  const conditions = {
+    list,
+    pairs: keys.map((a, i) => keys.map((b, j) => (i === j ? list[i].patients : pairs[JSON.stringify([a, b].sort())] ?? 0))),
+    years: { columns: span, rows: keys.map((k) => span.map((y) => years[k][y] ?? 0)) },
+  };
+  return { columns, rows, conditions: patients ? conditions : null };
+}
+
 // params: { batch, patients }. Only tallies are kept between chunks, and the stored result is masked (ND-2).
 const populationGroupsJob = {
+  shown: (state, p) => ({ batch: p.batch, ...openTableOf(state, p.patients) }),
   total: (p) => Math.max(1, Math.ceil(p.patients / PER_CHUNK)),
   chunk: async (index, p, soFar, db) => {
     const state = soFar ?? { sizes: { age: zeroes('age'), sex: zeroes('sex') }, found: {}, pairs: {}, years: {} };

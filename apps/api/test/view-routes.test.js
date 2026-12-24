@@ -231,6 +231,13 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     const [fewTests, allTests] = await asShown('population/labs');
     assert.deepEqual([fewTests.tests, allTests.tests.map((t) => [t.code, t.patients, t.small])], [[], [['4548-4', 1, true]]]);
 
+    // Heatmaps: the condition of 1 patient gets a row and a pair count only when asked shown.
+    const [fewMaps, allMaps] = await asShown('population/groups');
+    const listed = (m) => m.conditions.list.map((c) => c.code);
+    assert.deepEqual([listed(fewMaps), listed(allMaps)], [['59621000'], ['59621000', '271737000']]);
+    assert.deepEqual(allMaps.conditions.pairs, [[5, 1], [1, 1]]);
+    assert.deepEqual(allMaps.conditions.years, { columns: ['2020'], rows: [[5], [1]] });
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);
