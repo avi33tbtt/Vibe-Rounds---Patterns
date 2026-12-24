@@ -70,6 +70,14 @@ test('methods run as owner-only jobs on the planted cohort and are saved', { ski
     const paths = (await (await call(`/api/jobs/${mapped.job}`)).json()).result;
     assert.ok(paths.links.length && paths.links.every((l) => l.patients >= 10 && l.from.name && l.to.name));
 
+    const guess = `/api/batches/${batch}/methods/prediction`;
+    assert.equal((await call(guess, {})).status, 400);
+    const predicted = await (await call(guess, { target: 'urn:viberounds:planted|B' })).json();
+    await runOne(db);
+    const report = (await (await call(`/api/jobs/${predicted.job}`)).json()).result;
+    assert.ok(report.refused || report.logistic.auc >= 0);
+    assert.ok(!JSON.stringify(report).includes('PLANT-0'));
+
     const curves = `/api/batches/${batch}/methods/survival-compare`;
     const [a, b, c] = ['A', 'B', 'C'].map((code) => `urn:viberounds:planted|${code}`);
     assert.equal((await call(curves, { from: a, to: a, group: c })).status, 400);

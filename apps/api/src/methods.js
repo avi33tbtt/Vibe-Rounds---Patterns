@@ -3,6 +3,7 @@ const { cox } = require('../../../packages/core/ml/cox.js');
 const { checkProportional } = require('../../../packages/core/ml/cox-check.js');
 const { groupReport } = require('../../../packages/core/ml/group-report.js');
 const { transitions } = require('../../../packages/core/ml/markov.js');
+const { predictionReport } = require('../../../packages/core/ml/prediction-report.js');
 const { compareCurves } = require('../../../packages/core/ml/logrank.js');
 const { sequenceReport } = require('../../../packages/core/ml/sequence-report.js');
 
@@ -202,4 +203,16 @@ const pathways = {
   },
 };
 
-module.exports = { METHODS: { pathways, groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown, KINDS };
+// Research only (row P31.4a, ND-65): how well a later record can be told from earlier ones. No patient scores.
+const prediction = {
+  version: 1,
+  settings: (body) => {
+    const { target, index } = body;
+    if (typeof target !== 'string' || !target.includes('|') || target.length > 512) throw new Error('An element to predict is needed');
+    if (index && !(/^\d{4}-\d{2}-\d{2}$/.test(index) && !Number.isNaN(Date.parse(index)))) throw new Error('The index day must be a date');
+    return { timeKind: timeKind(body.timeKind), target, ...(index && { index }), seed: 1 };
+  },
+  result: ({ timelines, names }, settings) => ({ target: names.get(settings.target) ?? settings.target, ...predictionReport(timelines, settings) }),
+};
+
+module.exports = { METHODS: { prediction, pathways, groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown, KINDS };
