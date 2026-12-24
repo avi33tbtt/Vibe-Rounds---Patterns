@@ -77,6 +77,36 @@ function resultOf(state, p) {
   };
 }
 
+// The same detail for the owner who asked (ND-57): true counts, those of 1 to 4 marked. Held in memory only.
+// Spreads of units with fewer than 20 patients stay hidden.
+const mark = (row, n = row.patients) => ({ ...row, ...(n > 0 && n < SMALL && { small: true }) });
+const openSplit = (counts) => Object.entries(counts).filter(([, n]) => n).map(([name, patients]) => mark({ name, patients }));
+
+function shownOf(state, p) {
+  const element = { system: p.system, code: p.code, meaning: state.meaning };
+  const named = new Map(state.names);
+  const also = (found) => Object.values(found).filter((e) => e.both && keyOf(e) !== keyOf(p))
+    .map(({ system, code, kind, patients, both }) => mark({
+      system, code, ...(kind && { kind }), meaning: named.get(keyOf({ system, code })) ?? null,
+      patients: both, share: both / state.chosen, baseRate: patients / p.patients,
+    }))
+    .sort((a, b) => b.patients - a.patients || keyOf(a).localeCompare(keyOf(b))).slice(0, MOST);
+  const values = finishValues(state.values, state.chosen);
+  const { judged, above, below } = state.values;
+  const share = (n) => mark({ patients: n, share: n / judged });
+  return {
+    batch: p.batch, element, ...mark({ patients: state.chosen }),
+    age: openSplit(state.age), sex: openSplit(state.sex), goesWith: also(state.found),
+    years: openSplit(state.years).sort((a, b) => a.name.localeCompare(b.name)),
+    values: {
+      ...values,
+      units: values.units.map((u) => mark({ ...u, patients: state.values.units[u.unit ?? ''].length })),
+      range: judged ? { ...mark({ judged }, judged), above: share(above), below: share(below) } : null,
+    },
+    treatments: also(state.treatments),
+  };
+}
+
 // params: { batch, patients, system, code }. Only tallies are kept between chunks; the result is masked (ND-2).
 const populationElementJob = {
   total,
@@ -112,6 +142,7 @@ const populationElementJob = {
     return state;
   },
   result: resultOf,
+  shown: shownOf,
 };
 
 module.exports = { populationElementJob };

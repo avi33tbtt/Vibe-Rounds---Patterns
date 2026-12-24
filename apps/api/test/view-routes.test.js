@@ -176,6 +176,18 @@ test('view routes: owner only, counts agree, audited', { skip }, async () => {
     assert.ok(open.pairs.every((p) => Number.isInteger(p.followedBy) && p.followedBySmall && p.startedBeforeSmall));
     assert.equal((await get(`/api/batches/${batch}/population/shown/${asked.job}`)).status, 404); // read once
 
+    // Element detail of a group of 1: nothing is stored about it, and the owner can read it once.
+    const detail = await (await fetch(`${base}/api/batches/${crowd}/population/element`, {
+      method: 'POST', headers: { cookie, 'content-type': 'application/json' },
+      body: JSON.stringify({ system: 'http://snomed.info/sct', code: '271737000', reveal: true }),
+    })).json();
+    await runOne(db);
+    assert.equal((await json(`/api/jobs/${detail.job}`)).result.patients, '<5');
+    const rare = await json(`/api/batches/${crowd}/population/shown/${detail.job}`);
+    assert.deepEqual([rare.patients, rare.small, rare.years], [1, true, [{ name: '2020', patients: 1, small: true }]]);
+    assert.deepEqual(rare.goesWith.map((e) => [e.code, e.patients, e.small]),
+      [['59621000', 1, true]]);
+
     const { rows } = await db.query(
       "SELECT count(*)::int AS n FROM vrp_audit_log WHERE detail->>'batch' = $1", [batch]);
     assert.ok(rows[0].n >= 2);

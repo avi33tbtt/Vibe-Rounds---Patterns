@@ -428,7 +428,7 @@ function viewRouter(db) {
   // The Population counts (rows P12.16, P12.17a, P15.2, P15.4, P15.6). Body: { filter } or nothing. Owner only.
   for (const name of ['overview', 'groups', 'burden', 'labs', 'coverage', 'treatment-pairs']) {
     const kind = name === 'treatment-pairs' ? 'population-pairs' : `population-${name}`;
-    // Pair counts can also be asked with small groups shown (ND-57).
+    // Pair counts, like element detail below, can also be asked with small groups shown (ND-57).
     router.post(`/api/batches/:batch/population/${name}`, filterBody, (req, res) => startPopulation(req, res, kind,
       name === 'treatment-pairs' && req.body?.reveal === true ? { reveal: true } : {}));
   }
@@ -453,7 +453,8 @@ function viewRouter(db) {
     if (!(await readElements(db, batch)).some((e) => e.system === system && e.code === code)) {
       return void res.status(404).json({ error: 'No element with that code in this batch' });
     }
-    await startPopulation(req, res, 'population-element', { system, code });
+    await startPopulation(req, res, 'population-element',
+      { system, code, ...(req.body.reveal === true && { reveal: true }) });
   });
 
   // The patients behind a count, to open their pages (row P10.7a). POST, so codes stay out of the address.
