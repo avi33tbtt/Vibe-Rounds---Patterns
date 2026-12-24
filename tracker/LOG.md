@@ -470,3 +470,4 @@
 2026-12-24 P23.7 Web: medicine-diagnosis chart and table, sources drawn apart, model links switchable. Web tests, lint, build pass. Next: P23.8.
 2026-12-24 P23.8 Web: key decisions in date order and lab trend charts per unit with decisions marked. Web tests, lint, build pass. Next: P23.9.
 2026-12-25 P23.6 Fix: api.js sent false to fetch on reads, so the web app could not load; found in a browser check. Test added, 378 pass. Next: P23.9.
+2026-12-24 P23.9 Chat core check and API, held in memory, read once. New and tracker tests, lint pass. Next: P23.10.

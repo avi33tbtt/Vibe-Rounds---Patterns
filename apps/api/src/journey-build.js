@@ -155,4 +155,4 @@ function journeyBuildRouter(db) {
   return router;
 }
 
-module.exports = { journeyBuildRouter, journeyBuildJob };
+module.exports = { journeyBuildRouter, journeyBuildJob, planOf };

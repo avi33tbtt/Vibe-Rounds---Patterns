@@ -14,6 +14,7 @@ const { batchRouter } = require('./batch-routes.js');
 const { deleteRouter } = require('./batch-delete.js');
 const { ganttRouter } = require('./journey-gantt.js');
 const { journeyBuildRouter } = require('./journey-build.js');
+const { journeyChatRouter } = require('./journey-chat.js');
 const { jobRouter } = require('./job-routes.js');
 const { patternRouter } = require('./pattern-routes.js');
 const { reviewRouter } = require('./review-routes.js');
@@ -48,6 +49,7 @@ function createApp(auth = noDb, webDir = WEB) {
   app.use(summaryRouter(auth.db));
   app.use(ganttRouter(auth.db));
   app.use(journeyBuildRouter(auth.db));
+  app.use(journeyChatRouter(auth.db));
   app.use(agentRunRouter(auth.db));
   app.use(agentStartRouter(auth.db));
   app.use(agentLedgerRouter(auth.db));
