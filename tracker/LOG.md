@@ -527,3 +527,4 @@
 2026-12-24 P29.3b Stability of groups on random halves; real groups pass, noise does not. Tests, lint pass. Next: P29.4.
 2026-12-24 P29.4a Seeded Gibbs LDA on code sets; finds two planted topics. Tests, lint pass. Next: P29.4b.
 2026-12-24 P29.4b Topic stability over other seeds and random halves; planted topics pass, noise does not. Tests, lint pass. Next: P29.5.
+2026-12-24 P29.5a groups method: clusters or topics, sizes, shares, stability; small ones hidden. Tests with DB, lint pass. Next: P29.5b.

@@ -1,6 +1,7 @@
 const { associationRules } = require('../../../packages/core/ml/fpgrowth.js');
 const { cox } = require('../../../packages/core/ml/cox.js');
 const { checkProportional } = require('../../../packages/core/ml/cox-check.js');
+const { groupReport } = require('../../../packages/core/ml/group-report.js');
 const { compareCurves } = require('../../../packages/core/ml/logrank.js');
 const { sequenceReport } = require('../../../packages/core/ml/sequence-report.js');
 
@@ -164,4 +165,19 @@ const rules = {
   },
 };
 
-module.exports = { METHODS: { rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
+// Groups of patients with alike code sets (row P29.5a), by clustering or topics. A group has no clinical name.
+const groups = {
+  version: 1,
+  settings: (body) => {
+    const way = body.way ?? 'clusters';
+    if (!['clusters', 'topics'].includes(way)) throw new Error('The way of grouping must be clusters or topics');
+    return { timeKind: timeKind(body.timeKind), way, groups: number(body.groups, 4, 2, 8, 'Groups'), seed: 1 };
+  },
+  result: ({ timelines, names }, settings) => {
+    if (timelines.size < 5) return { used: null, hiddenGroups: 0, codes: [], groups: [] };
+    const report = groupReport(new Map([...timelines].map(([patient, steps]) => [patient, steps.flatMap((s) => s.codes)])), settings);
+    return { ...report, codes: report.codes.map((key) => ({ key, name: names.get(key) })) };
+  },
+};
+
+module.exports = { METHODS: { groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
