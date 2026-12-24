@@ -2,6 +2,7 @@ const { associationRules } = require('../../../packages/core/ml/fpgrowth.js');
 const { cox } = require('../../../packages/core/ml/cox.js');
 const { checkProportional } = require('../../../packages/core/ml/cox-check.js');
 const { groupReport } = require('../../../packages/core/ml/group-report.js');
+const { transitions } = require('../../../packages/core/ml/markov.js');
 const { compareCurves } = require('../../../packages/core/ml/logrank.js');
 const { sequenceReport } = require('../../../packages/core/ml/sequence-report.js');
 
@@ -180,4 +181,25 @@ const groups = {
   },
 };
 
-module.exports = { METHODS: { groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
+// Which record comes next (row P30.3a). A link of fewer than "least" patients is left out, and a share that leaves
+// 1 to 4 patients over is hidden (ND-2). Only the largest links are given, so the map can be read.
+const MOST_LINKS = 30;
+
+const pathways = {
+  version: 1,
+  settings: (body) => ({ timeKind: timeKind(body.timeKind), least: number(body.least, 10, 5, 100000, 'Least patients') }),
+  result: ({ timelines, names }, { least }) => {
+    const { from, links } = transitions(timelines);
+    const enough = links.filter((l) => l.patients >= least);
+    return {
+      used: timelines.size < 5 ? null : timelines.size,
+      more: Math.max(0, enough.length - MOST_LINKS),
+      links: enough.slice(0, MOST_LINKS).map((l) => ({
+        from: { key: l.from, name: names.get(l.from) }, to: { key: l.to, name: names.get(l.to) }, patients: l.patients,
+        share: from.get(l.from) - l.patients > 0 && from.get(l.from) - l.patients < 5 ? null : l.share,
+      })),
+    };
+  },
+};
+
+module.exports = { METHODS: { pathways, groups, rules, coverage, sequences, 'survival-compare': survivalCompare, cox: coxModel }, number, timeKind, shown };
