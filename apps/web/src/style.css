@@ -70,3 +70,4 @@ button.link { background: none; border: 0; padding: 0; color: inherit; font: inh
   .card, main section { box-shadow: none; padding: .4rem .6rem; margin-bottom: .4rem; }
 }
 @media print { .revealed { font-size: 0; } .revealed > small { display: none; } .revealed::after { content: attr(data-masked); font-size: 15px; } }
+.tick.high { stroke: #c62828; } .tick.low { stroke: #1565c0; }

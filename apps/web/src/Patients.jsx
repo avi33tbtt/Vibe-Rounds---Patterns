@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Load } from './Load.jsx';
 import { count } from './words.js';
 
-export function PatientTable({ batch, patients }) {
+export function PatientTable({ batch, patients, to = 'patients' }) {
   return (
     <div className="scroll"><table>
       <thead><tr>
@@ -11,7 +11,7 @@ export function PatientTable({ batch, patients }) {
       </tr></thead>
       <tbody>{patients.map((p) => (
         <tr key={p.patientId}>
-          <td><a href={`#/${batch}/patients/${encodeURIComponent(p.patientId)}`}>{p.patientId}</a></td>
+          <td><a href={`#/${batch}/${to}/${encodeURIComponent(p.patientId)}`}>{p.patientId}</a></td>
           <td className="num">{p.records}</td><td className="num">{p.dataPoints}</td>
           <td className="num">{p.elements}</td>
         </tr>
@@ -20,13 +20,13 @@ export function PatientTable({ batch, patients }) {
   );
 }
 
-export function PatientList({ batch }) {
+export function PatientList({ batch, to }) {
   const [offset, setOffset] = useState(0);
   return (
     <Load path={`/api/batches/${batch}/patients?offset=${offset}`}>{({ total, patients }) => (
       <>
         <p className="totals">{count(total, 'patients')} in this batch.</p>
-        <PatientTable batch={batch} patients={patients} />
+        <PatientTable batch={batch} patients={patients} to={to} />
         {total > patients.length && (
           <p>
             Showing {offset + 1} to {offset + patients.length} of {count(total, 'patients')}.{' '}

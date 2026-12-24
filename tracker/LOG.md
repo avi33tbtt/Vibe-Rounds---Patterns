@@ -460,3 +460,4 @@
 2026-12-25 Owner accepted ND-59, ND-60, ND-61; P23.1 closed. Tracker only. Next: P22.1.
 2026-12-24 P22.1 Gantt data: groups, lab flags, active rule in core/journey/gantt.js. Test, lint pass. Next: P22.2.
 2026-12-24 P22.2 Gantt API: /patients/:patient/gantt, owner only, audited; shared DB test helper. Tests with DB, lint pass. Next: P22.3.
+2026-12-24 P22.3 Web: Journey tab, patient pick, part links, Gantt on one scale with flagged ticks. Web tests, lint, build pass. Next: P22.4.
