@@ -1,6 +1,6 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { checkTyped, checkAnswer, chatPayload } = require('./chat.js');
+const { checkTyped, checkAnswer, chatPayload, comparePayload } = require('./chat.js');
 
 test('typed ids and dates are refused, and so are long histories', () => {
   assert.equal(checkTyped({ question: ' What changed? ' }, ['SYN-001']).question, 'What changed?');
@@ -22,4 +22,14 @@ test('a reply cites sent events and writes no numbers; only cited events are sen
   assert.equal(checkAnswer(reply([1]), sent.events), null);
   assert.equal(checkAnswer(reply([2], 'Seen 4 times.'), sent.events), null);
   assert.deepEqual(checkAnswer('{"answer": []}', sent.events), []);
+});
+
+test('compared patients are sent as P1 and P2, with refs that do not collide', () => {
+  const context = (patient) => ({ patient, sent: [{ ref: 1 }, { ref: 2 }], events: [{ ref: 2, name: 'b' }],
+    journey: { medicines: { medicines: [{ ref: 2, forRefs: [1], text: 't' }] } } });
+  const got = comparePayload([context('SYN-001'), context('SYN-002')]);
+  assert.deepEqual(got.events.map((e) => [e.ref, e.patient]), [[2, 'P1'], [4, 'P2']]);
+  assert.deepEqual(got.patients[1].journey.medicines.medicines[0], { ref: 4, forRefs: [3], text: 't' });
+  assert.equal(got.sent[3].patient, 'SYN-002');
+  assert.doesNotMatch(JSON.stringify([got.patients, got.events]), /SYN/);
 });

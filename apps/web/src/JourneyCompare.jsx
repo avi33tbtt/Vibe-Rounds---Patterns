@@ -5,6 +5,7 @@ import { Load } from './Load.jsx';
 import SideBySide from './JourneyPair.jsx';
 import Overlay from './JourneyOverlay.jsx';
 import Matrix from './JourneyMatrix.jsx';
+import JourneyChat from './JourneyChat.jsx';
 
 export function Picker({ journeys, chosen, onToggle }) {
   if (!journeys.length) return <p className="quiet">No saved journeys yet. Make one on a patient’s Journey part first.</p>;
@@ -66,6 +67,10 @@ export default function JourneyCompare({ batch }) {
           {chosen.length === 2 && data.aligned.length === 2 && <SideBySide pair={data.aligned} />}
           {data.aligned.length > 1 && <Overlay aligned={data.aligned} />}
           {data.aligned.length > 1 && <Matrix aligned={data.aligned} pairs={data.pairs} />}
+          {chosen.length > 1 && chosen.length <= 6 && data.stale.length === 0 && (
+            <JourneyChat key={chosen.join('|')} path={`/api/batches/${batch}/journeys/chat`} extra={{ patients: chosen }} batch={batch} />
+          )}
+          {chosen.length > 6 && <p className="quiet">Questions can be asked about 6 patients at most.</p>}
         </>
       )}
     </>

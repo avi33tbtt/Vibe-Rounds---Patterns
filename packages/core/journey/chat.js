@@ -34,8 +34,11 @@ Write no dates and no numbers. Each "text" is one sentence and "refs" lists the 
 Reply with one JSON object and nothing else: {"answer": [{"text": "", "refs": [ref]}]}
 At most 8 sentences. An empty list means these records do not answer the question.`;
 
-const chatPrompt = (again) => (again
-  ? `${PROMPT}\nYour last reply was refused. Send only the JSON object, with refs you were given and no numbers or dates.` : PROMPT);
+const COMPARED = `You get several patients, called P1, P2 and so on, each with a saved journey and events. A difference is not a cause.`;
+
+const chatPrompt = (again, compared = false) => [PROMPT, compared && COMPARED,
+  again && 'Your last reply was refused. Send only the JSON object, with refs you were given and no numbers or dates.']
+  .filter(Boolean).join('\n');
 
 // events: by ref, as sent. Returns [{ text, refs }], or null to refuse the whole reply.
 function checkAnswer(reply, events) {
@@ -60,4 +63,25 @@ function chatPayload({ plan, sections }) {
   return { journey: written, events: plan.payload.events.filter((e) => used.has(e.ref)) };
 }
 
-module.exports = { checkTyped, checkAnswer, chatPrompt, chatPayload, MOST_TURNS };
+// One context per patient, in the order chosen. Refs are renumbered so each points at one patient's event.
+// Returns what to send, and in `sent` what stays here to open the records.
+function comparePayload(contexts) {
+  let offset = 0;
+  const events = [];
+  const sent = [];
+  const patients = contexts.map((context, i) => {
+    const label = `P${i + 1}`;
+    const move = (ref) => ref + offset;
+    const moved = (item) => ({ ...item, ...(item.ref && { ref: move(item.ref) }),
+      ...(item.refs && { refs: item.refs.map(move) }), ...(item.forRefs && { forRefs: item.forRefs.map(move) }) });
+    const journey = Object.fromEntries(Object.entries(context.journey).map(([name, section]) => [name,
+      Object.fromEntries(Object.entries(section).map(([part, list]) => [part, list.map(moved)]))]));
+    events.push(...context.events.map((e) => ({ ...e, ref: move(e.ref), patient: label })));
+    sent.push(...context.sent.map((s) => ({ ...s, ref: move(s.ref), patient: context.patient, label })));
+    offset += context.sent.length;
+    return { patient: label, journey };
+  });
+  return { patients, events, sent };
+}
+
+module.exports = { checkTyped, checkAnswer, chatPrompt, chatPayload, comparePayload, MOST_TURNS };

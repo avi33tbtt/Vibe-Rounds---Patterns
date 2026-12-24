@@ -36,4 +36,9 @@ test('a question about a saved journey is answered once, and its text is in no r
     assert.equal(read.answer.length, 1);
     assert.equal(read.sources.length, 1);
     assert.equal((await request(`${path}/${key}`)).status, 404);
+    // The fixture holds one patient, so only the refusals of the comparison chat are checked here.
+    const compared = `/api/batches/${batch}/journeys/chat`;
+    assert.equal((await request(compared, { ...ask, patients: ['SYN-001'] })).status, 400);
+    assert.equal((await request(compared, { ...ask, patients: ['SYN-001', 'SYN-002'] })).status, 409);
+    assert.equal((await request(`/api/batches/${other}/journeys/chat`, { ...ask, patients: ['SYN-001', 'SYN-002'] })).status, 404);
   }));

@@ -477,3 +477,4 @@
 2026-12-24 P24.3 Web: Compare saved journeys: pick patients, two side by side. New and tracker tests, lint, build pass. Next: P24.4.
 2026-12-24 P24.4 Web: aligned lanes and lab overlay, one test and unit per chart, 6 lines most. New and tracker tests, lint, build pass. Next: P24.5.
 2026-12-24 P24.5 Web: feature matrix, similarity sort, trace a feature or order. New and tracker tests, lint, build pass. Next: P24.6.
+2026-12-24 P24.6 Chat on compared patients as P1, P2, API and web. New and tracker tests, lint, build pass. Next: P21.13g.
