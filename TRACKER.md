@@ -25,8 +25,8 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 
 ## SNAPSHOT
 
-- Last delivered: P28.4a.
-- **Next row: P28.4b**. Real data waits on P1.11, P1.13.
+- Last delivered: P28.4b.
+- **Next row: P29.1**. Real data waits on P1.11, P1.13.
 - Build order: table order (owner, 2026-12-25: P26 to P31 before the rest of P21).
 - ACCEPTED: ND-1 to ND-26, ND-33 to ND-65. P22-P31, P21, P11, P10 OPEN.
 
@@ -43,7 +43,7 @@ Legend: TODO, IN PROGRESS, DONE, BLOCKED, SKIPPED, SPLIT, LOCKED.
 | P25 | Clinical analyst | `tracker/PHASE-P25-analyst.md` | OPEN | 0 | 0 |
 | P26 | Statistics and ML foundation | `tracker/PHASE-P26-foundation.md` | OPEN | 2 | 1 |
 | P27 | Sequence mining | `tracker/PHASE-P27-sequences.md` | OPEN | 0 | 0 |
-| P28 | Time to event | `tracker/PHASE-P28-survival.md` | OPEN | 2 | 1 |
+| P28 | Time to event | `tracker/PHASE-P28-survival.md` | OPEN | 0 | 1 |
 | P29 | Patient groups and co-occurrence | `tracker/PHASE-P29-groups.md` | OPEN | 5 | 4 |
 | P30 | Similarity and pathways | `tracker/PHASE-P30-similarity.md` | OPEN | 5 | 3 |
 | P31 | Prediction and odd records | `tracker/PHASE-P31-predict.md` | OPEN | 5 | 5 |

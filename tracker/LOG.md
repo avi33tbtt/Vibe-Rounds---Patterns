@@ -519,3 +519,4 @@
 2026-12-24 P28.3a Cox fit matches Freireich reference values; assumption check is P28.3b. Tests, lint pass. Next: P28.3b.
 2026-12-24 P28.3b Residual-against-time check, a screen only; steady and changing ratios told apart. Tests, lint pass. Next: P28.4.
 2026-12-24 P28.4a cox method: 1 to 3 covariates fixed at start, refuses thin data, masked. Tests with DB, lint pass. Next: P28.4b.
+2026-12-24 P28.4b Cox form, forest plot and table in Mining. Seen in a browser; tests, lint, build pass. Next: P29.1.

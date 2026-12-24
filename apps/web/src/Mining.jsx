@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { handoff } from './element-links.jsx';
 import { KINDS, MethodRun } from './method-job.jsx';
+import { CoxView } from './CoxView.jsx';
 import { CurveCompare } from './CurveCompare.jsx';
 import { Load } from './Load.jsx';
 import { SequenceView } from './SequenceView.jsx';
@@ -59,12 +60,41 @@ function Curves({ batch, elements }) {
   );
 }
 
+const keyOf = (e) => `${e.system}|${e.code}`;
+
+function CoxModel({ batch, elements }) {
+  const [form, setForm] = useState({ timeKind: 'onset', from: '', to: '', one: '', two: '', three: '' });
+  const choices = elements.filter((e) => e.code && e.meaning);
+  const pick = (key, text) => (
+    <label>{text}{' '}<select value={form[key]} onChange={(e) => setForm({ ...form, [key]: e.target.value })}>
+      <option value="">None</option>
+      {choices.map((e) => <option key={keyOf(e)} value={keyOf(e)}>{e.meaning}</option>)}
+    </select></label>
+  );
+  const covariates = [form.one, form.two, form.three].filter(Boolean);
+  const keys = [form.from, form.to, ...covariates];
+  const ready = form.from && form.to && covariates.length && new Set(keys).size === keys.length;
+  const settings = { timeKind: form.timeKind, from: form.from, to: form.to, covariates };
+  return (
+    <section>
+      <h2>Time until a record, several factors (Cox)</h2>
+      <p className="filters">{pick('from', 'Model from')}{pick('to', 'Outcome')}{pick('one', 'Factor 1')}{pick('two', 'Factor 2')}{pick('three', 'Factor 3')}
+        <label>Dates used{' '}<select value={form.timeKind} onChange={(e) => setForm({ ...form, timeKind: e.target.value })}>
+          {Object.entries(KINDS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}
+        </select></label></p>
+      {ready ? <MethodRun key={JSON.stringify(settings)} batch={batch} method="cox" label="Fit model"
+        settings={() => settings} View={CoxView} />
+        : <p className="quiet">Choose a start, an outcome and at least one factor, all different.</p>}
+    </section>
+  );
+}
+
 export default function Mining({ batch }) {
   return (
     <>
       <p className="quiet">Leads to check, never proof, cause or advice. Small groups stay hidden.</p>
       <Sequences batch={batch} />
-      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <Curves batch={batch} elements={elements} />}</Load>
+      <Load path={`/api/batches/${batch}/elements`}>{({ elements }) => <><Curves batch={batch} elements={elements} /><CoxModel batch={batch} elements={elements} /></>}</Load>
     </>
   );
 }
