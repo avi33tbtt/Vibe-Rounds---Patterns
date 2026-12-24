@@ -37,6 +37,13 @@ const listOf = (value, most, ok) => Array.isArray(value) && value.length <= most
 const sentence = (events) => (s) => fields(s, 'refs,text') && cited(s.refs, events) && readable(s.text, s.refs, events);
 
 const isDiagnosis = (ref, events) => DIAGNOSIS_CLASSES.includes(events[ref - 1]?.class);
+const kindOf = (ref, events) => events[ref - 1]?.kind;
+const DECISIONS = ['start', 'stop', 'change', 'test', 'other'];
+
+// { ref, forRefs, text }: one thing of a kind, and the diagnoses it may go with (ND-61).
+const linked = (events, kind) => (x) => fields(x, 'forRefs,ref,text') && kindOf(x.ref, events) === kind
+  && Array.isArray(x.forRefs) && x.forRefs.every((r) => Number.isInteger(r) && isDiagnosis(r, events))
+  && readable(x.text, [x.ref, ...x.forRefs], events);
 
 const SECTIONS = {
   frame: {
@@ -55,6 +62,28 @@ At most 30.`,
     check: (data, events) => fields(data, 'diagnoses') && listOf(data.diagnoses, 30, (d) => fields(d, 'ref,refs,state,text')
       && isDiagnosis(d.ref, events) && ['ongoing', 'ended', 'unclear'].includes(d.state)
       && cited(d.refs, events) && readable(d.text, [d.ref, ...d.refs], events)),
+  },
+  medicines: {
+    title: 'Medicines',
+    ask: `List each medicine once. "ref" is its event of kind "treatment". "forRefs" are the diagnosis events it may go with; empty when none is clear.
+{"medicines": [{"ref": ref, "forRefs": [ref], "text": ""}]}
+At most 40.`,
+    check: (data, events) => fields(data, 'medicines') && listOf(data.medicines, 40, linked(events, 'treatment')),
+  },
+  labs: {
+    title: 'Important labs',
+    ask: `List only the lab tests that matter for this case, each once. "ref" is an event of kind "investigation". "forRefs" are the diagnosis events it relates to.
+{"labs": [{"ref": ref, "forRefs": [ref], "text": ""}]}
+At most 12.`,
+    check: (data, events) => fields(data, 'labs') && listOf(data.labs, 12, linked(events, 'investigation')),
+  },
+  decisions: {
+    title: 'Key decisions',
+    ask: `List the decisions that shaped the course: a start, stop, change or test. "refs" are the event of the decision first, then what was recorded around it. Do not say why unless it is recorded.
+{"decisions": [{"kind": "start|stop|change|test|other", "text": "", "refs": [ref]}]}
+At most 15.`,
+    check: (data, events) => fields(data, 'decisions') && listOf(data.decisions, 15, (d) => fields(d, 'kind,refs,text')
+      && DECISIONS.includes(d.kind) && cited(d.refs, events) && readable(d.text, d.refs, events)),
   },
 };
 
