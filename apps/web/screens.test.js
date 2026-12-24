@@ -384,6 +384,15 @@ test('asked-shown overlap and order marks small counts and draws no flow or bars
   assert.doesNotMatch(html, /<svg/);
 });
 
+test('asked-shown survival marks its figures and draws no curve (ND-57)', async () => {
+  const point = { day: 10, survival: 0.9, low: 0.7, high: 0.97, events: 2, censored: 0, atRisk: 18 };
+  const result = { open: true, curves: [{ timeKind: 'onset', patients: 20, excluded: { already: 1, unknown: 0 }, points: [point] }] };
+  const html = await render('Survival.jsx', 'SurvivalView', { result });
+  assert.match(html, /under 5, do not share/);
+  assert.match(html, /data-masked="Hidden"/);
+  assert.doesNotMatch(html, /<svg/);
+});
+
 test('flow diagram draws one link per step change from the shown paths', async () => {
   const step = (element) => [{ element, kind: 'onset' }];
   const paths = [{ of: [step(0), step(1)], patients: 7 }, { of: [step(0)], patients: 9 }];

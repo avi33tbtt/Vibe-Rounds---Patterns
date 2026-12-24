@@ -1,4 +1,6 @@
 // Kaplan-Meier curves, one per time kind (ND-38). The line moves only where the server gave a point.
+import { shown } from './PopulationPairs.jsx';
+
 const KINDS = { onset: 'onset', recorded: 'date recorded' };
 const percent = (x) => (x === null ? 'none' : `${Math.round(100 * x)}%`);
 
@@ -15,7 +17,14 @@ function Curve({ points }) {
   );
 }
 
-export function SurvivalView({ result: { curves } }) {
+// Only an asked-shown result holds small groups (ND-57): every figure then prints as hidden, 1 to 4 warned.
+const num = (open, value) => {
+  if (!open) return value;
+  if (typeof value === 'number' && value > 0 && value < 5) return shown(true, value, 'Hidden');
+  return <span className="revealed" data-masked="Hidden">{value}</span>;
+};
+
+export function SurvivalView({ result: { curves, open } }) {
   if (!curves.length) return <p>No patient has the first element with a time kind, so nothing is shown.</p>;
   return (
     <>
@@ -27,11 +36,13 @@ export function SurvivalView({ result: { curves } }) {
           {patients === null ? <p>Fewer than 20 patients can be followed, so no curve is shown.</p> : (
             <>
               <p>{patients} patients followed. Left out: {excluded
-                ? `${excluded.already} with the outcome already or on the same day, ${excluded.unknown} with dates that cannot be compared.`
+                ? <>{num(open, excluded.already)} with the outcome already or on the same day, {num(open, excluded.unknown)} with
+                  dates that cannot be compared.</>
                 : 'small groups, numbers hidden.'}</p>
               {!points.length ? <p>Too few outcomes to show a point without revealing a small group.</p> : (
                 <>
-                  <Curve points={points} />
+                  {open ? <p className="quiet">The curve is left out while hidden values are shown.</p>
+                    : <Curve points={points} />}
                   <div className="scroll">
                     <table>
                       <caption>Still without the outcome; counts are since the row above</caption>
@@ -39,9 +50,9 @@ export function SurvivalView({ result: { curves } }) {
                         <th>Censored</th><th>Still followed</th></tr></thead>
                       <tbody>
                         {points.map((p) => (
-                          <tr key={p.day}><td>{p.day}</td><td>{percent(p.survival)}</td>
-                            <td>{p.low === null ? 'none' : `${percent(p.low)} to ${percent(p.high)}`}</td>
-                            <td>{p.events}</td><td>{p.censored}</td><td>{p.atRisk}</td></tr>
+                          <tr key={p.day}><td>{p.day}</td><td>{num(open, percent(p.survival))}</td>
+                            <td>{num(open, p.low === null ? 'none' : `${percent(p.low)} to ${percent(p.high)}`)}</td>
+                            <td>{num(open, p.events)}</td><td>{num(open, p.censored)}</td><td>{num(open, p.atRisk)}</td></tr>
                         ))}
                       </tbody>
                     </table>

@@ -399,11 +399,28 @@ function LabPair({ batch, lab, labs, reveal }) {
   );
 }
 
+// One check of a link, with small groups shown on request (ND-57). Off again for another pair or after a reload.
+function PairCount({ batch, element, other, kind, label, what, Result }) {
+  const [reveal, setReveal] = useState(false);
+  return (
+    <>
+      <p><label>
+        <input type="checkbox" checked={reveal} onChange={(e) => setReveal(e.target.checked)} /> Show hidden values in {what}
+      </label></p>
+      {reveal ? <>
+        <p className="quiet">Small counts are shown in {what} only, and each use is audited.</p>
+        <ShownCount batch={batch} path={kind} body={{ ...side(element), other: side(other) }}
+          label={`${label} with hidden values`} Result={Result} />
+      </> : <Count batch={batch} element={element} kind={kind} label={label} Result={Result} extra={{ other: side(other) }} />}
+    </>
+  );
+}
+
 function TimeTo({ batch, element, other }) {
   return (
     <>
-      <Count key={key(other)} batch={batch} element={element} kind="survival" label="Show survival curve"
-        Result={SurvivalView} extra={{ other: { system: other.system, code: other.code } }} />
+      <PairCount key={key(other)} batch={batch} element={element} other={other} kind="survival" what="the survival curve"
+        label="Show survival curve" Result={SurvivalView} />
       <Count key={`strata|${key(other)}`} batch={batch} element={element} kind="strata" label="Compare by sex, age and records"
         Result={ForestView} extra={{ other: { system: other.system, code: other.code } }} />
       <Count key={`checks|${key(other)}`} batch={batch} element={element} kind="link-checks" label="Check for artifacts"
