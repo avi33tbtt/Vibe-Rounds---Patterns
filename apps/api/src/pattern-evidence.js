@@ -2,6 +2,7 @@ const { stepsOf, elementsOf } = require('../../../packages/core/patterns/definit
 const { outcomeOf } = require('../../../packages/core/patterns/outcome.js');
 const { stepTimes } = require('../../../packages/core/patterns/lab-steps.js');
 const { evidenceFromStates } = require('../../../packages/core/patterns/evidence.js');
+const { crudeStatistics } = require('../../../packages/core/patterns/statistics.js');
 const { order } = require('../../../packages/core/elements/pairs.js');
 const { at } = require('../../../packages/core/labs/spread.js');
 const { readElements } = require('./elements.js');
@@ -36,10 +37,10 @@ function daysBetweenSteps({ a, b, rest }, reached) {
 
 // Median and middle half of each gap, nearest rank. tallies: per gap, { days: patients }. A gap reached by
 // under 5 patients gives nothing (ND-2). No shortest or longest, which would be one patient's own.
-function gapsOf(tallies) {
+function gapsOf(tallies, least = 5) {
   return tallies.map((tally) => {
     const values = Object.entries(tally).flatMap(([days, n]) => Array(n).fill(Number(days))).sort((x, y) => x - y);
-    if (values.length < 5) return null;
+    if (values.length < least) return null;
     const [q1, median, q3] = [0.25, 0.5, 0.75].map((p) => at(values, p));
     return { q1, median, q3 };
   });
@@ -154,6 +155,23 @@ const patternEvidenceJob = {
   },
 };
 
+// A stored run counted again with small counts shown (row P21.15a, ND-57). Its own kind, with no store, so nothing
+// unmasked is kept: the job row gets the masked result, and the true one is held in memory to be read once.
+const patternShownJob = {
+  total: patternEvidenceJob.total,
+  chunk: patternEvidenceJob.chunk,
+  result: patternEvidenceJob.result,
+  shown: (state, p) => {
+    const crude = crudeStatistics(state.states, state.definition);
+    return {
+      pattern: { id: p.pattern, version: p.version, hash: state.hash }, batch: p.batch, definition: state.definition,
+      ...crude, someHidden: false, funnel: state.reached, gaps: gapsOf(state.gaps, 1),
+      // The names of the counts that are under 5, for the screen to mark.
+      small: Object.keys(crude.counts).filter((name) => crude.counts[name] > 0 && crude.counts[name] < 5),
+    };
+  },
+};
+
 // What comes next (row P12.13a). An element counts for a patient who completed the chain when adding it as one more
 // step would also be completed, by the outcome's own rule, so the count agrees with the pattern once saved.
 const MOST_NEXT = 20;
@@ -245,4 +263,4 @@ const patternPatientsJob = {
   result: ({ groups }, p) => ({ batch: p.batch, groups }),
 };
 
-module.exports = { patternEvidenceJob, patternNextJob, patternPatientsJob, funnelOf, gapsOf, readTimes, readRecords, stepsReached, PER_CHUNK };
+module.exports = { patternEvidenceJob, patternShownJob, patternNextJob, patternPatientsJob, funnelOf, gapsOf, readTimes, readRecords, stepsReached, PER_CHUNK };

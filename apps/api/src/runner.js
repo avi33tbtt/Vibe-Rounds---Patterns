@@ -12,7 +12,7 @@ const { coOccurrenceJob, timingJob, compareJob, sequenceJob, journeyJob, recurre
 const { importJob } = require('./import.js');
 const { labSpreadJob, labScatterJob } = require('./lab-spread.js');
 const { labDetailJob, labGroupsJob } = require('./lab-detail.js');
-const { patternEvidenceJob, patternNextJob, patternPatientsJob } = require('./pattern-evidence.js');
+const { patternEvidenceJob, patternShownJob, patternNextJob, patternPatientsJob } = require('./pattern-evidence.js');
 const { patternBranchesJob } = require('./pattern-branches.js');
 const { patternDiscoverJob } = require('./pattern-discover.js');
 const { patternGroupsJob } = require('./pattern-groups.js');
@@ -54,7 +54,7 @@ const testJob = {
 const { oddRecordsJob } = require('./odd-records.js');
 
 const handlers = {
-  test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'population-burden': populationBurdenJob, 'population-labs': populationLabsJob, 'population-coverage': populationCoverageJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob,
+  test: testJob, import: importJob, 'population-pairs': populationPairsJob, 'population-overview': populationOverviewJob, 'population-groups': populationGroupsJob, 'population-element': populationElementJob, 'population-burden': populationBurdenJob, 'population-labs': populationLabsJob, 'population-coverage': populationCoverageJob, 'similar-group': similarGroupJob, 'pattern-evidence': patternEvidenceJob, 'pattern-shown': patternShownJob,
   'pattern-next': patternNextJob, 'pattern-patients': patternPatientsJob, 'pattern-groups': patternGroupsJob, 'pattern-branches': patternBranchesJob, 'pattern-discover': patternDiscoverJob,
   'co-occurrence': coOccurrenceJob, timing: timingJob, compare: compareJob, sequences: sequenceJob, 'medication-journey': journeyJob, recurrence: recurrenceJob, encounters: encounterJob, communities: communityJob, 'lab-detail': labDetailJob, 'lab-groups': labGroupsJob, 'lab-spread': labSpreadJob, 'lab-scatter': labScatterJob, survival: survivalJob, strata: strataJob, similar: similarJob, 'link-checks': linkChecksJob, stability: stabilityJob,
   method: methodJob, 'odd-records': oddRecordsJob,

@@ -5,7 +5,6 @@ Goal and exit: `plan/18-ask-reveal-summary.md`. The owner accepted ND-58 on 2026
 | ID | Row | Size | Needs | Ref | Status |
 |----|-----|------|-------|-----|--------|
 | P21.15 | Show hidden values: Pattern runs, paths, discovery (split again if over rule 4) | S | P21.6 | §22, ND-57 | SPLIT |
-| P21.15a | API: show hidden values on a pattern run | S | P21.6 | §22, ND-57 | TODO |
 | P21.15b | Web: show hidden values on a pattern run | S | P21.15a | §22, ND-57 | TODO |
 | P21.15c | API: show hidden values on next steps and groups | S | P21.15b | §22, ND-57 | TODO |
 | P21.15d | Web: show hidden values on next steps and groups | S | P21.15c | §22, ND-57 | TODO |

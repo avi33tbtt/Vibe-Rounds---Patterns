@@ -278,6 +278,23 @@ function patternRouter(db) {
     res.status(202).json({ job });
   });
 
+  // Counts one stored run again with small counts shown (row P21.15a, ND-57). The owner's run and batch only,
+  // audited. The result is read once from the batch's shown route; the stored run does not change.
+  router.post('/api/patterns/:id/runs/:run/shown', async (req, res) => {
+    const id = asId(req.params.id);
+    const run = asId(req.params.run);
+    const { rows: [found] } = id && run ? await db.query(`${RUN} AND id = $3`, [id, res.locals.user, run]) : { rows: [] };
+    const batch = found ? await getBatch(db, found.batch) : null;
+    if (!batch || batch.owner !== res.locals.user || batch.state !== 'complete') {
+      return void res.status(404).json({ error: 'No such run' });
+    }
+    const { patients } = await countBatch(db, batch.id);
+    const { id: pattern, version } = found.result.pattern;
+    const job = await addJob(db, res.locals.user, 'pattern-shown', { pattern, version, batch: batch.id, patients, reveal: true });
+    res.locals.auditDetail = { pattern: id, run, batch: batch.id, job, reveal: true };
+    res.status(202).json({ job });
+  });
+
   return router;
 }
 
